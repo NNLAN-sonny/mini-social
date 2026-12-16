@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { articles, type Article, type Attachment } from '@/mocks/articles'
 import { defaultIncident, type Incident } from '@/mocks/incidents'
 import { isAdmin } from '@/features/identity/identity'
+import { documentText, fromLines, richTextVersion, type RichDocument } from '@/components/shared/richText'
 
 export type Section = 'description' | 'resolution'
 export type Upload = Attachment & {
@@ -17,6 +18,9 @@ export type Draft = {
   resolution: string
   descriptionList: boolean
   resolutionList: boolean
+  richTextVersion: number
+  descriptionDoc: RichDocument
+  resolutionDoc: RichDocument
   descriptionFiles: Upload[]
   resolutionFiles: Upload[]
   productId: string
@@ -33,6 +37,9 @@ export function draftFromArticle(article?: Article): Draft {
   return {
     title: article?.title ?? '', description: article?.description ?? '', resolution: article?.steps.join('\n') ?? '',
     descriptionList: article?.descriptionList ?? false, resolutionList: article?.resolutionList ?? true,
+    richTextVersion,
+    descriptionDoc: article?.descriptionDoc ?? fromLines((article?.description ?? '').split('\n'), article?.descriptionList ?? false),
+    resolutionDoc: article?.resolutionDoc ?? fromLines(article?.steps ?? [], article?.resolutionList ?? true),
     descriptionFiles: asUploads(article?.descriptionFiles), resolutionFiles: asUploads(article?.resolutionFiles),
     productId: article?.productId ?? '', moduleId: article?.moduleId ?? '', version: article?.version ?? '',
     tagIds: [...(article?.tagIds ?? [])], error: article?.error ?? '', alternativePhrases: article?.alternativePhrases ?? '',
@@ -45,7 +52,8 @@ export function articleFromDraft(code: number, draft: Draft): Article {
     .map(({ name, src, caption, kind, size }) => ({ name, src, caption, kind, size }))
   return {
     ...fields, code, state: 'draft', published: '', title: draft.title.trim(),
-    steps: resolution.split('\n').map((line) => line.trim()).filter(Boolean),
+    description: documentText(draft.descriptionDoc),
+    steps: documentText(draft.resolutionDoc).split('\n').map((line) => line.trim()).filter(Boolean),
     descriptionFiles: ready(descriptionFiles), resolutionFiles: ready(resolutionFiles),
   }
 }

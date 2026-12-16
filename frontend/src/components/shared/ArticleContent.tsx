@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router'
 import type { Article, Attachment } from '@/mocks/articles'
 import { categoryLabel, useCatalog } from '@/features/catalog/catalog'
 import { authPath, sessionStatus, touchSession, useIdentity } from '@/features/identity/identity'
+import { createElement, Fragment, type ReactNode } from 'react'
+import { safeLink, type RichDocument } from './richText'
 
 function AttachmentList({ files }: { files?: Attachment[] }) {
   const navigate = useNavigate()
@@ -48,15 +50,45 @@ function SectionText({ lines, list }: { lines: string[]; list: boolean }) {
     : visible.map((line, index) => <p key={index}>{line}</p>)
 }
 
+function renderDocument(node: RichDocument, key: string): ReactNode {
+  const children = node.content?.map((child, index) => renderDocument(child, key + '-' + index))
+  if (node.type === 'doc') return <Fragment key={key}>{children}</Fragment>
+  if (node.type === 'text') {
+    let content: ReactNode = node.text ?? ''
+    for (const mark of node.marks ?? []) {
+      if (mark.type === 'bold') content = <strong>{content}</strong>
+      else if (mark.type === 'italic') content = <em>{content}</em>
+      else if (mark.type === 'underline') content = <u>{content}</u>
+      else if (mark.type === 'strike') content = <s>{content}</s>
+      else if (mark.type === 'code') content = <code>{content}</code>
+      else if (mark.type === 'textSize' && ['small', 'large'].includes(mark.attrs?.size)) {
+        content = <span className={'rich-size-' + mark.attrs?.size}>{content}</span>
+      } else if (mark.type === 'link') {
+        const href = safeLink(mark.attrs?.href)
+        if (href) content = <a href={href} target="_blank" rel="noreferrer noopener">{content}</a>
+      }
+    }
+    return <span key={key}>{content}</span>
+  }
+  if (node.type === 'hardBreak') return <br key={key} />
+  const tags: Record<string, string> = { paragraph: 'p', bulletList: 'ul', orderedList: 'ol', listItem: 'li' }
+  const tag = node.type === 'heading' ? (node.attrs?.level === 3 ? 'h3' : 'h2') : tags[node.type ?? '']
+  return tag ? createElement(tag, { key }, children) : <span key={key}>{children}</span>
+}
+
 export function ArticleBody({ article }: { article: Article }) {
   return <>
     <section className="stack compact"><h2>Mô tả lỗi</h2>
       <p>Đối chiếu triệu chứng và phiên bản áp dụng trước khi làm theo hướng dẫn.</p>
-      <SectionText lines={article.description.split('\n')} list={article.descriptionList ?? false} />
+      {article.descriptionDoc
+        ? <div className="rich-content">{renderDocument(article.descriptionDoc, 'description')}</div>
+        : <SectionText lines={article.description.split('\n')} list={article.descriptionList ?? false} />}
       <AttachmentList files={article.descriptionFiles} />
     </section>
     <section className="stack compact"><h2>Phương án xử lý</h2>
-      <SectionText lines={article.steps} list={article.resolutionList ?? true} />
+      {article.resolutionDoc
+        ? <div className="rich-content">{renderDocument(article.resolutionDoc, 'resolution')}</div>
+        : <SectionText lines={article.steps} list={article.resolutionList ?? true} />}
       <AttachmentList files={article.resolutionFiles} />
     </section>
   </>

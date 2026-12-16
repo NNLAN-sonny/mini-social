@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Check, Eye, FilePlus2, ListOrdered, Plus, Save, Undo2 } from 'lucide-react'
+import { ArrowLeft, Check, Eye, FilePlus2, Plus, Save } from 'lucide-react'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,8 @@ import { useDemo } from '@/mocks/demo'
 import { isAdmin } from '@/features/identity/identity'
 import { pinNotice } from '@/features/notices/notices'
 import { ArchiveDialog } from './History'
+import { RichEditor } from './RichEditor'
+import { documentText } from '@/components/shared/richText'
 import { acceptedExtensions, checkImage, prepareUpload, samples } from './uploads'
 import { articleFromDraft, draftFromArticle, useWorkspace, type Draft, type Section, type Upload } from './workspace'
 
@@ -138,7 +140,6 @@ function Editor({ initialCode }: { initialCode?: number }) {
   const [message, setMessage] = useState('')
   const [conflict, setConflict] = useState(false)
   const [confirmReload, setConfirmReload] = useState(false)
-  const [undo, setUndo] = useState<Partial<Record<Section, boolean>>>({})
   const alive = useRef(true)
   const workLock = useRef(false)
   const epoch = useWorkspace.getState().epoch
@@ -166,15 +167,6 @@ function Editor({ initialCode }: { initialCode?: number }) {
     setDraft((current) => ({ ...current, [key]: value }))
     setVerified(false)
     setErrors({})
-  }
-
-  function toggleFormat(section: Section, undoing = false) {
-    const key = `${section}List` as const
-    const previous = undo[section]
-    if (undoing && previous === undefined) return
-    const next = undoing ? previous! : !draft[key]
-    setUndo((current) => ({ ...current, [section]: undoing ? undefined : draft[key] }))
-    change(key, next)
   }
 
   function updateAttachment(section: Section, id: string, patch: Partial<Upload>) {
@@ -343,19 +335,12 @@ function Editor({ initialCode }: { initialCode?: number }) {
           const files = draft[`${section}Files`]
           return <section className="panel stack compact" key={section}>
             <h2>{label}</h2>
-            <div className="actions">
-              <Button variant="outline" aria-label={`Danh sách bước · ${label}`} aria-pressed={draft[`${section}List`]} onClick={() => toggleFormat(section)}>
-                <ListOrdered size={17} /> Danh sách bước
-              </Button>
-              <Button variant="ghost" aria-label={`Hoàn tác định dạng · ${label}`} disabled={undo[section] === undefined} onClick={() => toggleFormat(section, true)}>
-                <Undo2 size={17} /> Hoàn tác định dạng
-              </Button>
-            </div>
-            <textarea className="input" aria-label={label} value={draft[section]} aria-invalid={!!errors[section]}
-              aria-describedby={errors[section] ? `${section}-error` : undefined}
-              onChange={(event) => change(section, event.target.value)}
-              placeholder={isDescription ? 'Người dùng gặp hiện tượng gì, khi thực hiện thao tác nào?' : 'Các bước xử lý, cách kiểm tra và khi nào cần liên hệ kỹ thuật.'} />
-            {draft[`${section}List`] && <p className="muted">Mỗi dòng có chữ là một bước.</p>}
+            <RichEditor label={label} value={draft[`${section}Doc`]} disabled={!!busy} error={errors[section]}
+              onChange={(doc) => {
+                setDraft((current) => ({ ...current, [`${section}Doc`]: doc, [section]: documentText(doc) }))
+                setVerified(false)
+                setErrors({})
+              }} />
             <FieldError id={`${section}-error`}>{errors[section]}</FieldError>
             <div className="actions">
               <label className={`button button-outline file-picker${canAttach ? '' : ' file-picker-disabled'}`}><FilePlus2 size={17} /> Chọn ảnh hoặc tệp

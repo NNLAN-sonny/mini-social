@@ -1,3 +1,4 @@
+import type { RichDocument } from '@/components/shared/richText'
 export type Attachment = { name: string; src: string; caption: string; kind: 'image' | 'file'; size?: number }
 export type Article = {
   code: number
@@ -7,6 +8,9 @@ export type Article = {
   steps: string[]
   descriptionList?: boolean
   resolutionList?: boolean
+  richTextVersion?: number
+  descriptionDoc?: RichDocument
+  resolutionDoc?: RichDocument
   alternativePhrases?: string
   productId?: string
   moduleId?: string

@@ -161,6 +161,22 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .file-picker-disabled, .file-picker-disabled input { cursor: default; }
 .file-picker-disabled { opacity: .55; }
 .attachment-help { display: grid; justify-items: start; gap: .45rem; }
+.rich-editor { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--card); }
+.rich-invalid { border-color: var(--destructive); }
+.rich-toolbar, .rich-link { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; padding: .5rem; background: var(--background); border-bottom: 1px solid var(--border); }
+.rich-toolbar .button { min-height: 32px; padding: .3rem .45rem; }
+.rich-toolbar select { padding: .3rem .45rem; font-size: .85rem; }
+.rich-link .input { flex: 1; }
+.rich-editor .tiptap { min-height: 9rem; padding: .8rem; outline: none; }
+.rich-editor:focus-within { border-color: var(--primary); }
+.rich-editor .tiptap:focus-visible { outline: none; }
+.rich-editor .tiptap, .rich-content { overflow-wrap: anywhere; }
+.rich-editor .tiptap > * + *, .rich-content > * + * { margin-top: .55rem; }
+.rich-editor .tiptap ol, .rich-content ol { list-style: decimal; padding-left: 1.5rem; }
+.rich-editor .tiptap ul, .rich-content ul { list-style: disc; padding-left: 1.5rem; }
+.rich-editor .tiptap a, .rich-content a { color: var(--primary); text-decoration: underline; }
+.rich-size-small { font-size: .85em; }
+.rich-size-large { font-size: 1.2em; }
 dialog { margin: auto; max-width: min(420px, 90vw); color: var(--foreground); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; }
 dialog p { margin: .5rem 0 1rem; }
 dialog .actions { justify-content: flex-end; }

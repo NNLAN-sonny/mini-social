@@ -106,3 +106,12 @@ Khóa, mở khóa và đặt lại mật khẩu bởi Quản trị viên đã đ
 5. Muốn kiểm tra luồng tạo mới, thêm một sản phẩm, phân hệ thuộc sản phẩm đó và một nhãn. Trong màn soạn, mở **Thông tin bổ sung** và gắn cả ba mục. Đổi sản phẩm để kiểm tra phân hệ cũ được bỏ chọn. Bài có thể xuất bản ngay cả khi bỏ trống phần thông tin bổ sung.
 
 Giữ cùng tab khi đổi vai để giữ các danh mục, bài và cách gọi vừa tạo.
+
+## Kiểm tra định dạng văn bản
+
+1. Đăng nhập Quản trị viên, vào **Quản trị** → **Tạo bài**.
+2. Nhập tiêu đề và nội dung ở hai phần. Bôi chọn chữ để thử in đậm, in nghiêng, gạch chân và kích cỡ chữ. Thử tiêu đề, danh sách, liên kết và hoàn tác.
+3. **Lưu nháp**, mở lại và chọn **Xem trước**. Xác minh rồi xuất bản. Mở bài và đối chiếu định dạng.
+4. Trong **Lịch sử**, xem phiên bản và thử **Khôi phục thành nháp**. Kiểm tra định dạng vẫn còn.
+
+Chi tiết cấu trúc dữ liệu và lưu ý cho hệ thống thật nằm trong [Lưu trữ định dạng bài viết](RICH-TEXT-STORAGE.md).
