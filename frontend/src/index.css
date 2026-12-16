@@ -119,6 +119,27 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .attachment { display: flex; gap: .75rem; align-items: center; border-radius: var(--radius); border: 1px solid var(--border); padding: .75rem; color: var(--primary); }
 .attachment:hover { background: var(--accent); }
 .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.admin-heading, .admin-list li { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; }
+.admin-heading h1 { margin-bottom: .35rem; }
+.admin-list li { border-top: 1px solid var(--border); padding-block: .8rem; }
+.admin-list li:last-child { padding-bottom: 0; }
+.admin-list strong, .upload-row strong { overflow-wrap: anywhere; }
+.admin-filters, .editor-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.admin-filters label, .field { display: grid; gap: .25rem; min-width: 0; }
+.operation-switch { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.editor-fields { min-width: 0; }
+.editor-fields textarea { width: 100%; min-height: 7rem; resize: vertical; }
+.editor-fields summary, .panel summary { font-weight: 650; cursor: pointer; }
+.editor-meta, .panel details > .detail { margin-top: .8rem; }
+.button:disabled { cursor: default; opacity: .55; }
+.button[aria-pressed="true"] { color: var(--primary); background: var(--accent); }
+.upload-row { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; }
+.file-picker { position: relative; cursor: pointer; }
+.file-picker:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; }
+.file-picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file-picker-disabled, .file-picker-disabled input { cursor: default; }
+.file-picker-disabled { opacity: .55; }
+.attachment-help { display: grid; justify-items: start; gap: .45rem; }
 dialog { margin: auto; max-width: min(420px, 90vw); color: var(--foreground); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; }
 dialog p { margin: .5rem 0 1rem; }
 dialog .actions { justify-content: flex-end; }

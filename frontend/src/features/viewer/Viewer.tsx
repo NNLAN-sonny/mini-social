@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, ArrowRight, BellRing, BookOpen, ChevronRight, Clipboard, Download, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BellRing, BookOpen, ChevronRight, Clipboard, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { State } from '@/components/shared/State'
-import { articles, formatDate, modules, pinned, products, publishedArticles, tags } from '@/mocks/articles'
+import { formatDate, getPublishedArticles, modules, pinned, products, tags, type Article } from '@/mocks/articles'
 import { useDemo } from '@/mocks/demo'
+import { useWorkspace } from '@/features/authoring/workspace'
+import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { searchArticles, validateQuery } from './search'
 
 export function SearchForm({ initial = '', filters }: { initial?: string; filters?: URLSearchParams }) {
@@ -45,8 +47,7 @@ export function SearchForm({ initial = '', filters }: { initial?: string; filter
   </form>
 }
 
-type Published = (typeof publishedArticles)[number]
-function ArticleCard({ article, from }: { article: Published; from?: string }) {
+function ArticleCard({ article, from }: { article: Article; from?: string }) {
   return <Link className="panel article-card" to={`/articles/${article.code}`} state={from ? { from } : undefined}>
     <span className="icon-tile"><FileText size={19} /></span>
     <div>
@@ -64,6 +65,7 @@ function ArticleCard({ article, from }: { article: Published; from?: string }) {
 
 export function Home() {
   const scenario = useDemo((state) => state.scenario)
+  const published = getPublishedArticles(useWorkspace((state) => state.items))
   return <div className="stack">
     <section className="panel intro">
       <span className="icon-tile"><BookOpen size={24} /></span>
@@ -83,7 +85,7 @@ export function Home() {
       <h2>Bài cập nhật gần đây</h2>
       {scenario === 'empty'
         ? <State title="Chưa có bài hướng dẫn"><p>Bài đã xuất bản sẽ xuất hiện tại đây.</p></State>
-        : publishedArticles.map((article) => <ArticleCard key={article.code} article={article} />)}
+        : published.map((article) => <ArticleCard key={article.code} article={article} />)}
     </section>
   </div>
 }
@@ -92,6 +94,8 @@ function Results({ query, params, scenario, onRetry }: {
   query: string; params: URLSearchParams; scenario: string; onRetry?: () => void
 }) {
   const [loading, setLoading] = useState(true)
+  const items = useWorkspace((state) => state.items)
+  const indexing = useWorkspace((state) => state.indexing)
   const location = useLocation()
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 320)
@@ -107,7 +111,7 @@ function Results({ query, params, scenario, onRetry }: {
     <Button onClick={onRetry}>Thử lại</Button>
   </State>
 
-  const result = searchArticles(query, params, scenario)
+  const result = searchArticles(query, params, scenario, items, indexing)
   const from = location.pathname + location.search
   return <div className="stack compact" aria-live="polite">
     {result.invalidFilter && !result.exact && <State title="Bộ lọc chưa hợp lệ"><p>Chọn phân hệ thuộc sản phẩm tương ứng hoặc xóa bộ lọc.</p></State>}
@@ -172,25 +176,15 @@ export function SearchPage() {
   </div>
 }
 
-function AttachmentList({ files }: { files: Published['descriptionFiles'] }) {
-  return files?.map((file) => file.kind === 'image'
-    ? <figure key={file.src}>
-      <a href={file.src} target="_blank" rel="noreferrer" aria-label={`Mở ảnh: ${file.name}`}><img src={file.src} alt={file.name} /></a>
-      <figcaption>{file.caption}</figcaption>
-    </figure>
-    : <a className="attachment" key={file.src} href={file.src} download={file.name}>
-      <Download size={20} /><div><strong>{file.name}</strong><p>{file.caption}</p></div>
-    </a>)
-}
-
 export function ArticlePage() {
   const { code } = useParams()
   const location = useLocation()
   const scenario = useDemo((state) => state.scenario)
+  const articles = useWorkspace((state) => state.items)
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState('')
   const article = scenario === 'empty' || !/^\d+$/.test(code || '') ? undefined : articles.find((item) => item.code === Number(code))
-  const replacement = publishedArticles.find((item) => item.code === article?.replacement)
+  const replacement = articles.find((item) => item.state === 'published' && item.code === article?.replacement)
   const back = typeof location.state?.from === 'string' && location.state.from.startsWith('/search?') ? location.state.from : '/'
   useEffect(() => { setCopied(''); setManual('') }, [code])
 
@@ -214,10 +208,7 @@ export function ArticlePage() {
     </State>}
     {article?.state === 'published' && <article className="panel detail stack">
       <header className="stack compact">
-        <div className="eyebrow">Mã bài {article.code}</div>
-        <h1>{article.title}</h1>
-        <div className="metadata"><span>{article.product || 'Chưa phân loại'}</span>{article.module && <span>{article.module}</span>}
-          <span>Phiên bản {article.version || 'chưa xác định'}</span></div>
+        <ArticleSummary article={article} />
         <p className="muted">Xác minh {formatDate(article.published)} · {article.verifiedBy}</p>
         <div className="actions">
           <Button variant="outline" onClick={() => void copy(String(article.code), 'mã bài')}><Clipboard size={16} />Sao chép mã</Button>
@@ -227,14 +218,7 @@ export function ArticlePage() {
         {manual && <Input aria-label="Nội dung để sao chép" value={manual} readOnly onFocus={(event) => event.target.select()} />}
       </header>
       {article.code === pinned.code && scenario !== 'unpinned' && <div className="notice notice-heading"><BellRing size={18} />Sự cố đang diễn ra · {pinned.updated}</div>}
-      <section className="stack compact"><h2>Mô tả lỗi</h2>
-        <p>Đối chiếu triệu chứng và phiên bản áp dụng trước khi làm theo hướng dẫn.</p>
-        <p>{article.description}</p><AttachmentList files={article.descriptionFiles} />
-      </section>
-      <section className="stack compact"><h2>Phương án xử lý</h2>
-        <ol>{article.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-        <AttachmentList files={article.resolutionFiles} />
-      </section>
+      <ArticleBody article={article} />
       <section className="handoff stack compact"><h2><TriangleAlert size={19} /> Nếu vẫn gặp lỗi</h2>
         <p>Gửi mã bài, sản phẩm và phiên bản, thao tác vừa thực hiện, thời điểm, mã lỗi và ảnh đã che thông tin khách hàng qua kênh hỗ trợ kỹ thuật hiện tại.</p>
         <p><strong>Dành cho kỹ thuật:</strong> Kiểm tra nhật ký hệ thống và trạng thái xử lý theo thời điểm được cung cấp.</p>

@@ -25,6 +25,26 @@ Mở [Danh mục luồng](http://localhost:5173/demo). Để kiểm bản build,
 | Mã không truy cập được | Tìm `#124` và `#999`. Mở `/articles/125` trực tiếp. | Hai mã đầu cùng hiện thông báo thiếu bài. Bài 125 báo ngừng áp dụng và có liên kết đến bài thay thế. |
 | Lỗi và thử lại | Chọn **Lỗi tìm kiếm, thử lại**, rồi tra triệu chứng. Bấm **Thử lại**. | Lỗi có mã tra soát DEMO-503. Thử lại giữ nguyên truy vấn và trả về bài 123. |
 | Trạng thái rỗng và suy giảm | Tìm **bị lỗi** hoặc **hóa đơn ký rồi vẫn chờ gửi**. Đổi sang **Tìm kiếm suy giảm** và tìm `E101`. Tại trang kho, thử **Kho hướng dẫn trống** và **Không có sự cố ghim**. | Hiện gợi ý theo tình huống. Kịch bản suy giảm vẫn tra được mã lỗi. Trang kho ẩn vùng ghim khi phù hợp. |
-| Công cụ demo | Đổi sang Admin, mở Quản trị, về danh mục. Bấm **Đặt lại dữ liệu**, thử **Hủy** rồi xác nhận **Đặt lại**. | Khu quản trị báo chưa có trong demo. Xác nhận đặt lại đưa về trang kho với Viewer và kịch bản mặc định. |
+| Công cụ demo | Đổi sang Admin, mở Quản trị, về danh mục. Bấm **Đặt lại dữ liệu**, thử **Hủy** rồi xác nhận **Đặt lại**. | Quản trị mở danh sách bài. Xác nhận đặt lại đưa về trang kho với Viewer, kịch bản và bài mẫu mặc định. |
 
 Dữ liệu tìm khác từ, tình trạng gián đoạn và phiên Viewer/Admin được mô phỏng ngay trong trình duyệt. Ảnh minh họa và tệp tải xuống chỉ chứa dữ liệu mẫu. [Giả định của prototype](ASSUMPTIONS.md)
+
+## Luồng 2 · Admin soạn nháp, đính kèm và xuất bản
+
+1. Từ **Danh mục luồng**, chọn **Soạn và xuất bản hướng dẫn** → **Tạo bài**. Nhập tiêu đề rồi bấm **Lưu nháp để đính kèm** ngay dưới **Mô tả lỗi** hoặc **Phương án xử lý**. Các nút chọn ảnh và tệp sẽ bật khi bài có mã. Bài đầu tiên sau khi đặt lại có mã **128**.
+2. Thử đổi sang Viewer và tra `#128`. Khi bài còn là nháp, Viewer thấy thông báo không tìm được bài có thể truy cập. Đổi lại sang Admin, vào **Quản trị** và mở nháp vừa tạo.
+3. Điền **Mô tả lỗi** và **Phương án xử lý**. Mỗi dòng trong vùng bật **Danh sách bước** là một bước. Chọn **Thêm ảnh mẫu** trong phần mô tả và **Thêm tệp mẫu** trong phần phương án, rồi nhập chú thích khi tệp báo **Sẵn sàng**.
+4. Bấm **Xem trước**, kiểm tra ảnh và tệp nằm đúng phần. Tích xác minh nội dung rồi bấm **Xuất bản**.
+5. Đổi sang Viewer và tra lại đúng mã. Bài hiện trong kết quả, có ảnh và tệp tải xuống. Thử quay về kho để thấy bài trong danh sách gần đây.
+
+| Nhánh | Cách bấm | Kết quả mong đợi |
+| --- | --- | --- |
+| Thiếu nội dung | Lưu nháp chỉ có tiêu đề, xem trước, tích xác minh và xuất bản. | Chỉ rõ hai phần còn thiếu nội dung. |
+| Tệp đang chờ | Chọn **Tệp đang chờ kiểm tra** trong **Kịch bản thao tác**, thêm tệp mẫu, rồi thử xuất bản. Quay lại soạn và bấm **Hoàn tất kiểm tra mẫu**. | Tệp chưa sẵn sàng chặn xuất bản. Sau khi hoàn tất, tệp sẵn sàng để xuất bản. |
+| Lỗi tải tệp | Chọn **Lỗi tải tệp một lần** rồi thêm tệp. Bấm **Thử tải lại** trên dòng tệp. | Cùng một dòng chuyển sang sẵn sàng sau khi thử lại. |
+| Lỗi lưu hoặc xuất bản | Chọn kịch bản lỗi một lần tương ứng. Thử lại bằng **Lưu nháp** hoặc **Thử xuất bản lại**. | Nội dung đang soạn vẫn còn. Xuất bản thành công với đúng mã cũ. |
+| Xung đột lưu | Mở một nháp đã có mã, sửa tiêu đề, chọn **Xung đột khi lưu nháp** rồi lưu. | Phần đang soạn vẫn còn. Mở **Xem bản đã lưu** để so sánh trước khi xác nhận tải lại. |
+| Rời trang khi chưa lưu | Sửa nháp rồi bấm **Về quản lý bài**. Thử **Ở lại** và **Rời trang**. | Ở lại giữ phần vừa sửa. Rời trang chỉ giữ bản đã lưu. |
+| Chỉ mục đang cập nhật | Chọn **Chỉ mục đang cập nhật** trước khi xuất bản. | Màn thành công báo đang cập nhật. Mở được bài ngay bằng mã. |
+
+Thực hiện toàn bộ kịch bản trong cùng một tab. Tải lại trang hoặc đóng tab sẽ xóa nháp, tệp và bài phát sinh trong phiên demo.

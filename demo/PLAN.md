@@ -141,11 +141,11 @@ Mỗi ô đánh dấu là một việc có thể kiểm tra độc lập. Các W
 
 **Đầu vào:** bài mẫu, bố cục đọc và chuyển vai từ luồng 1. **Đầu ra:** Admin có thể lưu, mở lại và sửa một bản nháp theo mã bài cố định. [ART-R01–R05, R12](../docs/specs/003-article-authoring.md) · [CODE-R01–R03](../docs/specs/001-article-code.md) · [META-R01–R07](../docs/specs/008-metadata.md)
 
-- [ ] **03.1** Dựng danh sách quản trị có tra mã/tiêu đề, lọc trạng thái và nhận biết bài đang có nháp. Thử danh sách có dữ liệu và danh sách rỗng.
-- [ ] **03.2** Tạo bài mới và lưu nháp thiếu trường. Hiện mã được cấp ở lần lưu đầu thành công. Mở lại, đổi tiêu đề rồi lưu vẫn giữ đúng mã.
-- [ ] **03.3** Dựng tiêu đề và hai vùng soạn độc lập. Cho nhập nội dung, định dạng đoạn, danh sách bước và hoàn tác trong vùng đang soạn. Mở phần thông tin bổ sung để gắn sản phẩm, phân hệ, phiên bản, mã lỗi, cách gọi và nhãn mẫu.
-- [ ] **03.4** Thể hiện đang sửa, chưa lưu, đang lưu và đã lưu. Khi lỗi lưu, giữ nội dung để thử lại. Khi phiên bản xung đột, giữ phần vừa nhập để Admin đối chiếu trước khi tải lại.
-- [ ] **03.5** Cảnh báo khi rời nháp có thay đổi. Kiểm tra hai nhánh “Ở lại” và rời trang có chủ ý.
+- [x] **03.1** Dựng danh sách quản trị có tra mã/tiêu đề, lọc trạng thái và nhận biết bài đang có nháp. Thử danh sách có dữ liệu và danh sách rỗng.
+- [x] **03.2** Tạo bài mới và lưu nháp thiếu trường. Hiện mã được cấp ở lần lưu đầu thành công. Mở lại, đổi tiêu đề rồi lưu vẫn giữ đúng mã.
+- [x] **03.3** Dựng tiêu đề và hai vùng soạn độc lập. Cho nhập nội dung, định dạng đoạn, danh sách bước và hoàn tác trong vùng đang soạn. Mở phần thông tin bổ sung để gắn sản phẩm, phân hệ, phiên bản, mã lỗi, cách gọi và nhãn mẫu.
+- [x] **03.4** Thể hiện đang sửa, chưa lưu, đang lưu và đã lưu. Khi lỗi lưu, giữ nội dung để thử lại. Khi phiên bản xung đột, giữ phần vừa nhập để Admin đối chiếu trước khi tải lại.
+- [x] **03.5** Cảnh báo khi rời nháp có thay đổi. Kiểm tra hai nhánh “Ở lại” và rời trang có chủ ý.
 
 **Kiểm tra bàn giao cho WP04:** lưu nháp chỉ có tiêu đề, đổi vai để tra mã rồi quay lại Admin. Viewer nhận trạng thái thiếu bài, Admin mở lại đúng nháp vừa lưu.
 
@@ -153,11 +153,11 @@ Mỗi ô đánh dấu là một việc có thể kiểm tra độc lập. Các W
 
 **Đầu vào:** nháp có mã ở WP03 và trang đọc của WP02. **Đầu ra:** người đọc thấy đúng nội dung và tệp mà Admin vừa xác minh. [ART-R02, R06–R07, R11](../docs/specs/003-article-authoring.md) · [FILE-R01–R06 và FILE-AC01–AC05, AC10](../docs/specs/004-attachments.md)
 
-- [ ] **04.1** Cho thêm ảnh/tệp sau lần lưu nháp đầu tiên, chọn đúng phần mô tả hoặc xử lý, thêm chú thích và bỏ đính kèm khỏi nháp.
-- [ ] **04.2** Mô phỏng tiến trình và trạng thái tệp. Hiển thị tên tệp cùng lý do khi loại bị từ chối, quá giới hạn hoặc tải lỗi. Cho Admin thử lại và kiểm tra mỗi lần thành công chỉ chèn tệp một lần.
-- [ ] **04.3** Dùng bố cục chi tiết để xem trước cả hai phần và metadata của nháp. Quay về soạn vẫn giữ nội dung. Khi xuất bản, chỉ rõ trường thiếu chữ hiển thị hoặc tệp chưa sẵn sàng.
-- [ ] **04.4** Thêm bước xác nhận đã kiểm tra nội dung. Lưu người và ngày xác minh, cập nhật phiên bản công khai, bài gần đây và tệp đính kèm trong cùng thao tác.
-- [ ] **04.5** Mô phỏng lỗi xuất bản và thử lại. Giữ nháp khi lỗi, chặn nhấn lặp khi đang gửi. Khi chỉ mục đang cập nhật, cho mở ngay bản mới bằng mã.
+- [x] **04.1** Cho thêm ảnh/tệp sau lần lưu nháp đầu tiên, chọn đúng phần mô tả hoặc xử lý, thêm chú thích và bỏ đính kèm khỏi nháp.
+- [x] **04.2** Mô phỏng tiến trình và trạng thái tệp. Hiển thị tên tệp cùng lý do khi loại bị từ chối, quá giới hạn hoặc tải lỗi. Cho Admin thử lại và kiểm tra mỗi lần thành công chỉ chèn tệp một lần.
+- [x] **04.3** Dùng bố cục chi tiết để xem trước cả hai phần và metadata của nháp. Quay về soạn vẫn giữ nội dung. Khi xuất bản, chỉ rõ trường thiếu chữ hiển thị hoặc tệp chưa sẵn sàng.
+- [x] **04.4** Thêm bước xác nhận đã kiểm tra nội dung. Lưu người và ngày xác minh, cập nhật phiên bản công khai, bài gần đây và tệp đính kèm trong cùng thao tác.
+- [x] **04.5** Mô phỏng lỗi xuất bản và thử lại. Giữ nháp khi lỗi, chặn nhấn lặp khi đang gửi. Khi chỉ mục đang cập nhật, cho mở ngay bản mới bằng mã.
 
 **Điểm dừng luồng 2:** từ nháp có một ảnh và một tệp, thử xuất bản lúc tệp đang chờ, hoàn tất tệp rồi xuất bản. Đổi vai, mở bài bằng mã và tải đúng tệp. Kiểm tra thử lại chỉ tạo một phiên bản. Bàn giao và chờ phản hồi.
 

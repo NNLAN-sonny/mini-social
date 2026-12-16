@@ -1,4 +1,4 @@
-import { articles, modules, publishedArticles, products, tags } from '@/mocks/articles'
+import { getPublishedArticles, modules, products, tags, type Article } from '@/mocks/articles'
 
 export function validateQuery(query: string) {
   if (!query) return 'Nhập triệu chứng, mã lỗi hoặc mã bài để tra cứu.'
@@ -14,7 +14,7 @@ const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '
 const samplePhrases = ['bam luu don cu quay mai', 'bam luu don quay mai', 'hoa don ky roi van cho gui']
 const vaguePhrases = ['bi loi', 'khong chay', 'loi']
 
-export function searchArticles(query: string, params: URLSearchParams, scenario: string) {
+export function searchArticles(query: string, params: URLSearchParams, scenario: string, articles: Article[], indexing: Record<number, number>) {
   const exact = query.startsWith('#')
   const lookup = exact || /^\d+$/.test(query)
   const article = lookup && scenario !== 'empty'
@@ -30,14 +30,15 @@ export function searchArticles(query: string, params: URLSearchParams, scenario:
   const invalidFilter = Boolean((product && !products.includes(product)) ||
     (module && !modules.some((item) => item.name === module && (!product || product === item.product))) ||
     (tag && !tags.includes(tag)))
-  const matches = exact || vague || invalidFilter || scenario === 'empty' ? [] : publishedArticles.filter((item) => {
+  const matches = exact || vague || invalidFilter || scenario === 'empty' ? [] : getPublishedArticles(articles).filter((item) => {
+    if (indexing[item.code]) return false
     const isUnclassified = !item.product && params.get('unclassified') === '1'
     if (product && item.product !== product && !isUnclassified) return false
     if (module && item.module !== module) return false
     if (tag && !item.tags?.includes(tag)) return false
     if (/^(?:[a-z]+[- ]?)?\d+$/i.test(value)) return normalize(item.error || '') === value
     if (samplePhrases.includes(value)) return scenario !== 'degraded' && value !== samplePhrases[2] && item.code === 123
-    const content = normalize([item.title, item.description, ...item.steps, item.product, item.module, item.version,
+    const content = normalize([item.title, item.description, ...item.steps, item.product, item.module, item.version, item.alternativePhrases,
       ...(item.tags ?? []), ...(item.descriptionFiles ?? []).flatMap((file) => [file.name, file.caption]),
       ...(item.resolutionFiles ?? []).flatMap((file) => [file.name, file.caption])].join(' '))
     return value.split(' ').every((word) => content.includes(word))

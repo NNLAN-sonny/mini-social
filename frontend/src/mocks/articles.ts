@@ -1,10 +1,13 @@
-type Attachment = { name: string; src: string; caption: string; kind: 'image' | 'file' }
-type Article = {
+export type Attachment = { name: string; src: string; caption: string; kind: 'image' | 'file' }
+export type Article = {
   code: number
   state: 'published' | 'draft' | 'archived'
   title: string
   description: string
   steps: string[]
+  descriptionList?: boolean
+  resolutionList?: boolean
+  alternativePhrases?: string
   product?: string
   module?: string
   version?: string
@@ -48,7 +51,7 @@ export const pinned = { code: 123, title: 'Lưu đơn hàng phản hồi chậm'
 export const products = ['VACOM Bán hàng', 'VACOM Hóa đơn']
 export const modules = [{ name: 'Đơn hàng', product: products[0] }, { name: 'Phát hành', product: products[1] }]
 export const tags = ['Lưu dữ liệu', 'Hiển thị']
-export const publishedArticles = articles.filter((article) => article.state === 'published')
+export const getPublishedArticles = (items: Article[]) => items.filter((article) => article.state === 'published')
   .sort((left, right) => right.published.localeCompare(left.published) || right.code - left.code)
 export const formatDate = (date: string) => date.split('-').reverse().join('/')
 
