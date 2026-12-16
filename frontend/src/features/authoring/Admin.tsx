@@ -5,9 +5,10 @@ import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { modules, products, tags } from '@/mocks/articles'
+import { modules, products, tags, type Article } from '@/mocks/articles'
 import { useDemo } from '@/mocks/demo'
-import { useNotices } from '@/features/notices/notices'
+import { pinNotice } from '@/features/notices/notices'
+import { ArchiveDialog } from './History'
 import { acceptedExtensions, checkImage, prepareUpload, samples } from './uploads'
 import { articleFromDraft, draftFromArticle, useWorkspace, type Draft, type Section, type Upload } from './workspace'
 
@@ -21,7 +22,8 @@ export function ArticleAdminList() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
   const [noticeMessage, setNoticeMessage] = useState('')
-  const incidents = useNotices((state) => state.incidents)
+  const incidents = useWorkspace((state) => state.incidents)
+  const [archiveTarget, setArchiveTarget] = useState<Article>()
   const list = [...items].sort((a, b) => b.code - a.code).filter((item) => {
     const title = drafts[item.code]?.content.title ?? item.title
     const term = query.trim().toLocaleLowerCase('vi')
@@ -51,19 +53,23 @@ export function ArticleAdminList() {
             {item.state === 'published' && pinned && <p className="muted">Đang ghim sự cố</p>}
           </div>
           <div className="actions">
-          {item.state === 'archived'
-            ? <Link className="text-link" to={`/articles/${item.code}`}>Xem trạng thái</Link>
+          {item.state === 'archived' && !draft
+            ? <Link className="text-link" to={`/admin/articles/${item.code}/history`}>Phục hồi bài {item.code}</Link>
             : <Link className="button button-outline" to={`/admin/articles/${item.code}`} aria-label={`${draft ? 'Mở nháp' : 'Soạn bản sửa'} bài ${item.code}`}>
               {draft ? 'Mở nháp' : 'Soạn bản sửa'}
             </Link>}
+            <Link className="button button-outline" to={`/admin/articles/${item.code}/history`} aria-label={`Lịch sử bài ${item.code}`}>Lịch sử</Link>
+            {item.state !== 'archived' && <Button variant="outline" aria-label={`Lưu trữ bài ${item.code}`} onClick={() => setArchiveTarget(item)}>Lưu trữ</Button>}
             {item.state === 'published' && <Button variant="outline" aria-label={`Ghim sự cố bài ${item.code}`} onClick={() => {
-              const result = useNotices.getState().pin(item.code)
+              const result = pinNotice(item.code)
               setNoticeMessage(result === 'ok' ? `Bài ${item.code} đang được ghim ở trang kho.` : 'Bài chưa thể ghim.')
             }}>Ghim sự cố</Button>}
           </div>
         </li>
       })}</ul>}
     </section>
+    {archiveTarget && <ArchiveDialog article={archiveTarget} onClose={() => setArchiveTarget(undefined)}
+      onDone={(message) => { setNoticeMessage(message); setArchiveTarget(undefined) }} />}
   </div>
 }
 
@@ -101,7 +107,7 @@ export function ArticleAdminEditor() {
   const { code } = useParams()
   const items = useWorkspace((state) => state.items)
   const item = code ? items.find((article) => String(article.code) === code) : undefined
-  if (code && (!item || item.state === 'archived')) return <State title="Không tìm thấy bài để soạn">
+  if (code && !item) return <State title="Không tìm thấy bài để soạn">
     <Link className="text-link" to="/admin/articles">Về quản lý bài</Link>
   </State>
   return <Editor key={code || 'new'} initialCode={item?.code} />
@@ -112,6 +118,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
   const { state } = useLocation()
   const existing = useWorkspace((state) => initialCode === undefined ? undefined : state.drafts[initialCode])
   const published = useWorkspace((state) => state.items.find((item) => item.code === initialCode && item.state === 'published'))
+  const archived = useWorkspace((state) => state.items.some((item) => item.code === initialCode && item.state === 'archived'))
   const indexing = useWorkspace((state) => initialCode !== undefined && Boolean(state.indexing[initialCode]))
   const [baseline, setBaseline] = useState(() => existing?.content ?? draftFromArticle(published))
   const [draft, setDraft] = useState(baseline)
@@ -120,6 +127,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
   const [busy, setBusy] = useState<'save' | 'publish' | null>(null)
   const [view, setView] = useState<'edit' | 'preview' | 'done'>('edit')
   const [verified, setVerified] = useState(false)
+  const [confirmRestore, setConfirmRestore] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
   const [message, setMessage] = useState('')
   const [conflict, setConflict] = useState(false)
@@ -205,7 +213,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
     if (publishing && !canAttach) validation.attachments = 'Lưu nháp lần đầu để nhận mã bài trước khi xuất bản.'
     setErrors(validation)
     setMessage('')
-    if (Object.keys(validation).length || (publishing && !verified)) {
+    if (Object.keys(validation).length || (publishing && (!verified || (archived && !confirmRestore)))) {
       if (attachmentSection && validation.title) document.getElementById('draft-title')?.focus()
       return
     }
@@ -227,7 +235,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
       setMode('normal')
     }
     if (publishing && initialCode !== undefined) {
-      if (workspace.publish(initialCode, version, draft, mode === 'index')) {
+      if (workspace.publish(initialCode, version, draft, mode === 'index', confirmRestore)) {
         workspace.setDirty(false)
         setBaseline(draft)
         setView('done')
@@ -255,6 +263,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
     setConflict(false)
     setConfirmReload(false)
     setVerified(false)
+    setConfirmRestore(false)
     setView('edit')
   }
 
@@ -281,6 +290,9 @@ function Editor({ initialCode }: { initialCode?: number }) {
       <p className="muted" role="status">{busy === 'save' ? 'Đang lưu…' : busy === 'publish' ? 'Đang xuất bản…' :
         dirty ? 'Có thay đổi chưa lưu' : version ? 'Đã lưu nháp' : 'Lưu nháp để nhận mã và thêm tệp.'}</p>
       {published && <p className="notice">Đang sửa bản nháp · người xem vẫn thấy bản đã xuất bản.</p>}
+      {archived && <p className="notice">Bài đang lưu trữ. Viewer chỉ đọc được sau khi bạn xác nhận phục hồi và xuất bản.</p>}
+      {existing?.restoredFrom && <p className="muted">Nháp phục hồi từ phiên bản {existing.restoredFrom}.</p>}
+      {initialCode && <Link className="text-link" to={`/admin/articles/${initialCode}/history`}>Xem lịch sử phiên bản</Link>}
       <label className="operation-switch">Kịch bản thao tác<select value={mode} onChange={(event) => setMode(event.target.value as EditorMode)} disabled={!!busy}>
         {Object.entries(modes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
@@ -392,6 +404,8 @@ function Editor({ initialCode }: { initialCode?: number }) {
           <FieldError>{errors.resolution && `Phương án xử lý: ${errors.resolution}`}</FieldError>
           <label className="checkbox"><input type="checkbox" checked={verified} onChange={(event) => setVerified(event.target.checked)} />
             Tôi đã kiểm tra và xác minh nội dung hướng dẫn.</label>
+          {archived && <label className="checkbox"><input type="checkbox" checked={confirmRestore} onChange={(event) => setConfirmRestore(event.target.checked)} />
+            Tôi xác nhận phục hồi bài đang lưu trữ.</label>}
         </>}
         <FieldError>{errors.attachments}</FieldError>
         <FieldError>{message}</FieldError>
@@ -400,7 +414,9 @@ function Editor({ initialCode }: { initialCode?: number }) {
             <Button onClick={() => void submit(false)} disabled={conflict}><Save size={17} /> Lưu nháp</Button>
             <Button variant="outline" onClick={() => { setErrors({}); setMessage(''); setView('preview') }}><Eye size={17} /> Xem trước</Button>
           </> : <>
-            <Button onClick={() => void submit(true)} disabled={!verified || conflict}>{message ? 'Thử xuất bản lại' : 'Xuất bản'}</Button>
+            <Button onClick={() => void submit(true)} disabled={!verified || conflict || (archived && !confirmRestore)}>
+              {message ? 'Thử xuất bản lại' : archived ? 'Phục hồi và xuất bản' : 'Xuất bản'}
+            </Button>
             <Button variant="outline" onClick={() => { setView('edit'); setMessage('') }}>Quay lại soạn</Button>
           </>}
         </div>

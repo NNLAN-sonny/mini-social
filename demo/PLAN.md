@@ -177,11 +177,11 @@ Mỗi ô đánh dấu là một việc có thể kiểm tra độc lập. Các W
 
 **Đầu vào:** bài đã xuất bản có tệp từ WP04 và có thể đang ghim ở WP05. **Đầu ra:** Admin thay đổi vòng đời bài và kiểm được hệ quả ở góc nhìn Viewer. [ART-R04–R13](../docs/specs/003-article-authoring.md) · [READ-R05–R06](../docs/specs/005-reader-experience.md) · [NOTICE-R08](../docs/specs/007-incident-notices.md)
 
-- [ ] **06.1** Sửa bài đang xuất bản thành nháp. Đổi một đoạn, một nhãn và một tệp rồi đối chiếu chi tiết, kết quả tìm và ngày xác minh ở vai Viewer trước và sau khi xuất bản.
-- [ ] **06.2** Liệt kê lịch sử theo phiên bản, người và ngày xuất bản. Mở từng bản để đọc lại hai phần nội dung và tệp của thời điểm đó.
-- [ ] **06.3** Khôi phục phiên bản cũ thành nháp. Khi đang có nháp, cho Admin xử lý rõ ràng, gồm xác nhận nếu hủy nháp, rồi mới tạo nháp phục hồi.
-- [ ] **06.4** Xác nhận lưu trữ, cho chọn bài khác đang xuất bản làm bài thay thế. Kiểm tra bài rời danh sách gần đây, kết quả tìm và vùng ghim. Mở link cũ để kiểm nội dung ngừng áp dụng.
-- [ ] **06.5** Xem trước và xác nhận xuất bản lại bài lưu trữ. Kiểm mã gốc, tệp đúng phiên bản, lịch sử phiên bản và tình trạng ghim sau phục hồi.
+- [x] **06.1** Sửa bài đang xuất bản thành nháp. Đổi một đoạn, một nhãn và một tệp rồi đối chiếu chi tiết, kết quả tìm và ngày xác minh ở vai Viewer trước và sau khi xuất bản.
+- [x] **06.2** Liệt kê lịch sử theo phiên bản, người và ngày xuất bản. Mở từng bản để đọc lại hai phần nội dung và tệp của thời điểm đó.
+- [x] **06.3** Khôi phục phiên bản cũ thành nháp. Khi đang có nháp, cho Admin xử lý rõ ràng, gồm xác nhận nếu hủy nháp, rồi mới tạo nháp phục hồi.
+- [x] **06.4** Xác nhận lưu trữ, cho chọn bài khác đang xuất bản làm bài thay thế. Kiểm tra bài rời danh sách gần đây, kết quả tìm và vùng ghim. Mở link cũ để kiểm nội dung ngừng áp dụng.
+- [x] **06.5** Xem trước và xác nhận xuất bản lại bài lưu trữ. Kiểm mã gốc, tệp đúng phiên bản, lịch sử phiên bản và tình trạng ghim sau phục hồi.
 
 **Điểm dừng luồng 4:** lưu trữ một bài đang ghim, mở liên kết cũ, chọn bài thay thế, sau đó phục hồi bài gốc từ lịch sử. Viewer mở được lại cùng mã và trang kho chỉ hiện thông báo khi Admin chủ động ghim. Bàn giao và chờ phản hồi.
 

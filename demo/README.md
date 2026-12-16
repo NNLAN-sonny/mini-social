@@ -58,3 +58,14 @@ Thực hiện toàn bộ kịch bản trong cùng một tab. Tải lại trang h
 5. Quay lại **Quản lý bài**, ghim lại bài 126. Trang quản lý sự cố sẽ có một lần **Đang diễn ra** mới và vẫn giữ lần **Đã xử lý** cũ.
 
 Để kiểm tra danh sách dài, chọn **Nạp năm sự cố ghim mẫu** trên thanh công cụ, sau đó mở **Kho hướng dẫn**. Trang kho hiện ba thông báo. **Xem tất cả sự cố** mở đủ năm. Dùng **Đặt lại dữ liệu** để trở về tình huống mẫu ban đầu. Thực hiện trong cùng một tab để giữ các thay đổi vừa làm.
+
+## Luồng 4 · Phiên bản, lưu trữ và phục hồi
+
+1. Đặt lại dữ liệu để có bài **123** đang ghim. Từ **Danh mục luồng**, vào **Quản lý vòng đời bài**, tìm **123** rồi chọn **Soạn bản sửa**. Đổi một đoạn nội dung, thêm nhãn **Hiển thị** và bỏ tệp **Mẫu ghi nhận sự cố.txt**. Bấm **Lưu nháp**.
+2. Đổi sang Viewer và tra `#123`. Viewer vẫn đọc bản cũ có tệp. Đổi lại Admin, mở nháp, **Xem trước**, xác minh nội dung rồi **Xuất bản**. Dùng cùng mã để kiểm tra nội dung, nhãn, tệp và thời điểm xác minh của bản mới.
+3. Trong **Quản lý bài**, chọn **Lịch sử** của bài 123. Mở **Xem phiên bản 1** để đối chiếu tệp cũ với **phiên bản 2**. Quay về danh sách, chọn **Lưu trữ** và chọn bài **126** làm bài thay thế.
+4. Đổi sang Viewer. Kiểm tra bài 123 đã rời trang kho và vùng ghim. Tra `#123`, chọn **Xem thông tin bài 123** rồi bấm **Mở bài thay thế #126**. Liên kết cũ của bài 123 hiện thông báo ngừng áp dụng cho đến khi bài được phục hồi.
+5. Đổi lại Admin, vào **Lịch sử** của bài 123 → **Xem phiên bản 1** → **Khôi phục thành nháp**. Nếu có nháp, mở để xử lý hoặc chọn **Hủy bản nháp** và xác nhận trước. Bản phục hồi vẫn ở trạng thái nháp.
+6. Chọn **Xem trước**, tích xác minh nội dung và xác nhận phục hồi bài đang lưu trữ, rồi bấm **Phục hồi và xuất bản**. Viewer mở lại được mã **123** với tệp của phiên bản 1. Lịch sử có thêm phiên bản 3, còn thông báo chỉ trở lại trang kho khi Admin chủ động ghim.
+
+Thử trong cùng một tab để giữ các phiên bản và trạng thái bài vừa tạo.

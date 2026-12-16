@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { State } from '@/components/shared/State'
-import { formatDate, getPublishedArticles, modules, products, tags, type Article } from '@/mocks/articles'
+import { formatDate, formatPublication, getPublishedArticles, modules, products, tags, type Article } from '@/mocks/articles'
 import { useDemo } from '@/mocks/demo'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
@@ -177,7 +177,8 @@ export function ArticlePage() {
   const articles = useWorkspace((state) => state.items)
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState('')
-  const article = scenario === 'empty' || !/^\d+$/.test(code || '') ? undefined : articles.find((item) => item.code === Number(code))
+  const candidate = scenario === 'empty' || !/^\d+$/.test(code || '') ? undefined : articles.find((item) => item.code === Number(code))
+  const article = candidate?.published ? candidate : undefined
   const replacement = articles.find((item) => item.state === 'published' && item.code === article?.replacement)
   const back = typeof location.state?.from === 'string' && location.state.from.startsWith('/search?') ? location.state.from : '/'
   useEffect(() => { setCopied(''); setManual('') }, [code])
@@ -203,7 +204,7 @@ export function ArticlePage() {
     {article?.state === 'published' && <article className="panel detail stack">
       <header className="stack compact">
         <ArticleSummary article={article} />
-        <p className="muted">Xác minh {formatDate(article.published)} · {article.verifiedBy}</p>
+        <p className="muted">Xác minh {formatPublication(article)} · {article.verifiedBy}</p>
         <div className="actions">
           <Button variant="outline" onClick={() => void copy(String(article.code), 'mã bài')}><Clipboard size={16} />Sao chép mã</Button>
           <Button variant="outline" onClick={() => void copy(new URL(`/articles/${article.code}`, locationOrigin()).href, 'liên kết')}><Clipboard size={16} />Sao chép liên kết</Button>

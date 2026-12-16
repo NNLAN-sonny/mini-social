@@ -21,7 +21,7 @@ export function searchArticles(query: string, params: URLSearchParams, scenario:
     ? articles.find((item) => item.code === Number(exact ? query.slice(1) : query))
     : undefined
   const direct = article?.state === 'published' ? article : undefined
-  const archived = exact && article?.state === 'archived' ? article : undefined
+  const archived = exact && article?.state === 'archived' && article.published ? article : undefined
   const value = normalize(query)
   const vague = vaguePhrases.includes(value)
   const product = params.get('product') || ''

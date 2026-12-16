@@ -5,14 +5,14 @@ import { Button } from '@/components/ui/button'
 import { State } from '@/components/shared/State'
 import { ArticlePage, Home, SearchPage } from '@/features/viewer/Viewer'
 import { ArticleAdminEditor, ArticleAdminList } from '@/features/authoring/Admin'
+import { HistoryPage } from '@/features/authoring/History'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { AdminNoticesPage } from '@/features/notices/AdminNotices'
 import { PublicNoticesPage } from '@/features/notices/PublicNotices'
-import { useNotices } from '@/features/notices/notices'
+import { loadFiveNotices } from '@/features/notices/notices'
 import { scenarios, useDemo, type Scenario } from '@/mocks/demo'
 
 const plannedFlows = [
-  'Quản lý vòng đời bài',
   'Cấp quyền và đăng nhập',
   'Danh mục và cách gọi khác',
 ]
@@ -31,6 +31,7 @@ function FlowDirectory() {
     <section className="panel stack compact"><h2>Các luồng Admin</h2>
       <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/articles') }}>Soạn và xuất bản hướng dẫn</Button>
       <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/notices') }}>Quản lý sự cố đang diễn ra</Button>
+      <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/articles') }}>Quản lý vòng đời bài</Button>
       {plannedFlows.map((flow) => <Button key={flow} variant="outline" onClick={() => setSelected(flow)}>{flow}</Button>)}
       {selected && <p role="status">{selected} · Chưa có trong demo</p>}
     </section>
@@ -67,7 +68,7 @@ export function App() {
       </select></label>
       <label>Kịch bản <select value={scenario} onChange={(event) => {
         const next = event.target.value as Scenario
-        if (next === 'fiveNotices') useNotices.getState().loadFive()
+        if (next === 'fiveNotices') loadFiveNotices()
         setScenario(next)
       }}>
         {Object.entries(scenarios).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -79,7 +80,7 @@ export function App() {
       <p>Thao tác này xóa các thay đổi trong phiên demo và đưa vai trò, kịch bản về mặc định.</p>
       <div className="actions">
         <Button variant="outline" autoFocus onClick={() => resetDialog.current?.close()}>Hủy</Button>
-        <Button onClick={() => { useWorkspace.getState().reset(); useNotices.getState().reset(); reset(); resetDialog.current?.close(); navigate('/') }}>Đặt lại</Button>
+        <Button onClick={() => { useWorkspace.getState().reset(); reset(); resetDialog.current?.close(); navigate('/') }}>Đặt lại</Button>
       </div>
     </dialog>
     <dialog ref={switchDialog} aria-labelledby="switch-title">
@@ -111,6 +112,8 @@ export function App() {
           <Route path="/admin/articles" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
           <Route path="/admin/articles/new" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
           <Route path="/admin/articles/:code" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
+          <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <HistoryPage /> : denied} />
+          <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <HistoryPage /> : denied} />
           <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
           <Route path="/admin/*" element={role === 'Admin' ? <State title="Chưa có trong demo"><Link className="text-link" to="/demo">Về danh mục luồng</Link></State> : denied} />
           <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về kho hướng dẫn</Link></State>} />

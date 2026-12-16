@@ -1,4 +1,4 @@
-export type Attachment = { name: string; src: string; caption: string; kind: 'image' | 'file' }
+export type Attachment = { name: string; src: string; caption: string; kind: 'image' | 'file'; size?: number }
 export type Article = {
   code: number
   state: 'published' | 'draft' | 'archived'
@@ -14,6 +14,7 @@ export type Article = {
   tags?: string[]
   error?: string
   published: string
+  publishedAt?: number
   verifiedBy?: string
   descriptionFiles?: Attachment[]
   resolutionFiles?: Attachment[]
@@ -56,13 +57,22 @@ export const articles: Article[] = [
     steps: ['Đối chiếu số hóa đơn và mở lại bản xem trước từ danh sách.'],
   },
   { code: 124, state: 'draft', title: 'Hướng dẫn đang rà soát', description: '', steps: [], published: '' },
-  { code: 125, state: 'archived', title: 'Quy trình lưu đơn cũ', description: '', steps: [], published: '2026-11-18', replacement: 123 },
+  { code: 125, state: 'archived', title: 'Quy trình lưu đơn cũ',
+    description: 'Bản hướng dẫn cũ cho đơn bán hàng chờ xử lý sau khi bấm Lưu.',
+    steps: ['Ghi lại mã đơn và đối chiếu đơn đã xuất hiện trong danh sách.', 'Nếu vẫn chưa thấy đơn, gửi thông tin cho kỹ thuật.'],
+    published: '2026-11-18', verifiedBy: 'Nguyễn Minh Anh', replacement: 123 },
 ]
 
 export const products = ['VACOM Bán hàng', 'VACOM Hóa đơn']
 export const modules = [{ name: 'Đơn hàng', product: products[0] }, { name: 'Phát hành', product: products[1] }]
 export const tags = ['Lưu dữ liệu', 'Hiển thị']
 export const getPublishedArticles = (items: Article[]) => items.filter((article) => article.state === 'published')
-  .sort((left, right) => right.published.localeCompare(left.published) || right.code - left.code)
+  .sort((left, right) => right.published.localeCompare(left.published) ||
+    (right.publishedAt ?? 0) - (left.publishedAt ?? 0) || right.code - left.code)
 export const formatDate = (date: string) => date.split('-').reverse().join('/')
+const publicationClock = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit',
+})
+export const formatPublication = (article: Article) => article.publishedAt === undefined
+  ? formatDate(article.published) : `${formatDate(article.published)} · ${publicationClock.format(article.publishedAt)}`
 

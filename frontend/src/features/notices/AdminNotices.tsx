@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { State } from '@/components/shared/State'
 import { useWorkspace } from '@/features/authoring/workspace'
-import { noticeLimits, noticeText, noticeTime, useNotices, type Incident, type NoticeText } from './notices'
+import { noticeLimits, noticeText, noticeTime, pinNotice, updateNotice, type Incident, type NoticeText } from './notices'
 
 type Action = 'edit' | 'unpin' | 'resolve'
 const labels: Record<Action, string> = { edit: 'Sửa thông báo', unpin: 'Bỏ ghim', resolve: 'Đã xử lý' }
@@ -21,7 +21,7 @@ function NoticeDialog({ incident, action, onClose, onDone }: {
   }, [])
   function submit(event: FormEvent) {
     event.preventDefault()
-    const result = useNotices.getState().update(incident.id, incident.version, action === 'edit' ? { kind: action, text } : { kind: action })
+    const result = updateNotice(incident.id, incident.version, action === 'edit' ? { kind: action, text } : { kind: action })
     if (result === 'stale') onDone('Thông báo đã thay đổi. Kiểm tra trạng thái hiện tại trước khi thử lại.')
     else if (result !== 'ok') onDone('Bạn không có quyền thay đổi thông báo.')
     else onDone(action === 'edit' ? 'Đã cập nhật thông báo.' : action === 'unpin'
@@ -52,8 +52,7 @@ function NoticeDialog({ incident, action, onClose, onDone }: {
 
 export function AdminNoticesPage() {
   const items = useWorkspace((state) => state.items)
-  const notices = useNotices((state) => state.incidents)
-  const pin = useNotices((state) => state.pin)
+  const notices = useWorkspace((state) => state.incidents)
   const [status, setStatus] = useState('')
   const [pinFilter, setPinFilter] = useState('')
   const [message, setMessage] = useState('')
@@ -79,7 +78,7 @@ export function AdminNoticesPage() {
       {!list.length && <State title="Không có sự cố phù hợp"><Button variant="outline" onClick={() => { setStatus(''); setPinFilter('') }}>Xóa bộ lọc</Button></State>}
       <ul className="incident-admin-list">{list.map((notice) => {
         const article = items.find((item) => item.code === notice.code && item.state === 'published')
-        const text = noticeText(notice, article)
+        const text = noticeText(notice, items.find((item) => item.code === notice.code && item.published))
         return <li key={notice.id} className="stack compact" aria-label={`Thông báo bài ${notice.code}`}>
           <div className="metadata"><span>Mã bài {notice.code}</span><span>{notice.resolvedAt === null ? 'Đang diễn ra' : 'Đã xử lý'}</span>
             <span>{notice.pinnedAt !== null && article ? 'Đang ghim' : 'Không ghim'}</span></div>
@@ -93,7 +92,7 @@ export function AdminNoticesPage() {
               <Button variant="outline" onClick={() => setDialog({ incident: notice, action: 'edit' })}>Sửa thông báo</Button>
               {notice.pinnedAt !== null && article && <Button variant="outline" onClick={() => setDialog({ incident: notice, action: 'unpin' })}>Bỏ ghim</Button>}
               {notice.pinnedAt === null && article && <Button variant="outline" onClick={() => {
-                setMessage(pin(notice.code) === 'ok' ? `Đã ghim lại thông báo bài ${notice.code}.` : 'Bài chưa thể ghim.')
+                setMessage(pinNotice(notice.code) === 'ok' ? `Đã ghim lại thông báo bài ${notice.code}.` : 'Bài chưa thể ghim.')
               }}>Ghim lại</Button>}
               <Button variant="outline" onClick={() => setDialog({ incident: notice, action: 'resolve' })}>Đã xử lý</Button>
             </>}
