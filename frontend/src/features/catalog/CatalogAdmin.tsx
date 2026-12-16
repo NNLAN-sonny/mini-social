@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
+import { useDemo } from '@/mocks/demo'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,6 +16,7 @@ function CatalogDialog({ editor, onClose, onSaved }: {
   onClose: () => void
   onSaved: (message: string) => void
 }) {
+  const demo = useDemo((state) => state.viewMode === 'demo')
   const dialog = useRef<HTMLDialogElement>(null)
   const products = useCatalog((state) => state.products)
   const alias = editor.kind === 'aliases' ? editor.alias : undefined
@@ -47,9 +49,9 @@ function CatalogDialog({ editor, onClose, onSaved }: {
       <h2 id="catalog-dialog-title">{category || alias ? 'Sửa' : 'Thêm'} {catalogTitles[editor.kind].toLocaleLowerCase('vi')}</h2>
       {editor.kind === 'aliases' ? <>
         <label className="field">Cụm người dùng nhập<Input autoFocus required maxLength={200}
-          value={source} onChange={(event) => setSource(event.target.value)} placeholder="Ví dụ: kẹt phiếu" /></label>
+          value={source} onChange={(event) => setSource(event.target.value)} placeholder={demo ? "Ví dụ: kẹt phiếu" : undefined} /></label>
         <label className="field">Cụm dùng để tìm<Input required maxLength={200}
-          value={target} onChange={(event) => setTarget(event.target.value)} placeholder="Ví dụ: không lưu được đơn hàng" /></label>
+          value={target} onChange={(event) => setTarget(event.target.value)} placeholder={demo ? "Ví dụ: không lưu được đơn hàng" : undefined} /></label>
         <label className="field">Phạm vi<select value={productId} onChange={(event) => setProductId(event.target.value)}>
           <option value="">Toàn kho</option>
           {products.filter((item) => item.active || item.id === alias?.productId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -102,7 +104,7 @@ export function CatalogAdmin() {
 
   return <div className="stack">
     <header className="panel admin-heading"><div>
-      <h1>Danh mục và cách gọi khác</h1><p className="muted">Phân loại bài và giúp Viewer tra cứu bằng cụm từ quen dùng.</p>
+      <h1>Danh mục và cách gọi khác</h1><p className="muted">Phân loại bài và giúp người xem tra cứu bằng cụm từ quen dùng.</p>
     </div></header>
     <section className="panel stack compact">
       <div className="actions" role="group" aria-label="Loại danh mục">
@@ -115,7 +117,7 @@ export function CatalogAdmin() {
       </div>
       {message && <p role="status">{message}</p>}
       {tab === 'aliases' ? <>
-        {!catalog.aliases.length && <State title="Chưa có cách gọi khác"><p>Thêm cụm từ Viewer hay nhập và chọn phạm vi áp dụng.</p></State>}
+        {!catalog.aliases.length && <State title="Chưa có cách gọi khác"><p>Thêm cụm từ người xem hay nhập và chọn phạm vi áp dụng.</p></State>}
         <ul className="admin-list">{catalog.aliases.map((alias) => <li key={alias.id}>
           <div className="catalog-item">
             <strong>{alias.source} → {alias.target}</strong>
@@ -156,7 +158,7 @@ export function CatalogAdmin() {
         <h2 id="catalog-status-title">{change.active ? 'Dùng lại' : 'Ngừng sử dụng'} {change.label}?</h2>
         <p>{change.kind === 'aliases'
           ? change.active ? 'Ánh xạ sẽ áp dụng cho lượt tìm tiếp theo.' : 'Lượt tìm tiếp theo sẽ bỏ qua ánh xạ này.'
-          : change.active ? 'Admin có thể chọn mục này khi soạn bài.' : 'Bài đã gắn mục này vẫn giữ liên kết. Mục này sẽ ẩn khỏi lựa chọn gắn mới.'}</p>
+          : change.active ? 'Quản trị viên có thể chọn mục này khi soạn bài.' : 'Bài đã gắn mục này vẫn giữ liên kết. Mục này sẽ ẩn khỏi lựa chọn gắn mới.'}</p>
         <div className="actions">
           <Button variant="outline" autoFocus onClick={() => { statusDialog.current?.close(); setChange(undefined) }}>Hủy</Button>
           <Button onClick={confirmStatus}>{change.active ? 'Xác nhận dùng lại' : 'Xác nhận ngừng sử dụng'}</Button>

@@ -6,7 +6,7 @@ const extensionPattern = /\.(?:jpe?g|png|webp|pdf|txt|log|csv|docx|xlsx)$/i
 const imagePattern = /\.(?:jpe?g|png|webp)$/i
 export const samples = {
   image: { name: 'Ảnh màn hình lưu đơn.png', src: '/samples/don-hang.png', size: 10238, kind: 'image' },
-  file: { name: 'Mẫu ghi nhận sự cố.txt', src: '/samples/mau-ghi-nhan.txt', size: 315, kind: 'file' },
+  file: { name: 'Mẫu ghi nhận sự cố.txt', src: '/samples/mau-ghi-nhan.txt', size: 294, kind: 'file' },
 } as const
 
 export const acceptedExtensions = '.jpg,.jpeg,.png,.webp,.pdf,.txt,.log,.csv,.docx,.xlsx'

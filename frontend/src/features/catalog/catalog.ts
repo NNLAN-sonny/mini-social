@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { useDemo } from '@/mocks/demo'
+import { isAdmin } from '@/features/identity/identity'
 
 export const productIds = { sales: 'sales', invoices: 'invoices' } as const
 export const moduleIds = { orders: 'orders', issuance: 'issuance' } as const
@@ -35,7 +35,7 @@ const clean = (value: string) => value.trim().replace(/\s+/g, ' ')
 const uniqueName = (value: string) => clean(value).normalize('NFC').toLocaleLowerCase('vi')
 
 export function saveCategory(kind: CategoryKind, name: string, productId?: string, id?: string) {
-  if (useDemo.getState().role !== 'Admin') return 'Bạn không có quyền sửa danh mục.'
+  if (!isAdmin()) return 'Bạn không có quyền sửa danh mục.'
   const state = useCatalog.getState()
   const current = id ? state[kind].find((item) => item.id === id) : undefined
   if (id && !current) return 'Mục này không còn trong danh mục.'
@@ -54,12 +54,12 @@ export function saveCategory(kind: CategoryKind, name: string, productId?: strin
 }
 
 export function toggleCategory(kind: CategoryKind, id: string, active: boolean) {
-  if (useDemo.getState().role !== 'Admin') return
+  if (!isAdmin()) return
   useCatalog.setState((state) => ({ [kind]: state[kind].map((item) => item.id === id ? { ...item, active } : item) }))
 }
 
 export function saveAlias(source: string, target: string, productId: string, id?: string) {
-  if (useDemo.getState().role !== 'Admin') return 'Bạn không có quyền sửa cách gọi.'
+  if (!isAdmin()) return 'Bạn không có quyền sửa cách gọi.'
   const state = useCatalog.getState()
   const current = id ? state.aliases.find((item) => item.id === id) : undefined
   if (id && !current) return 'Cách gọi này không còn trong danh sách.'
@@ -80,7 +80,7 @@ export function saveAlias(source: string, target: string, productId: string, id?
 }
 
 export function toggleAlias(id: string, active: boolean) {
-  if (useDemo.getState().role !== 'Admin') return
+  if (!isAdmin()) return
   useCatalog.setState((state) => ({ aliases: state.aliases.map((item) => item.id === id ? { ...item, active } : item) }))
 }
 

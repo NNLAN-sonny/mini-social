@@ -1,6 +1,7 @@
 import type { Article } from '@/mocks/articles'
 import type { Incident, NoticeText } from '@/mocks/incidents'
 export type { Incident, NoticeText } from '@/mocks/incidents'
+import { isAdmin } from '@/features/identity/identity'
 import { useDemo, type Scenario } from '@/mocks/demo'
 import { useWorkspace } from '@/features/authoring/workspace'
 
@@ -14,7 +15,7 @@ const buildIncident = (id: number, code: number, time: number): Incident => ({
 })
 
 export function pinNotice(code: number): Result {
-  if (useDemo.getState().role !== 'Admin' || !useWorkspace.getState().items.some((item) => item.code === code && item.state === 'published')) return 'unavailable'
+  if (!isAdmin() || !useWorkspace.getState().items.some((item) => item.code === code && item.state === 'published')) return 'unavailable'
   const { incidents, nextIncidentId } = useWorkspace.getState()
   const active = incidents.find((item) => item.code === code && item.resolvedAt === null)
   if (active?.pinnedAt == null) {
@@ -29,7 +30,7 @@ export function pinNotice(code: number): Result {
 }
 
 export function updateNotice(id: number, version: number, mutation: Mutation): Result {
-  if (useDemo.getState().role !== 'Admin') return 'unavailable'
+  if (!isAdmin()) return 'unavailable'
   const { incidents } = useWorkspace.getState()
   const incident = incidents.find((item) => item.id === id)
   if (!incident || incident.version !== version || incident.resolvedAt !== null) return 'stale'
@@ -45,27 +46,6 @@ export function updateNotice(id: number, version: number, mutation: Mutation): R
     ? { ...item, ...change, updatedAt: now, version: version + 1 } : item) })
   return 'ok'
 }
-
-export function loadFiveNotices() {
-  const { incidents, nextIncidentId } = useWorkspace.getState()
-  const now = Date.now()
-  const updates = [...incidents]
-  let id = nextIncidentId
-  const published = useWorkspace.getState().items.filter((item) => item.state === 'published')
-  fiveCodes.forEach((code, index) => {
-    if (!published.some((article) => article.code === code)) return
-    const time = now - index * 60_000
-    const active = updates.findIndex((item) => item.code === code && item.resolvedAt === null)
-    if (active < 0) updates.push(buildIncident(id++, code, time))
-    else if (updates[active].pinnedAt === null) {
-      const incident = updates[active]
-      updates[active] = { ...incident, pinnedAt: time, updatedAt: time, version: incident.version + 1 }
-    }
-  })
-  useWorkspace.setState({ incidents: updates, nextIncidentId: id })
-}
-
-if (useDemo.getState().scenario === 'fiveNotices') loadFiveNotices()
 
 export function noticeText(incident: Incident, article?: Article): NoticeText {
   return {
@@ -84,7 +64,12 @@ export function usePublicNotices() {
 
 function publicNotices(incidents: Incident[], items: Article[], scenario: Scenario) {
   if (scenario === 'unpinned' || scenario === 'empty') return []
-  return incidents.flatMap((incident) => {
+  const visible = scenario === 'fiveNotices'
+    ? [...incidents, ...fiveCodes.flatMap((code, index) => incidents.some((item) =>
+      item.code === code && item.pinnedAt !== null && item.resolvedAt === null)
+      ? [] : [buildIncident(-index - 1, code, Date.parse('2026-12-15T09:15:00+07:00') - index * 60_000)])]
+    : incidents
+  return visible.flatMap((incident) => {
     if (incident.resolvedAt !== null || incident.pinnedAt === null) return []
     const article = items.find((item) => item.state === 'published' && item.code === incident.code)
     return article ? [{ ...incident, ...noticeText(incident, article), pinnedAt: incident.pinnedAt }] : []

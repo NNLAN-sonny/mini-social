@@ -72,7 +72,7 @@ export function Home() {
   return <div className="stack">
     <section className="panel intro">
       <span className="icon-tile"><BookOpen size={24} /></span>
-      <h1>Kho hướng dẫn xử lý sự cố</h1>
+      <h1>Cẩm nang xử lý sự cố</h1>
       <p>Tra cứu hướng dẫn nội bộ theo triệu chứng, mã lỗi hoặc mã bài.</p>
       <SearchForm />
     </section>
@@ -92,6 +92,7 @@ function Results({ query, params, scenario, onRetry }: {
   const [loading, setLoading] = useState(true)
   const items = useWorkspace((state) => state.items)
   const indexing = useWorkspace((state) => state.indexing)
+  const demo = useDemo((state) => state.viewMode === 'demo')
   const catalog = useCatalog()
   const location = useLocation()
   useEffect(() => {
@@ -108,7 +109,7 @@ function Results({ query, params, scenario, onRetry }: {
     <Button onClick={onRetry}>Thử lại</Button>
   </State>
 
-  const result = searchArticles(query, params, scenario, items, indexing, catalog)
+  const result = searchArticles(query, params, scenario, items, demo ? indexing : {}, catalog, demo)
   const from = location.pathname + location.search
   return <div className="stack compact" aria-live="polite">
     {result.invalidFilter && !result.exact && <State title="Bộ lọc chưa hợp lệ"><p>Chọn phân hệ thuộc sản phẩm tương ứng hoặc xóa bộ lọc.</p></State>}
@@ -208,8 +209,8 @@ export function ArticlePage() {
   }
 
   return <div className="stack">
-    <Link to={back} className="back-link"><ArrowLeft size={17} />{back === '/' ? 'Về kho hướng dẫn' : 'Về kết quả tra cứu'}</Link>
-    {(!article || article.state === 'draft') && <State title="Không tìm thấy bài có thể truy cập"><p>Kiểm tra mã bài hoặc quay về kho hướng dẫn.</p></State>}
+    <Link to={back} className="back-link"><ArrowLeft size={17} />{back === '/' ? 'Về cẩm nang' : 'Về kết quả tra cứu'}</Link>
+    {(!article || article.state === 'draft') && <State title="Không tìm thấy bài có thể truy cập"><p>Kiểm tra mã bài hoặc quay về cẩm nang.</p></State>}
     {article?.state === 'archived' && <State title="Bài đã ngừng áp dụng">
       <p>Mã bài {article.code}</p>
       {replacement && <Link className="text-link" to={`/articles/${replacement.code}`}>Mở bài thay thế #{replacement.code} · {replacement.title}</Link>}

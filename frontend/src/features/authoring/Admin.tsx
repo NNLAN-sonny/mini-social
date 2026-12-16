@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import type { Article } from '@/mocks/articles'
 import { MetadataFields, validateMetadata } from '@/features/catalog/MetadataFields'
 import { useDemo } from '@/mocks/demo'
+import { isAdmin } from '@/features/identity/identity'
 import { pinNotice } from '@/features/notices/notices'
 import { ArchiveDialog } from './History'
 import { acceptedExtensions, checkImage, prepareUpload, samples } from './uploads'
@@ -20,6 +21,7 @@ const uploadLabels = { ready: 'Sẵn sàng', pending: 'Đang tải', failed: 'T�
 
 export function ArticleAdminList() {
   const { items, drafts } = useWorkspace()
+  const demo = useDemo((state) => state.viewMode === 'demo')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
   const [noticeMessage, setNoticeMessage] = useState('')
@@ -37,7 +39,7 @@ export function ArticleAdminList() {
     </header>
     <section className="panel stack compact" aria-label="Danh sách bài">
       <div className="admin-filters">
-        <label>Tìm mã hoặc tiêu đề<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ví dụ #123" /></label>
+        <label>Tìm mã hoặc tiêu đề<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={demo ? "Ví dụ #123" : undefined} /></label>
         <label>Trạng thái<select value={filter} onChange={(event) => setFilter(event.target.value)}>
           <option value="">Tất cả</option>{Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select></label>
@@ -126,6 +128,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
   const [baseline, setBaseline] = useState(() => existing?.content ?? draftFromArticle(published))
   const [draft, setDraft] = useState(baseline)
   const [version, setVersion] = useState(existing?.version ?? 0)
+  const demo = useDemo((state) => state.viewMode === 'demo')
   const [mode, setMode] = useState<EditorMode>('normal')
   const [busy, setBusy] = useState<'save' | 'publish' | null>(null)
   const [view, setView] = useState<'edit' | 'preview' | 'done'>('edit')
@@ -185,9 +188,10 @@ function Editor({ initialCode }: { initialCode?: number }) {
     const valid = await checkImage(file)
     await delay(fail ? 700 : 2200)
     if (!alive.current || useWorkspace.getState().epoch !== epoch) return
-    const status = !valid ? 'rejected' : fail ? 'failed' : 'ready'
+    const simulatedFailure = fail && useDemo.getState().viewMode === 'demo'
+    const status = !valid ? 'rejected' : simulatedFailure ? 'failed' : 'ready'
     updateAttachment(section, file.id, { status,
-      reason: !valid ? 'Không đọc được nội dung ảnh.' : fail ? 'Kết nối gián đoạn. Hãy thử lại.' : undefined })
+      reason: !valid ? 'Không đọc được nội dung ảnh.' : simulatedFailure ? 'Kết nối gián đoạn. Hãy thử lại.' : undefined, simulated: valid && simulatedFailure })
   }
 
   function addAttachment(section: Section, input: Parameters<typeof prepareUpload>[0]) {
@@ -202,13 +206,25 @@ function Editor({ initialCode }: { initialCode?: number }) {
     change(key, [...draft[key], file])
     setMessage('')
     if (file.status !== 'pending') return
-    if (mode === 'uploadPending') {
-      updateAttachment(section, file.id, { reason: 'Chờ kiểm tra tệp mẫu.' })
+    if (demo && mode === 'uploadPending') {
+      updateAttachment(section, file.id, { reason: 'Chờ kiểm tra tệp mẫu.', simulated: true })
       return
     }
     if (mode === 'uploadFailure') setMode('normal')
-    void transfer(section, file, mode === 'uploadFailure')
+    void transfer(section, file, demo && mode === 'uploadFailure')
   }
+
+  useEffect(() => {
+    if (demo) return
+    setMode('normal')
+    for (const section of ['description', 'resolution'] as const) {
+      for (const file of draft[`${section}Files`]) {
+        if (!file.simulated) continue
+        updateAttachment(section, file.id, { status: 'pending', reason: undefined, simulated: false })
+        void transfer(section, file, false)
+      }
+    }
+  }, [demo])
 
   async function submit(publishing: boolean, attachmentSection?: Section) {
     if (workLock.current || conflict) return
@@ -224,21 +240,22 @@ function Editor({ initialCode }: { initialCode?: number }) {
     setBusy(publishing ? 'publish' : 'save')
     await delay(430)
     workLock.current = false
-    if (!alive.current || useWorkspace.getState().epoch !== epoch || useDemo.getState().role !== 'Admin') return
+    if (!alive.current || useWorkspace.getState().epoch !== epoch || !isAdmin()) return
     setBusy(null)
-    if ((mode === 'saveFailure' && !publishing) || (mode === 'publishFailure' && publishing)) {
+    const effectiveMode = useDemo.getState().viewMode === 'demo' ? mode : 'normal'
+    if ((effectiveMode === 'saveFailure' && !publishing) || (effectiveMode === 'publishFailure' && publishing)) {
       setMode('normal')
       setMessage(publishing ? 'Xuất bản chưa thành công. Bản nháp vẫn còn. Bấm Thử xuất bản lại để tiếp tục.' : 'Chưa lưu được nháp. Nội dung đang soạn vẫn còn, hãy bấm Lưu nháp để thử lại.')
       return
     }
 
     const workspace = useWorkspace.getState()
-    if (mode === 'conflict' && !publishing && initialCode !== undefined && version) {
+    if (effectiveMode === 'conflict' && !publishing && initialCode !== undefined && version) {
       workspace.simulateConflict(initialCode, version)
       setMode('normal')
     }
     if (publishing && initialCode !== undefined) {
-      if (workspace.publish(initialCode, version, draft, mode === 'index', confirmRestore)) {
+      if (workspace.publish(initialCode, version, draft, effectiveMode === 'index', confirmRestore)) {
         workspace.setDirty(false)
         setBaseline(draft)
         setView('done')
@@ -274,7 +291,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
     <span className="icon-tile"><Check size={22} /></span>
     <h1>Đã xuất bản bài {initialCode}</h1>
     <p>{draft.title}</p>
-    {indexing && <p className="notice">Chỉ mục tìm kiếm đang cập nhật. Bài có thể mở ngay bằng mã.</p>}
+    {demo && indexing && <p className="notice">Chỉ mục tìm kiếm đang cập nhật. Bài có thể mở ngay bằng mã.</p>}
     <div className="actions">
       <Link className="button button-primary" to={`/articles/${initialCode}`}>Mở bài đã xuất bản</Link>
       <Link className="button button-outline" to="/admin/articles">Về quản lý bài</Link>
@@ -293,12 +310,12 @@ function Editor({ initialCode }: { initialCode?: number }) {
       <p className="muted" role="status">{busy === 'save' ? 'Đang lưu…' : busy === 'publish' ? 'Đang xuất bản…' :
         dirty ? 'Có thay đổi chưa lưu' : version ? 'Đã lưu nháp' : 'Lưu nháp để nhận mã và thêm tệp.'}</p>
       {published && <p className="notice">Đang sửa bản nháp · người xem vẫn thấy bản đã xuất bản.</p>}
-      {archived && <p className="notice">Bài đang lưu trữ. Viewer chỉ đọc được sau khi bạn xác nhận phục hồi và xuất bản.</p>}
+      {archived && <p className="notice">Bài đang lưu trữ. Người xem chỉ đọc được sau khi bạn xác nhận phục hồi và xuất bản.</p>}
       {existing?.restoredFrom && <p className="muted">Nháp phục hồi từ phiên bản {existing.restoredFrom}.</p>}
       {initialCode && <Link className="text-link" to={`/admin/articles/${initialCode}/history`}>Xem lịch sử phiên bản</Link>}
-      <label className="operation-switch">Kịch bản thao tác<select value={mode} onChange={(event) => setMode(event.target.value as EditorMode)} disabled={!!busy}>
+      {demo && <label className="operation-switch">Kịch bản thao tác<select value={mode} onChange={(event) => setMode(event.target.value as EditorMode)} disabled={!!busy}>
         {Object.entries(modes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select></label>
+      </select></label>}
     </section>
     {conflict && <section className="panel stack compact" role="alert">
       <h2>Bản nháp đã thay đổi</h2>
@@ -349,8 +366,10 @@ function Editor({ initialCode }: { initialCode?: number }) {
                   event.target.value = ''
                 }} />
               </label>
-              <Button variant="ghost" disabled={!canAttach} onClick={() => addAttachment(section, samples.image)}>Thêm ảnh mẫu</Button>
-              <Button variant="ghost" disabled={!canAttach} onClick={() => addAttachment(section, samples.file)}>Thêm tệp mẫu</Button>
+              {demo && <>
+                <Button variant="ghost" disabled={!canAttach} onClick={() => addAttachment(section, samples.image)}>Thêm ảnh mẫu</Button>
+                <Button variant="ghost" disabled={!canAttach} onClick={() => addAttachment(section, samples.file)}>Thêm tệp mẫu</Button>
+              </>}
             </div>
             {!canAttach && <div className="attachment-help">
               <p className="muted" id={`attachment-help-${section}`}>Lưu nháp lần đầu để nhận mã bài và mở đính kèm.</p>
@@ -364,12 +383,12 @@ function Editor({ initialCode }: { initialCode?: number }) {
                 <Input value={file.caption} maxLength={300} onChange={(event) => updateAttachment(section, file.id, { caption: event.target.value })} />
               </label>}
               <div className="actions">
-                {file.status === 'pending' && file.reason && <Button variant="outline" onClick={() => {
-                  updateAttachment(section, file.id, { reason: undefined })
+                {demo && file.status === 'pending' && file.reason && <Button variant="outline" onClick={() => {
+                  updateAttachment(section, file.id, { reason: undefined, simulated: false })
                   void transfer(section, file, false)
                 }}>Hoàn tất kiểm tra mẫu</Button>}
                 {file.status === 'failed' && <Button variant="outline" onClick={() => {
-                  updateAttachment(section, file.id, { status: 'pending', reason: undefined })
+                  updateAttachment(section, file.id, { status: 'pending', reason: undefined, simulated: false })
                   void transfer(section, file, false)
                 }}>Thử tải lại</Button>}
                 <Button variant="ghost" aria-label={`Bỏ tệp ${file.name}`} onClick={() => change(`${section}Files`, files.filter((item) => item.id !== file.id))}>Bỏ tệp</Button>

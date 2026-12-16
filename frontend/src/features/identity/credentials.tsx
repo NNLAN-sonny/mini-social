@@ -3,13 +3,13 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDemo } from '@/mocks/demo'
-import { authPath, changePassword, demoPause, loginViewer, safeReturnTo, sessionAccount, sessionStatus, useIdentity } from './identity'
+import { authPath, changePassword, demoPause, login, safeReturnTo, sessionAccount, sessionStatus, useIdentity } from './identity'
 
 export function LoginPage() {
   const [params] = useSearchParams()
   const next = safeReturnTo(params.get('next'))
   const navigate = useNavigate()
-  const role = useDemo((state) => state.role)
+  const demo = useDemo((state) => state.viewMode === 'demo')
   const status = useIdentity(sessionStatus)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -18,8 +18,8 @@ export function LoginPage() {
   const lock = useRef(false)
   const epoch = useIdentity((state) => state.epoch)
 
-  if (role === 'Account' && status === 'ready') return <Navigate to={next} replace />
-  if (role === 'Account' && status === 'change-password') return <Navigate to={authPath('/change-password', next)} replace />
+  if (status === 'ready') return <Navigate to={next} replace />
+  if (status === 'change-password') return <Navigate to={authPath('/change-password', next)} replace />
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -27,14 +27,10 @@ export function LoginPage() {
     setError('')
     setBusy(true)
     lock.current = true
-    // Opening the login screen from a shortcut starts a separate Viewer sign-in.
-    const currentRole = useDemo.getState().role
-    if (currentRole === 'Admin' || currentRole === 'Viewer') useDemo.getState().setRole('Guest')
     await demoPause()
     try {
-      const roleAfterWait = useDemo.getState().role
-      if (useIdentity.getState().epoch !== epoch || (roleAfterWait !== 'Guest' && roleAfterWait !== 'Account')) return
-      const result = await loginViewer(email, password, next)
+      if (useIdentity.getState().epoch !== epoch) return
+      const result = await login(email, password)
       setPassword('')
       if (result === 'ready') navigate(next, { replace: true })
       else if (result === 'change-password') navigate(authPath('/change-password', next), { replace: true })
@@ -49,19 +45,19 @@ export function LoginPage() {
 
   return <section className="panel auth-panel stack">
     <img src="/logo.png" alt="VACOM" />
-    <div className="stack compact"><h1>Đăng nhập Viewer</h1>
-      <p className="muted">Dùng tài khoản mẫu được cấp trong mục Quản lý Viewer.</p>
+    <div className="stack compact"><h1>Đăng nhập</h1>
+      {demo && <p className="muted">Dùng tài khoản đã được cấp hoặc tài khoản ghi trong hướng dẫn demo.</p>}
     </div>
     {params.get('expired') === '1' && <p className="notice" role="status">Phiên không còn hiệu lực. Hãy đăng nhập lại để tiếp tục.</p>}
     {next.startsWith('/articles/') && <p className="muted">Sau khi đăng nhập, bạn sẽ trở lại bài {next.match(/^\/articles\/(\d+)/)?.[1]}.</p>}
     <form className="stack compact" onSubmit={(event) => void submit(event)}>
-      <label className="field">Email Viewer<Input type="email" required maxLength={254} autoComplete="username"
+      <label className="field">Email<Input type="email" required maxLength={254} autoComplete="username"
         value={email} onChange={(event) => setEmail(event.target.value)} /></label>
       <label className="field">Mật khẩu<Input type="password" required maxLength={128} autoComplete="current-password"
         value={password} onChange={(event) => setPassword(event.target.value)} /></label>
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="actions"><Button type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
-        <Link className="button button-outline" to="/demo">Danh mục luồng</Link></div>
+        {demo && <Link className="button button-outline" to="/demo">Danh mục luồng</Link>}</div>
     </form>
   </section>
 }
@@ -70,7 +66,6 @@ export function ChangePasswordPage() {
   const [params] = useSearchParams()
   const next = safeReturnTo(params.get('next'))
   const navigate = useNavigate()
-  const role = useDemo((state) => state.role)
   const status = useIdentity(sessionStatus)
   const account = useIdentity(sessionAccount)
   const [current, setCurrent] = useState('')
@@ -80,7 +75,7 @@ export function ChangePasswordPage() {
   const [error, setError] = useState('')
   const lock = useRef(false)
 
-  if (role !== 'Account' || status === 'signed-out') return <Navigate to={authPath('/login', next, role === 'Account')} replace />
+  if (status === 'signed-out') return <Navigate to={authPath('/login', next, true)} replace />
   if (status === 'ready') return <Navigate to={next} replace />
 
   async function submit(event: FormEvent) {
@@ -111,7 +106,7 @@ export function ChangePasswordPage() {
   return <section className="panel auth-panel stack">
     <img src="/logo.png" alt="VACOM" />
     <div className="stack compact"><h1>Đổi mật khẩu lần đầu</h1>
-      <p className="muted">{account?.email} cần đổi mật khẩu tạm trước khi truy cập kho hướng dẫn.</p></div>
+      <p className="muted">{account?.email} cần đổi mật khẩu tạm trước khi truy cập cẩm nang.</p></div>
     <form className="stack compact" onSubmit={(event) => void submit(event)}>
       <label className="field">Mật khẩu tạm<Input required type="password" autoComplete="current-password" maxLength={128}
         value={current} onChange={(event) => setCurrent(event.target.value)} /></label>

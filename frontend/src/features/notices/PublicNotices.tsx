@@ -28,7 +28,7 @@ export function HomeNotices() {
 export function PublicNoticesPage() {
   const notices = usePublicNotices()
   return <div className="stack">
-    <Link className="back-link" to="/"><ArrowLeft size={17} /> Về kho hướng dẫn</Link>
+    <Link className="back-link" to="/"><ArrowLeft size={17} /> Về cẩm nang</Link>
     {notices.length ? <section className="panel stack compact"><h1>Sự cố đang diễn ra</h1><NoticeList notices={notices} /></section>
       : <State title="Không có sự cố đang ghim"><p>Bạn vẫn có thể tra cứu bài hướng dẫn trong kho.</p></State>}
   </div>

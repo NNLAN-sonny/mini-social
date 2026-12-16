@@ -7,7 +7,7 @@ export function validateQuery(query: string) {
   if (!query) return 'Nhập triệu chứng, mã lỗi hoặc mã bài để tra cứu.'
   if ([...query].length > 300) return 'Câu tìm kiếm tối đa 300 ký tự.'
   if (query.startsWith('#') && (!/^#\d+$/.test(query) || Number(query.slice(1)) < 1 || Number(query.slice(1)) > 2147483647)) {
-    return 'Nhập mã bài là số nguyên dương, ví dụ #123.'
+    return 'Nhập mã bài là số nguyên dương sau dấu #.'
   }
   if (/^\d+$/.test(query) && Number(query) > 2147483647) return 'Mã bài vượt giới hạn cho phép.'
   return ''
@@ -52,7 +52,7 @@ function queryVariants(query: string, aliases: Alias[], productId?: string) {
   return [query, ...variants]
 }
 
-export function searchArticles(query: string, params: URLSearchParams, scenario: string, articles: Article[], indexing: Record<number, number>, catalog: Catalog) {
+export function searchArticles(query: string, params: URLSearchParams, scenario: string, articles: Article[], indexing: Record<number, number>, catalog: Catalog, demo: boolean) {
   const exact = query.startsWith('#')
   const lookup = exact || /^\d+$/.test(query)
   const article = lookup && scenario !== 'empty'
@@ -76,7 +76,7 @@ export function searchArticles(query: string, params: URLSearchParams, scenario:
     if (module && item.moduleId !== module) return false
     if (tag && !item.tagIds?.includes(tag)) return false
     if (exactError) return metadataLines(item.error ?? '').some((code) => normalizeSearch(code) === value)
-    if (scenario !== 'degraded' && item.code === 123 && samplePhrases.includes(value)) return true
+    if (demo && scenario !== 'degraded' && item.code === 123 && samplePhrases.includes(value)) return true
     const content = normalizeSearch([
       item.title, item.description, ...item.steps,
       categoryLabel(catalog.products, item.productId), categoryLabel(catalog.modules, item.moduleId),

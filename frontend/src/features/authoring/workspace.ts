@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { articles, type Article, type Attachment } from '@/mocks/articles'
 import { defaultIncident, type Incident } from '@/mocks/incidents'
-import { useDemo } from '@/mocks/demo'
+import { isAdmin } from '@/features/identity/identity'
 
 export type Section = 'description' | 'resolution'
 export type Upload = Attachment & {
@@ -9,6 +9,7 @@ export type Upload = Attachment & {
   size: number
   status: 'pending' | 'ready' | 'rejected' | 'failed'
   reason?: string
+  simulated?: boolean
 }
 export type Draft = {
   title: string
@@ -91,6 +92,7 @@ export const useWorkspace = create<Workspace>((set, get) => ({
   epoch: 0, dirty: false,
   setDirty: (dirty) => set({ dirty }),
   save(code, expected, content) {
+    if (!isAdmin()) return null
     const state = get()
     const saved = code === undefined ? undefined : state.drafts[code]
     if ((saved?.version ?? 0) !== expected) return null
@@ -106,6 +108,7 @@ export const useWorkspace = create<Workspace>((set, get) => ({
     return { code: assigned, version }
   },
   publish(code, expected, content, waitForIndex, confirmRestore) {
+    if (!isAdmin()) return false
     const state = get()
     const item = state.items.find((article) => article.code === code)
     if (!item || (item.state === 'archived' && !confirmRestore)) return false
@@ -130,7 +133,7 @@ export const useWorkspace = create<Workspace>((set, get) => ({
     return true
   },
   archive(code, replacement) {
-    if (useDemo.getState().role !== 'Admin') return false
+    if (!isAdmin()) return false
     const state = get()
     const article = state.items.find((item) => item.code === code)
     if (!article || article.state === 'archived') return false
@@ -145,7 +148,7 @@ export const useWorkspace = create<Workspace>((set, get) => ({
     return true
   },
   restoreRevision(code, number) {
-    if (useDemo.getState().role !== 'Admin') return 'unavailable'
+    if (!isAdmin()) return 'unavailable'
     const state = get()
     const revision = state.revisions[code]?.find((item) => item.number === number)
     if (!revision) return 'unavailable'
@@ -158,7 +161,7 @@ export const useWorkspace = create<Workspace>((set, get) => ({
     return 'ok'
   },
   discardDraft(code, expected) {
-    if (useDemo.getState().role !== 'Admin') return false
+    if (!isAdmin()) return false
     const state = get()
     const { [code]: current, ...drafts } = state.drafts
     if (current?.version !== expected) return false
@@ -171,7 +174,7 @@ export const useWorkspace = create<Workspace>((set, get) => ({
     if (!saved || saved.version !== expected) return
     set({ nextDraftVersion: state.nextDraftVersion + 1, drafts: { ...state.drafts, [code]: {
       ...saved, version: state.nextDraftVersion, updatedAt: Date.now(),
-      content: { ...saved.content, title: 'Tiêu đề đã được Admin khác cập nhật' },
+      content: { ...saved.content, title: 'Tiêu đề đã được quản trị viên khác cập nhật' },
     } } })
   },
   reset() {

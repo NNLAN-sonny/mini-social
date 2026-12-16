@@ -2,20 +2,18 @@ import { Download } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Article, Attachment } from '@/mocks/articles'
 import { categoryLabel, useCatalog } from '@/features/catalog/catalog'
-import { useDemo } from '@/mocks/demo'
 import { authPath, sessionStatus, touchSession, useIdentity } from '@/features/identity/identity'
 
 function AttachmentList({ files }: { files?: Attachment[] }) {
   const navigate = useNavigate()
   const location = useLocation()
   function authorizeFile(event: React.MouseEvent<HTMLAnchorElement>) {
-    const role = useDemo.getState().role
     const status = sessionStatus(useIdentity.getState())
     const next = location.pathname + location.search
-    if (role === 'Guest' || (role === 'Account' && status !== 'ready')) {
+    if (status !== 'ready') {
       event.preventDefault()
-      navigate(authPath(status === 'change-password' ? '/change-password' : '/login', next, role === 'Account'), { replace: true })
-    } else if (role === 'Account') touchSession(next)
+      navigate(authPath(status === 'change-password' ? '/change-password' : '/login', next, !!useIdentity.getState().session), { replace: true })
+    } else touchSession()
   }
   return files?.map((file, index) => file.kind === 'image'
     ? <figure key={index}>

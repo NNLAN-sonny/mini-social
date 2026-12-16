@@ -34,7 +34,7 @@ export function ArchiveDialog({ article, onClose, onDone }: {
     <form className="stack compact" onSubmit={submit}>
       <h2 id="archive-title">Lưu trữ bài {article.code}?</h2>
       <p>{article.published
-        ? 'Bài sẽ rời kết quả tìm và vùng ghim. Liên kết cũ sẽ báo ngừng áp dụng. Admin vẫn xem được lịch sử.'
+        ? 'Bài sẽ rời kết quả tìm và vùng ghim. Liên kết cũ sẽ báo ngừng áp dụng. Quản trị viên vẫn xem được lịch sử.'
         : 'Bản nháp sẽ chuyển sang trạng thái lưu trữ và giữ mã bài.'}</p>
       {article.published && <label className="field">Bài thay thế (tùy chọn)
         <select value={replacement} onChange={(event) => { setReplacement(event.target.value); setError('') }}>
@@ -124,7 +124,7 @@ export function HistoryPage() {
       {revisions?.length ? <ul className="admin-list">{revisions.map((entry, index) => <li key={entry.number}>
         <div><strong>Phiên bản {entry.number}</strong><p>{entry.article.title}</p>
           <p className="muted">{formatPublication(entry.article)} · {entry.article.verifiedBy}</p>
-          {index === 0 && item.state === 'published' && <p className="muted">Viewer đang đọc phiên bản này</p>}
+          {index === 0 && item.state === 'published' && <p className="muted">Người xem đang đọc phiên bản này</p>}
           {entry.restoredFrom && <p className="muted">Phục hồi từ phiên bản {entry.restoredFrom}</p>}
         </div>
         <Link className="button button-outline" to={`${historyPath}/${entry.number}`}>Xem phiên bản {entry.number}</Link>
