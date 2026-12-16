@@ -59,7 +59,7 @@ function ArticleCard({ article, from }: { article: Article; from?: string }) {
       <p>{article.description}</p>
       <div className="metadata"><span>{categoryLabel(products, article.productId) || 'Chưa phân loại'}</span>
         {article.version && <span>Phiên bản {article.version}</span>}
-        <span>Xác minh {formatDate(article.published)}</span>
+        <span>Đã xác minh {formatDate(article.published)}</span>
       </div>
     </div>
     <ChevronRight className="card-arrow" size={18} />
@@ -105,7 +105,7 @@ function Results({ query, params, scenario, onRetry }: {
     <Skeleton className="w-1/3" /><Skeleton /><Skeleton className="w-2/3" />
   </section>
   if (onRetry && !query.startsWith('#')) return <State title="Chưa thể tải kết quả" error>
-    <p>Dịch vụ tra cứu đang gián đoạn. Mã tra soát DEMO-503.</p>
+    <p>Tra cứu đang tạm gián đoạn. Hãy thử lại. Nếu lỗi tiếp diễn, gửi mã DEMO-503 cho kỹ thuật.</p>
     <Button onClick={onRetry}>Thử lại</Button>
   </State>
 
@@ -218,7 +218,7 @@ export function ArticlePage() {
     {article?.state === 'published' && <article className="panel detail stack">
       <header className="stack compact">
         <ArticleSummary article={article} />
-        <p className="muted">Xác minh {formatPublication(article)} · {article.verifiedBy}</p>
+        <p className="muted">{article.verifiedBy ? `${article.verifiedBy} đã xác minh` : 'Đã xác minh'} ngày {formatPublication(article)}</p>
         <div className="actions">
           <Button variant="outline" onClick={() => void copy(String(article.code), 'mã bài')}><Clipboard size={16} />Sao chép mã</Button>
           <Button variant="outline" onClick={() => void copy(new URL(`/articles/${article.code}`, locationOrigin()).href, 'liên kết')}><Clipboard size={16} />Sao chép liên kết</Button>

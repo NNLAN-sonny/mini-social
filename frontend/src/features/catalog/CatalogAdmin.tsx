@@ -26,6 +26,9 @@ function CatalogDialog({ editor, onClose, onSaved }: {
   const [target, setTarget] = useState(alias?.target ?? '')
   const [productId, setProductId] = useState(alias?.productId ?? category?.productId ?? '')
   const [error, setError] = useState('')
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const continueButton = useRef<HTMLButtonElement>(null)
+  const previousFocus = useRef<HTMLElement | null>(null)
   const scopeLabel = productId ? categoryLabel(products, productId) : 'Toàn kho'
 
   useEffect(() => {
@@ -43,9 +46,37 @@ function CatalogDialog({ editor, onClose, onSaved }: {
     else onSaved(editor.kind === 'aliases' ? 'Đã lưu cách gọi.' : 'Đã lưu danh mục.')
   }
 
-  return <dialog className="catalog-dialog" ref={dialog} aria-labelledby="catalog-dialog-title"
-    onCancel={(event) => { event.preventDefault(); onClose() }}>
-    <form className="stack compact" onSubmit={submit}>
+  useEffect(() => {
+    if (confirmDiscard) continueButton.current?.focus()
+    else previousFocus.current?.focus()
+  }, [confirmDiscard])
+
+  function requestClose() {
+    const dirty = name !== (category?.name ?? '') || source !== (alias?.source ?? '') ||
+      target !== (alias?.target ?? '') || productId !== (alias?.productId ?? category?.productId ?? '')
+    if (!dirty) {
+      onClose()
+      return
+    }
+    previousFocus.current = dialog.current?.contains(document.activeElement) && document.activeElement instanceof HTMLElement
+      ? document.activeElement : null
+    setConfirmDiscard(true)
+  }
+
+  return <dialog className="catalog-dialog" ref={dialog} aria-labelledby={confirmDiscard ? 'catalog-discard-title' : 'catalog-dialog-title'}
+    onCancel={(event) => {
+      event.preventDefault()
+      if (confirmDiscard) setConfirmDiscard(false)
+      else requestClose()
+    }}>
+    {confirmDiscard ? <div className="stack compact">
+      <h2 id="catalog-discard-title">Bỏ thay đổi chưa lưu?</h2>
+      <div className="actions">
+        <Button ref={continueButton} type="button" variant="outline" onClick={() => setConfirmDiscard(false)}>Tiếp tục nhập</Button>
+        <Button type="button" onClick={onClose}>Bỏ thay đổi</Button>
+      </div>
+    </div> : null}
+    <div hidden={confirmDiscard}><form className="stack compact" onSubmit={submit}>
       <h2 id="catalog-dialog-title">{category || alias ? 'Sửa' : 'Thêm'} {catalogTitles[editor.kind].toLocaleLowerCase('vi')}</h2>
       {editor.kind === 'aliases' ? <>
         <label className="field">Cụm người dùng nhập<Input autoFocus required maxLength={200}
@@ -56,7 +87,7 @@ function CatalogDialog({ editor, onClose, onSaved }: {
           <option value="">Toàn kho</option>
           {products.filter((item) => item.active || item.id === alias?.productId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
-        <p className="catalog-preview"><strong>Ánh xạ một chiều</strong><br />
+        <p className="catalog-preview"><strong>Khi người dùng tìm cụm từ này</strong><br />
           {source.trim() || 'Cụm người dùng nhập'} → {target.trim() || 'Cụm dùng để tìm'}<br />
           <span className="muted">{scopeLabel}</span>
         </p>
@@ -72,10 +103,10 @@ function CatalogDialog({ editor, onClose, onSaved }: {
       </>}
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="actions">
-        <Button type="button" variant="outline" onClick={onClose}>Hủy</Button>
+        <Button type="button" variant="outline" onClick={requestClose}>Hủy</Button>
         <Button type="submit">{editor.kind === 'aliases' ? 'Lưu cách gọi' : 'Lưu danh mục'}</Button>
       </div>
-    </form>
+    </form></div>
   </dialog>
 }
 

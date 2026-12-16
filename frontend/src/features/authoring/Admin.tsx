@@ -36,8 +36,7 @@ export function ArticleAdminList() {
   })
   return <div className="stack">
     <header className="panel admin-heading"><div><h1>Quản lý bài</h1><p className="muted">Soạn nháp và xuất bản hướng dẫn xử lý sự cố.</p></div>
-      <div className="actions"><Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
-        <Link className="button button-outline" to="/admin/notices">Xem thông báo sự cố</Link></div>
+      <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
     </header>
     <section className="panel stack compact" aria-label="Danh sách bài">
       <div className="admin-filters">
@@ -63,7 +62,7 @@ export function ArticleAdminList() {
             : <Link className="button button-outline" to={`/admin/articles/${item.code}`} aria-label={`${draft ? 'Mở nháp' : 'Soạn bản sửa'} bài ${item.code}`}>
               {draft ? 'Mở nháp' : 'Soạn bản sửa'}
             </Link>}
-            <Link className="button button-outline" to={`/admin/articles/${item.code}/history`} aria-label={`Lịch sử bài ${item.code}`}>Lịch sử</Link>
+            <Link className="button button-outline" to={`/admin/articles/${item.code}/history`} aria-label={`Xem lịch sử bài ${item.code}`}>Xem lịch sử</Link>
             {item.state !== 'archived' && <Button variant="outline" aria-label={`Lưu trữ bài ${item.code}`} onClick={() => setArchiveTarget(item)}>Lưu trữ</Button>}
             {item.state === 'published' && <Button variant="outline" aria-label={`Ghim sự cố bài ${item.code}`} onClick={() => {
               const result = pinNotice(item.code)
@@ -357,7 +356,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
               </>}
             </div>
             {!canAttach && <div className="attachment-help">
-              <p className="muted" id={`attachment-help-${section}`}>Lưu nháp lần đầu để nhận mã bài và mở đính kèm.</p>
+              <p className="muted" id={`attachment-help-${section}`}>Lưu bản nháp để nhận mã bài và thêm ảnh hoặc tệp.</p>
               <Button variant="outline" onClick={() => void submit(false, section)} disabled={conflict}>Lưu nháp để đính kèm</Button>
               {message && <FieldError>{message}</FieldError>}
             </div>}

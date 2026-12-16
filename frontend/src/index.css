@@ -109,7 +109,7 @@ nav a:hover, nav a.active { background: var(--accent); color: var(--primary); }
 .metadata { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; font-size: .8rem; color: var(--muted-foreground); margin-top: .3rem; }
 .metadata span + span { border-left: 1px solid var(--border); padding-left: .75rem; }
 .article-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: .85rem; padding: 1rem; }
-.article-card h3 { margin-block: .1rem .2rem; }
+.article-card h3 { margin-block: .1rem .2rem; overflow-wrap: anywhere; }
 .article-card:hover { border-color: var(--primary); }
 .article-card:hover h3 { color: var(--primary); }
 .card-arrow { align-self: center; color: var(--muted-foreground); }
@@ -126,6 +126,8 @@ input[type=checkbox] { accent-color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
 .detail { padding: calc(var(--space) * 6); }
+.detail > header { min-width: 0; }
+.detail h1 { overflow-wrap: anywhere; }
 .detail section + section { border-top: 1px solid var(--border); padding-top: 1.15rem; }
 .detail ol { padding-left: 1.45rem; list-style-type: decimal; display: grid; gap: .55rem; }
 .detail figure img { border-radius: var(--radius); border: 1px solid var(--border); }

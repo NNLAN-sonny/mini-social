@@ -63,7 +63,6 @@ export function AdminNoticesPage() {
 
   return <div className="stack">
     <header className="panel admin-heading"><div><h1>Quản lý sự cố</h1><p className="muted">Theo dõi thông báo đang ghim và các lần sự cố đã xử lý.</p></div>
-      <Link className="text-link" to="/admin/articles">Đến quản lý bài</Link>
     </header>
     <section className="panel stack compact" aria-label="Danh sách sự cố">
       <div className="admin-filters">
