@@ -86,3 +86,13 @@ Thử trong cùng một tab để giữ các phiên bản và trạng thái bài
 | Hết phiên hoặc nhập sai | Ở phiên Viewer, bấm **Mô phỏng hết phiên**. Tại màn đăng nhập, thử nhập sai năm lần với một email mẫu khác. | Màn đăng nhập giữ liên kết bài. Đến lần thứ năm, demo thông báo giới hạn thử. |
 
 Các lựa chọn **Admin** và **Viewer** trên thanh công cụ là vai trò mẫu để đi nhanh qua các luồng trước. Khi kiểm tra khóa hoặc thu hồi phiên, dùng **Phiên Viewer đã đăng nhập**. Tài khoản và thông tin đăng nhập mẫu chỉ dùng trong tab hiện tại, nên hãy giữ cùng tab xuyên suốt kịch bản. [Giả định của prototype](ASSUMPTIONS.md)
+
+## Luồng 6 · Danh mục, bộ lọc và cách gọi khác
+
+1. Mở **Danh mục luồng** → **Danh mục và cách gọi khác** → tab **Cách gọi khác**. Bấm **Thêm cách gọi khác**, nhập **kẹt phiếu** ở ô cụm người dùng nhập, **không lưu được đơn hàng** ở ô cụm dùng để tìm và chọn phạm vi **VACOM Bán hàng**. Xem hướng ánh xạ rồi bấm **Lưu cách gọi**.
+2. Đổi sang **Viewer**, mở **Kho hướng dẫn** và tra **kẹt phiếu** hoặc **ket phieu**. Lọc **VACOM Bán hàng** để thấy bài **123**. Lọc **VACOM Hóa đơn** để thấy cách gọi đang có phạm vi theo sản phẩm.
+3. Đổi lại Admin và thêm ánh xạ thứ hai cho **kẹt phiếu** → **hóa đơn đã lập** trong phạm vi **VACOM Hóa đơn**. Tra lại cùng cụm từ ở cả hai bộ lọc để đối chiếu bài **123** và bài **126**. Thử thêm `#123` và `E101` để đối chiếu cách tra theo mã.
+4. Tại tab **Nhãn**, đổi tên **Lưu dữ liệu** thành **Cần đối chiếu** rồi xác nhận **Ngừng sử dụng**. Viewer vẫn thấy tên mới ở bài 123 và có thể lọc bằng nhãn đó. Với vai Admin, form soạn bản sửa bài 123 vẫn hiện nhãn đang gắn kèm trạng thái ngừng sử dụng. Nhãn này không xuất hiện để chọn khi tạo bài mới.
+5. Muốn kiểm tra luồng tạo mới, thêm một sản phẩm, phân hệ thuộc sản phẩm đó và một nhãn. Trong màn soạn, mở **Thông tin bổ sung** và gắn cả ba mục. Đổi sản phẩm để kiểm tra phân hệ cũ được bỏ chọn. Bài có thể xuất bản ngay cả khi bỏ trống phần thông tin bổ sung.
+
+Giữ cùng tab khi đổi vai để giữ các danh mục, bài và cách gọi vừa tạo.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, BellRing, Compass, FlaskConical, House, RotateCcw, Search, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -12,15 +12,12 @@ import { PublicNoticesPage } from '@/features/notices/PublicNotices'
 import { loadFiveNotices } from '@/features/notices/notices'
 import { LoginPage, ChangePasswordPage } from '@/features/identity/credentials'
 import { ViewersAdmin } from '@/features/identity/ViewersAdmin'
+import { CatalogAdmin } from '@/features/catalog/CatalogAdmin'
+import { resetCatalog } from '@/features/catalog/catalog'
 import { authPath, expireSession, logout, resetIdentity, sessionDeadline, sessionStatus, touchSession, useIdentity } from '@/features/identity/identity'
 import { scenarios, useDemo, type Role, type Scenario } from '@/mocks/demo'
 
-const plannedFlows = [
-  'Danh mục và cách gọi khác',
-]
-
 function FlowDirectory() {
-  const [selected, setSelected] = useState('')
   const navigate = useNavigate()
   const setRole = useDemo((state) => state.setRole)
 
@@ -35,8 +32,7 @@ function FlowDirectory() {
       <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/notices') }}>Quản lý sự cố đang diễn ra</Button>
       <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/articles') }}>Quản lý vòng đời bài</Button>
       <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/viewers') }}>Cấp quyền và đăng nhập</Button>
-      {plannedFlows.map((flow) => <Button key={flow} variant="outline" onClick={() => setSelected(flow)}>{flow}</Button>)}
-      {selected && <p role="status">{selected} · Chưa có trong demo</p>}
+      <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/catalog') }}>Danh mục và cách gọi khác</Button>
     </section>
   </div>
 }
@@ -114,7 +110,7 @@ export function App() {
       <p>Thao tác này xóa các thay đổi trong phiên demo và đưa vai trò, kịch bản về mặc định.</p>
       <div className="actions">
         <Button variant="outline" autoFocus onClick={() => resetDialog.current?.close()}>Hủy</Button>
-        <Button onClick={() => { useWorkspace.getState().reset(); resetIdentity(); reset(); resetDialog.current?.close(); navigate('/') }}>Đặt lại</Button>
+        <Button onClick={() => { useWorkspace.getState().reset(); resetIdentity(); resetCatalog(); reset(); resetDialog.current?.close(); navigate('/') }}>Đặt lại</Button>
       </div>
     </dialog>
     <dialog ref={switchDialog} aria-labelledby="switch-title">
@@ -133,6 +129,7 @@ export function App() {
           {role === 'Admin' && <NavLink to="/admin/articles"><Shield size={19} /> Quản trị</NavLink>}
           {role === 'Admin' && <NavLink to="/admin/notices"><BellRing size={19} /> Quản lý sự cố</NavLink>}
           {role === 'Admin' && <NavLink to="/admin/viewers"><Shield size={19} /> Quản lý Viewer</NavLink>}
+          {role === 'Admin' && <NavLink to="/admin/catalog"><Compass size={19} /> Danh mục</NavLink>}
         </nav>
       </aside>
       <main id="content" tabIndex={-1}>
@@ -153,6 +150,7 @@ export function App() {
           <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <HistoryPage /> : denied} />
           <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
           <Route path="/admin/viewers" element={role === 'Admin' ? <ViewersAdmin /> : denied} />
+          <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />
           <Route path="/admin/*" element={role === 'Admin' ? <State title="Chưa có trong demo"><Link className="text-link" to="/demo">Về danh mục luồng</Link></State> : denied} />
           <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về kho hướng dẫn</Link></State>} />
         </Routes>

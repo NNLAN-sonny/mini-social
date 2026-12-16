@@ -18,10 +18,10 @@ export type Draft = {
   resolutionList: boolean
   descriptionFiles: Upload[]
   resolutionFiles: Upload[]
-  product: string
-  module: string
+  productId: string
+  moduleId: string
   version: string
-  tags: string[]
+  tagIds: string[]
   error: string
   alternativePhrases: string
 }
@@ -33,8 +33,8 @@ export function draftFromArticle(article?: Article): Draft {
     title: article?.title ?? '', description: article?.description ?? '', resolution: article?.steps.join('\n') ?? '',
     descriptionList: article?.descriptionList ?? false, resolutionList: article?.resolutionList ?? true,
     descriptionFiles: asUploads(article?.descriptionFiles), resolutionFiles: asUploads(article?.resolutionFiles),
-    product: article?.product ?? '', module: article?.module ?? '', version: article?.version ?? '',
-    tags: [...(article?.tags ?? [])], error: article?.error ?? '', alternativePhrases: article?.alternativePhrases ?? '',
+    productId: article?.productId ?? '', moduleId: article?.moduleId ?? '', version: article?.version ?? '',
+    tagIds: [...(article?.tagIds ?? [])], error: article?.error ?? '', alternativePhrases: article?.alternativePhrases ?? '',
   }
 }
 

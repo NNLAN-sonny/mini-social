@@ -1,6 +1,7 @@
 import { Download } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Article, Attachment } from '@/mocks/articles'
+import { categoryLabel, useCatalog } from '@/features/catalog/catalog'
 import { useDemo } from '@/mocks/demo'
 import { authPath, sessionStatus, touchSession, useIdentity } from '@/features/identity/identity'
 
@@ -27,13 +28,16 @@ function AttachmentList({ files }: { files?: Attachment[] }) {
 }
 
 export function ArticleSummary({ article }: { article: Article }) {
+  const { products, modules, tags } = useCatalog()
+  const product = categoryLabel(products, article.productId)
+  const module = categoryLabel(modules, article.moduleId)
   return <>
     <div className="eyebrow">{article.code ? `Mã bài ${article.code}` : 'Chưa cấp mã bài'}</div>
     <h1>{article.title || 'Bài chưa có tiêu đề'}</h1>
-    <div className="metadata"><span>{article.product || 'Chưa phân loại'}</span>{article.module && <span>{article.module}</span>}
+    <div className="metadata"><span>{product || 'Chưa phân loại'}</span>{module && <span>{module}</span>}
       <span>Phiên bản {article.version || 'chưa xác định'}</span>
       {article.error && <span>Mã lỗi {article.error}</span>}
-      {article.tags?.map((tag) => <span key={tag}>{tag}</span>)}
+      {article.tagIds?.map((id) => <span key={id}>{categoryLabel(tags, id)}</span>)}
     </div>
   </>
 }

@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Plus } from 'lucide-react'
+import { State } from '@/components/shared/State'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { categoryLabel, saveAlias, saveCategory, toggleAlias, toggleCategory, useCatalog, type Alias, type Category, type CategoryKind } from './catalog'
+
+const catalogTitles = { products: 'Sản phẩm', modules: 'Phân hệ', tags: 'Nhãn', aliases: 'Cách gọi khác' } as const
+type Tab = keyof typeof catalogTitles
+type Editor = { kind: CategoryKind; category?: Category } | { kind: 'aliases'; alias?: Alias }
+type StatusChange = { kind: Tab; id: string; label: string; active: boolean }
+
+function CatalogDialog({ editor, onClose, onSaved }: {
+  editor: Editor
+  onClose: () => void
+  onSaved: (message: string) => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const products = useCatalog((state) => state.products)
+  const alias = editor.kind === 'aliases' ? editor.alias : undefined
+  const category = editor.kind === 'aliases' ? undefined : editor.category
+  const [name, setName] = useState(category?.name ?? '')
+  const [source, setSource] = useState(alias?.source ?? '')
+  const [target, setTarget] = useState(alias?.target ?? '')
+  const [productId, setProductId] = useState(alias?.productId ?? category?.productId ?? '')
+  const [error, setError] = useState('')
+  const scopeLabel = productId ? categoryLabel(products, productId) : 'Toàn kho'
+
+  useEffect(() => {
+    const element = dialog.current
+    element?.showModal()
+    return () => element?.close()
+  }, [])
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const result = editor.kind === 'aliases'
+      ? saveAlias(source, target, productId, alias?.id)
+      : saveCategory(editor.kind, name, productId, category?.id)
+    if (result) setError(result)
+    else onSaved(editor.kind === 'aliases' ? 'Đã lưu cách gọi.' : 'Đã lưu danh mục.')
+  }
+
+  return <dialog className="catalog-dialog" ref={dialog} aria-labelledby="catalog-dialog-title"
+    onCancel={(event) => { event.preventDefault(); onClose() }}>
+    <form className="stack compact" onSubmit={submit}>
+      <h2 id="catalog-dialog-title">{category || alias ? 'Sửa' : 'Thêm'} {catalogTitles[editor.kind].toLocaleLowerCase('vi')}</h2>
+      {editor.kind === 'aliases' ? <>
+        <label className="field">Cụm người dùng nhập<Input autoFocus required maxLength={200}
+          value={source} onChange={(event) => setSource(event.target.value)} placeholder="Ví dụ: kẹt phiếu" /></label>
+        <label className="field">Cụm dùng để tìm<Input required maxLength={200}
+          value={target} onChange={(event) => setTarget(event.target.value)} placeholder="Ví dụ: không lưu được đơn hàng" /></label>
+        <label className="field">Phạm vi<select value={productId} onChange={(event) => setProductId(event.target.value)}>
+          <option value="">Toàn kho</option>
+          {products.filter((item) => item.active || item.id === alias?.productId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>
+        <p className="catalog-preview"><strong>Ánh xạ một chiều</strong><br />
+          {source.trim() || 'Cụm người dùng nhập'} → {target.trim() || 'Cụm dùng để tìm'}<br />
+          <span className="muted">{scopeLabel}</span>
+        </p>
+      </> : <>
+        {editor.kind === 'modules' && (category
+          ? <p className="muted">Sản phẩm · {scopeLabel}</p>
+          : <label className="field">Sản phẩm<select required value={productId} onChange={(event) => setProductId(event.target.value)}>
+            <option value="">Chọn sản phẩm</option>
+            {products.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select></label>)}
+        <label className="field">Tên {catalogTitles[editor.kind].toLocaleLowerCase('vi')}<Input autoFocus required maxLength={100}
+          value={name} onChange={(event) => setName(event.target.value)} /></label>
+      </>}
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <div className="actions">
+        <Button type="button" variant="outline" onClick={onClose}>Hủy</Button>
+        <Button type="submit">{editor.kind === 'aliases' ? 'Lưu cách gọi' : 'Lưu danh mục'}</Button>
+      </div>
+    </form>
+  </dialog>
+}
+
+export function CatalogAdmin() {
+  const catalog = useCatalog()
+  const [tab, setTab] = useState<Tab>('products')
+  const [editor, setEditor] = useState<Editor>()
+  const [change, setChange] = useState<StatusChange>()
+  const [message, setMessage] = useState('')
+  const statusDialog = useRef<HTMLDialogElement>(null)
+  const entries = tab === 'aliases' ? [] : catalog[tab]
+
+  function confirmStatus() {
+    if (!change) return
+    if (change.kind === 'aliases') toggleAlias(change.id, change.active)
+    else toggleCategory(change.kind, change.id, change.active)
+    setMessage(change.active ? `Đã dùng lại ${change.label}.` : `Đã ngừng dùng ${change.label}.`)
+    statusDialog.current?.close()
+    setChange(undefined)
+  }
+
+  function askStatus(kind: Tab, id: string, label: string, active: boolean) {
+    setChange({ kind, id, label, active })
+    statusDialog.current?.showModal()
+  }
+
+  return <div className="stack">
+    <header className="panel admin-heading"><div>
+      <h1>Danh mục và cách gọi khác</h1><p className="muted">Phân loại bài và giúp Viewer tra cứu bằng cụm từ quen dùng.</p>
+    </div></header>
+    <section className="panel stack compact">
+      <div className="actions" role="group" aria-label="Loại danh mục">
+        {Object.entries(catalogTitles).map(([kind, title]) => <Button key={kind} variant="ghost" aria-pressed={tab === kind}
+          onClick={() => { setTab(kind as Tab); setMessage('') }}>{title}</Button>)}
+      </div>
+      <div className="admin-heading">
+        <h2>{catalogTitles[tab]}</h2>
+        <Button onClick={() => setEditor({ kind: tab })}><Plus size={16} /> Thêm {catalogTitles[tab].toLocaleLowerCase('vi')}</Button>
+      </div>
+      {message && <p role="status">{message}</p>}
+      {tab === 'aliases' ? <>
+        {!catalog.aliases.length && <State title="Chưa có cách gọi khác"><p>Thêm cụm từ Viewer hay nhập và chọn phạm vi áp dụng.</p></State>}
+        <ul className="admin-list">{catalog.aliases.map((alias) => <li key={alias.id}>
+          <div className="catalog-item">
+            <strong>{alias.source} → {alias.target}</strong>
+            <p className="muted">{categoryLabel(catalog.products, alias.productId) || 'Toàn kho'} · {alias.active ? 'Đang sử dụng' : 'Đã ngừng sử dụng'}</p>
+          </div>
+          <div className="actions">
+            <Button variant="outline" onClick={() => setEditor({ kind: 'aliases', alias })}>Sửa</Button>
+            <Button variant="outline" onClick={() => askStatus('aliases', alias.id, alias.source, !alias.active)}>
+              {alias.active ? 'Ngừng sử dụng' : 'Dùng lại'}
+            </Button>
+          </div>
+        </li>)}</ul>
+      </> : <>
+        {!entries.length && <State title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
+        <ul className="admin-list">{entries.map((category) => {
+          const parent = catalog.products.find((item) => item.id === category.productId)
+          return <li key={category.id}>
+            <div className="catalog-item"><strong>{category.name}</strong>
+              <p className="muted">{parent && `${parent.name} · `}
+                {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
+              </p>
+            </div>
+            <div className="actions">
+              <Button variant="outline" onClick={() => setEditor({ kind: tab, category })}>Sửa</Button>
+              <Button variant="outline" onClick={() => askStatus(tab, category.id, category.name, !category.active)}>
+                {category.active ? 'Ngừng sử dụng' : 'Dùng lại'}
+              </Button>
+            </div>
+          </li>
+        })}</ul>
+      </>}
+    </section>
+    {editor && <CatalogDialog editor={editor} onClose={() => setEditor(undefined)}
+      onSaved={(result) => { setEditor(undefined); setMessage(result) }} />}
+    <dialog ref={statusDialog} className="catalog-dialog" aria-labelledby="catalog-status-title"
+      onCancel={(event) => { event.preventDefault(); statusDialog.current?.close(); setChange(undefined) }}>
+      {change && <>
+        <h2 id="catalog-status-title">{change.active ? 'Dùng lại' : 'Ngừng sử dụng'} {change.label}?</h2>
+        <p>{change.kind === 'aliases'
+          ? change.active ? 'Ánh xạ sẽ áp dụng cho lượt tìm tiếp theo.' : 'Lượt tìm tiếp theo sẽ bỏ qua ánh xạ này.'
+          : change.active ? 'Admin có thể chọn mục này khi soạn bài.' : 'Bài đã gắn mục này vẫn giữ liên kết. Mục này sẽ ẩn khỏi lựa chọn gắn mới.'}</p>
+        <div className="actions">
+          <Button variant="outline" autoFocus onClick={() => { statusDialog.current?.close(); setChange(undefined) }}>Hủy</Button>
+          <Button onClick={confirmStatus}>{change.active ? 'Xác nhận dùng lại' : 'Xác nhận ngừng sử dụng'}</Button>
+        </div>
+      </>}
+    </dialog>
+  </div>
+}

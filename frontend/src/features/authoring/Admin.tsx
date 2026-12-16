@@ -5,7 +5,8 @@ import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { modules, products, tags, type Article } from '@/mocks/articles'
+import type { Article } from '@/mocks/articles'
+import { MetadataFields, validateMetadata } from '@/features/catalog/MetadataFields'
 import { useDemo } from '@/mocks/demo'
 import { pinNotice } from '@/features/notices/notices'
 import { ArchiveDialog } from './History'
@@ -80,10 +81,12 @@ const modes: Record<EditorMode, string> = {
   publishFailure: 'Lỗi xuất bản một lần', index: 'Chỉ mục đang cập nhật',
 }
 
-type FormErrors = Partial<Record<'title' | Section | 'attachments', string>>
+type FormErrors = Partial<Record<'title' | Section | 'attachments' | 'metadata', string>>
 
 function validateDraft(draft: Draft, publishing: boolean): FormErrors {
   const errors: FormErrors = {}
+  const metadataError = validateMetadata(draft)
+  if (metadataError) errors.metadata = metadataError
   const titleLength = [...draft.title.trim()].length
   if (titleLength > 200) errors.title = 'Tiêu đề tối đa 200 ký tự.'
   else if (publishing && !titleLength) errors.title = 'Nhập tiêu đề bài.'
@@ -374,25 +377,11 @@ function Editor({ initialCode }: { initialCode?: number }) {
             </div>)}
           </section>
         })}
-        <details className="panel"><summary>Thông tin bổ sung</summary>
-          <div className="editor-meta">
-            <label className="field">Sản phẩm<select value={draft.product} onChange={(event) => {
-              const product = event.target.value
-              setDraft((current) => ({ ...current, product, module: '' }))
-              setVerified(false)
-            }}><option value="">Chưa chọn</option>{products.map((product) => <option key={product}>{product}</option>)}</select></label>
-            <label className="field">Phân hệ<select value={draft.module} disabled={!draft.product} onChange={(event) => change('module', event.target.value)}>
-              <option value="">Chưa chọn</option>{modules.filter((item) => item.product === draft.product).map((item) => <option key={item.name}>{item.name}</option>)}
-            </select></label>
-            <label className="field">Phiên bản áp dụng<Input maxLength={120} value={draft.version} onChange={(event) => change('version', event.target.value)} /></label>
-            <label className="field">Mã lỗi<Input maxLength={80} value={draft.error} onChange={(event) => change('error', event.target.value)} /></label>
-            <label className="field">Cách gọi khác<Input maxLength={300} value={draft.alternativePhrases} onChange={(event) => change('alternativePhrases', event.target.value)} /></label>
-            <div className="field"><span>Nhãn</span><div className="actions">{tags.map((tag) => <label className="checkbox" key={tag}>
-              <input type="checkbox" checked={draft.tags.includes(tag)} onChange={(event) => change('tags', event.target.checked
-                ? [...draft.tags, tag] : draft.tags.filter((item) => item !== tag))} />{tag}
-            </label>)}</div></div>
-          </div>
-        </details>
+        <MetadataFields draft={draft} change={change} changeProduct={(productId) => {
+          setDraft((current) => ({ ...current, productId, moduleId: '' }))
+          setVerified(false)
+          setErrors({})
+        }} />
       </> : <article className="panel detail stack">
         <header className="stack compact"><ArticleSummary article={articleFromDraft(initialCode ?? 0, draft)} /></header>
         <ArticleBody article={articleFromDraft(initialCode ?? 0, draft)} />
@@ -408,6 +397,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
             Tôi xác nhận phục hồi bài đang lưu trữ.</label>}
         </>}
         <FieldError>{errors.attachments}</FieldError>
+        <FieldError>{errors.metadata}</FieldError>
         <FieldError>{message}</FieldError>
         <div className="actions">
           {view === 'edit' ? <>

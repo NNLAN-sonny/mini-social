@@ -201,11 +201,11 @@ Mỗi ô đánh dấu là một việc có thể kiểm tra độc lập. Các W
 
 **Đầu vào:** bộ lọc tìm kiếm WP01 và phần thông tin bổ sung WP03. **Đầu ra:** thay đổi danh mục của Admin có tác dụng quan sát được ở màn soạn và tra cứu. [META-R01–R10](../docs/specs/008-metadata.md) · [SEARCH-R03–R06](../docs/specs/006-search.md)
 
-- [ ] **08.1** Dựng các tab sản phẩm, phân hệ và nhãn. Cho tạo, sửa tên và xác nhận ngừng sử dụng. Kiểm trùng tên trong phạm vi tương ứng.
-- [ ] **08.2** Ràng buộc phân hệ theo sản phẩm trong màn soạn. Thử đổi sản phẩm khi đã chọn phân hệ và xuất bản bài có metadata bỏ trống.
-- [ ] **08.3** Giữ liên kết cũ khi ngừng dùng một mục, đánh dấu mục đó trên nháp cũ và loại khỏi lựa chọn mới. Kiểm tra kết quả lọc khi vẫn có bài công khai thuộc mục đã ngừng dùng.
-- [ ] **08.4** Dựng ánh xạ cụm từ một chiều với phạm vi toàn kho hoặc sản phẩm. Cho xem hướng ánh xạ trước khi lưu và thử cùng cụm từ với hai sản phẩm khác nhau.
-- [ ] **08.5** Nối cách gọi với truy vấn mới, mở rộng một bước, giữ nguyên mã bài và mã lỗi.
+- [x] **08.1** Dựng các tab sản phẩm, phân hệ và nhãn. Cho tạo, sửa tên và xác nhận ngừng sử dụng. Kiểm trùng tên trong phạm vi tương ứng.
+- [x] **08.2** Ràng buộc phân hệ theo sản phẩm trong màn soạn. Thử đổi sản phẩm khi đã chọn phân hệ và xuất bản bài có metadata bỏ trống.
+- [x] **08.3** Giữ liên kết cũ khi ngừng dùng một mục, đánh dấu mục đó trên nháp cũ và loại khỏi lựa chọn mới. Kiểm tra kết quả lọc khi vẫn có bài công khai thuộc mục đã ngừng dùng.
+- [x] **08.4** Dựng ánh xạ cụm từ một chiều với phạm vi toàn kho hoặc sản phẩm. Cho xem hướng ánh xạ trước khi lưu và thử cùng cụm từ với hai sản phẩm khác nhau.
+- [x] **08.5** Nối cách gọi với truy vấn mới, mở rộng một bước, giữ nguyên mã bài và mã lỗi.
 
 **Điểm dừng luồng 6:** tạo cách gọi theo sản phẩm, xuất bản bài có phân hệ, tìm bằng cách gọi rồi đổi bộ lọc. Ngừng dùng một nhãn và đối chiếu bài cũ với lựa chọn trên nháp mới. Bàn giao và chờ phản hồi.
 

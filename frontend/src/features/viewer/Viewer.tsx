@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { State } from '@/components/shared/State'
-import { formatDate, formatPublication, getPublishedArticles, modules, products, tags, type Article } from '@/mocks/articles'
+import { formatDate, formatPublication, getPublishedArticles, type Article } from '@/mocks/articles'
+import { categoryLabel, useCatalog } from '@/features/catalog/catalog'
 import { useDemo } from '@/mocks/demo'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { ArticleIncident, HomeNotices } from '@/features/notices/PublicNotices'
-import { searchArticles, validateQuery } from './search'
+import { readFilters, searchArticles, validateQuery } from './search'
 
 export function SearchForm({ initial = '', filters }: { initial?: string; filters?: URLSearchParams }) {
   const [query, setQuery] = useState(initial)
@@ -49,13 +50,14 @@ export function SearchForm({ initial = '', filters }: { initial?: string; filter
 }
 
 function ArticleCard({ article, from }: { article: Article; from?: string }) {
+  const products = useCatalog((state) => state.products)
   return <Link className="panel article-card" to={`/articles/${article.code}`} state={from ? { from } : undefined}>
     <span className="icon-tile"><FileText size={19} /></span>
     <div>
       <div className="eyebrow">Mã bài {article.code}</div>
       <h3>{article.title}</h3>
       <p>{article.description}</p>
-      <div className="metadata"><span>{article.product || 'Chưa phân loại'}</span>
+      <div className="metadata"><span>{categoryLabel(products, article.productId) || 'Chưa phân loại'}</span>
         {article.version && <span>Phiên bản {article.version}</span>}
         <span>Xác minh {formatDate(article.published)}</span>
       </div>
@@ -90,6 +92,7 @@ function Results({ query, params, scenario, onRetry }: {
   const [loading, setLoading] = useState(true)
   const items = useWorkspace((state) => state.items)
   const indexing = useWorkspace((state) => state.indexing)
+  const catalog = useCatalog()
   const location = useLocation()
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 320)
@@ -105,7 +108,7 @@ function Results({ query, params, scenario, onRetry }: {
     <Button onClick={onRetry}>Thử lại</Button>
   </State>
 
-  const result = searchArticles(query, params, scenario, items, indexing)
+  const result = searchArticles(query, params, scenario, items, indexing, catalog)
   const from = location.pathname + location.search
   return <div className="stack compact" aria-live="polite">
     {result.invalidFilter && !result.exact && <State title="Bộ lọc chưa hợp lệ"><p>Chọn phân hệ thuộc sản phẩm tương ứng hoặc xóa bộ lọc.</p></State>}
@@ -130,17 +133,27 @@ function Results({ query, params, scenario, onRetry }: {
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
   const { scenario, version } = useDemo()
+  const catalog = useCatalog()
+  const articles = useWorkspace((state) => state.items)
   const [retriedKey, setRetriedKey] = useState('')
   const query = (params.get('q') || '').trim()
   const key = `${version}:${scenario}:${params.toString()}`
-  const product = params.get('product') || ''
+  const { product, module, tag } = readFilters(params, catalog)
   const exact = query.startsWith('#')
+  const published = scenario === 'empty' ? [] : getPublishedArticles(articles)
+  const products = catalog.products.filter((item) => item.active || item.id === product ||
+    published.some((article) => article.productId === item.id))
+  const modules = catalog.modules.filter((item) => (!product || product === item.productId) &&
+    ((item.active && catalog.products.some((parent) => parent.id === item.productId && parent.active)) ||
+      item.id === module || published.some((article) => article.moduleId === item.id)))
+  const tags = catalog.tags.filter((item) => item.active || item.id === tag ||
+    published.some((article) => article.tagIds?.includes(item.id)))
 
   function change(name: string, value: string) {
     const next = new URLSearchParams(params)
     if (value) next.set(name, value)
     else next.delete(name)
-    if (name === 'product' && !modules.some((item) => item.name === next.get('module') && (!value || value === item.product))) next.delete('module')
+    if (name === 'product' && !catalog.modules.some((item) => item.id === module && (!value || value === item.productId))) next.delete('module')
     setParams(next)
   }
 
@@ -151,13 +164,13 @@ export function SearchPage() {
       <fieldset className="filters" disabled={exact}>
         <legend>Bộ lọc</legend>
         <label>Sản phẩm<select value={product} onChange={(event) => change('product', event.target.value)}>
-          <option value="">Tất cả</option>{products.map((item) => <option key={item}>{item}</option>)}
+          <option value="">Tất cả</option>{products.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
-        <label>Phân hệ<select value={params.get('module') || ''} onChange={(event) => change('module', event.target.value)}>
-          <option value="">Tất cả</option>{modules.filter((item) => !product || item.product === product).map((item) => <option key={item.name}>{item.name}</option>)}
+        <label>Phân hệ<select value={module} onChange={(event) => change('module', event.target.value)}>
+          <option value="">Tất cả</option>{modules.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
-        <label>Nhãn<select value={params.get('tag') || ''} onChange={(event) => change('tag', event.target.value)}>
-          <option value="">Tất cả</option>{tags.map((item) => <option key={item}>{item}</option>)}
+        <label>Nhãn<select value={tag} onChange={(event) => change('tag', event.target.value)}>
+          <option value="">Tất cả</option>{tags.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
         <label className="checkbox"><input type="checkbox" checked={params.get('unclassified') === '1'}
           onChange={(event) => change('unclassified', event.target.checked ? '1' : '')} /> Thêm bài chưa phân loại</label>
