@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { ArrowRight, BellRing, Compass, FlaskConical, House, RotateCcw, Shield } from 'lucide-react'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { ArrowRight, Compass, FlaskConical, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageLayout } from '@/layout/PageLayout'
 import { State } from '@/components/shared/State'
 import { ArticlePage, Home, SearchPage } from '@/features/viewer/Viewer'
 import { ArticleAdminEditor, ArticleAdminList } from '@/features/authoring/Admin'
@@ -76,8 +77,6 @@ export function App() {
   const denied = accessRedirect ?? <State title="Bạn không có quyền truy cập">
     <Link className="text-link" to="/">Về cẩm nang</Link>
   </State>
-  const wideLayout = (pathname === '/' && status === 'ready') ||
-    (role === 'Admin' && /^\/admin(?:\/articles(?:\/[^/]+(?:\/history(?:\/[^/]+)?)?)?|\/(?:notices|viewers|catalog))?\/?$/.test(pathname))
   return <div data-mode={viewMode} className="mode-shell">
     <a className="skip-link" href="#content">Đến nội dung chính</a>
     <header className="site-header"><div className="header-inner">
@@ -114,41 +113,29 @@ export function App() {
         <Button onClick={signOut}>Xác nhận đăng xuất</Button>
       </div>
     </dialog>
-    <div className={'layout' + (!demo && status !== 'ready' ? ' layout-auth' : '') + (wideLayout ? ' layout-wide' : '')}>
-      {(demo || status === 'ready') && <aside className="sidebar">
-        <nav aria-label="Điều hướng">
-          <NavLink to="/" end><House size={19} /> Cẩm nang xử lý sự cố</NavLink>
-          {demo && <NavLink to="/demo"><Compass size={19} /> Danh mục luồng</NavLink>}
-          {role === 'Admin' && <NavLink to="/admin/articles"><Shield size={19} /> Quản trị</NavLink>}
-          {role === 'Admin' && <NavLink to="/admin/notices"><BellRing size={19} /> Quản lý sự cố</NavLink>}
-          {role === 'Admin' && <NavLink to="/admin/viewers"><Shield size={19} /> Quản lý người xem</NavLink>}
-          {role === 'Admin' && <NavLink to="/admin/catalog"><Compass size={19} /> Danh mục</NavLink>}
-        </nav>
-      </aside>}
-      <main id="content" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={accessRedirect ?? <Home />} />
-          <Route path="/demo" element={<FlowDirectory />} />
-          <Route path="/frontend" element={<FlowDirectory />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/change-password" element={<ChangePasswordPage />} />
-          <Route path="/search" element={accessRedirect ?? <SearchPage />} />
-          <Route path="/articles/:code" element={accessRedirect ?? <ArticlePage />} />
-          <Route path="/incidents" element={accessRedirect ?? <PublicNoticesPage />} />
-          <Route path="/admin" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
-          <Route path="/admin/articles" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
-          <Route path="/admin/articles/new" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
-          <Route path="/admin/articles/:code" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
-          <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <HistoryPage /> : denied} />
-          <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <HistoryPage /> : denied} />
-          <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
-          <Route path="/admin/viewers" element={role === 'Admin' ? <ViewersAdmin /> : denied} />
-          <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />
-          <Route path="/admin/*" element={role === 'Admin' ? <State title="Không tìm thấy trang"><Link className="text-link" to="/admin/articles">Về quản lý bài</Link></State> : denied} />
-          <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về cẩm nang</Link></State>} />
-        </Routes>
-      </main>
-    </div>
+    <PageLayout demo={demo} showNavigation={demo || status === 'ready'} isAdmin={role === 'Admin'}>
+      <Routes>
+        <Route path="/" element={accessRedirect ?? <Home />} />
+        <Route path="/demo" element={<FlowDirectory />} />
+        <Route path="/frontend" element={<FlowDirectory />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route path="/search" element={accessRedirect ?? <SearchPage />} />
+        <Route path="/articles/:code" element={accessRedirect ?? <ArticlePage />} />
+        <Route path="/incidents" element={accessRedirect ?? <PublicNoticesPage />} />
+        <Route path="/admin" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
+        <Route path="/admin/articles" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
+        <Route path="/admin/articles/new" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
+        <Route path="/admin/articles/:code" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
+        <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <HistoryPage /> : denied} />
+        <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <HistoryPage /> : denied} />
+        <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
+        <Route path="/admin/viewers" element={role === 'Admin' ? <ViewersAdmin /> : denied} />
+        <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />
+        <Route path="/admin/*" element={role === 'Admin' ? <State title="Không tìm thấy trang"><Link className="text-link" to="/admin/articles">Về quản lý bài</Link></State> : denied} />
+        <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về cẩm nang</Link></State>} />
+      </Routes>
+    </PageLayout>
     <Button className="mode-switch" variant="outline" onClick={switchMode} aria-label={demo ? 'Chế độ Demo. Chuyển sang Giao diện' : 'Chế độ Giao diện. Chuyển sang Demo'}
       title={demo ? 'Chuyển sang Giao diện' : 'Chuyển sang Demo'}>{demo ? 'Demo' : 'Giao diện'}</Button>
   </div>
