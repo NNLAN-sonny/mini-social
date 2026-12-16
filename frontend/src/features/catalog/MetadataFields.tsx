@@ -1,5 +1,8 @@
+import { useId, useState } from 'react'
+import { Plus, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { categoryLabel, metadataLines, useCatalog } from './catalog'
+import { categoryLabel, metadataLines, normalizeSearch, useCatalog } from './catalog'
 import type { Draft } from '@/features/authoring/workspace'
 
 export function validateMetadata(draft: Draft) {
@@ -25,6 +28,11 @@ type Props = {
 
 export function MetadataFields({ draft, change, changeProduct }: Props) {
   const { products, modules, tags } = useCatalog()
+  const [tagPickerOpen, setTagPickerOpen] = useState(false)
+  const [tagQuery, setTagQuery] = useState('')
+  const tagPickerId = useId()
+  const availableTags = tags.filter((tag) => tag.active && normalizeSearch(tag.name).includes(normalizeSearch(tagQuery)))
+  const selectedTags = tags.filter((tag) => draft.tagIds.includes(tag.id))
   const product = products.find((item) => item.id === draft.productId)
   const moduleOptions = modules.filter((item) => item.productId === draft.productId &&
     (item.id === draft.moduleId || (item.active && product?.active)))
@@ -48,15 +56,35 @@ export function MetadataFields({ draft, change, changeProduct }: Props) {
         onChange={(event) => change('error', event.target.value)} /></label>
       <label className="field">Cách gọi của bài <textarea className="input metadata-text" rows={2} value={draft.alternativePhrases}
         placeholder="Mỗi dòng một cách gọi" onChange={(event) => change('alternativePhrases', event.target.value)} /></label>
-      <div className="field"><span>Nhãn</span><div className="actions">
-        {tags.filter((item) => item.active || draft.tagIds.includes(item.id)).map((tag) => <label className="checkbox" key={tag.id}>
-          <input type="checkbox" checked={draft.tagIds.includes(tag.id)}
-            disabled={!draft.tagIds.includes(tag.id) && draft.tagIds.length >= 10}
-            onChange={(event) => change('tagIds', event.target.checked
-              ? [...draft.tagIds, tag.id] : draft.tagIds.filter((id) => id !== tag.id))} />
-          {categoryLabel(tags, tag.id)}{!tag.active && ' (Đã ngừng sử dụng)'}
-        </label>)}
-      </div></div>
+      <div className="field tag-field">
+        <span>Nhãn để lọc bài</span>
+        <div className="actions">
+          {selectedTags.map((tag) => <Button key={tag.id} type="button" variant="outline"
+            aria-label={`Bỏ nhãn ${tag.name}`} onClick={() => change('tagIds', draft.tagIds.filter((id) => id !== tag.id))}>
+            {categoryLabel(tags, tag.id)}{!tag.active && ' (Đã ngừng sử dụng)'} <X size={14} aria-hidden="true" />
+          </Button>)}
+          <Button type="button" variant="outline" aria-expanded={tagPickerOpen} aria-controls={tagPickerId}
+            onClick={() => { setTagPickerOpen(!tagPickerOpen); setTagQuery('') }}>
+            <Plus size={16} aria-hidden="true" /> Gắn nhãn
+          </Button>
+        </div>
+        <div className="tag-picker" id={tagPickerId} hidden={!tagPickerOpen}>
+          {tagPickerOpen && <>
+            <Input autoFocus aria-label="Tìm nhãn" placeholder="Tìm nhãn" value={tagQuery} onChange={(event) => setTagQuery(event.target.value)} />
+            {availableTags.length > 0 ? <div className="tag-options" role="group" aria-label="Nhãn đang sử dụng">
+              {availableTags.map((tag) => <label className="checkbox" key={tag.id}>
+                <input type="checkbox" checked={draft.tagIds.includes(tag.id)}
+                  disabled={!draft.tagIds.includes(tag.id) && draft.tagIds.length >= 10}
+                  onChange={(event) => change('tagIds', event.target.checked
+                    ? [...draft.tagIds, tag.id] : draft.tagIds.filter((id) => id !== tag.id))} />
+                {tag.name}
+              </label>)}
+            </div> : <p className="muted">Không có nhãn phù hợp.</p>}
+            <p className="muted">Đã gắn {draft.tagIds.length}/10 nhãn</p>
+            <a className="text-link" href="/admin/catalog?tab=tags" target="_blank" rel="noreferrer">Mở quản lý nhãn ở tab mới</a>
+          </>}
+        </div>
+      </div>
     </div>
   </details>
 }

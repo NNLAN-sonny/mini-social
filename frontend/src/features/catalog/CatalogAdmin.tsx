@@ -112,7 +112,7 @@ function CatalogDialog({ editor, onClose, onSaved }: {
 
 export function CatalogAdmin() {
   const catalog = useCatalog()
-  const [tab, setTab] = useState<Tab>('products')
+  const [tab, setTab] = useState<Tab>(() => new URLSearchParams(window.location.search).get('tab') === 'tags' ? 'tags' : 'products')
   const [editor, setEditor] = useState<Editor>()
   const [change, setChange] = useState<StatusChange>()
   const [message, setMessage] = useState('')

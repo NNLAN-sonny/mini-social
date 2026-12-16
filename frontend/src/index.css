@@ -140,6 +140,12 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .auth-dialog { width: min(460px, 90vw); }
 .catalog-dialog { width: min(500px, 90vw); }
 .catalog-preview { padding: .75rem; border-radius: var(--radius); background: var(--background); }
+.tag-field { grid-column: 1 / -1; }
+.tag-picker { border: 1px solid var(--border); border-radius: var(--radius); padding: calc(var(--space) * 3); }
+.tag-picker > * + * { margin-top: calc(var(--space) * 2); }
+.tag-picker .input { width: 100%; }
+.tag-options { max-height: 12rem; overflow-y: auto; }
+.tag-options label { padding: calc(var(--space) * 2); overflow-wrap: anywhere; }
 .catalog-item { min-width: 0; }
 .editor-fields textarea.metadata-text { min-height: 3.5rem; }
 .admin-heading, .admin-list li { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; }
