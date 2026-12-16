@@ -48,3 +48,13 @@ Dữ liệu tìm khác từ, tình trạng gián đoạn và phiên Viewer/Admin
 | Chỉ mục đang cập nhật | Chọn **Chỉ mục đang cập nhật** trước khi xuất bản. | Màn thành công báo đang cập nhật. Mở được bài ngay bằng mã. |
 
 Thực hiện toàn bộ kịch bản trong cùng một tab. Tải lại trang hoặc đóng tab sẽ xóa nháp, tệp và bài phát sinh trong phiên demo.
+
+## Luồng 3 · Ghim, bỏ ghim và đóng sự cố
+
+1. Từ **Danh mục luồng**, chọn **Quản lý sự cố đang diễn ra**. Chọn **Đến quản lý bài**, tìm mã **126** và bấm **Ghim sự cố**. Tiêu đề và tóm tắt mặc định lấy từ bài đã xuất bản.
+2. Mở **Xem thông báo sự cố**. Trên thông báo bài 126, chọn **Sửa thông báo** và nhập phạm vi ảnh hưởng. Đổi sang Viewer rồi vào **Kho hướng dẫn** để thấy thông báo và mở đúng bài.
+3. Đổi lại Admin, vào **Quản lý sự cố**, bấm **Bỏ ghim** rồi xác nhận. Bài 126 biến mất khỏi vùng ghim của Viewer. Admin vẫn thấy sự cố **Đang diễn ra**, và Viewer vẫn tra được `#126`.
+4. Bấm **Ghim lại** để đưa sự cố lên trang kho. Sau đó bấm **Đã xử lý** và xác nhận. Dùng bộ lọc **Đã xử lý** để xem lần sự cố đã đóng.
+5. Quay lại **Quản lý bài**, ghim lại bài 126. Trang quản lý sự cố sẽ có một lần **Đang diễn ra** mới và vẫn giữ lần **Đã xử lý** cũ.
+
+Để kiểm tra danh sách dài, chọn **Nạp năm sự cố ghim mẫu** trên thanh công cụ, sau đó mở **Kho hướng dẫn**. Trang kho hiện ba thông báo. **Xem tất cả sự cố** mở đủ năm. Dùng **Đặt lại dữ liệu** để trở về tình huống mẫu ban đầu. Thực hiện trong cùng một tab để giữ các thay đổi vừa làm.

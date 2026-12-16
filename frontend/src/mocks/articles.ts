@@ -43,11 +43,22 @@ export const articles: Article[] = [
     error: '123', published: '2026-12-12', verifiedBy: 'Nguyễn Minh Anh',
     steps: ['Ghi lại mã lỗi, thời điểm và tên danh mục để trao đổi với kỹ thuật.'],
   },
+  {
+    code: 122, state: 'published', title: 'Danh sách đơn hàng tải chậm',
+    description: 'Màn hình danh sách đơn hàng chờ lâu khi chọn khoảng thời gian rộng.',
+    product: 'VACOM Bán hàng', module: 'Đơn hàng', published: '2026-12-10', verifiedBy: 'Nguyễn Minh Anh',
+    steps: ['Thu hẹp bộ lọc thời gian rồi tải lại danh sách.'],
+  },
+  {
+    code: 121, state: 'published', title: 'Bản xem trước hóa đơn chưa hiển thị',
+    description: 'Khung xem trước để trống sau khi mở hóa đơn vừa lập.',
+    product: 'VACOM Hóa đơn', module: 'Phát hành', published: '2026-12-09', verifiedBy: 'Trần Thu Hà',
+    steps: ['Đối chiếu số hóa đơn và mở lại bản xem trước từ danh sách.'],
+  },
   { code: 124, state: 'draft', title: 'Hướng dẫn đang rà soát', description: '', steps: [], published: '' },
   { code: 125, state: 'archived', title: 'Quy trình lưu đơn cũ', description: '', steps: [], published: '2026-11-18', replacement: 123 },
 ]
 
-export const pinned = { code: 123, title: 'Lưu đơn hàng phản hồi chậm', summary: 'Một số lượt lưu đơn bán hàng chờ lâu sau khi bấm Lưu.', scope: 'VACOM Bán hàng · Đơn hàng', updated: '09:15, 15/12/2026' }
 export const products = ['VACOM Bán hàng', 'VACOM Hóa đơn']
 export const modules = [{ name: 'Đơn hàng', product: products[0] }, { name: 'Phát hành', product: products[1] }]
 export const tags = ['Lưu dữ liệu', 'Hiển thị']

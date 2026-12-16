@@ -3,6 +3,7 @@ import { create } from 'zustand'
 export const scenarios = {
   standard: 'Có sự cố đang diễn ra',
   unpinned: 'Không có sự cố ghim',
+  fiveNotices: 'Nạp năm sự cố ghim mẫu',
   empty: 'Kho hướng dẫn trống',
   degraded: 'Tìm kiếm suy giảm',
   error: 'Lỗi tìm kiếm, thử lại',

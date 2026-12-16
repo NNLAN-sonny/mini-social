@@ -92,6 +92,14 @@ nav a:hover, nav a.active { background: var(--accent); color: var(--primary); }
 .notice-link { display: flex; align-items: center; gap: .7rem; justify-content: space-between; margin-top: .55rem; }
 .notice-link:hover strong { text-decoration: underline; }
 .notice-link .metadata { color: var(--notice-text); }
+.notice-list > li + li, .incident-admin-list > li { border-top: 1px solid var(--border); }
+.notice-list > li + li { margin-top: .6rem; padding-top: .4rem; }
+.notice .notice-list > li + li { border-color: var(--notice-border); }
+.notice-link > svg { flex-shrink: 0; }
+.notice-more { margin-top: .65rem; }
+.incident-admin-list > li { padding-block: .9rem; }
+.incident-admin-list .actions { align-items: center; }
+.notice-dialog textarea { resize: vertical; }
 .metadata { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; font-size: .8rem; color: var(--muted-foreground); margin-top: .3rem; }
 .metadata span + span { border-left: 1px solid var(--border); padding-left: .75rem; }
 .article-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: .85rem; padding: 1rem; }

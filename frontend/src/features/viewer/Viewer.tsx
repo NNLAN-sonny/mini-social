@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, ArrowRight, BellRing, BookOpen, ChevronRight, Clipboard, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, Clipboard, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { State } from '@/components/shared/State'
-import { formatDate, getPublishedArticles, modules, pinned, products, tags, type Article } from '@/mocks/articles'
+import { formatDate, getPublishedArticles, modules, products, tags, type Article } from '@/mocks/articles'
 import { useDemo } from '@/mocks/demo'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
+import { ArticleIncident, HomeNotices } from '@/features/notices/PublicNotices'
 import { searchArticles, validateQuery } from './search'
 
 export function SearchForm({ initial = '', filters }: { initial?: string; filters?: URLSearchParams }) {
@@ -73,14 +74,7 @@ export function Home() {
       <p>Tra cứu hướng dẫn nội bộ theo triệu chứng, mã lỗi hoặc mã bài.</p>
       <SearchForm />
     </section>
-    {scenario !== 'unpinned' && scenario !== 'empty' && <section className="notice">
-      <div className="notice-heading"><BellRing size={19} /><h2>Sự cố đang diễn ra</h2></div>
-      <Link className="notice-link" to={`/articles/${pinned.code}`}>
-        <div><strong>{pinned.title}</strong><p>{pinned.summary}</p>
-          <div className="metadata"><span>Mã bài {pinned.code}</span><span>{pinned.scope}</span><span>{pinned.updated}</span></div></div>
-        <ArrowRight size={18} />
-      </Link>
-    </section>}
+    <HomeNotices />
     <section className="stack compact">
       <h2>Bài cập nhật gần đây</h2>
       {scenario === 'empty'
@@ -217,7 +211,7 @@ export function ArticlePage() {
         {copied && <p role="status">{copied}</p>}
         {manual && <Input aria-label="Nội dung để sao chép" value={manual} readOnly onFocus={(event) => event.target.select()} />}
       </header>
-      {article.code === pinned.code && scenario !== 'unpinned' && <div className="notice notice-heading"><BellRing size={18} />Sự cố đang diễn ra · {pinned.updated}</div>}
+      <ArticleIncident code={article.code} />
       <ArticleBody article={article} />
       <section className="handoff stack compact"><h2><TriangleAlert size={19} /> Nếu vẫn gặp lỗi</h2>
         <p>Gửi mã bài, sản phẩm và phiên bản, thao tác vừa thực hiện, thời điểm, mã lỗi và ảnh đã che thông tin khách hàng qua kênh hỗ trợ kỹ thuật hiện tại.</p>

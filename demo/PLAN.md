@@ -165,11 +165,11 @@ Mỗi ô đánh dấu là một việc có thể kiểm tra độc lập. Các W
 
 **Đầu vào:** bài đã xuất bản từ WP04 và khu vực ghim của WP01. **Đầu ra:** Admin điều khiển được sự cố nào hiện ngay khi Viewer mở kho. [NOTICE-R01–R11](../docs/specs/007-incident-notices.md)
 
-- [ ] **05.1** Thêm thao tác ghim vào bài đã xuất bản. Lấy tiêu đề và tóm tắt mặc định từ phiên bản công khai, cho sửa phạm vi khi có thêm thông tin.
-- [ ] **05.2** Dựng danh sách quản trị theo trạng thái và tình trạng ghim. Khi ghim lặp, giữ một thông báo đang diễn ra cho bài đó.
-- [ ] **05.3** Nối trang kho với danh sách quản trị. Hiện ba sự cố ghim gần nhất, có mã bài, trạng thái bằng chữ và liên kết đúng hướng dẫn. Với năm ghim, “Xem tất cả” mở đủ năm.
-- [ ] **05.4** Tách hai thao tác “Bỏ ghim” và “Đã xử lý”, giải thích tác động trước khi xác nhận. Ghim lại sự cố đã ẩn và tạo lần sự cố mới khi tái diễn sau khi đã xử lý.
-- [ ] **05.5** Kiểm tra lại ở vai Viewer sau mỗi chuyển trạng thái. Đối chiếu tóm tắt với bản đang xuất bản khi Admin có sửa nháp.
+- [x] **05.1** Thêm thao tác ghim vào bài đã xuất bản. Lấy tiêu đề và tóm tắt mặc định từ phiên bản công khai, cho sửa phạm vi khi có thêm thông tin.
+- [x] **05.2** Dựng danh sách quản trị theo trạng thái và tình trạng ghim. Khi ghim lặp, giữ một thông báo đang diễn ra cho bài đó.
+- [x] **05.3** Nối trang kho với danh sách quản trị. Hiện ba sự cố ghim gần nhất, có mã bài, trạng thái bằng chữ và liên kết đúng hướng dẫn. Với năm ghim, “Xem tất cả” mở đủ năm.
+- [x] **05.4** Tách hai thao tác “Bỏ ghim” và “Đã xử lý”, giải thích tác động trước khi xác nhận. Ghim lại sự cố đã ẩn và tạo lần sự cố mới khi tái diễn sau khi đã xử lý.
+- [x] **05.5** Kiểm tra lại ở vai Viewer sau mỗi chuyển trạng thái. Đối chiếu tóm tắt với bản đang xuất bản khi Admin có sửa nháp.
 
 **Điểm dừng luồng 3:** ghim → mở bài từ trang kho → bỏ ghim → tra lại bài → ghim lại → đánh dấu đã xử lý. Admin xem được lần đã đóng và Viewer vẫn tìm được bài. Bàn giao và chờ phản hồi.
 

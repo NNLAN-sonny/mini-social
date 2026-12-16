@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { modules, products, tags } from '@/mocks/articles'
 import { useDemo } from '@/mocks/demo'
+import { useNotices } from '@/features/notices/notices'
 import { acceptedExtensions, checkImage, prepareUpload, samples } from './uploads'
 import { articleFromDraft, draftFromArticle, useWorkspace, type Draft, type Section, type Upload } from './workspace'
 
@@ -19,6 +20,8 @@ export function ArticleAdminList() {
   const { items, drafts } = useWorkspace()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
+  const [noticeMessage, setNoticeMessage] = useState('')
+  const incidents = useNotices((state) => state.incidents)
   const list = [...items].sort((a, b) => b.code - a.code).filter((item) => {
     const title = drafts[item.code]?.content.title ?? item.title
     const term = query.trim().toLocaleLowerCase('vi')
@@ -26,7 +29,8 @@ export function ArticleAdminList() {
   })
   return <div className="stack">
     <header className="panel admin-heading"><div><h1>Quản lý bài</h1><p className="muted">Soạn nháp và xuất bản hướng dẫn xử lý sự cố.</p></div>
-      <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
+      <div className="actions"><Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
+        <Link className="button button-outline" to="/admin/notices">Xem thông báo sự cố</Link></div>
     </header>
     <section className="panel stack compact" aria-label="Danh sách bài">
       <div className="admin-filters">
@@ -35,19 +39,28 @@ export function ArticleAdminList() {
           <option value="">Tất cả</option>{Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select></label>
       </div>
+      {noticeMessage && <p role="status">{noticeMessage}</p>}
       {!list.length && <State title="Không có bài phù hợp"><Button variant="outline" onClick={() => { setQuery(''); setFilter('') }}>Xóa bộ lọc</Button></State>}
       {list.length > 0 && <ul className="admin-list">{list.map((item) => {
         const draft = drafts[item.code]
         const title = (draft?.content.title ?? item.title) || 'Bài chưa có tiêu đề'
+        const pinned = incidents.some((notice) => notice.code === item.code && notice.pinnedAt !== null && notice.resolvedAt === null)
         return <li key={item.code}>
           <div><p className="eyebrow">Mã bài {item.code}</p><strong>{title}</strong>
             <p className="muted">{statusLabels[item.state]}{draft && item.state === 'published' ? ' · Có bản nháp' : ''}</p>
+            {item.state === 'published' && pinned && <p className="muted">Đang ghim sự cố</p>}
           </div>
+          <div className="actions">
           {item.state === 'archived'
             ? <Link className="text-link" to={`/articles/${item.code}`}>Xem trạng thái</Link>
             : <Link className="button button-outline" to={`/admin/articles/${item.code}`} aria-label={`${draft ? 'Mở nháp' : 'Soạn bản sửa'} bài ${item.code}`}>
               {draft ? 'Mở nháp' : 'Soạn bản sửa'}
             </Link>}
+            {item.state === 'published' && <Button variant="outline" aria-label={`Ghim sự cố bài ${item.code}`} onClick={() => {
+              const result = useNotices.getState().pin(item.code)
+              setNoticeMessage(result === 'ok' ? `Bài ${item.code} đang được ghim ở trang kho.` : 'Bài chưa thể ghim.')
+            }}>Ghim sự cố</Button>}
+          </div>
         </li>
       })}</ul>}
     </section>

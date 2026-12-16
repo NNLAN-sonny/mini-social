@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { ArrowRight, Compass, FlaskConical, House, RotateCcw, Search, Shield } from 'lucide-react'
+import { ArrowRight, BellRing, Compass, FlaskConical, House, RotateCcw, Search, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { State } from '@/components/shared/State'
 import { ArticlePage, Home, SearchPage } from '@/features/viewer/Viewer'
 import { ArticleAdminEditor, ArticleAdminList } from '@/features/authoring/Admin'
 import { useWorkspace } from '@/features/authoring/workspace'
+import { AdminNoticesPage } from '@/features/notices/AdminNotices'
+import { PublicNoticesPage } from '@/features/notices/PublicNotices'
+import { useNotices } from '@/features/notices/notices'
 import { scenarios, useDemo, type Scenario } from '@/mocks/demo'
 
 const plannedFlows = [
-  'Quản lý sự cố đang diễn ra',
   'Quản lý vòng đời bài',
   'Cấp quyền và đăng nhập',
   'Danh mục và cách gọi khác',
@@ -28,6 +30,7 @@ function FlowDirectory() {
     </section>
     <section className="panel stack compact"><h2>Các luồng Admin</h2>
       <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/articles') }}>Soạn và xuất bản hướng dẫn</Button>
+      <Button variant="outline" onClick={() => { setRole('Admin'); navigate('/admin/notices') }}>Quản lý sự cố đang diễn ra</Button>
       {plannedFlows.map((flow) => <Button key={flow} variant="outline" onClick={() => setSelected(flow)}>{flow}</Button>)}
       {selected && <p role="status">{selected} · Chưa có trong demo</p>}
     </section>
@@ -62,7 +65,11 @@ export function App() {
       <label>Vai trò <select value={role} onChange={(event) => switchRole(event.target.value === 'Admin' ? 'Admin' : 'Viewer')}>
         <option value="Viewer">Viewer</option><option value="Admin">Admin</option>
       </select></label>
-      <label>Kịch bản <select value={scenario} onChange={(event) => setScenario(event.target.value as Scenario)}>
+      <label>Kịch bản <select value={scenario} onChange={(event) => {
+        const next = event.target.value as Scenario
+        if (next === 'fiveNotices') useNotices.getState().loadFive()
+        setScenario(next)
+      }}>
         {Object.entries(scenarios).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
       <Button variant="ghost" onClick={() => resetDialog.current?.showModal()}><RotateCcw size={16} /> Đặt lại dữ liệu</Button>
@@ -72,7 +79,7 @@ export function App() {
       <p>Thao tác này xóa các thay đổi trong phiên demo và đưa vai trò, kịch bản về mặc định.</p>
       <div className="actions">
         <Button variant="outline" autoFocus onClick={() => resetDialog.current?.close()}>Hủy</Button>
-        <Button onClick={() => { useWorkspace.getState().reset(); reset(); resetDialog.current?.close(); navigate('/') }}>Đặt lại</Button>
+        <Button onClick={() => { useWorkspace.getState().reset(); useNotices.getState().reset(); reset(); resetDialog.current?.close(); navigate('/') }}>Đặt lại</Button>
       </div>
     </dialog>
     <dialog ref={switchDialog} aria-labelledby="switch-title">
@@ -89,6 +96,7 @@ export function App() {
           <NavLink to="/" end><House size={19} /> Kho hướng dẫn</NavLink>
           <NavLink to="/demo"><Compass size={19} /> Danh mục luồng</NavLink>
           {role === 'Admin' && <NavLink to="/admin/articles"><Shield size={19} /> Quản trị</NavLink>}
+          {role === 'Admin' && <NavLink to="/admin/notices"><BellRing size={19} /> Quản lý sự cố</NavLink>}
         </nav>
       </aside>
       <main id="content" tabIndex={-1}>
@@ -98,10 +106,12 @@ export function App() {
           <Route path="/frontend" element={<FlowDirectory />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/articles/:code" element={<ArticlePage />} />
+          <Route path="/incidents" element={<PublicNoticesPage />} />
           <Route path="/admin" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
           <Route path="/admin/articles" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
           <Route path="/admin/articles/new" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
           <Route path="/admin/articles/:code" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
+          <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
           <Route path="/admin/*" element={role === 'Admin' ? <State title="Chưa có trong demo"><Link className="text-link" to="/demo">Về danh mục luồng</Link></State> : denied} />
           <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về kho hướng dẫn</Link></State>} />
         </Routes>
