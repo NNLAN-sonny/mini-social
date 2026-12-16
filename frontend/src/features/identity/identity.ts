@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 const minute = 60_000
 const tempLifetime = 24 * 60 * minute
@@ -27,8 +28,12 @@ const seedAccounts: Account[] = [
   { id: 'viewer-seed', role: 'Viewer', name: 'Người xem', email: 'viewer@vacom.demo', verifier: 'c85118215622733e43edfdab75cacb2647bf3d13e98e8b664c53359b90a00f4c', generation: 1 },
 ]
 
-export const useIdentity = create<Identity>(() => ({
+export const useIdentity = create<Identity>()(persist((): Identity => ({
   accounts: seedAccounts, attempts: {}, epoch: 0,
+}), {
+  name: 'vacom-demo-identity',
+  // Chỉ dành cho bản mẫu. Tài khoản lưu mã kiểm tra, không có mật khẩu gốc.
+  partialize: ({ accounts, session }) => ({ accounts, session }),
 }))
 
 export function safeReturnTo(path: string | null | undefined) {

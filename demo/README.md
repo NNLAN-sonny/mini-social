@@ -19,7 +19,7 @@ Mở [VACOM](http://localhost:5173/). Để kiểm bản dựng, chạy `npm run
 | Quản trị viên | `admin@vacom.demo` | `Admin@123` |
 | Người xem | `viewer@vacom.demo` | `Viewer@123` |
 
-Nút ở góc dưới trái chuyển giữa **Giao diện** (mặc định) và **Demo**. Việc chuyển chế độ giữ trang, phiên và dữ liệu trong tab, đồng thời đưa tình huống thử về **Có sự cố đang diễn ra**. Chế độ được nhớ sau khi tải lại. Tải lại trang khởi tạo lại phiên và dữ liệu trong bộ nhớ. **Đặt lại dữ liệu** ở chế độ Demo khôi phục các bài và tài khoản ban đầu, rồi đưa về đăng nhập.
+Nút ở góc dưới trái chuyển giữa **Giao diện** (mặc định) và **Demo**. Việc chuyển chế độ giữ trang, phiên và dữ liệu trong tab, đồng thời đưa tình huống thử về **Có sự cố đang diễn ra**. Khi tải lại, trình duyệt giữ chế độ, tài khoản mô phỏng và phiên đăng nhập còn hạn. Bài viết, bản nháp, tệp và danh mục trở về dữ liệu ban đầu. **Đăng xuất** xóa phiên đã lưu. **Đặt lại dữ liệu** ở chế độ Demo khôi phục các bài và tài khoản ban đầu, rồi đưa về đăng nhập.
 
 ### Danh sách kiểm tra theo vai trò
 
