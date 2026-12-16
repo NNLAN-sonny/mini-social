@@ -9,7 +9,7 @@ export const scenarios = {
   error: 'Lỗi tìm kiếm, thử lại',
 } as const
 export type Scenario = keyof typeof scenarios
-type Role = 'Viewer' | 'Admin'
+export type Role = 'Viewer' | 'Admin' | 'Guest' | 'Account'
 type DemoState = {
   role: Role
   scenario: Scenario
@@ -22,11 +22,12 @@ const saved = sessionStorage.getItem('vacom-scenario')
 const initialScenario = saved && Object.hasOwn(scenarios, saved) ? saved as Scenario : 'standard'
 
 export const useDemo = create<DemoState>((set) => ({
-  role: sessionStorage.getItem('vacom-role') === 'Admin' ? 'Admin' : 'Viewer',
+  role: sessionStorage.getItem('vacom-role') === 'Admin' ? 'Admin'
+    : sessionStorage.getItem('vacom-role') === 'Viewer' ? 'Viewer' : 'Guest',
   scenario: initialScenario,
   version: 0,
   setRole(role) {
-    sessionStorage.setItem('vacom-role', role)
+    sessionStorage.setItem('vacom-role', role === 'Account' ? 'Guest' : role)
     set({ role })
   },
   setScenario(scenario) {
@@ -34,7 +35,7 @@ export const useDemo = create<DemoState>((set) => ({
     set((state) => ({ scenario, version: state.version + 1 }))
   },
   reset() {
-    sessionStorage.removeItem('vacom-role')
+    sessionStorage.setItem('vacom-role', 'Viewer')
     sessionStorage.removeItem('vacom-scenario')
     set((state) => ({ role: 'Viewer', scenario: 'standard', version: state.version + 1 }))
   },

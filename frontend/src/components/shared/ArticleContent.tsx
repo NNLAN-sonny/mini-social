@@ -1,13 +1,27 @@
 import { Download } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 import type { Article, Attachment } from '@/mocks/articles'
+import { useDemo } from '@/mocks/demo'
+import { authPath, sessionStatus, touchSession, useIdentity } from '@/features/identity/identity'
 
 function AttachmentList({ files }: { files?: Attachment[] }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  function authorizeFile(event: React.MouseEvent<HTMLAnchorElement>) {
+    const role = useDemo.getState().role
+    const status = sessionStatus(useIdentity.getState())
+    const next = location.pathname + location.search
+    if (role === 'Guest' || (role === 'Account' && status !== 'ready')) {
+      event.preventDefault()
+      navigate(authPath(status === 'change-password' ? '/change-password' : '/login', next, role === 'Account'), { replace: true })
+    } else if (role === 'Account') touchSession(next)
+  }
   return files?.map((file, index) => file.kind === 'image'
     ? <figure key={index}>
-      <a href={file.src} target="_blank" rel="noreferrer" aria-label={`Mở ảnh: ${file.name}`}><img src={file.src} alt={file.name} /></a>
+      <a href={file.src} target="_blank" rel="noreferrer" aria-label={`Mở ảnh: ${file.name}`} onClick={authorizeFile}><img src={file.src} alt={file.name} /></a>
       {file.caption && <figcaption>{file.caption}</figcaption>}
     </figure>
-    : <a className="attachment" key={index} href={file.src} download={file.name}>
+    : <a className="attachment" key={index} href={file.src} download={file.name} onClick={authorizeFile}>
       <Download size={20} /><div><strong>{file.name}</strong>{file.caption && <p>{file.caption}</p>}</div>
     </a>)
 }

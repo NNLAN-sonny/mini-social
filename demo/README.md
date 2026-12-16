@@ -69,3 +69,20 @@ Thực hiện toàn bộ kịch bản trong cùng một tab. Tải lại trang h
 6. Chọn **Xem trước**, tích xác minh nội dung và xác nhận phục hồi bài đang lưu trữ, rồi bấm **Phục hồi và xuất bản**. Viewer mở lại được mã **123** với tệp của phiên bản 1. Lịch sử có thêm phiên bản 3, còn thông báo chỉ trở lại trang kho khi Admin chủ động ghim.
 
 Thử trong cùng một tab để giữ các phiên bản và trạng thái bài vừa tạo.
+
+## Luồng 5 · Cấp Viewer và đăng nhập mô phỏng
+
+1. Mở [Danh mục luồng](http://localhost:5173/demo) → **Cấp quyền và đăng nhập** → **Cấp Viewer**. Nhập tên mẫu và email như `viewer01@example.test`, rồi bấm **Cấp tài khoản**.
+2. Ghi lại hoặc sao chép mật khẩu tạm trước khi bấm **Thử đăng nhập từ bài #123**. Nhập email và mật khẩu tạm để đăng nhập.
+3. Tại **Đổi mật khẩu lần đầu**, nhập lại mật khẩu tạm và chọn một mật khẩu mẫu mới dài 12–128 ký tự. Bấm **Đổi mật khẩu và tiếp tục**. Trang mở lại bài **123** trong cùng tab.
+4. Đổi **Vai trò** sang **Admin**, vào **Quản lý Viewer**, bấm **Khóa** ở tài khoản vừa cấp và xác nhận. Đổi vai sang **Phiên Viewer đã đăng nhập** để trở lại phiên trước đó. Màn đăng nhập thông báo phiên hết hiệu lực và giữ đường dẫn bài 123.
+5. Đổi lại **Admin**, mở khóa tài khoản. Khi trở lại **Phiên Viewer đã đăng nhập**, Viewer cần đăng nhập lại bằng mật khẩu mới.
+
+| Nhánh | Cách thử | Kết quả mong đợi |
+| --- | --- | --- |
+| Email trùng | Cấp lại cùng email với chữ hoa/thường khác nhau. | Biểu mẫu báo email đã có tài khoản. |
+| Đặt lại mật khẩu | Trong **Quản lý Viewer**, bấm **Đặt lại mật khẩu** rồi xác nhận. | Mật khẩu trước và phiên cũ mất hiệu lực. Mật khẩu tạm mới được hiển thị một lần. |
+| Mất kết quả thao tác | Tích **Mô phỏng mất kết quả cấp hoặc đặt lại mật khẩu** và cấp một Viewer mới. | Tài khoản xuất hiện trong danh sách. Màn hình báo mất kết quả để Admin kiểm tra trước khi đặt lại. |
+| Hết phiên hoặc nhập sai | Ở phiên Viewer, bấm **Mô phỏng hết phiên**. Tại màn đăng nhập, thử nhập sai năm lần với một email mẫu khác. | Màn đăng nhập giữ liên kết bài. Đến lần thứ năm, demo thông báo giới hạn thử. |
+
+Các lựa chọn **Admin** và **Viewer** trên thanh công cụ là vai trò mẫu để đi nhanh qua các luồng trước. Khi kiểm tra khóa hoặc thu hồi phiên, dùng **Phiên Viewer đã đăng nhập**. Tài khoản và thông tin đăng nhập mẫu chỉ dùng trong tab hiện tại, nên hãy giữ cùng tab xuyên suốt kịch bản. [Giả định của prototype](ASSUMPTIONS.md)

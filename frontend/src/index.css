@@ -127,6 +127,9 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .attachment { display: flex; gap: .75rem; align-items: center; border-radius: var(--radius); border: 1px solid var(--border); padding: .75rem; color: var(--primary); }
 .attachment:hover { background: var(--accent); }
 .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.auth-panel { padding: calc(var(--space) * 6); }
+.auth-panel img { height: 36px; width: auto; justify-self: start; }
+.auth-dialog { width: min(460px, 90vw); }
 .admin-heading, .admin-list li { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; }
 .admin-heading h1 { margin-bottom: .35rem; }
 .admin-list li { border-top: 1px solid var(--border); padding-block: .8rem; }

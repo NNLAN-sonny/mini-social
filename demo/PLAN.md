@@ -189,11 +189,11 @@ Mỗi ô đánh dấu là một việc có thể kiểm tra độc lập. Các W
 
 **Đầu vào:** chuyển vai từ WP00, liên kết bài và tệp từ WP02. **Đầu ra:** thử được hành trình từ cấp tài khoản đến thu hồi quyền đọc trong phiên mẫu. [AUTH-R02–R07, R09–R11](../docs/specs/002-identity-access.md)
 
-- [ ] **07.1** Dựng danh sách Viewer, tìm theo email/tên, lọc trạng thái. Cho Admin cấp tài khoản thử, kiểm trường bắt buộc và email trùng, sửa tên hiển thị.
-- [ ] **07.2** Hiện mật khẩu tạm mẫu một lần sau khi cấp hoặc reset. Đóng hộp thoại thì bỏ giá trị khỏi màn hình. Mô phỏng mất kết quả thao tác để Admin kiểm tra tài khoản trước khi quyết định reset.
-- [ ] **07.3** Dựng màn đăng nhập có logo, trạng thái đang gửi, lỗi chung và tạm giới hạn số lần thử. Phiên dùng mật khẩu tạm phải đổi mật khẩu trước khi mở bài.
-- [ ] **07.4** Thử mở trực tiếp bài bằng phiên hết hạn rồi đăng nhập lại. Khôi phục đường dẫn nội bộ hợp lệ. Dọn trạng thái riêng khi đăng xuất hoặc đổi người và thử Viewer mở đường dẫn Admin.
-- [ ] **07.5** Nối khóa, mở khóa và reset với phiên Viewer mẫu. Xác nhận trước thao tác thu hồi, kiểm lần mở bài hoặc tải tệp kế tiếp.
+- [x] **07.1** Dựng danh sách Viewer, tìm theo email/tên, lọc trạng thái. Cho Admin cấp tài khoản thử, kiểm trường bắt buộc và email trùng, sửa tên hiển thị.
+- [x] **07.2** Hiện mật khẩu tạm mẫu một lần sau khi cấp hoặc reset. Đóng hộp thoại thì bỏ giá trị khỏi màn hình. Mô phỏng mất kết quả thao tác để Admin kiểm tra tài khoản trước khi quyết định reset.
+- [x] **07.3** Dựng màn đăng nhập có logo, trạng thái đang gửi, lỗi chung và tạm giới hạn số lần thử. Phiên dùng mật khẩu tạm phải đổi mật khẩu trước khi mở bài.
+- [x] **07.4** Thử mở trực tiếp bài bằng phiên hết hạn rồi đăng nhập lại. Khôi phục đường dẫn nội bộ hợp lệ. Dọn trạng thái riêng khi đăng xuất hoặc đổi người và thử Viewer mở đường dẫn Admin.
+- [x] **07.5** Nối khóa, mở khóa và reset với phiên Viewer mẫu. Xác nhận trước thao tác thu hồi, kiểm lần mở bài hoặc tải tệp kế tiếp.
 
 **Điểm dừng luồng 5:** cấp Viewer, đăng nhập từ link bài, đổi mật khẩu, tải tệp. Khóa rồi mở khóa Viewer, kiểm tra phải đăng nhập lại để tiếp tục. Bàn giao và chờ phản hồi.
 
