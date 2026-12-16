@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { ArrowRight, BellRing, Compass, FlaskConical, House, RotateCcw, Search, Shield } from 'lucide-react'
+import { ArrowRight, BellRing, Compass, FlaskConical, House, RotateCcw, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { State } from '@/components/shared/State'
 import { ArticlePage, Home, SearchPage } from '@/features/viewer/Viewer'
@@ -76,6 +76,8 @@ export function App() {
   const denied = accessRedirect ?? <State title="Bạn không có quyền truy cập">
     <Link className="text-link" to="/">Về cẩm nang</Link>
   </State>
+  const wideLayout = (pathname === '/' && status === 'ready') ||
+    (role === 'Admin' && /^\/admin(?:\/articles(?:\/[^/]+(?:\/history(?:\/[^/]+)?)?)?|\/(?:notices|viewers|catalog))?\/?$/.test(pathname))
   return <div data-mode={viewMode} className="mode-shell">
     <a className="skip-link" href="#content">Đến nội dung chính</a>
     <header className="site-header"><div className="header-inner">
@@ -112,8 +114,7 @@ export function App() {
         <Button onClick={signOut}>Xác nhận đăng xuất</Button>
       </div>
     </dialog>
-    <div className={'layout' + (!demo && status !== 'ready' ? ' layout-auth' : '') +
-      (!demo && role === 'Admin' && /^\/admin(?:\/articles)?\/?$/.test(pathname) ? ' layout-admin-list' : '')}>
+    <div className={'layout' + (!demo && status !== 'ready' ? ' layout-auth' : '') + (wideLayout ? ' layout-wide' : '')}>
       {(demo || status === 'ready') && <aside className="sidebar">
         <nav aria-label="Điều hướng">
           <NavLink to="/" end><House size={19} /> Cẩm nang xử lý sự cố</NavLink>
@@ -147,12 +148,6 @@ export function App() {
           <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về cẩm nang</Link></State>} />
         </Routes>
       </main>
-      {demo && <aside className="tips panel stack compact" aria-label="Gợi ý tra cứu">
-        <span className="icon-tile"><Search size={19} /></span>
-        <h2>Gợi ý tra cứu</h2>
-        <p>Nhập <strong>#123</strong> để tra đúng mã bài, hoặc mô tả thao tác khách hàng đang gặp lỗi.</p>
-        <Link className="text-link" to="/search?q=%23123">Thử tra bài #123 <ArrowRight size={16} /></Link>
-      </aside>}
     </div>
     <Button className="mode-switch" variant="outline" onClick={switchMode} aria-label={demo ? 'Chế độ Demo. Chuyển sang Giao diện' : 'Chế độ Giao diện. Chuyển sang Demo'}
       title={demo ? 'Chuyển sang Giao diện' : 'Chuyển sang Demo'}>{demo ? 'Demo' : 'Giao diện'}</Button>

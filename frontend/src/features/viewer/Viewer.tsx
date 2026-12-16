@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, BookOpen, ChevronRight, Clipboard, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Clipboard, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -70,10 +70,11 @@ export function Home() {
   const scenario = useDemo((state) => state.scenario)
   const published = getPublishedArticles(useWorkspace((state) => state.items))
   return <div className="stack">
-    <section className="panel intro">
-      <span className="icon-tile"><BookOpen size={24} /></span>
-      <h1>Cẩm nang xử lý sự cố</h1>
-      <p>Tra cứu hướng dẫn nội bộ theo triệu chứng, mã lỗi hoặc mã bài.</p>
+    <section className="panel stack" aria-labelledby="handbook-title">
+      <header className="stack compact">
+        <h1 id="handbook-title">Cẩm nang xử lý sự cố</h1>
+        <p className="muted">Tra cứu hướng dẫn nội bộ theo triệu chứng, mã lỗi hoặc mã bài.</p>
+      </header>
       <SearchForm />
     </section>
     <HomeNotices />

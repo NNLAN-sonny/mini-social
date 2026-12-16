@@ -135,7 +135,7 @@ export function CatalogAdmin() {
 
   return <div className="stack">
     <header className="panel admin-heading"><div>
-      <h1>Danh mục và cách gọi khác</h1><p className="muted">Phân loại bài và giúp người xem tra cứu bằng cụm từ quen dùng.</p>
+      <h1>Danh mục</h1><p className="muted">Phân loại bài và giúp người xem tra cứu bằng cụm từ quen dùng.</p>
     </div></header>
     <section className="panel stack compact">
       <div className="actions" role="group" aria-label="Loại danh mục">
