@@ -112,7 +112,8 @@ export function App() {
         <Button onClick={signOut}>Xác nhận đăng xuất</Button>
       </div>
     </dialog>
-    <div className={'layout' + (!demo && status !== 'ready' ? ' layout-auth' : '')}>
+    <div className={'layout' + (!demo && status !== 'ready' ? ' layout-auth' : '') +
+      (!demo && role === 'Admin' && /^\/admin(?:\/articles)?\/?$/.test(pathname) ? ' layout-admin-list' : '')}>
       {(demo || status === 'ready') && <aside className="sidebar">
         <nav aria-label="Điều hướng">
           <NavLink to="/" end><House size={19} /> Cẩm nang xử lý sự cố</NavLink>

@@ -61,7 +61,7 @@ p { overflow-wrap: anywhere; }
 .header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand, .header-link, .toolbar-title, .text-link, .back-link { display: inline-flex; gap: .6rem; align-items: center; font-weight: 650; }
 .brand img { height: 32px; width: auto; }
-.brand span { padding-left: 1rem; border-left: 1px solid var(--border); }
+.brand span { padding-left: 1rem; border-left: 1px solid var(--border); font-size: 1.2rem; line-height: 1.3; }
 .header-link, .back-link, .muted, .tips p { color: var(--muted-foreground); }
 .header-link:hover, .back-link:hover, .text-link { color: var(--primary); }
 .text-link:hover { text-decoration: underline; }
@@ -73,6 +73,7 @@ select, .input { background: var(--card); border: 1px solid var(--border); borde
 select { max-width: 100%; }
 .layout { display: grid; grid-template-columns: minmax(160px, 208px) minmax(0, 620px) minmax(185px, 236px); gap: calc(var(--space) * 6); align-items: start; padding-block: calc(var(--space) * 8) calc(var(--space) * 12); }
 main { min-width: 0; }
+.layout.layout-admin-list { grid-template-columns: minmax(160px, 208px) minmax(0, 1fr); }
 nav { display: grid; gap: .25rem; }
 nav a { display: flex; align-items: center; gap: .65rem; border-radius: var(--radius); padding: .68rem .8rem; color: var(--muted-foreground); font-weight: 600; }
 nav a:hover, nav a.active { background: var(--accent); color: var(--primary); }
@@ -194,6 +195,7 @@ dialog::backdrop { background: rgb(15 23 42 / 45%); }
   .tips { grid-column: 2; }
 }
 @media (max-width: 680px) {
+  .layout.layout-admin-list { grid-template-columns: minmax(0, 1fr); }
   .layout { grid-template-columns: minmax(0, 1fr); padding-inline: 1rem; gap: 1rem; }
   .tips { grid-column: 1; }
   nav { display: flex; flex-wrap: wrap; }
