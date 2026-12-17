@@ -115,7 +115,7 @@ Mode gồm code (tra #mã) và lexical (từ khóa/fuzzy hoặc chỉ lọc). re
 | DELETE /admin/articles/{code}/draft | {draftId,draftVersion,articleVersion} | 204, chỉ hủy working draft; cần confirm UI; không xóa article/mã |
 | POST /admin/articles/{code}/publish | {draftId,draftVersion,articleVersion,confirmVerified:true,confirmRestore?:true} + Idempotency-Key | 200 {code,publishedRevisionId,publishedAt,articleVersion} |
 | POST /admin/articles/{code}/archive | {articleVersion,replacementCode?} | 200 admin summary; unpin cùng transaction |
-| GET /admin/articles/{code}/revisions | page?,pageSize? | 200 Paged<RevisionSummaryDto>, Admin |
+| GET /admin/articles/{code}/revisions | revisionNumber?,page?,pageSize? | 200 Paged<RevisionSummaryDto>, Admin |
 | GET /admin/articles/{code}/revisions/{revisionId} | Không | 200 immutable revision snapshot cho Admin, gồm publishedByDisplayName và publishedAt của bản đó |
 | POST /admin/articles/{code}/draft/from-revision/{revisionId} | {articleVersion} | 200 draft mới; nếu có working draft trả 409 working_draft_exists, không ghi đè |
 
@@ -190,7 +190,7 @@ Các đường dẫn API dưới đây có tiền tố /api/v1. Màn quản tr�
 | /incidents | GET /articles?pinnedOnly=true với page và pageSize. |
 | /admin, /admin/articles | GET /admin/articles cho danh sách. POST /admin/articles khi lưu lần đầu để nhận mã. Archive và pin qua endpoint hành động của bài. |
 | /admin/articles/new, /admin/articles/:code | GET /admin/articles/{code}; khi cần nháp dùng POST …/draft/from-current; PUT/DELETE …/draft; POST …/publish. Xem trước dùng trạng thái editor trên React. Upload, đọc trạng thái và xóa tệp staged qua …/attachments. Lấy sản phẩm/phân hệ/nhãn qua GET /admin/catalog/{kind}. |
-| /admin/articles/:code/history và /history/:number | GET …/revisions để lấy revisionNumber và revisionId. Route chứa số phiên bản; dùng GET …/revisions/{revisionId} để đọc bản tương ứng. POST …/draft/from-revision/{revisionId} để tạo nháp phục hồi. |
+| /admin/articles/:code/history và /history/:number | GET …/revisions để lấy revisionNumber và revisionId. Khi refresh link sâu, lọc danh sách theo revisionNumber để lấy ID đúng kể cả khi bản cũ nằm ngoài trang đầu. Dùng GET …/revisions/{revisionId} để đọc bản tương ứng. POST …/draft/from-revision/{revisionId} để tạo nháp phục hồi. |
 | /admin/notices (route UI demo) | GET /admin/articles; POST /admin/articles/{code}/pin hoặc /unpin. Hiển thị bài, thời điểm ghim và nút đổi trạng thái. |
 | /admin/viewers trong demo | Màn Quản lý tài khoản dùng GET/POST /admin/users, PATCH /admin/users/{id}, POST …/disable, …/enable hoặc …/reset-password. |
 | /admin/catalog | GET/POST/PATCH /admin/catalog/{kind} và /admin/search-aliases theo các endpoint danh mục bên dưới. |
