@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, Compass, FlaskConical, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import { LoginPage, ChangePasswordPage } from '@/features/identity/credentials'
 import { ViewersAdmin } from '@/features/identity/ViewersAdmin'
 import { CatalogAdmin } from '@/features/catalog/CatalogAdmin'
 import { resetCatalog } from '@/features/catalog/catalog'
-import { authPath, expireSession, logout, readyRole, resetIdentity, sessionDeadline, sessionStatus, touchSession, useIdentity } from '@/features/identity/identity'
+import { authPath, expireSession, logout, readyRole, resetIdentity, sessionDeadline, sessionStatus, setIdentityMode, syncSession, touchSession, useIdentity } from '@/features/identity/identity'
 import { scenarios, useDemo, type Scenario } from '@/mocks/demo'
 
 function FlowDirectory() {
@@ -42,6 +42,9 @@ export function App() {
   const demo = viewMode === 'demo'
   const role = useIdentity(readyRole)
   const session = useIdentity((state) => state.session)
+  const remoteExpired = useIdentity((state) => state.remoteExpired)
+  const [logoutError, setLogoutError] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
   const status = useIdentity(sessionStatus)
   const deadline = useIdentity(sessionDeadline)
   const resetDialog = useRef<HTMLDialogElement>(null)
@@ -63,16 +66,42 @@ export function App() {
     if (status === 'ready') touchSession()
   }, [status, locationPath])
 
-  function signOut() {
-    leavingSession.current = true
-    logoutDialog.current?.close()
-    useWorkspace.getState().setDirty(false)
-    logout()
-    navigate('/login', { replace: true })
+  useEffect(() => {
+    if (!demo) void syncSession()
+  }, [demo, locationPath])
+  useEffect(() => {
+    const refresh = () => { if (!demo && document.visibilityState === 'visible') void syncSession() }
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
+  }, [demo])
+  useEffect(() => useIdentity.subscribe((next, previous) => {
+    if (previous.remoteUser && previous.remoteUser.id !== next.remoteUser?.id) {
+      useWorkspace.getState().reset()
+      resetCatalog()
+    }
+  }), [])
+
+  async function signOut() {
+    if (loggingOut) return
+    setLoggingOut(true)
+    setLogoutError('')
+    try {
+      leavingSession.current = true
+      await logout()
+      logoutDialog.current?.close()
+      useWorkspace.getState().setDirty(false)
+      navigate('/login', { replace: true })
+    } catch {
+      leavingSession.current = false
+      logoutDialog.current?.close()
+      setLogoutError('Chưa thể đăng xuất. Vui lòng thử lại.')
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   const accessRedirect = status === 'signed-out'
-    ? <Navigate to={authPath('/login', leavingSession.current ? '/' : locationPath, !!session)} replace />
+    ? <Navigate to={authPath('/login', leavingSession.current ? '/' : locationPath, demo ? !!session : remoteExpired)} replace />
     : status === 'change-password' ? <Navigate to={authPath('/change-password', locationPath)} replace /> : null
   const denied = accessRedirect ?? <State title="Bạn không có quyền truy cập">
     <Link className="text-link" to="/">Về cẩm nang</Link>
@@ -83,12 +112,14 @@ export function App() {
       <Link className="brand" to="/"><img src="/logo.png" alt="VACOM" /><span>Bảng tin thời sự truyền hình Vacom</span></Link>
       <div className="actions">
         {demo && <Link className="header-link" to="/demo"><FlaskConical size={17} /> Danh mục demo</Link>}
-        {status !== 'signed-out' && <Button variant="outline" onClick={() => {
+        {!demo && status === 'ready' && <Link className="header-link" to={authPath('/change-password', locationPath)}>Đổi mật khẩu</Link>}
+        {(status === 'ready' || status === 'change-password') && <Button variant="outline" disabled={loggingOut} onClick={() => {
           if (useWorkspace.getState().dirty) logoutDialog.current?.showModal()
           else signOut()
         }}>Đăng xuất</Button>}
       </div>
     </div></header>
+    {logoutError && <p className="field-error" role="alert">{logoutError}</p>}
     {demo && <div className="toolbar"><div className="toolbar-inner">
       <span className="toolbar-title"><FlaskConical size={17} /> Công cụ demo</span>
       <label>Kịch bản <select value={scenario} onChange={(event) => setScenario(event.target.value as Scenario)}>
@@ -114,7 +145,10 @@ export function App() {
       </div>
     </dialog>
     <PageLayout demo={demo} showNavigation={demo || status === 'ready'} isAdmin={role === 'Admin'}>
-      <Routes>
+      {status === 'loading' ? <State title="Đang kiểm tra phiên đăng nhập" />
+        : status === 'offline' ? <State title="Chưa thể kiểm tra phiên đăng nhập">
+          <Button onClick={() => void syncSession(true)}>Thử lại</Button>
+        </State> : <Routes>
         <Route path="/" element={accessRedirect ?? <Home />} />
         <Route path="/demo" element={<FlowDirectory />} />
         <Route path="/frontend" element={<FlowDirectory />} />
@@ -130,13 +164,13 @@ export function App() {
         <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <HistoryPage /> : denied} />
         <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <HistoryPage /> : denied} />
         <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
-        <Route path="/admin/viewers" element={role === 'Admin' ? <ViewersAdmin /> : denied} />
+        <Route path="/admin/viewers" element={role === 'Admin' ? demo ? <ViewersAdmin /> : <State title="Quản lý tài khoản chưa kết nối" /> : denied} />
         <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />
         <Route path="/admin/*" element={role === 'Admin' ? <State title="Không tìm thấy trang"><Link className="text-link" to="/admin/articles">Về quản lý bài</Link></State> : denied} />
         <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về cẩm nang</Link></State>} />
-      </Routes>
+      </Routes>}
     </PageLayout>
-    <Button className="mode-switch" variant="outline" onClick={switchMode} aria-label={demo ? 'Chế độ Demo. Chuyển sang Giao diện' : 'Chế độ Giao diện. Chuyển sang Demo'}
+    <Button className="mode-switch" variant="outline" onClick={() => { switchMode(); setIdentityMode(useDemo.getState().viewMode) }} aria-label={demo ? 'Chế độ Demo. Chuyển sang Giao diện' : 'Chế độ Giao diện. Chuyển sang Demo'}
       title={demo ? 'Chuyển sang Giao diện' : 'Chuyển sang Demo'}>{demo ? 'Demo' : 'Giao diện'}</Button>
   </div>
 }

@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useDemo } from '@/mocks/demo'
+import { currentUser, postAuth, type ApiUser } from './auth-api'
 
 const minute = 60_000
 const tempLifetime = 24 * 60 * minute
@@ -16,7 +18,13 @@ export type Viewer = {
 type Account = Viewer & { role: 'Admin' | 'Viewer'; verifier: string; generation: number }
 type Attempt = { count: number; started: number; blockedUntil?: number }
 type Session = { id: string; generation: number; absolute: number; idle: number }
+type RemoteStatus = 'loading' | 'offline' | 'signed-out' | 'change-password' | 'ready'
 type Identity = {
+  mode: 'interface' | 'demo'
+  remoteStatus: RemoteStatus
+  remoteUser?: ApiUser & { name: string; email: string }
+  remoteDeadline?: number
+  remoteExpired: boolean
   accounts: Account[]
   attempts: Record<string, Attempt>
   session?: Session
@@ -30,6 +38,7 @@ const seedAccounts: Account[] = [
 
 export const useIdentity = create<Identity>()(persist((): Identity => ({
   accounts: seedAccounts, attempts: {}, epoch: 0,
+  mode: useDemo.getState().viewMode, remoteStatus: 'loading', remoteExpired: false,
 }), {
   name: 'vacom-demo-identity',
   // Chỉ dành cho bản mẫu. Tài khoản lưu mã kiểm tra, không có mật khẩu gốc.
@@ -78,7 +87,7 @@ export type CredentialResult =
 export async function createViewer(name: string, address: string): Promise<CredentialResult> {
   const email = normalize(address)
   const epoch = useIdentity.getState().epoch
-  if (!isAdmin() || validateViewer(name, email)) return { status: 'unavailable' }
+  if (useIdentity.getState().mode !== 'demo' || !isAdmin() || validateViewer(name, email)) return { status: 'unavailable' }
   const password = temporaryPassword()
   const id = crypto.randomUUID()
   const verifier = await verifyValue(id, password)
@@ -92,25 +101,31 @@ export async function createViewer(name: string, address: string): Promise<Crede
 }
 
 export function renameViewer(id: string, name: string) {
-  if (!isAdmin() || !name.trim() || name.trim().length > 100) return
+  if (useIdentity.getState().mode !== 'demo' || !isAdmin() || !name.trim() || name.trim().length > 100) return
   useIdentity.setState((state) => ({ accounts: state.accounts.map((item) => item.id === id && item.role === 'Viewer' ? { ...item, name: name.trim() } : item) }))
 }
 
 export function sessionAccount(state: Identity) {
+  return state.mode === 'interface' ? state.remoteUser : demoSessionAccount(state)
+}
+
+function demoSessionAccount(state: Identity) {
   const session = state.session
   if (!session || Math.min(session.absolute, session.idle) <= Date.now()) return
   return state.accounts.find((item) => item.id === session.id && item.generation === session.generation)
 }
 
-export function sessionStatus(state: Identity) {
-  const account = sessionAccount(state)
+export function sessionStatus(state: Identity): RemoteStatus {
+  if (state.mode === 'interface') return state.remoteStatus
+  const account = demoSessionAccount(state)
   if (!account) return 'signed-out'
   if (account.temporaryUntil === undefined) return 'ready'
   return account.temporaryUntil > Date.now() ? 'change-password' : 'signed-out'
 }
 
 export function sessionDeadline(state: Identity) {
-  const account = sessionAccount(state)
+  if (state.mode === 'interface') return state.remoteDeadline
+  const account = demoSessionAccount(state)
   return state.session && account
     ? Math.min(state.session.absolute, state.session.idle, account.temporaryUntil ?? Infinity)
     : undefined
@@ -118,16 +133,67 @@ export function sessionDeadline(state: Identity) {
 
 export function touchSession() {
   const state = useIdentity.getState()
-  if (!state.session || sessionStatus(state) !== 'ready') return
+  if (state.mode === 'interface' || !state.session || sessionStatus(state) !== 'ready') return
   useIdentity.setState({ session: { ...state.session, idle: Date.now() + idleLifetime } })
 }
 
 export function expireSession() {
+  if (useIdentity.getState().mode === 'interface') {
+    setRemoteUser(null)
+    return
+  }
   const { session } = useIdentity.getState()
   if (session) useIdentity.setState({ session: { ...session, idle: 0 } })
 }
 
-export function logout() {
+let remoteRevision = 0
+let remoteCheck = 0
+let remoteMutations = 0
+
+async function mutateRemote<T>(operation: () => Promise<T>) {
+  remoteRevision++
+  remoteMutations++
+  try { return await operation() }
+  finally { remoteMutations-- }
+}
+
+export function setIdentityMode(mode: Identity['mode']) {
+  useIdentity.setState({ mode, ...(mode === 'interface' ? { remoteStatus: 'loading' as const } : {}) })
+}
+
+function setRemoteUser(user: ApiUser | null) {
+  remoteRevision++
+  useIdentity.setState((state) => ({
+    remoteUser: user ? { ...user, name: user.displayName, email: user.loginName } : undefined,
+    remoteStatus: user ? user.mustChangePassword ? 'change-password' : 'ready' : 'signed-out',
+    remoteDeadline: user ? Date.now() + idleLifetime : undefined,
+    remoteExpired: user ? false : state.remoteExpired || !!state.remoteUser,
+    epoch: state.remoteUser?.id === user?.id ? state.epoch : state.epoch + 1,
+  }))
+}
+
+export async function syncSession(showLoading = false) {
+  if (remoteMutations > 0) return
+  const revision = remoteRevision
+  const check = ++remoteCheck
+  if (showLoading) useIdentity.setState({ remoteStatus: 'loading' })
+  try {
+    const user = await currentUser()
+    if (revision === remoteRevision && check === remoteCheck) setRemoteUser(user)
+  } catch {
+    if (revision === remoteRevision && check === remoteCheck) {
+      useIdentity.setState({ remoteStatus: 'offline', remoteDeadline: undefined })
+    }
+  }
+}
+
+export async function logout() {
+  if (useIdentity.getState().mode === 'interface') return mutateRemote(async () => {
+    const response = await postAuth('logout')
+    if (!response.ok) throw new Error('Logout failed')
+    setRemoteUser(null)
+    useIdentity.setState({ remoteExpired: false })
+  })
   useIdentity.setState((state) => ({ session: undefined, epoch: state.epoch + 1 }))
 }
 
@@ -137,6 +203,17 @@ function newSession(account: Account): Session {
 }
 
 export async function login(address: string, password: string) {
+  if (useIdentity.getState().mode === 'interface') return mutateRemote(async () => {
+    const revision = remoteRevision
+    const response = await postAuth('login', { loginName: address, password })
+    if (response.status === 429) return 'throttled'
+    if (response.status === 401) return 'invalid'
+    if (!response.ok) throw new Error('Login failed')
+    const result = await response.json() as { user: ApiUser; mustChangePassword: boolean }
+    if (revision !== remoteRevision) return 'invalid'
+    setRemoteUser(result.user)
+    return result.mustChangePassword ? 'change-password' : 'ready'
+  })
   const email = normalize(address)
   const initial = useIdentity.getState()
   if ((initial.attempts[email]?.blockedUntil ?? 0) > Date.now()) return 'throttled'
@@ -161,13 +238,28 @@ export async function login(address: string, password: string) {
 }
 
 export async function changePassword(current: string, nextPassword: string) {
+  if (useIdentity.getState().mode === 'interface') return mutateRemote(async () => {
+    const revision = remoteRevision
+    const response = await postAuth('change-password', { currentPassword: current, newPassword: nextPassword })
+    if (revision !== remoteRevision) return false
+    if (response.status === 401) {
+      setRemoteUser(null)
+      return false
+    }
+    if (response.status === 422) return false
+    if (!response.ok) throw new Error('Password change failed')
+    const user = await response.json() as ApiUser
+    if (revision !== remoteRevision) return false
+    setRemoteUser(user)
+    return true
+  })
   const initial = useIdentity.getState()
-  const account = sessionAccount(initial)
+  const account = demoSessionAccount(initial)
   if (!account || sessionStatus(initial) !== 'change-password' || nextPassword.length < 12 ||
     nextPassword.length > 128 || current === nextPassword) return false
   const [verifier, nextVerifier] = await Promise.all([verifyValue(account.id, current), verifyValue(account.id, nextPassword)])
   const state = useIdentity.getState()
-  if (state.epoch !== initial.epoch || sessionAccount(state) !== account ||
+  if (state.epoch !== initial.epoch || demoSessionAccount(state) !== account ||
     sessionStatus(state) !== 'change-password' || verifier !== account.verifier) return false
   const updated = { ...account, verifier: nextVerifier, generation: account.generation + 1, temporaryUntil: undefined }
   useIdentity.setState({ accounts: state.accounts.map((item) => item === account ? updated : item), session: newSession(updated) })

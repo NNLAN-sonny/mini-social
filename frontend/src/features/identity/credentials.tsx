@@ -27,14 +27,14 @@ export function LoginPage() {
     setError('')
     setBusy(true)
     lock.current = true
-    await demoPause()
+    if (demo) await demoPause()
     try {
       if (useIdentity.getState().epoch !== epoch) return
       const result = await login(email, password)
       setPassword('')
       if (result === 'ready') navigate(next, { replace: true })
       else if (result === 'change-password') navigate(authPath('/change-password', next), { replace: true })
-      else setError(result === 'throttled' ? 'Quá nhiều lần thử. Vui lòng thử lại sau 15 phút.' : 'Email hoặc mật khẩu không hợp lệ.')
+      else setError(result === 'throttled' ? 'Quá nhiều lần thử. Vui lòng thử lại sau.' : 'Email hoặc mật khẩu không hợp lệ.')
     } catch {
       setError('Chưa thể đăng nhập. Vui lòng thử lại.')
     } finally {
@@ -68,6 +68,8 @@ export function ChangePasswordPage() {
   const navigate = useNavigate()
   const status = useIdentity(sessionStatus)
   const account = useIdentity(sessionAccount)
+  const demo = useDemo((state) => state.viewMode === 'demo')
+  const temporary = status === 'change-password'
   const [current, setCurrent] = useState('')
   const [nextPassword, setNextPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -76,7 +78,7 @@ export function ChangePasswordPage() {
   const lock = useRef(false)
 
   if (status === 'signed-out') return <Navigate to={authPath('/login', next, true)} replace />
-  if (status === 'ready') return <Navigate to={next} replace />
+  if (demo && status === 'ready') return <Navigate to={next} replace />
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -86,7 +88,7 @@ export function ChangePasswordPage() {
       return
     }
     if (nextPassword === current || nextPassword !== confirmation) {
-      setError(nextPassword === current ? 'Chọn mật khẩu khác mật khẩu tạm.' : 'Hai lần nhập mật khẩu mới chưa khớp.')
+      setError(nextPassword === current ? 'Chọn mật khẩu khác mật khẩu hiện tại.' : 'Hai lần nhập mật khẩu mới chưa khớp.')
       return
     }
     setError('')
@@ -94,7 +96,7 @@ export function ChangePasswordPage() {
     lock.current = true
     try {
       if (await changePassword(current, nextPassword)) navigate(next, { replace: true })
-      else setError('Không thể đổi mật khẩu. Kiểm tra lại mật khẩu tạm.')
+      else setError('Không thể đổi mật khẩu. Kiểm tra lại mật khẩu hiện tại.')
     } catch {
       setError('Chưa thể đổi mật khẩu. Vui lòng thử lại.')
     } finally {
@@ -105,10 +107,10 @@ export function ChangePasswordPage() {
 
   return <section className="panel auth-panel stack">
     <img src="/logo.png" alt="VACOM" />
-    <div className="stack compact"><h1>Đổi mật khẩu lần đầu</h1>
-      <p className="muted">{account?.email} cần đổi mật khẩu tạm trước khi truy cập cẩm nang.</p></div>
+    <div className="stack compact"><h1>{temporary ? 'Đổi mật khẩu lần đầu' : 'Đổi mật khẩu'}</h1>
+      {temporary && <p className="muted">{account?.email} cần đổi mật khẩu tạm trước khi truy cập cẩm nang.</p>}</div>
     <form className="stack compact" onSubmit={(event) => void submit(event)}>
-      <label className="field">Mật khẩu tạm<Input required type="password" autoComplete="current-password" maxLength={128}
+      <label className="field">{temporary ? 'Mật khẩu tạm' : 'Mật khẩu hiện tại'}<Input required type="password" autoComplete="current-password" maxLength={128}
         value={current} onChange={(event) => setCurrent(event.target.value)} /></label>
       <label className="field">Mật khẩu mới<Input required type="password" autoComplete="new-password" maxLength={128}
         value={nextPassword} onChange={(event) => setNextPassword(event.target.value)} /></label>
