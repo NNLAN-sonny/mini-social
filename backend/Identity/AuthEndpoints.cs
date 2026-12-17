@@ -7,6 +7,7 @@ namespace MiniSocial.Api.Identity;
 
 internal static class AuthEndpoints
 {
+    internal const string ReadyAdmin = "ReadyAdmin";
     private const string LoginRateLimit = "auth-login";
 
     internal static void AddSessionAuth(this WebApplicationBuilder builder)
@@ -23,7 +24,7 @@ internal static class AuthEndpoints
                     && SessionAuthentication.Current(http) is { User.MustChangePassword: false })
                 .Build();
             options.FallbackPolicy = options.DefaultPolicy;
-            options.AddPolicy(AdminAccountsEndpoints.Policy,
+            options.AddPolicy(ReadyAdmin,
                 policy => policy.Combine(options.DefaultPolicy).RequireRole("Admin"));
             options.AddPolicy(SessionAuthentication.AllowPasswordChange,
                 policy => policy.RequireAuthenticatedUser());
@@ -80,7 +81,8 @@ internal static class AuthEndpoints
     {
         var context = invocation.HttpContext;
         context.Response.Headers.CacheControl = "private, no-store";
-        if (HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsPatch(context.Request.Method))
+        if (HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsPatch(context.Request.Method)
+            || HttpMethods.IsPut(context.Request.Method) || HttpMethods.IsDelete(context.Request.Method))
         {
             try
             {

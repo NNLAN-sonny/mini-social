@@ -23,12 +23,13 @@ export async function postAuth(path: 'login' | 'change-password' | 'logout', bod
   return writeWithCsrf('auth/' + path, 'POST', body)
 }
 
-export async function writeWithCsrf(path: string, method: 'POST' | 'PATCH', body?: object) {
+export async function writeWithCsrf(path: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: object, extraHeaders?: HeadersInit) {
   const signal = AbortSignal.timeout(15000)
   const csrfResponse = await apiRequest('auth/csrf', { signal })
   if (!csrfResponse.ok) throw new Error('CSRF request failed')
   const csrf = await csrfResponse.json() as { headerName: string; token: string }
-  const headers = new Headers({ [csrf.headerName]: csrf.token })
+  const headers = new Headers(extraHeaders)
+  headers.set(csrf.headerName, csrf.token)
   if (body) headers.set('Content-Type', 'application/json')
   return apiRequest(path, { method, headers, signal, body: body ? JSON.stringify(body) : undefined })
 }

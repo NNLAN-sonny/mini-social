@@ -1,0 +1,238 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useBeforeUnload, useBlocker, useNavigate, useParams } from 'react-router'
+import { ArrowLeft, Eye, Plus, Save } from 'lucide-react'
+import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
+import { documentText, fromLines, type RichDocument } from '@/components/shared/richText'
+import { State } from '@/components/shared/State'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { syncSession } from '@/features/identity/identity'
+import { RichEditor } from './RichEditor'
+import { articleFromDraft, draftFromArticle, useWorkspace } from './workspace'
+import { createDraftArticle, discardDraft, DraftApiError, getDraftArticle, listDraftArticles, saveDraft, startDraft,
+  type ArticlePage, type DraftForm, type EditorArticle } from './draft-api'
+
+const statusText = { draft: 'Bản nháp', published: 'Đã xuất bản', archived: 'Đã lưu trữ' }
+const sections = [
+  ['descriptionDoc','Mô tả lỗi'], ['resolutionDoc','Phương án xử lý'],
+] as const
+
+function showError(reason: unknown, fallback: string) {
+  if (reason instanceof DraftApiError) {
+    if (reason.status === 401) void syncSession()
+    return reason.message
+  }
+  return fallback
+}
+
+export function DatabaseArticleList() {
+  const [query,setQuery] = useState('')
+  const [filter,setFilter] = useState('')
+  const [page,setPage] = useState(1)
+  const [result,setResult] = useState<ArticlePage>()
+  const [error,setError] = useState('')
+  const [retry,setRetry] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    setError('')
+    setResult(undefined)
+    const timer = window.setTimeout(() => {
+      void listDraftArticles(query.trim(),filter,page,controller.signal)
+        .then(value => { if (!controller.signal.aborted) setResult(value) })
+        .catch(reason => { if (!controller.signal.aborted) setError(showError(reason,'Chưa thể tải danh sách bài.')) })
+    },160)
+    return () => { window.clearTimeout(timer); controller.abort() }
+  },[query,filter,page,retry])
+
+  return <div className="stack">
+    <header className="panel admin-heading">
+      <h1>Quản lý bài</h1>
+      <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
+    </header>
+    <section className="panel stack compact" aria-label="Danh sách bài" aria-busy={!result && !error}>
+      <div className="admin-filters">
+        <label>Tìm mã hoặc tiêu đề<Input value={query} maxLength={254}
+          onChange={event => { setQuery(event.target.value); setPage(1) }} /></label>
+        <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
+          <option value="">Tất cả</option>
+          {Object.entries(statusText).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+      </div>
+      {error ? <State title={error}><Button onClick={() => setRetry(value => value+1)}>Thử lại</Button></State>
+        : !result ? <State title="Đang tải danh sách bài" />
+        : !result.items.length ? <State title="Không có bài phù hợp" />
+        : <ul className="admin-list">{result.items.map(article => <li key={article.code}>
+          <div><p className="eyebrow">Mã bài {article.code}</p><strong>{article.title || 'Bài chưa có tiêu đề'}</strong>
+            <p className="muted">{statusText[article.state]}{article.state === 'published' && article.hasDraft ? ' · Có bản nháp' : ''}</p></div>
+          {(article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
+            aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
+            to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>}
+        </li>)}</ul>}
+      {result && result.total > result.pageSize && <div className="actions">
+        <Button variant="outline" disabled={page === 1} onClick={() => setPage(value => value-1)}>Trang trước</Button>
+        <span>Trang {page}/{Math.ceil(result.total/result.pageSize)}</span>
+        <Button variant="outline" disabled={page*result.pageSize>=result.total} onClick={() => setPage(value => value+1)}>Trang sau</Button>
+      </div>}
+    </section>
+  </div>
+}
+
+export function DatabaseArticleEditor() {
+  const {code} = useParams()
+  return <LoadEditor key={code || 'new'} code={code ? Number(code) : undefined} />
+}
+
+function LoadEditor({code}: {code?:number}) {
+  const [article,setArticle] = useState<EditorArticle>()
+  const [error,setError] = useState('')
+  const [retry,setRetry] = useState(0)
+  useEffect(() => {
+    if (code === undefined) return
+    const controller = new AbortController()
+    setError('')
+    void getDraftArticle(code,controller.signal).then(data => {
+      if (!controller.signal.aborted) setArticle(data)
+    }).catch(reason => {
+      if (!controller.signal.aborted) setError(showError(reason,'Chưa thể tải bản nháp.'))
+    })
+    return () => controller.abort()
+  },[code,retry])
+
+  if (error) return <State title={error}>
+    <Button variant="outline" onClick={() => setRetry(value => value+1)}>Thử lại</Button>
+    <Link className="text-link" to="/admin/articles">Về quản lý bài</Link>
+  </State>
+  if (code !== undefined && !article) return <State title="Đang tải bản nháp" />
+  return <Editor initial={article} />
+}
+
+function formFrom(article?: EditorArticle): DraftForm {
+  const draft = article?.draft
+  return draft ? {title:draft.title,descriptionDoc:draft.descriptionDoc,resolutionDoc:draft.resolutionDoc}
+    : {title:'',descriptionDoc:fromLines([]),resolutionDoc:fromLines([])}
+}
+function previewArticle(form:DraftForm,code:number) {
+  return articleFromDraft(code,{...draftFromArticle(),...form,
+    description:documentText(form.descriptionDoc),resolution:documentText(form.resolutionDoc)})
+}
+
+function Editor({initial}: {initial?:EditorArticle}) {
+  const navigate = useNavigate()
+  const [article,setArticle] = useState(initial)
+  const [baseline,setBaseline] = useState(() => formFrom(initial))
+  const [form,setForm] = useState(baseline)
+  const [preview,setPreview] = useState(false)
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  const [conflict,setConflict] = useState(false)
+  const [server,setServer] = useState<EditorArticle>()
+  const [confirm,setConfirm] = useState<'discard' | 'reload'>()
+  const [savedNotice,setSavedNotice] = useState('')
+  const pendingCreate = useRef<{key:string;title:string} | undefined>(undefined)
+  const working = useRef(false)
+  const dirty = form !== baseline
+  const blocker = useBlocker(() => useWorkspace.getState().dirty)
+
+  useEffect(() => { useWorkspace.getState().setDirty(dirty) },[dirty])
+  useEffect(() => () => useWorkspace.getState().setDirty(false),[])
+  useBeforeUnload(event => { if (dirty) { event.preventDefault(); event.returnValue = '' } })
+
+  function adopt(value:EditorArticle) {
+    const saved = formFrom(value)
+    setArticle(value); setForm(saved); setBaseline(saved); setConflict(false); setServer(undefined)
+    setConfirm(undefined); setPreview(false)
+    useWorkspace.getState().setDirty(false)
+  }
+
+  function change(field:keyof DraftForm,value:string|RichDocument) {
+    setSavedNotice('')
+    setForm(current => ({...current,[field]:value}))
+  }
+
+  async function act(action:'save'|'start'|'discard'|'reload') {
+    if (working.current) return
+    working.current = true
+    setBusy(true); setError('')
+    let target = article
+    try {
+      if (action === 'reload' && target) { adopt(await getDraftArticle(target.code)); return }
+      if (action === 'discard' && target) {
+        await discardDraft(target)
+        useWorkspace.getState().setDirty(false)
+        navigate('/admin/articles')
+        return
+      }
+      if (action === 'start' && target) { adopt(await startDraft(target)); return }
+      if (action !== 'save') return
+      if (!target) {
+        pendingCreate.current ??= {key:crypto.randomUUID(),title:form.title.trim()}
+        const request = pendingCreate.current
+        target = await createDraftArticle(request.title,request.key)
+        setArticle(target)
+      }
+      const saved = await saveDraft(target,form)
+      adopt(saved)
+      setSavedNotice('Đã lưu nháp')
+      if (!initial) navigate('/admin/articles/'+saved.code,{replace:true})
+    } catch(reason) {
+      setConfirm(undefined)
+      if (reason instanceof DraftApiError && reason.code === 'concurrency_conflict' && target) {
+        setConflict(true)
+        try { setServer(await getDraftArticle(target.code)) } catch { /* Có thể tải lại riêng khi cần. */ }
+      } else {
+        setError(showError(reason,'Chưa thể lưu thay đổi. Nội dung đang soạn vẫn ở đây.'))
+      }
+    } finally { working.current = false; setBusy(false) }
+  }
+
+  const rendered = previewArticle(form,article?.code??0)
+  return <div className="stack">
+    <Link className="back-link" to="/admin/articles"><ArrowLeft size={17} /> Về quản lý bài</Link>
+    {blocker.state === 'blocked' && <section className="panel stack compact" role="alert">
+      <h2>Nội dung chưa lưu</h2><p>Rời màn hình sẽ bỏ các thay đổi kể từ lần lưu gần nhất.</p>
+      <div className="actions"><Button variant="outline" onClick={blocker.reset}>Ở lại</Button>
+        <Button onClick={() => { useWorkspace.getState().setDirty(false); blocker.proceed() }}>Rời trang</Button></div>
+    </section>}
+    <section className="panel stack compact">
+      <h1>{preview ? 'Xem trước bản nháp' : article ? 'Soạn bài '+article.code : 'Tạo hướng dẫn'}</h1>
+      <p className="muted" role="status">{busy ? 'Đang xử lý…' : dirty ? 'Có thay đổi chưa lưu'
+        : savedNotice || (article?.draft ? 'Đã lưu nháp' : article ? 'Chưa có bản nháp' : 'Lưu nháp để nhận mã bài.')}</p>
+      {article?.state === 'published' && <p className="notice">Người xem vẫn thấy bản đã xuất bản.</p>}
+    </section>
+    {conflict && <section className="panel stack compact" role="alert">
+      <h2>Bản nháp đã thay đổi</h2><p>Nội dung bạn đang soạn vẫn ở đây.</p>
+      {server?.draft && <details><summary>Xem bản đã lưu</summary>
+        <strong>{server.draft.title || 'Bài chưa có tiêu đề'}</strong>
+        <ArticleBody article={previewArticle(server.draft,server.code)} />
+      </details>}
+      <Button variant="outline" onClick={() => setConfirm('reload')}>Tải lại bản đã lưu</Button>
+    </section>}
+    {error && <p className="field-error" role="alert">{error}</p>}
+    {confirm && <section className="panel stack compact" role="alert">
+      <h2>{confirm === 'discard' ? 'Hủy bản nháp?' : 'Bỏ thay đổi để tải lại?'}</h2>
+      <div className="actions"><Button variant="outline" disabled={busy} onClick={() => setConfirm(undefined)}>Quay lại</Button>
+        <Button disabled={busy} onClick={() => void act(confirm)}>{confirm === 'discard' ? 'Xác nhận hủy nháp' : 'Xác nhận tải lại nháp'}</Button></div>
+    </section>}
+    {initial && !article?.draft ? <section className="panel stack compact">
+      {article?.currentPublicSummary && <strong>{article.currentPublicSummary.title}</strong>}
+      <Button disabled={busy || article?.state === 'archived'} onClick={() => void act('start')}>Tạo bản nháp</Button>
+    </section> : <fieldset className="stack editor-fields" disabled={busy}>
+      {preview ? <article className="panel detail stack">
+        <ArticleSummary article={rendered} /><ArticleBody article={rendered} />
+      </article> : <>
+        <section className="panel stack compact">
+          <label className="field">Tiêu đề<Input maxLength={200} value={form.title} onChange={event => change('title',event.target.value)} /></label>
+        </section>
+        {sections.map(([key,label]) => <section className="panel stack compact" key={key}>
+          <h2>{label}</h2>
+          <RichEditor label={label} value={form[key]} disabled={busy} onChange={value => change(key,value)} />
+        </section>)}
+      </>}
+      <section className="panel actions">
+        <Button disabled={conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
+        <Button variant="outline" onClick={() => setPreview(value => !value)}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
+        {article?.draft && <Button variant="outline" disabled={conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
+      </section>
+    </fieldset>}
+  </div>
+}

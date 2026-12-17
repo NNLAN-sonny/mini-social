@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using MiniSocial.Api.Operations;
 using MiniSocial.Api.Database;
 using MiniSocial.Api.Identity;
+using MiniSocial.Api.Articles;
 
 var initializeDatabase = args.Contains("--initialize-database", StringComparer.Ordinal);
 var verifyDatabase = args.Contains("--verify-database", StringComparer.Ordinal);
@@ -63,6 +64,7 @@ builder.Services.AddHealthChecks()
     .AddCheck<PostgresHealthCheck>("postgresql", timeout: TimeSpan.FromSeconds(5));
 
 builder.AddSessionAuth();
+builder.Services.AddSingleton<ArticleDraftStore>();
 
 var app = builder.Build();
 
@@ -84,6 +86,7 @@ app.UseRateLimiter();
 app.UseAuthorization();
 app.MapSessionAuth();
 app.MapAdminAccounts();
+app.MapArticleDrafts();
 app.UseStatusCodePages();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions

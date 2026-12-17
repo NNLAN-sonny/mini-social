@@ -9,12 +9,10 @@ namespace MiniSocial.Api.Identity;
 
 internal static class AdminAccountsEndpoints
 {
-    internal const string Policy = "AdminAccountManagement";
-
     internal static void MapAdminAccounts(this WebApplication app)
     {
         var group = app.MapGroup("/api/v1/admin/users")
-            .RequireAuthorization(Policy)
+            .RequireAuthorization(AuthEndpoints.ReadyAdmin)
             .AddEndpointFilter(AuthEndpoints.CheckCsrfAsync);
         group.MapGet("", ListAsync);
         group.MapPost("", CreateAsync);

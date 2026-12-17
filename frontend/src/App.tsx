@@ -6,6 +6,7 @@ import { PageLayout } from '@/layout/PageLayout'
 import { State } from '@/components/shared/State'
 import { ArticlePage, Home, SearchPage } from '@/features/viewer/Viewer'
 import { ArticleAdminEditor, ArticleAdminList } from '@/features/authoring/Admin'
+import { DatabaseArticleEditor, DatabaseArticleList } from '@/features/authoring/DatabaseDrafts'
 import { HistoryPage } from '@/features/authoring/History'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { AdminNoticesPage } from '@/features/notices/AdminNotices'
@@ -158,10 +159,10 @@ export function App() {
         <Route path="/search" element={accessRedirect ?? <SearchPage />} />
         <Route path="/articles/:code" element={accessRedirect ?? <ArticlePage />} />
         <Route path="/incidents" element={accessRedirect ?? <PublicNoticesPage />} />
-        <Route path="/admin" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
-        <Route path="/admin/articles" element={role === 'Admin' ? <ArticleAdminList /> : denied} />
-        <Route path="/admin/articles/new" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
-        <Route path="/admin/articles/:code" element={role === 'Admin' ? <ArticleAdminEditor /> : denied} />
+        <Route path="/admin" element={role === 'Admin' ? demo ? <ArticleAdminList /> : <DatabaseArticleList /> : denied} />
+        <Route path="/admin/articles" element={role === 'Admin' ? demo ? <ArticleAdminList /> : <DatabaseArticleList /> : denied} />
+        <Route path="/admin/articles/new" element={role === 'Admin' ? demo ? <ArticleAdminEditor /> : <DatabaseArticleEditor /> : denied} />
+        <Route path="/admin/articles/:code" element={role === 'Admin' ? demo ? <ArticleAdminEditor /> : <DatabaseArticleEditor /> : denied} />
         <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <HistoryPage /> : denied} />
         <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <HistoryPage /> : denied} />
         <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
