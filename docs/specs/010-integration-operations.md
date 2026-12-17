@@ -17,20 +17,20 @@ CONFIRMED: có website nội bộ, có thể kết nối module, chi phí thấp
 - OPS-R08: Hằng ngày backup PostgreSQL và file gốc; bản sao ở thiết bị/vị trí khác, mã hóa và quyền đọc chỉ người vận hành được chỉ định. Đề xuất giữ 7 bản ngày + 4 bản tuần theo D-15; sizing phải tính cả lịch sử và retention file D-07.
 - OPS-R09: Backup có RecoveryPointId/manifest: thời gian, DB backup, file keys được tham chiếu tại điểm đó, checksum và phiên bản app/schema. Tạo điểm nhất quán bằng maintenance window ngắn tạm dừng ghi, drain upload/job đang ghi, backup DB, chụp manifest rồi sao chép blob bất biến; chỉ đánh dấu backup thành công khi các blob manifest có đủ/checksum. Đọc có thể tiếp tục; thao tác ghi nhận 503 maintenance, không nhận rồi làm mất.
 - OPS-R10: Tệp lịch sử đã tham chiếu không bị purge giúp copy manifest an toàn; staged upload không phải dữ liệu đã cam kết cần phục hồi. Outbox/job và bản nháp đã save nằm trong DB backup. Thumbnail/index/cursor có thể dựng lại, không là nguồn chuẩn.
-- OPS-R11: Phục hồi trên môi trường riêng: restore DB/file/key ring hoặc chủ động revoke session, đối chiếu manifest, mở article và download checksum, kiểm Viewer không đọc draft, rebuild search và kiểm notice. Không overwrite production để thử restore.
+- OPS-R11: Phục hồi trên môi trường riêng: restore DB/file/key ring hoặc chủ động revoke session, đối chiếu manifest, mở article và download checksum, kiểm Viewer không đọc draft, rebuild search và kiểm danh sách bài ghim. Không overwrite production để thử restore.
 - OPS-R12: RPO ≤24 giờ, RTO ≤1 ngày làm việc là target D-15; ghi thời gian restore thực. Nếu backup thất bại phải cảnh báo người phụ trách, không coi bản cũ là bản hôm nay.
 
 ## Giám sát và runbook
 
-- OPS-R13: /health/live chỉ trả liveness tối giản không secret. /health/ready giới hạn vận hành, kiểm DB/storage cốt lõi; semantic hỏng có thể readiness=degraded chứ không kéo toàn app chết khi lexical còn hoạt động. Scanner hỏng tắt khả năng Ready upload.
-- OPS-R14: Metrics: API latency/error, auth throttle, disk free/DB growth, file scan queue, outbox lag/retries, index version/degraded search, backup age/restore success. Query text không nằm trong metrics label.
-- OPS-R15: Runbook trước production gồm: khởi tạo/khôi phục Admin, reset password, storage full, backup fail/restore, scanner fail, lexical/semantic fail, publish index pending, TLS/secrets hết hạn, rollback. Ai nhận cảnh báo và kênh nào là D-15 chưa xác định; không tự gửi thông báo ngoài hệ thống trong giai đoạn viết spec.
+- OPS-R13: Health kiểm DB, storage và scanner; scanner lỗi thì tệp chưa được chuyển Ready.
+- OPS-R14: Theo dõi độ trễ API/search, dung lượng đĩa, hàng đợi scan, backup và lỗi đã lọc dữ liệu nhạy cảm.
+- OPS-R15: Runbook trước production gồm: khởi tạo/khôi phục Admin, reset password, storage full, backup fail/restore, scanner fail, search fail, TLS/secrets hết hạn, rollback. Ai nhận cảnh báo và kênh nào là D-15 chưa xác định; không tự gửi thông báo ngoài hệ thống trong giai đoạn viết spec.
 - OPS-R16: Mục tiêu đề xuất app đọc 99% trong giờ làm việc công ty, chưa là SLA 24/7; giờ làm việc chưa được cung cấp nên chỉ ghi nhận uptime, chưa dùng làm điều kiện nghiệm thu cứng. Không thiết kế HA/cluster trước khi có nhu cầu và budget.
 
 ## Dự toán
 
-- OPS-R17: TCO tháng = compute/hosting + công vận hành PostgreSQL + storage + backup + egress + semantic/scan nếu có + giờ vận hành × chi phí giờ. Không giả định license hiện có được phép dùng cho app này, không đưa bảng giá chưa xác minh.
-- OPS-R18: Sizing thu corpus thật: số bài × revision/bài × text/ảnh/tệp trung bình; vector chunks × dimension × representation; backup copies; tốc độ tăng trưởng. 50 nhân viên không đủ suy ra dung lượng hay concurrent requests.
+- OPS-R17: TCO tháng = compute/hosting + công vận hành PostgreSQL + storage + backup + egress + scan nếu có + giờ vận hành × chi phí giờ. Không giả định license hiện có được phép dùng cho app này, không đưa bảng giá chưa xác minh.
+- OPS-R18: Sizing thu corpus thật: số bài × revision/bài × text/ảnh/tệp trung bình; backup copies; tốc độ tăng trưởng. 50 nhân viên không đủ suy ra dung lượng hay concurrent requests.
 - OPS-R19: D-13 phải có budget cap và người chịu trách nhiệm trước trả phí; đặt metric/budget alert theo dịch vụ thực. Không lựa chọn nhà cung cấp hoặc mua tài nguyên bằng tài liệu này.
 
 ## Nghiệm thu
@@ -40,7 +40,7 @@ CONFIRMED: có website nội bộ, có thể kết nối module, chi phí thấp
 | OPS-AC01 | HTTPS domain thật + refresh deep link | UI/API đúng route, cookie an toàn, không SPA fallback API lỗi |
 | OPS-AC02 | Restart app | Bài/file/session hợp lệ theo policy còn đúng; job retry, index rebuild được |
 | OPS-AC03 | Restore bộ backup vào môi trường sạch | DB/file khớp manifest, mở/tải đúng và kiểm quyền thành công, có thời gian đo |
-| OPS-AC04 | Storage full/DB unavailable/semantic down | Response/status rõ, không Ready blob mất hoặc empty search giả; readiness đúng mức |
+| OPS-AC04 | Storage/DB không sẵn sàng | Báo lỗi rõ, không trả kết quả rỗng giả hoặc cho tải tệp chưa Ready |
 | OPS-AC05 | Migration lỗi/rollback | Có kế hoạch và dữ liệu không bị ghi đè ngoài dự kiến |
 | OPS-AC06 | App shell anonymous, gọi API/file trực tiếp | Không lộ nội dung nội bộ dù shell tải được |
 | OPS-AC07 | Backup đang maintenance | Không ghi mới bị bỏ mất; read và ghi thể hiện đúng khả năng |

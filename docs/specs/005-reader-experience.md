@@ -11,7 +11,7 @@ CONFIRMED: Viewer xem toàn bộ bài public, thấy bài ghim khi mở website,
 | / | Sự cố đang diễn ra, ô tra cứu, bài cập nhật gần đây | User đầy đủ |
 | /search?q=... | Kết quả, bộ lọc tùy chọn, trạng thái suy giảm | User đầy đủ |
 | /articles/:code | Mã bài, tiêu đề, mô tả lỗi, phương án xử lý, tệp | User đầy đủ |
-| /admin/... | Quản trị tài khoản/bài/notice/metadata | Admin |
+| /admin/... | Quản trị tài khoản/bài/ghim/metadata | Admin |
 
 Route tương đối theo base path triển khai D-20; không có nội dung bài nội bộ pre-render vào shell công khai.
 
@@ -23,7 +23,7 @@ Route tương đối theo base path triển khai D-20; không có nội dung bà
 - READ-R04: Nút sao chép mã và liên kết; clipboard lỗi hiển thị text để sao chép tay. URL dùng mã ổn định, không phụ thuộc title slug.
 - READ-R05: Article archived từng public chỉ trả trạng thái ngừng áp dụng và link bài thay thế nếu bài thay thế vẫn public. Draft/chưa từng public hoặc không tồn tại cùng 404. Không redirect tự động sang bài gần giống hoặc thay thế.
 - READ-R06: Lấy trạng thái published/current revision trên server cho mỗi lần đọc; cache client không được khiến bài bị archive vẫn hiện sau khi request mới trả trạng thái. Xóa cache cá nhân khi logout; không service-worker/offline cache trong MVP. Không thể xóa nội dung đã đọc/chụp màn hình trước đó.
-- READ-R07: Search dùng submit rõ ràng bằng Enter/nút, không bắt mỗi ký tự gọi semantic. Hủy/loại response của truy vấn cũ nếu về muộn; giữ query khi điều hướng lại. Bộ lọc nhìn thấy rõ, có xóa bộ lọc.
+- READ-R07: Search dùng submit rõ ràng bằng Enter/nút, không bắt mỗi ký tự gọi API. Hủy/loại response của truy vấn cũ nếu về muộn; giữ query khi điều hướng lại. Bộ lọc nhìn thấy rõ, có xóa bộ lọc.
 - READ-R08: Không kết quả hiển thị gợi ý thêm sản phẩm/thao tác, thử mã lỗi hoặc cách diễn đạt; không có nút gửi yêu cầu trong MVP và không tự bịa câu trả lời. Lỗi API 500/503 không được trình bày thành “không có bài”.
 - READ-R09: Loading không nhấp nháy kết quả cũ như kết quả mới; retry chỉ thao tác đọc. 401 dẫn login, 403 giải thích thiếu quyền, 404/410 theo quy tắc trên. Mọi lỗi có traceId để hỗ trợ, không stack trace.
 - READ-R10: Responsive từ 360px, bảng/ảnh có giới hạn tràn ngang; đọc và tìm bằng bàn phím, focus rõ, label cho input/nút, status sự cố có chữ không chỉ màu. Đánh giá theo trình duyệt D-17; chưa cam kết chứng nhận accessibility cụ thể.
@@ -34,7 +34,7 @@ Route tương đối theo base path triển khai D-20; không có nội dung bà
 
 | ID | Tình huống | Kỳ vọng |
 | --- | --- | --- |
-| READ-AC01 | Viewer mở trang chủ có notice | Thấy sự cố và tìm kiếm ngay, mở đúng bài |
+| READ-AC01 | Viewer mở trang chủ có bài ghim | Thấy sự cố và tìm kiếm ngay, mở đúng bài |
 | READ-AC02 | Không có bài/không có ghim | Empty state phù hợp, không lỗi hoặc nội dung giả |
 | READ-AC03 | Mở /articles/123 trực tiếp rồi refresh | Route hoạt động sau đăng nhập, không 404 từ static host |
 | READ-AC04 | Trang article có hai phần dài, ảnh và tệp trên màn 360px | Đọc được, heading phân biệt, file tải đúng quyền |

@@ -6,7 +6,7 @@ Thiết kế MVP: React/Vite/TypeScript, ASP.NET Core theo module, EF Core/Npgsq
 
 - Chạy React qua Vite, proxy /api sang một tiến trình ASP.NET Core. Worker chạy cùng tiến trình. PostgreSQL local là DB thật để thử sequence PA2, UNIQUE và cạnh tranh ghi.
 - Lưu tệp trong thư mục riêng ngoài webroot. Seed Admin đầu tiên và bộ dữ liệu thử gồm hai Admin, một Viewer, một bài công khai, một nháp và tệp riêng của từng phiên bản.
-- Adapter scanner local mô phỏng pending, Ready và rejected. Tra mã và lexical chạy trên seed; adapter semantic có thể trả kết quả định sẵn để thử UI và chế độ suy giảm. Mốc này kiểm luồng, quyền và dữ liệu. Nghiệm thu chất lượng tìm khác từ cần corpus và truy vấn thật.
+- Scanner local mô phỏng pending, Ready và rejected. Tra mã, từ khóa, fuzzy và bộ lọc chạy trực tiếp trên seed.
 
 ## Sơ đồ
 
@@ -18,25 +18,22 @@ flowchart LR
     A --> FS[Private file storage]
     A --> S[Module tra cứu trong app]
     S --> DB
-    S --> E[Embedding adapter]
     J[Background worker trong backend] --> DB
     J --> FS
-    J --> E
     J --> AV[File scan adapter]
     Old[Website nội bộ] -->|Menu link| W
 ```
 
-Model và scanner xử lý nội bộ. Worker chạy cùng app, lấy job bền vững từ DB. React và API phát hành cùng origin.
+Scanner nội bộ sử dụng worker và job bền vững trong DB. React và API cùng origin.
 
 ## Ranh giới module
 
 | Module | Trách nhiệm | Không sở hữu |
 | --- | --- | --- |
 | Identity | User/session/role/password/revocation | Bài và thuật toán search |
-| Knowledge | Article/revision/publish/archive/metadata gắn bài | Scan blob, gọi model đồng bộ trong transaction |
+| Knowledge | Article/revision/publish/archive/ghim/metadata gắn bài | Scan blob, gọi model đồng bộ trong transaction |
 | Attachments | Upload/quarantine/refs hợp lệ/storage access | Tự quyết bài đã public |
-| Search | Projection, lexical/semantic/ranking/index status | Tự cấp quyền từ cache/vector |
-| IncidentNotices | Active/pin/resolve/scope | Tự đổi trạng thái xuất bản bài |
+| Search | Tra mã, lọc revision hiện hành, xếp hạng từ khóa và fuzzy | Ghi nội dung bài |
 | Catalog | Product/module/tag/alias | Bắt buộc Viewer chọn product |
 | Vận hành | Health, metrics, log kỹ thuật đã lọc | Thống kê truy vấn và nhật ký quản trị sau MVP |
 | Operations | Backup/migration/health/jobs | Nghiệp vụ ticket tương lai |
@@ -54,12 +51,12 @@ Backend tổ chức module trong một ứng dụng; không tạo microservice. 
 ## Giao dịch và đồng thời
 
 - API trả token rowVersion dạng Base64 của bộ đếm bigint do ứng dụng quản lý. UPDATE so phiên bản kỳ vọng, tăng bộ đếm nguyên tử; không khớp trả 409.
-- PA2 dùng sequence + UNIQUE khi tạo bài. Publish khóa hàng Article, kiểm nháp và version, cập nhật revision, con trỏ, projection, job và receipt trong cùng giao dịch. Retry cùng khóa trả kết quả trước đó. Xem [quy tắc mã](001-article-code.md).
+- PA2 dùng sequence + UNIQUE khi tạo bài. Publish khóa hàng Article, kiểm nháp và version, cập nhật revision, con trỏ và receipt trong cùng giao dịch. Retry cùng khóa trả kết quả trước đó. Xem [quy tắc mã](001-article-code.md).
 - Màn quản trị có thể lấy người tạo bài và người lưu nội dung nháp gần nhất. Bản công khai chỉ lấy người xuất bản từ revision hiện hành. Server lấy từ phiên Admin; thông tin được ghi cùng giao dịch publish. Metrics và log vận hành không lưu nội dung truy vấn.
 - Outbox/job dùng lease/claim có timeout trong SQL, retry với backoff và attempt count (giả định 5 lần), chuyển Failed để Admin/runbook có thể retry. At-least-once, handler phải idempotent.
-- Trước upsert vector/notice response kiểm current published revision; sau publish cạnh tranh không để worker cũ ghi đè version mới. Hydrate SQL ở response vẫn là hàng rào cuối.
+- Trước khi trả kết quả tìm hoặc danh sách ghim, kiểm trạng thái published và PublishedRevisionId.
 - Create article dùng Idempotency-Key 24h, request fingerprint để network retry không tạo hai mã; payload khác cùng key trả 409. Không lưu mật khẩu tạm vào operation receipt.
-- Publish idempotent theo DraftId/expected RowVersion và operation key; pin theo ArticleId + operation key. Resolve/unpin retry cùng state không làm mới thời gian sự kiện.
+- Publish idempotent theo DraftId/expected RowVersion và operation key; pin theo ArticleId + operation key. Ghim lặp giữ nguyên PinnedAt; bỏ ghim đặt null.
 
 ## Quy tắc đọc phiên bản công khai
 
@@ -76,9 +73,9 @@ Backend tổ chức module trong một ứng dụng; không tạo microservice. 
 
 ## Search dễ thay implementation
 
-- Nguồn chuẩn là PostgreSQL. Lấy ứng viên lexical theo token/alias, semantic nội bộ theo độ tương đồng trên các đoạn đủ quyền. Chọn cấu hình bằng benchmark.
+- Đọc các bản đang public từ PostgreSQL; lọc theo metadata, người/ngày xuất bản rồi xếp hạng trong .NET.
 - Search cursor tham chiếu candidate snapshot ngắn hạn 5 phút; MVP một instance có thể giữ trong RAM với version, mất snapshot trả 409 tìm lại. Không giữ snapshot như nguồn quyền.
-- In-memory vector rebuild từ SQL, metric index generation/lag. Nếu tăng instance, cần shared version/invalidation trước scale; chưa dùng Redis chỉ để dự phòng.
+- Embedding local thuộc giai đoạn sau khi có dữ liệu thật.
 - Không có chatbot trong MVP. AI tạo văn bản, OCR và query rewrite sinh bằng LLM là nghiên cứu tương lai, không âm thầm thêm vào đường search production.
 
 ## Mở rộng có chủ đích

@@ -64,7 +64,7 @@ Mã lỗi, điều kiện áp dụng và nguyên nhân có thể viết trực t
 
 Thông tin bổ sung để trống nghĩa là chưa xác định/chưa gắn nhãn, không phải áp dụng mọi sản phẩm/phiên bản. Tìm kiếm mặc định vẫn bao gồm bài thiếu metadata; khi người dùng lọc cụ thể cần có tùy chọn xem thêm bài chưa phân loại. Không tự suy ra tương thích phiên bản từ văn bản rồi trình bày như thông tin đã xác minh.
 
-Mỗi article revision lưu riêng ErrorDescription và Resolution, không ghép thành một ô nội dung duy nhất. Trang chi tiết hiển thị hai phần “Mô tả lỗi” và “Phương án xử lý”. Chỉ mục tìm kiếm bao gồm tiêu đề và cả hai phần dù không có metadata; baseline ưu tiên tiêu đề/mô tả lỗi hơn phương án xử lý, trọng số cần đo. Semantic search có thể chia từng phần theo heading/đoạn, giữ ngữ cảnh tiêu đề và loại phần. Nếu sau này thêm gợi ý trích xuất mã lỗi/nhãn bằng AI, đó là tính năng tùy chọn cần Admin duyệt, không là điều kiện xuất bản trong MVP.
+Mỗi article revision lưu riêng ErrorDescription và Resolution, không ghép thành một ô nội dung duy nhất. Trang chi tiết hiển thị hai phần “Mô tả lỗi” và “Phương án xử lý”. Chỉ mục tìm kiếm bao gồm tiêu đề và cả hai phần dù không có metadata; baseline ưu tiên tiêu đề/mô tả lỗi hơn phương án xử lý, trọng số cần đo. Nếu sau này thêm gợi ý trích xuất mã lỗi/nhãn bằng AI, đó là tính năng tùy chọn cần Admin duyệt, không là điều kiện xuất bản trong MVP.
 
 Ngày cập nhật do hệ thống ghi nhận tự động; ngày xác minh chỉ đổi khi Admin thực hiện thao tác xác nhận nội dung, không đồng nhất với mọi lần lưu. Ghim sự cố là thao tác riêng trên bài đã xuất bản, không thêm một nhóm trường bắt buộc khi viết bài thường.
 
@@ -102,61 +102,19 @@ Trạng thái bài: draft → published → archived. Sửa bài đã xuất b�
 
 Chu kỳ rà soát ban đầu đề xuất 90 ngày hoặc khi sản phẩm thay đổi. Ngày cập nhật gần nhất khác ngày xác minh gần nhất. Bài quá hạn rà soát hiển thị cảnh báo, không tự biến thành nội dung đã được xác minh.
 
-### 5.1. Ghim bài để thông báo sự cố hiện tại
+### 5.1. Mục Sự cố
 
-Nhu cầu đã xác nhận: Admin có thể ghim bài với ý nghĩa lỗi đang xảy ra, mọi người mở website là thấy. MVP có ghim/bỏ ghim; các chi tiết bên dưới là đề xuất thiết kế, chưa phải yêu cầu người dùng đã xác nhận.
+Admin ghim hoặc bỏ ghim bài đã xuất bản. Trang chủ hiển thị tối đa ba bài theo thời điểm ghim mới nhất; trang Sự cố hiển thị danh sách đầy đủ. Nội dung thẻ lấy từ phiên bản công khai hiện hành. Bỏ ghim vẫn giữ bài trong kho và kết quả tra cứu. Khi archive, xóa trạng thái ghim trong cùng giao dịch. [Quy tắc và nghiệm thu](specs/007-incident-notices.md)
 
-- Trang chủ sau đăng nhập có vùng “Sự cố đang diễn ra” phía trên danh sách bài. Ô tìm kiếm vẫn dễ thấy. Có thể hiển thị dải thông báo gọn ở các trang khác để người đi thẳng vào liên kết bài cũng nhận biết sự cố.
-- Thông báo gồm tiêu đề dễ hiểu, sản phẩm/phạm vi ảnh hưởng, tóm tắt hiện tượng, trạng thái, thời điểm cập nhật và liên kết tới bài hướng dẫn. Nếu chưa xác định phạm vi thì ghi rõ, không suy ra mọi khách hàng đều bị ảnh hưởng.
-- Chỉ Admin tạo/sửa/đóng thông báo, chỉ tham chiếu bài đang xuất bản. Không được ghim draft hoặc làm lộ nội dung draft qua thông báo.
-- Đề xuất trạng thái tối giản: active (đang xảy ra) và resolved (đã xử lý). Tóm tắt có thể ghi giải pháp tạm thời đã kiểm chứng. Không xây timeline, ticket hay luồng cộng tác trong MVP.
-- Khi sự cố kết thúc, Admin đánh dấu đã xử lý và thông báo rời vùng đang diễn ra; bài hướng dẫn vẫn tồn tại và tìm kiếm bình thường. Bỏ ghim chỉ ẩn thông báo, không đồng nghĩa xác nhận sự cố đã được xử lý.
-- Tách dữ liệu thông báo hiện tại khỏi bài tri thức: đề xuất bảng incident_notices gồm ArticleId, trạng thái, nội dung tóm tắt, phạm vi, IsPinned, PinnedAt, UpdatedAt, ResolvedAt, CreatedBy/UpdatedBy. Cùng một bài có thể được tái sử dụng cho sự cố xảy ra lần sau; bài không tự bị coi là đang có lỗi chỉ vì từng được ghim.
-- Với bản đơn giản, mỗi bài có tối đa một thông báo đang active; nhiều bài có thể được ghim cùng lúc, sắp theo thời điểm ghim gần nhất. Hiển thị danh sách gọn và cho mở đầy đủ khi nhiều thông báo; chưa cần kéo thả thứ tự hoặc mức độ ưu tiên phức tạp.
-- Luôn hiển thị thời điểm cập nhật. Không tự đánh dấu resolved khi hết thời gian; nếu sau này thêm hạn hiển thị phải phân biệt hết hạn thông báo với sự cố được xử lý. MVP Admin chủ động cập nhật/đóng, không xây lịch nhắc tự động.
-- Thông báo cập nhật khi tải lại trang; chưa cần realtime hay push notification. Khi ghim/đóng thành công, lần tải tiếp theo phải hiển thị trạng thái mới.
-- Khi bài bị lưu trữ, thông báo ghim liên quan phải được ẩn cùng giao dịch; API trả thông báo cũng kiểm tra bài còn xuất bản. Ghim không thay thế hay tự thay đổi điểm liên quan trong kết quả tìm kiếm.
+## 6. Tìm kiếm MVP
 
-Nghiệm thu: Viewer thấy thông báo đang ghim ngay khi mở trang chủ; mở được đúng bài đã xuất bản; không nhìn thấy draft; Admin bỏ ghim/đóng thì lần tải tiếp theo không còn trong vùng sự cố đang diễn ra; nội dung bài vẫn tìm được nếu còn xuất bản. Viewer không thể ghim qua API dù chỉnh request.
+Tra #mã chính xác. Một ô từ khóa tìm trên tiêu đề, mô tả lỗi và phương án, hỗ trợ tiếng Việt không dấu và lỗi gõ nhẹ. Lọc theo sản phẩm, phân hệ, nhãn, người xuất bản và ngày xuất bản của revision công khai. [Quy tắc tra cứu và nghiệm thu](specs/006-search.md)
 
-## 6. Tìm kiếm: phương án baseline để đo kiểm
-
-Không hứa tìm đúng chỉ từ vài từ khóa. Chất lượng phụ thuộc cả độ bao phủ bài, cách mô tả và truy vấn thực tế.
-
-- Giữ chuỗi truy vấn gốc; tạo bản chuẩn hóa Unicode, chữ thường, khoảng trắng và dấu tiếng Việt, bao gồm đ/Đ. Dùng cùng quy tắc khi lập chỉ mục và truy vấn.
-- Mã lỗi và phiên bản có nhánh so khớp riêng, giữ cấu trúc có ý nghĩa. Không tự sửa gần đúng E101 thành E110.
-- Mở rộng các từ/cụm đồng nghĩa do Admin quản lý, có phạm vi sản phẩm khi cần; giới hạn để tránh làm loãng kết quả.
-- Mã bài và mã lỗi dùng tra cứu chính xác. Với văn bản, dựng tập ứng viên từ token tiếng Việt đã chuẩn hóa, tiêu đề, triệu chứng và alias.
-- Xếp theo nhóm ưu tiên ban đầu: mã lỗi chính xác trong đúng sản phẩm; tiêu đề/triệu chứng/cách gọi; nội dung xử lý. Hiệu chỉnh trọng số bằng bộ truy vấn đã gán bài phù hợp.
-- Baseline lexical chạy trong .NET trên projection của revision công khai. Đo độ trễ, RAM và mức khớp trên bài thật.
-- Thử gợi ý lỗi gõ có giới hạn trên token thường nếu kết quả đo cho thấy cần.
-- Bộ lọc sản phẩm là tùy chọn rõ ràng, không ngầm loại bài khác khi người dùng chưa chọn. Phiên bản chưa xác định không được hiển thị là chắc chắn tương thích.
-- Kết quả hiển thị triệu chứng, sản phẩm, phạm vi phiên bản, đoạn khớp và ngày xác minh. Không dùng số lượt xem làm tiêu chí xếp hạng chính.
-- Không có kết quả: gợi ý bỏ bớt từ/lọc, chọn sản phẩm, nhập mã lỗi và ghi nhận khoảng trống nội dung. Không tạo câu trả lời phỏng đoán.
-- MVP tìm trong nội dung bài, tên và chú thích tệp. Không mặc định tìm trong nội dung PDF/Word/ảnh.
-
-Projection và job được ghi cùng giao dịch xuất bản. Khi trả kết quả, kiểm trạng thái bài và PublishedRevisionId trong PostgreSQL trước khi trả tiêu đề/đoạn trích. Tra mã có hiệu lực ngay sau commit.
-
-### 6.1. Ưu tiên truy vấn non-tech không trùng từ trong bài
-
-Yêu cầu được làm rõ: phải đánh giá trường hợp bài đã tồn tại nhưng người tìm mô tả bằng từ/cụm khác hoàn toàn. Không coi full-text + fuzzy là đủ để đáp ứng yêu cầu này. Phương án hybrid sau đây là đề xuất cần spike và đo trước khi chốt implementation.
-
-- Fuzzy chỉ hỗ trợ sai chính tả; synonyms hỗ trợ các cách gọi đã biết. Semantic retrieval dùng embedding hỗ trợ tìm các mô tả gần nghĩa mà không cần trùng keyword, nhưng không đảm bảo suy ra nguyên nhân kỹ thuật từ triệu chứng chung.
-- Khi xuất bản, tạo các đoạn có ngữ cảnh gồm sản phẩm, tiêu đề, triệu chứng, điều kiện áp dụng và cách xử lý liên quan. Tạo embedding cho từng đoạn bằng model cần đánh giá khả năng tiếng Việt; lưu ModelId/version, RevisionId, ChunkId và trạng thái index. Cùng model/cấu hình phải được dùng cho query; đổi model cần lập lại chỉ mục.
-- Có thể thêm cách diễn đạt đời thường vào nội dung hoặc phần “Thông tin bổ sung”; không bắt buộc thêm trường riêng. Có thể thử AI gợi ý khi soạn bài nhưng Admin phải duyệt; không thêm triệu chứng suy đoán chỉ để tăng số kết quả.
-- Khi tìm, chạy nhánh lexical (mã lỗi/full-text/aliases) và semantic trên toàn bộ nội dung đã xuất bản đủ điều kiện một cách độc lập, sau đó hợp nhất theo thứ hạng (thử RRF), gom các đoạn về bài và chọn top kết quả. Không chỉ chạy semantic trên các bài full-text đã tìm được vì sẽ mất khả năng cứu các bài không trùng từ.
-- Có thể thử reranker trên tập ứng viên hợp nhất nếu mức cải thiện đáng với độ trễ/chi phí. Reranker không cứu được bài chưa từng lọt vào tập ứng viên. Mã lỗi chính xác và điều kiện sản phẩm vẫn có quy tắc riêng.
-- Hiển thị các bài gần nhất cùng triệu chứng và phạm vi áp dụng; không trình bày điểm cosine/rank như xác suất xử lý thành công. Với truy vấn quá mơ hồ, gợi ý người dùng bổ sung sản phẩm, thao tác hoặc thông báo quan sát được. Không tự xác nhận một nguyên nhân chỉ từ “không chạy được”.
-- PostgreSQL giữ projection và dữ liệu để dựng lại chỉ mục. Thử so vector theo đoạn trong bộ nhớ .NET, đo trước khi thêm hạ tầng chuyên dụng.
-- Tính embedding nội bộ cho revision sau publish và cho câu hỏi lúc tìm. Chọn model bằng phép đo chất lượng tiếng Việt, chi phí CPU/RAM và độ trễ.
-- Bài, tệp và truy vấn ở trong mạng nội bộ. Khi nhánh semantic timeout, trả kết quả lexical kèm trạng thái suy giảm.
-- Nếu embedding xử lý bất đồng bộ, revision mới có thể tạm chưa có kết quả semantic. Luôn kiểm tra lại PublishedRevisionId/trạng thái bài trước khi trả cả metadata và snippet; worker retry có giới hạn và có khả năng xây lại index. Chỉ dùng vector của revision hiện đang xuất bản.
-
-Thử nghiệm trên cùng một tập holdout: (A) lexical + aliases, (B) A + semantic, (C) B + reranker nếu cần. Bộ truy vấn phải có nhóm không trùng keyword nhưng còn đủ dấu hiệu nhận biết, nhóm triệu chứng mơ hồ nhiều nguyên nhân và nhóm không có bài phù hợp. Báo riêng Hit@5/MRR, các kết quả sai dễ gây nhầm, thời gian phản hồi và chi phí vận hành. Không dùng câu hỏi AI tạo từ chính bài làm toàn bộ bộ nghiệm thu; ưu tiên câu thực của sales/triển khai.
+Sau MVP, khi có dữ liệu thật mới đánh giá embedding local cho câu diễn đạt khác từ.
 
 ## 7. Dữ liệu và tệp
 
-Mô hình MVP gồm tài khoản/phiên, article/revision, tệp/tham chiếu, danh mục/alias, thông báo, projection/job tìm kiếm và receipt chống lặp. Quan hệ và ràng buộc chi tiết trong [data model](specs/data-model.md).
+Mô hình MVP gồm tài khoản/phiên, article/revision, tệp/tham chiếu, danh mục/alias, trạng thái ghim trên bài, job tệp và receipt chống lặp. Quan hệ và ràng buộc chi tiết trong [data model](specs/data-model.md).
 
 - PostgreSQL lưu hai tài liệu Tiptap bằng JSONB, phiên bản schema, plain text, quan hệ, quyền và metadata tệp. EF Core sử dụng Npgsql.
 - File gốc lưu trên ổ đĩa/NAS riêng của ứng dụng hoặc private object storage. Database lưu object key, checksum, tên gốc, loại, dung lượng và revision sử dụng tệp; không lưu đường dẫn công khai tùy ý.
@@ -206,13 +164,12 @@ Ví dụ dự toán dung lượng ở quy mô năm đầu nằm trong [đề xu�
 
 Các ngưỡng dưới đây là mục tiêu thử nghiệm, chưa phải cam kết khi chưa biết hạ tầng và dữ liệu.
 
-- Chuẩn bị ít nhất 100 truy vấn từ sales/triển khai, gán nhãn bài liên quan bởi người hiểu sản phẩm. Có nhóm có dấu/không dấu, viết tắt, lỗi gõ, mã lỗi, triệu chứng mơ hồ và không có bài phù hợp.
-- Giữ một tập truy vấn độc lập, không dùng để chỉnh trọng số. Trên nhóm thực sự có bài phù hợp, ít nhất 90% truy vấn có một bài đúng trong top 5 (Hit@5); báo riêng theo từng nhóm truy vấn.
+- Nghiệm thu search bằng các ca seed ở feature 006.
 - Mã lỗi chính xác kèm đúng sản phẩm phải đứng trước các mã gần giống; không coi mã lỗi không tồn tại là mã khác một cách âm thầm.
 - Truy vấn không có bài phù hợp không hiển thị thông điệp khẳng định đã có cách xử lý; người xem luôn kiểm tra điều kiện áp dụng.
-- Đo trên corpus pilot và 20 request tìm đồng thời. Mục tiêu p95 lexical ≤500 ms, hybrid ≤1.500 ms, UI ≤2.500 ms qua VPN. Đây là ngưỡng thử trên hạ tầng thực.
+- Mục tiêu thử nghiệm lexical p95 ≤500 ms trên corpus và máy local đã mô tả.
 - Viewer không đọc được draft, revision chưa xuất bản hoặc tệp tương ứng dù đoán URL/ID; tài khoản khóa bị từ chối ở request kế tiếp.
-- Bài mới/bản sửa xuất hiện trong tìm kiếm lexical với mục tiêu ≤ 60 giây trên môi trường thử nghiệm đã mô tả; đây là mục tiêu cần đo vì index cập nhật bất đồng bộ. Thu hồi bài có hiệu lực ở request sau commit nhờ kiểm tra trạng thái ở truy vấn trả kết quả, kể cả khi index còn cũ. Không hiển thị snippet của revision cũ.
+- Query mới sau commit chỉ đọc revision đang xuất bản.
 - Phục hồi thử một bộ backup thành công: đăng nhập, mở bài, tải đúng tệp và đối chiếu checksum.
 - Pilot với nhân sự sales/triển khai trên tình huống thực; đo thời gian tìm và tỉ lệ tự xử lý, so với baseline đã thu thập.
 
@@ -220,13 +177,10 @@ Các ngưỡng dưới đây là mục tiêu thử nghiệm, chưa phải cam k�
 
 1. Thu 20–30 tình huống lỗi lặp lại và cách người dùng mô tả. Khảo sát hạ tầng/website hiện tại trước production; các quyết định nghiệp vụ tại mục 2 đủ để tiếp tục đặc tả và prototype.
 2. Chốt mẫu bài, quyền và đường truy cập. Dựng prototype luồng tìm kiếm → đối chiếu → xử lý → chuyển kỹ thuật; thử với người non-tech.
-3. Dùng schema và API đã mô tả để thử JSON round-trip và tìm kiếm hybrid nội bộ trên bài thật.
+3. Thử JSON round-trip và tìm kiếm MVP bằng seed.
 4. Xây đăng nhập/quyền, bài/revision, tệp riêng tư, tìm kiếm và màn quản trị; kiểm thử theo điều kiện nghiệm thu. Không có luồng Viewer gửi yêu cầu trong MVP.
-5. Nhập bài thực tế, hiệu chỉnh tìm kiếm và chạy pilot. Quyết định đưa semantic vào MVP dựa trên thử nghiệm ở mục 6.1; mở rộng search engine và chatbot theo nhu cầu được chứng minh sau đó.
+5. Nhập bài thật khi có và đánh giá chất lượng trước khi cân nhắc embedding local sau MVP.
 
 ## 12. Nguồn kỹ thuật tham khảo
 
 Xem [so sánh DB và nguồn kỹ thuật](../demo/DE-XUAT-BACKEND.md) cùng [kiến trúc MVP](specs/architecture.md).
-
-- Microsoft tổng quan kết hợp keyword/vector retrieval: https://learn.microsoft.com/en-us/azure/search/search-relevance-overview
-- Microsoft hợp nhất kết quả hybrid bằng RRF: https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking

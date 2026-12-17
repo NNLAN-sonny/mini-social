@@ -14,9 +14,8 @@ TK-04 sẽ tách các lát triển khai thành ticket theo giờ sau khi ERD và
 ## M0 — Khảo sát và thử nghiệm phần rủi ro
 
 - [ ] M0-01: Inventory website/PostgreSQL/runtime/storage/license/domain/backup/budget, ghi D-12/D-13/D-14/D-15. Không tự mua hay nâng cấp hạ tầng.
-- [ ] M0-02: Thu 20–30 bài và câu hỏi sales để spike; xác nhận quyền dùng dữ liệu, D-10/D-11/D-16.
-- [ ] M0-03: Thử normalization + lexical trên instance thử; đo token/alias trên corpus thật, đóng D-21.
-- [ ] M0-04: So sánh model semantic tiếng Việt chạy nội bộ, corpus khác từ, đo chi phí/latency/quality. Ghi lựa chọn và lý do D-10, không coi thử nghiệm dữ liệu giả là nghiệm thu.
+- [ ] M0-02: Chuẩn bị seed cho mã chính xác, typo, ba trường nội dung, người/ngày xuất bản và bài lưu trữ.
+- [ ] M0-03: Kiểm chuẩn hóa tiếng Việt và fuzzy nhẹ theo feature 006.
 - [ ] M0-05: Thử round-trip hai vùng Tiptap JSON, ảnh/tệp, revision cũ và license; chốt D-05. Chọn scanner/storage phù hợp D-19/D-13.
 
 Đầu ra: báo cáo spike, inventory, các quyết định được cập nhật. Task độc lập có thể triển khai đồng thời trong thực tế, tài liệu này không yêu cầu tạo agent hay chạy song song tự động.
@@ -55,20 +54,20 @@ TK-04 sẽ tách các lát triển khai thành ticket theo giờ sau khi ERD và
 
 - [ ] M4-01: Catalog CRUD/deactivate + article metadata/aliases theo META; optional vẫn publish/tìm được.
 - [ ] M4-02: Lexical retrieval, safe query parser, error-code exact, normalization/alias scope và candidate window.
-- [ ] M4-03: Publish projection/outbox, chunk/model version, embedding worker/rebuild và trạng thái Admin.
-- [ ] M4-04: Semantic independent retrieval, fusion/dedup/hydrate current revision, cursors và degraded fallback.
+- [ ] M4-03: Lọc theo sản phẩm/phân hệ/nhãn và PublishedByUserId/PublishedAt của revision công khai.
+- [ ] M4-04: Xếp hạng title → description → resolution; phân trang, hydrate đúng revision sau publish/archive.
 - [ ] M4-05: Search UI mobile/desktop, filter rõ, no-result/error khác nhau, không tự sinh lời giải.
-- [ ] M4-06: Benchmark tuning/holdout, SEARCH-AC, performance/fault cases; thử rerank chỉ nếu có bằng chứng cần.
+- [ ] M4-06: Chạy SEARCH-AC01–AC06 trên seed và đo thời gian đáp ứng.
 
-Điều kiện ra lát: requirement tìm khác từ đạt trên dữ liệu thực theo acceptance-plan. Nếu model/provider chưa chốt thì ghi BLOCKED, không đánh dấu full search hoàn thành chỉ vì lexical có kết quả.
+Điều kiện hoàn thành: MVP vượt các ca seed feature 006. Chỉ thử embedding local sau khi có dữ liệu thật.
 
 ## M5 — Sự cố đang diễn ra
 
-- [ ] M5-01: Schema/endpoint pin/unpin/resolve/custom summary, unique active + idempotency.
-- [ ] M5-02: Homepage notice 3 mục + xem tất cả, mã bài/link/current update; Admin list/history trạng thái.
-- [ ] M5-03: Archive unpin transaction, draft default summary không rò, stale conflict, NOTICE-AC.
+- [ ] M5-01: Thêm Articles.PinnedAt và hai thao tác pin/unpin theo articleVersion; kiểm retry.
+- [ ] M5-02: Trang chủ hiện 3 bài ghim, danh sách đầy đủ có phân trang; Admin ghim/bỏ ghim bài.
+- [ ] M5-03: Archive unpin transaction, bản nháp không lộ qua thẻ ghim, stale conflict, NOTICE-AC.
 
-Phụ thuộc M1/M2, có thể làm trước M4 xong nếu search đang chờ dữ liệu/model.
+Phụ thuộc M1/M2; có thể làm cùng giai đoạn M4.
 
 ## M6 — Sau MVP · thống kê truy vấn và nhật ký quản trị
 

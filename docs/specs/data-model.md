@@ -2,6 +2,8 @@
 
 PostgreSQL + EF Core/Npgsql. Đây là logical schema của MVP; phiên bản và hạ tầng chờ D-12/D-13.
 
+MVP local gồm **15 bảng logic**: 4 bảng tài khoản/vai trò/phiên, 3 bảng bài/phiên bản/nhãn gắn bài, 2 bảng tệp, 4 bảng danh mục/alias và 2 bảng job/receipt. Mã bài dùng sequence; ghim dùng Articles.PinnedAt.
+
 ## Quy ước
 
 - EntityId dùng uuid. ArticleCode là integer dương, sequence không cycle và UNIQUE, chỉ cấp khi tạo lần đầu; chấp nhận gaps.
@@ -13,25 +15,25 @@ PostgreSQL + EF Core/Npgsql. Đây là logical schema của MVP; phiên bản v�
 
 | Bảng | Trường chính | Invariant/index |
 | --- | --- | --- |
-| Users | Id, LoginName/NormalizedLoginName, DisplayName, IsActive, MustChangePassword, TempPasswordExpiresAt, SecurityVersion, CreatedAt/By, RowVersion; identity hash/lockout do thư viện quản lý | Unique NormalizedLoginName; không lưu password rõ |
-| Roles/UserRoles | Admin hoặc Viewer | Không role tùy ý do client tạo; chọn đúng một role khi tạo, không đổi role qua update hồ sơ |
+| Users | Id, LoginName/NormalizedLoginName, DisplayName, IsActive, MustChangePassword, TempPasswordExpiresAt, SecurityVersion, CreatedAt/By, RowVersion; identity hash/lockout do thư viện quản lý | Unique NormalizedLoginName |
+| Roles | Id, Name, NormalizedName | Unique NormalizedName; seed Admin và Viewer |
+| UserRoles | UserId (FK Users), RoleId (FK Roles) | PK (UserId, RoleId), UNIQUE (UserId); mỗi tài khoản có tối đa một liên kết vai trò |
 | UserSessions | Id, UserId, TicketReference/Hash, IssuedAt, LastSeenAt, AbsoluteExpiresAt, RevokedAt, SecurityVersion | Index UserId/RevokedAt/ExpiresAt; cookie chỉ tham chiếu không đoán được |
 
-Nếu triển khai Identity tables tiêu chuẩn, ánh xạ các trường bổ sung thay vì tạo hai kho password. ExternalSubject/Issuer chỉ thêm khi D-14 chốt SSO, không giả định email là khóa SSO bất biến.
+Dùng chức năng mật khẩu/lockout của Identity trên cùng bản ghi Users. Policy lấy tên vai trò qua UserRoles → Roles. Tạo user và liên kết vai trò trong cùng giao dịch (kể cả Admin đầu tiên từ seed); nếu gán vai trò thất bại thì rollback cả tài khoản. SSO để sau.
 
 ## Article và revision
 
 | Bảng | Trường chính | Invariant/index |
 | --- | --- | --- |
-| Articles | Id, ArticleCode, State(draft/published/archived), HasEverPublished, PublishedRevisionId nullable, WorkingDraftId nullable, ReplacementArticleId nullable, CreatedAt/CreatedByUserId, LastPublishedAt, ArchivedAt, RowVersion | Unique ArticleCode; lookup code; browse State+LastPublishedAt+Code |
-| ArticleRevisions | Id, ArticleId, RevisionNumber nullable cho draft, State(working/published), Title, DescriptionDoc jsonb, ResolutionDoc jsonb, RichTextVersion, DescriptionText, ResolutionText, ProductId/ModuleId nullable, AppliedVersions, CreatedAt, UpdatedAt/UpdatedByUserId nullable (lần lưu nội dung gần nhất), PublishedAt/PublishedByUserId nullable (FK Users), VerifiedAt nullable, RestoredFromRevisionId nullable, PublishOperationId nullable, RowVersion | Unique ArticleId+RevisionNumber khi number không null; tối đa một working/bài; published content bất biến |
+| Articles | Id, ArticleCode, State(draft/published/archived), HasEverPublished, PublishedRevisionId nullable, WorkingDraftId nullable, ReplacementArticleId nullable, CreatedAt/CreatedByUserId, LastPublishedAt, PinnedAt nullable (timestamptz), ArchivedAt, RowVersion | Unique ArticleCode; lookup code; browse State+LastPublishedAt+Code |
+| ArticleRevisions | Id, ArticleId, RevisionNumber nullable cho draft, State(working/published), Title, DescriptionDoc jsonb, ResolutionDoc jsonb, RichTextVersion, DescriptionText, ResolutionText, ProductId/ModuleId nullable, AppliedVersions, ErrorCodes text[], AlternativePhrases text[], CreatedAt, UpdatedAt/UpdatedByUserId nullable (lần lưu nội dung gần nhất), PublishedAt/PublishedByUserId nullable (FK Users), VerifiedAt nullable, RestoredFromRevisionId nullable, PublishOperationId nullable, RowVersion | Unique ArticleId+RevisionNumber khi number không null; tối đa một working/bài; published content bất biến |
 | RevisionTags | RevisionId, TagId | PK composite, không duplicate |
-| RevisionErrorCodes | RevisionId, Value, NormalizedExactValue | Unique RevisionId+NormalizedExactValue, index exact value |
-| RevisionAlternativePhrases | Id, RevisionId, Value, NormalizedValue | Unique revision+normalized value |
 
 - PublishedRevisionId/WorkingDraftId phải thuộc đúng ArticleId; app kiểm trong transaction và thêm ràng buộc composite nếu schema khả thi. Không cho pointer cross-article chỉ vì FK Id tồn tại.
 - Article.State=published yêu cầu PublishedRevisionId trỏ revision published. Archived giữ pointer để Admin/history/restore nhưng Viewer không nhận body. Draft chưa public không có public pointer; HasEverPublished=false vĩnh viễn cho tới publish lần đầu.
 - RevisionNumber tăng trong từng bài khi publish, có thể có gap khi transaction retry; không dùng RevisionNumber thay ArticleCode. Khi publish draft, draft trở immutable và WorkingDraftId=null; lần edit tiếp theo copy nội dung sang working revision mới.
+- Hai mảng text[] thuộc revision, NOT NULL, mặc định rỗng. Server kiểm giới hạn theo META-R02, trim, loại trùng theo khóa chuẩn hóa, giữ thứ tự và cách viết đầu tiên. Với mã lỗi giữ dấu phân cách có nghĩa và so khớp chính xác. Save nháp, publish và phục hồi sao chép metadata cùng nội dung.
 - Metadata gắn revision. Đổi tên danh mục toàn cục giữ ID tham chiếu.
 - PublishOperationId/request receipt giúp retry sau timeout trả lại revision đã publish, không publish lại working draft khác.
 
@@ -44,46 +46,35 @@ Nếu triển khai Identity tables tiêu chuẩn, ánh xạ các trường bổ 
 
 Blob không nằm trong row database. Save refs chỉ Ready, Status chuyển deleting chỉ khi claim thành công và không còn refs. Có index AttachmentId trên refs để kiểm GC. Scan metadata không lưu nội dung nhạy cảm không cần thiết. Ref cũ bảo vệ blob khỏi cleanup.
 
-## Notice và catalog
+## Danh mục
 
 | Bảng | Trường chính | Invariant/index |
 | --- | --- | --- |
-| IncidentNotices | Id, ArticleId, Status(active/resolved), IsPinned, CustomTitle/CustomSummary nullable, ScopeText nullable, PinnedAt, CreatedAt/By, UpdatedAt/By, ResolvedAt/By nullable, RowVersion | Unique filtered ArticleId khi Status=active; pinned+active index; resolved luôn IsPinned=false |
 | Products | Id, Name, NormalizedName, IsActive, RowVersion | Unique normalized name |
 | Modules | Id, ProductId, Name, NormalizedName, IsActive, RowVersion | Unique ProductId+normalized name |
 | Tags | Id, Name, NormalizedName, IsActive, RowVersion | Unique normalized name |
 | SearchAliases | Id, ProductId nullable, SourcePhrase, NormalizedSource, ExpansionPhrase, NormalizedExpansion, IsActive, UpdatedAt/By, RowVersion | Unique scope+source+expansion; null/global uniqueness xử lý rõ trong migration |
 
-Notice không lưu raw copy draft. Default title/summary dựng từ current public revision; custom text là dữ liệu Admin riêng theo NOTICE. Không overwrite notice resolved khi tái diễn.
+Mục Sự cố lọc Articles theo State=published và PinnedAt khác null rồi đọc PublishedRevisionId. Archive xóa PinnedAt cùng giao dịch.
 
 ## Search và tác vụ nền
 
 | Bảng | Trường chính | Invariant/index |
 | --- | --- | --- |
-| ArticleSearchDocuments | Id, ArticleId, RevisionId, IsCurrent, TitleText, DescriptionText, ResolutionText, NormalizedFields, FileNamesCaptions, ProjectionVersion, CreatedAt | Unique RevisionId; index ArticleId+IsCurrent |
-| SearchChunks | Id, ArticleId, RevisionId, Section, Ordinal, Text, ChunkVersion, ModelKey, EmbeddingDimension, EmbeddingPayload, Status, UpdatedAt | Unique revision+section+ordinal+chunkVersion+model; dimension hợp model |
-| SearchIndexStates | RevisionId, TargetModelKey, State(pending/processing/ready/failed), Attempts, LastErrorCode, UpdatedAt | Không trả stack/provider secret ra UI |
 | BackgroundJobs | Id, Kind, EntityId, RevisionId nullable, VersionKey, Status, Attempts, NextAttemptAt, LeaseOwner/LeaseUntil, ErrorCode, CreatedAt | Index status+NextAttemptAt; dedup kind+entity+version cho job chưa xử lý |
 | OperationReceipts | ActorId, Scope, IdempotencyKeyHash, RequestFingerprint, ResourceId, ResultVersion, CreatedAt, ExpiresAt | Unique actor+scope+key; giữ 24h; không lưu credential/plain password |
 
-- Search document chỉ dùng logic current public; full-text physical index có thể còn cũ. Truy vấn join Articles.State và PublishedRevisionId=SearchDocument.RevisionId, hydrate/check lại trước trả snippet.
-- Publish tạo document mới theo revision, đánh dấu document cũ IsCurrent=false và ghi outbox/job; không ghi đè document revision cũ thành nội dung mới dưới cùng ID gây nhầm version.
-- EmbeddingPayload chưa chốt: binary/JSON hoặc native vector nếu instance hỗ trợ và được chọn. Không viết migration dựa tính năng chưa xác nhận. SQL giữ nguồn tái tạo index, không chỉ cache RAM.
-- Job có thể dùng cùng bảng cho outbox và retry của scan/index, nhưng state machine/loại phải phân biệt. File scan chưa Ready không làm article public được, semantic pending thì không chặn publish.
-- Dữ liệu index cũ có thể dọn vì tái sinh được, khác với revision/file nghiệp vụ phải giữ. Mỗi lần dọn/rebuild luôn kiểm quyền bằng nguồn chuẩn.
+- Tìm trên Articles.State=published JOIN ArticleRevisions qua PublishedRevisionId. Tra #mã bằng UNIQUE(ArticleCode); dùng Title, DescriptionText, ResolutionText cùng mã lỗi và alias hiện có. PostgreSQL lọc theo product/module/tag, PublishedByUserId và PublishedAt; .NET xếp hạng tập bài nhỏ sau lọc.
+- Không tạo bảng tài liệu search, chunk/vector hoặc trạng thái index ở MVP. BackgroundJobs dành cho tệp, OperationReceipts giữ nguyên cho thao tác ghi. Publish xong có thể tìm ngay trên dữ liệu đã commit.
 
-## Phục hồi dữ liệu
-
-| Bảng | Trường chính | Invariant/index |
-| --- | --- | --- |
-| BackupManifests hoặc file manifest vận hành | RecoveryPointId, timestamp, schema/app version, DB backup ref, list file key/checksum, status | Không yêu cầu thêm DB table nếu công cụ backup quản lý đủ |
+Manifest phục hồi thuộc kế hoạch vận hành sau local và có thể lưu bằng file.
 
 ## Transaction invariant cần kiểm thử SQL thật
 
 1. Cấp ArticleCode đồng thời không trùng và không reuse sau archive.
-2. Publish và archive không để notice/search projection mâu thuẫn với current article state sau commit.
+2. Archive xóa ghim và loại bài khỏi kết quả ở request mới sau commit.
 3. Ref file không trỏ sang article khác hoặc blob bị GC mất.
-4. Hai Admin không save ghi đè stale; hai pin đồng thời không tạo hai active notice.
-5. Ghi người xuất bản, con trỏ public, receipt và job trong cùng giao dịch. Retry không tạo thêm revision hoặc job.
+4. Hai Admin không save ghi đè stale; hai lần ghim đồng thời giữ một thời điểm ghim.
+5. Người xuất bản, con trỏ public và receipt cùng commit. Retry không tạo thêm revision.
 
 Kiểm tra migration, constraint, mã số và cạnh tranh trên PostgreSQL thật.

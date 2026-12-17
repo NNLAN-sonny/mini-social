@@ -17,9 +17,9 @@ CONFIRMED: Admin viết, ba trường chính, hai phần nội dung có ảnh/t�
 - ART-R03: Mỗi vùng là một tài liệu Tiptap JSON. Kiểm version, node, mark, thuộc tính, URL, giới hạn UTF-8 và refs ở server; từ chối cấu trúc chưa hỗ trợ, trích plain text. Khôi phục bản cũ bằng bộ đọc đúng version.
 - ART-R04: Mỗi bài có tối đa một working draft. Draft có thể sửa tại chỗ bằng RowVersion; revision đã publish là bất biến. Metadata và attachment reference cùng thuộc revision để sửa draft không rò vào Viewer.
 - ART-R05: Hai Admin save cùng version: người tới sau nhận 409, giữ nội dung local để so sánh/tải lại; không ghi đè tự động và không merge rich text âm thầm.
-- ART-R06: Publish atomically xác nhận nội dung/file Ready, tạo nội dung revision bất biến, đổi PublishedRevisionId, cập nhật trạng thái/published metadata, search projection, job, người publish và receipt. Nếu transaction thất bại thì bản cũ vẫn công khai. Index semantic lỗi không rollback publish; UI báo index đang cập nhật.
+- ART-R06: Publish kiểm file Ready, ghi revision, con trỏ public và receipt trong một giao dịch. Search đọc revision hiện hành sau commit.
 - ART-R07: Publish đồng thời/retry cùng revision không tạo bản xuất bản lặp. Bài đang published có thể có draft mới độc lập; yêu cầu publish mang DraftId và RowVersion. Retry cùng khóa và payload nhận lại kết quả; yêu cầu độc lập dùng version cũ trả 409.
-- ART-R08: Archive loại bài khỏi browse/search và unpin notice trong cùng giao dịch. Viewer vào link cũ chỉ nhận dấu hiệu ngừng áp dụng, không xem body cũ. Nội dung/history giữ cho Admin; không hard delete qua UI.
+- ART-R08: Archive loại bài khỏi browse/search và đặt PinnedAt=null trong cùng giao dịch. Viewer vào link cũ chỉ nhận dấu hiệu ngừng áp dụng, không xem body cũ. Nội dung/history giữ cho Admin; không hard delete qua UI.
 - ART-R09: Admin có thể bắt đầu draft từ revision cũ để phục hồi, nhưng phải xem trước và publish rõ ràng. Restore không đổi mã bài, không hồi sinh ghim tự động và không làm revision cũ thành current chỉ bằng thao tác xem. Nếu đã có working draft, trả 409 working_draft_exists; Admin phải chủ động xử lý/hủy draft đó trước, không ghi đè bản đang soạn.
 - ART-R10: Bài archived có thể được publish lại sau khi Admin tạo/kiểm tra draft, xác nhận rõ phục hồi. Bài thay thế là tùy chọn, phải tham chiếu bài khác đang published; không tự redirect khi chưa có người dùng chọn.
 - ART-R11: Publish có thao tác xác nhận Admin đã kiểm tra nội dung; server ghi PublishedBy, PublishedAt và thời điểm xác minh trên revision đó. Save draft không đổi VerifiedAt. Sau 90 ngày có badge cần rà lại theo D-18, không tự archive. Nội dung kỹ thuật nhạy thao tác phải có cảnh báo/vai trò thực hiện do Admin biên soạn; không hứa hệ thống tự suy ra an toàn.
@@ -34,7 +34,7 @@ CONFIRMED: Admin viết, ba trường chính, hai phần nội dung có ảnh/t�
 | Draft | Publish hợp lệ | Published; thấy revision vừa publish |
 | Published | Save draft | Published + draft; vẫn thấy revision cũ |
 | Published | Publish draft | Published; thấy revision mới |
-| Published | Archive | Archived; không thấy body; ghim bị ẩn |
+| Published | Archive | Archived; không thấy body; trạng thái ghim được xóa |
 | Archived | Tạo/save draft | Archived + draft; chưa xuất hiện lại |
 | Archived | Publish draft có xác nhận | Published; không tự ghim |
 | Published + draft | Hủy draft có xác nhận | Published; revision public không đổi |
@@ -50,11 +50,11 @@ Draft bài chưa từng publish có thể bỏ khỏi danh sách bằng archive,
 | ART-AC03 | Sửa draft của bài public | Viewer/search/file không thấy nội dung/tệp draft |
 | ART-AC04 | Publish có file pending/rejected hoặc file không thuộc bài | 422, bản cũ không thay đổi |
 | ART-AC05 | Hai Admin save cùng RowVersion | Một thành công, một 409; không mất bản của người sau trong UI |
-| ART-AC06 | Publish thành công nhưng semantic worker lỗi | Bài đọc bằng mã được ngay; có trạng thái index chưa xong; retry worker được |
-| ART-AC07 | Archive bài đang ghim | Request Viewer tiếp theo không nhận body/search hit/notice/file chỉ thuộc bài đó |
+| ART-AC06 | Publish thành công | Query mới tra được bản vừa đăng theo mã và nội dung |
+| ART-AC07 | Archive bài đang ghim | Request Viewer tiếp theo không nhận body/search hit/thẻ ghim/file chỉ thuộc bài đó |
 | ART-AC08 | Phục hồi revision | Có draft để xem trước; mã không đổi; chỉ public sau publish |
 | ART-AC09 | Save chứa script/link javascript/ảnh ngoài | 422, giữ nguyên bản đã lưu và không tải ảnh ngoài |
-| ART-AC10 | Publish lại sau timeout cùng DraftId/version | Không tạo revision hay job trùng |
+| ART-AC10 | Publish lại sau timeout cùng DraftId/version | Không tạo revision trùng |
 | ART-AC11 | Rời editor chưa lưu hoặc save 500 | Cảnh báo/giữ nội dung tại tab; không hiển thị nhầm “đã lưu” |
 | ART-AC12 | A tạo, B sửa, C xuất bản; D phục hồi và xuất bản lại | Mã giữ nguyên. Thẻ và chi tiết ghi C rồi D theo bản hiện hành. Lịch sử giữ C và D trên từng bản |
 | ART-AC13 | Mở lại hai vùng có danh sách, dấu tiếng Việt, link, tệp và chú thích | Thứ tự/định dạng còn đúng sau save, publish và restore; schema version lạ trả 422 |

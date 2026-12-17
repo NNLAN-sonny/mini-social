@@ -16,14 +16,14 @@ Ngày: 15/12/2026.
 
 **Lý do chọn PA2.** Mã số chung giữ được link bài và cách tra #123. PA1 được giữ trong bảng để tham khảo lịch sử quyết định. [PostgreSQL sequence](https://www.postgresql.org/docs/current/functions-sequence.html) · [SQL Server sequence](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql)
 
-**Quy tắc publish áp dụng cho cả hai phương án.** Trong giao dịch ngắn, lấy khóa ghi trên hàng Article (PostgreSQL SELECT FOR UPDATE hoặc SQL Server UPDLOCK trong transaction), đọc lại articleVersion, draftId và draftVersion rồi chuyển nháp thành revision đã đăng. Mọi thao tác sửa/bỏ nháp hoặc thay con trỏ public cùng tuân theo thứ tự khóa bài trước, nháp sau. Khác ArticleId có thể tiến hành song song. Ghi revision, con trỏ, người publish, job index và receipt cùng commit; UNIQUE(articleId, revisionNumber) là ràng buộc cuối. Trùng idempotency key cùng actor, scope và payload trả lại kết quả đã commit trước khi xét stale; key khác trên nháp đã đổi trả 409 để tải lại. Thả khóa lúc commit/rollback, không giữ khóa trong lúc Admin soạn hoặc khi chạy model/scan.
+**Quy tắc publish áp dụng cho cả hai phương án.** Trong giao dịch ngắn, lấy khóa ghi trên hàng Article (PostgreSQL SELECT FOR UPDATE hoặc SQL Server UPDLOCK trong transaction), đọc lại articleVersion, draftId và draftVersion rồi chuyển nháp thành revision đã đăng. Mọi thao tác sửa/bỏ nháp hoặc thay con trỏ public cùng tuân theo thứ tự khóa bài trước, nháp sau. Khác ArticleId có thể tiến hành song song. Ghi revision, con trỏ, người publish, receipt cùng commit; UNIQUE(articleId, revisionNumber) là ràng buộc cuối. Trùng idempotency key cùng actor, scope và payload trả lại kết quả đã commit trước khi xét stale; key khác trên nháp đã đổi trả 409 để tải lại. Thả khóa lúc commit/rollback, không giữ khóa trong lúc Admin soạn hoặc khi chạy model/scan.
 
 **Ca nghiệm thu bổ sung**
 
 | Tình huống | Kỳ vọng |
 |---|---|
 | A và B đồng thời tạo hai bài rồi publish | Hai mã riêng, mỗi phiên bản ghi đúng người xuất bản. |
-| A và B publish cùng nháp bằng hai request riêng | Một revision mới, một job index, người publish đúng phiên thắng; phiên còn lại nhận 409. Retry cùng key sau mất phản hồi nhận lại kết quả cũ. |
+| A và B publish cùng nháp bằng hai request riêng | Một revision mới, người publish đúng phiên thắng; phiên còn lại nhận 409. Retry cùng key sau mất phản hồi nhận lại kết quả cũ. |
 | Một Admin tạo hai bài từ hai tab bằng hai yêu cầu độc lập | DB cấp hai mã số khác nhau. |
 | A tạo nháp, B sửa, C xuất bản | Thẻ, chi tiết và lịch sử của phiên bản vừa đăng ghi C. |
 
