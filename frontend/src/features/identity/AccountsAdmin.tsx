@@ -1,0 +1,248 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Plus } from 'lucide-react'
+import { State } from '@/components/shared/State'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { AccountRequestError, createAccount, listAccounts, renameAccount, resetAccountPassword, setAccountEnabled,
+  type Account, type AccountPage, type AccountState } from './account-api'
+import { syncSession, validateViewer } from './identity'
+
+type Action = { kind: 'create' } | { kind: 'rename' | 'toggle' | 'reset'; account: Account }
+type Reveal = Awaited<ReturnType<typeof resetAccountPassword>>
+
+const stateLabels: Record<AccountState, string> = {
+  '': 'Tất cả trạng thái', active: 'Hoạt động', disabled: 'Đã khóa',
+  temporarily_locked: 'Tạm khóa do đăng nhập sai',
+}
+
+function accountStatus(account: Account) {
+  if (!account.isActive) return stateLabels.disabled
+  if (account.lockoutUntil && Date.parse(account.lockoutUntil) > Date.now()) return stateLabels.temporarily_locked
+  if (account.mustChangePassword) return 'Chờ đổi mật khẩu'
+  return stateLabels.active
+}
+
+function actionTitle(action: Action) {
+  switch (action.kind) {
+    case 'create': return 'Cấp tài khoản'
+    case 'rename': return 'Sửa tên hiển thị'
+    case 'toggle': return action.account.isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'
+    case 'reset': return 'Đặt lại mật khẩu'
+  }
+}
+
+function AccountDialog({ action, onClose, onRefresh, onFinish }: {
+  action: Action
+  onClose: () => void
+  onRefresh: () => void
+  onFinish: (result: string) => void
+}) {
+  const element = useRef<HTMLDialogElement>(null)
+  const locked = useRef(false)
+  const [name, setName] = useState(action.kind === 'rename' ? action.account.displayName : '')
+  const [email, setEmail] = useState('')
+  const [role, setRole] = useState<Account['role'] | ''>('')
+  const [confirmed, setConfirmed] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [reveal, setReveal] = useState<Reveal>()
+  const [copied, setCopied] = useState(false)
+  const title = actionTitle(action)
+
+  useEffect(() => {
+    const dialog = element.current
+    dialog?.showModal()
+    return () => dialog?.close()
+  }, [])
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (locked.current) return
+    setError('')
+    if (action.kind === 'create') {
+      const validation = validateViewer(name, email.trim())
+      if (validation || !role) {
+        setError(validation || 'Chọn vai trò Admin hoặc Viewer.')
+        return
+      }
+      if (!confirmed) {
+        setConfirmed(true)
+        return
+      }
+    }
+
+    locked.current = true
+    setBusy(true)
+    try {
+      switch (action.kind) {
+        case 'create':
+          if (!role) return
+          await createAccount(email.trim(), name.trim(), role)
+          onFinish('Đã cấp tài khoản. Người dùng cần đổi mật khẩu khi đăng nhập lần đầu.')
+          break
+        case 'rename':
+          await renameAccount(action.account, name.trim())
+          onFinish('Đã cập nhật tên hiển thị.')
+          break
+        case 'toggle':
+          await setAccountEnabled(action.account)
+          onFinish(action.account.isActive ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.')
+          break
+        case 'reset':
+          setReveal(await resetAccountPassword(action.account))
+          onRefresh()
+          break
+      }
+    } catch (reason) {
+      if (reason instanceof AccountRequestError && reason.status < 500) {
+        if (reason.status === 401) {
+          onClose()
+          void syncSession()
+        } else if (reason.code === 'concurrency_conflict') {
+          onFinish('Tài khoản đã thay đổi. Danh sách đã được tải lại.')
+        } else {
+          setError(reason.message)
+        }
+      } else {
+        onFinish(action.kind === 'create' || action.kind === 'reset'
+          ? 'Chưa nhận được kết quả. Kiểm tra danh sách trước khi thực hiện lại.'
+          : 'Chưa nhận được kết quả cập nhật. Danh sách đã được tải lại.')
+      }
+    } finally {
+      locked.current = false
+      setBusy(false)
+    }
+  }
+
+  return <dialog ref={element} className="auth-dialog" aria-labelledby="account-dialog-title"
+    onCancel={(event) => { event.preventDefault(); if (!locked.current) onClose() }}>
+    <h2 id="account-dialog-title">{reveal ? 'Mật khẩu tạm' : title}</h2>
+    {reveal ? <div className="stack compact">
+      <p>{reveal.account.loginName} · {reveal.account.role}</p>
+      <p>Mật khẩu chỉ hiển thị ở đây. Người dùng phải đổi mật khẩu khi đăng nhập lần đầu.</p>
+      <p>Hết hạn {new Date(reveal.expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}.</p>
+      <label className="field">Mật khẩu tạm
+        <Input readOnly value={reveal.temporaryPassword} onFocus={(event) => event.target.select()} />
+      </label>
+      <div className="actions">
+        <Button variant="outline" onClick={async () => {
+          try { await navigator.clipboard.writeText(reveal.temporaryPassword); setCopied(true) }
+          catch { element.current?.querySelector('input')?.select() }
+        }}>{copied ? 'Đã sao chép' : 'Sao chép mật khẩu'}</Button>
+        <Button onClick={onClose}>Đóng</Button>
+      </div>
+    </div> : <form className="stack compact" onSubmit={(event) => void submit(event)}>
+      {action.kind !== 'create' && <p>{action.account.loginName} · {action.account.role}</p>}
+      {action.kind === 'create' && (confirmed ? <dl>
+        <dt>Tên hiển thị</dt><dd>{name.trim()}</dd>
+        <dt>Email</dt><dd>{email.trim()}</dd>
+        <dt>Vai trò</dt><dd>{role}</dd>
+      </dl> : <>
+        <label className="field">Tên hiển thị
+          <Input autoFocus required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <label className="field">Email
+          <Input type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} />
+        </label>
+        <fieldset>
+          <legend>Vai trò</legend>
+          <label><input type="radio" name="account-role" required checked={role === 'Viewer'} onChange={() => setRole('Viewer')} /> Viewer</label>
+          {' '}
+          <label><input type="radio" name="account-role" required checked={role === 'Admin'} onChange={() => setRole('Admin')} /> Admin</label>
+        </fieldset>
+      </>)}
+      {action.kind === 'rename' && <label className="field">Tên hiển thị
+        <Input autoFocus required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
+      </label>}
+      {action.kind === 'toggle' && <p>{action.account.isActive
+        ? 'Các phiên hiện tại của tài khoản sẽ bị thu hồi.'
+        : 'Người dùng có thể đăng nhập lại sau khi mở khóa.'}</p>}
+      {action.kind === 'reset' && <p>Phiên hiện tại và mật khẩu cũ sẽ mất hiệu lực. Người dùng cần đổi mật khẩu tạm sau khi đăng nhập.</p>}
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <div className="actions">
+        <Button type="button" variant="outline" disabled={busy} onClick={confirmed ? () => setConfirmed(false) : onClose}>
+          {confirmed ? 'Quay lại' : 'Hủy'}
+        </Button>
+        <Button type="submit" disabled={busy}>{busy ? 'Đang xử lý…'
+          : action.kind === 'create' ? confirmed ? 'Xác nhận cấp tài khoản' : 'Tiếp tục'
+          : action.kind === 'rename' ? 'Lưu tên' : 'Xác nhận ' + title.toLowerCase()}</Button>
+      </div>
+    </form>}
+  </dialog>
+}
+
+export function AccountsAdmin() {
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<AccountState>('')
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState<AccountPage>()
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [action, setAction] = useState<Action>()
+  const [revision, setRevision] = useState(0)
+  const refresh = () => setRevision(value => value + 1)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    const timer = window.setTimeout(() => {
+      void listAccounts(query.trim(), filter, page, controller.signal).then((result) => {
+        if (controller.signal.aborted) return
+        const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize))
+        if (page > lastPage) setPage(lastPage)
+        else setData(result)
+      }).catch((reason: unknown) => {
+        if (controller.signal.aborted) return
+        if (reason instanceof AccountRequestError && reason.status === 401) void syncSession()
+        setError(reason instanceof AccountRequestError ? reason.message : 'Chưa thể tải danh sách tài khoản.')
+      }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    }, 180)
+    return () => { controller.abort(); window.clearTimeout(timer) }
+  }, [query, filter, page, revision])
+
+  function open(next: Action) {
+    setMessage('')
+    setAction(next)
+  }
+
+  return <div className="stack">
+    <header className="panel admin-heading">
+      <h1>Quản lý tài khoản</h1>
+      <Button onClick={() => open({ kind: 'create' })}><Plus size={17} /> Cấp tài khoản</Button>
+    </header>
+    <section className="panel stack compact" aria-busy={loading}>
+      <div className="admin-filters">
+        <label>Tìm email hoặc tên<Input maxLength={254} value={query}
+          onChange={(event) => { setQuery(event.target.value); setPage(1) }} /></label>
+        <label>Trạng thái<select value={filter} onChange={(event) => { setFilter(event.target.value as AccountState); setPage(1) }}>
+          {Object.entries(stateLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+      </div>
+      {message && <p role="status">{message}</p>}
+      {error ? <State title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
+        : loading ? <State title="Đang tải tài khoản" />
+        : !data?.items.length ? <State title="Không có tài khoản phù hợp" />
+        : <>
+          <ul className="admin-list">{data.items.map((account) => <li key={account.id}>
+            <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
+              <p className="muted">{account.role} · {accountStatus(account)}</p></div>
+            <div className="actions">
+              <Button variant="outline" onClick={() => open({ kind: 'rename', account })}>Sửa tên</Button>
+              <Button variant="outline" onClick={() => open({ kind: 'toggle', account })}>{account.isActive ? 'Khóa' : 'Mở khóa'}</Button>
+              <Button variant="outline" onClick={() => open({ kind: 'reset', account })}>Đặt lại mật khẩu</Button>
+            </div>
+          </li>)}</ul>
+          {data.total > data.pageSize && <div className="actions">
+            <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Trang trước</Button>
+            <span>Trang {page}/{Math.ceil(data.total / data.pageSize)}</span>
+            <Button variant="outline" disabled={page * data.pageSize >= data.total}
+              onClick={() => setPage(page + 1)}>Trang sau</Button>
+          </div>}
+        </>}
+    </section>
+    {action && <AccountDialog action={action} onClose={() => setAction(undefined)} onRefresh={refresh}
+      onFinish={(result) => { setMessage(result); setAction(undefined); refresh() }} />}
+  </div>
+}

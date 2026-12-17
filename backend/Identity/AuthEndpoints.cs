@@ -23,6 +23,8 @@ internal static class AuthEndpoints
                     && SessionAuthentication.Current(http) is { User.MustChangePassword: false })
                 .Build();
             options.FallbackPolicy = options.DefaultPolicy;
+            options.AddPolicy(AdminAccountsEndpoints.Policy,
+                policy => policy.Combine(options.DefaultPolicy).RequireRole("Admin"));
             options.AddPolicy(SessionAuthentication.AllowPasswordChange,
                 policy => policy.RequireAuthenticatedUser());
         });
@@ -74,11 +76,11 @@ internal static class AuthEndpoints
         group.MapPost("/logout", LogoutAsync).AllowAnonymous();
     }
 
-    private static async ValueTask<object?> CheckCsrfAsync(EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
+    internal static async ValueTask<object?> CheckCsrfAsync(EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
     {
         var context = invocation.HttpContext;
         context.Response.Headers.CacheControl = "private, no-store";
-        if (HttpMethods.IsPost(context.Request.Method))
+        if (HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsPatch(context.Request.Method))
         {
             try
             {

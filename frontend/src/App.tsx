@@ -12,6 +12,7 @@ import { AdminNoticesPage } from '@/features/notices/AdminNotices'
 import { PublicNoticesPage } from '@/features/notices/PublicNotices'
 import { LoginPage, ChangePasswordPage } from '@/features/identity/credentials'
 import { ViewersAdmin } from '@/features/identity/ViewersAdmin'
+import { AccountsAdmin } from '@/features/identity/AccountsAdmin'
 import { CatalogAdmin } from '@/features/catalog/CatalogAdmin'
 import { resetCatalog } from '@/features/catalog/catalog'
 import { authPath, expireSession, logout, readyRole, resetIdentity, sessionDeadline, sessionStatus, setIdentityMode, syncSession, touchSession, useIdentity } from '@/features/identity/identity'
@@ -164,7 +165,8 @@ export function App() {
         <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <HistoryPage /> : denied} />
         <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <HistoryPage /> : denied} />
         <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
-        <Route path="/admin/viewers" element={role === 'Admin' ? demo ? <ViewersAdmin /> : <State title="Quản lý tài khoản chưa kết nối" /> : denied} />
+        <Route path="/admin/users" element={role === 'Admin' ? demo ? <Navigate to="/admin/viewers" replace /> : <AccountsAdmin /> : denied} />
+        <Route path="/admin/viewers" element={role === 'Admin' ? demo ? <ViewersAdmin /> : <Navigate to="/admin/users" replace /> : denied} />
         <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />
         <Route path="/admin/*" element={role === 'Admin' ? <State title="Không tìm thấy trang"><Link className="text-link" to="/admin/articles">Về quản lý bài</Link></State> : denied} />
         <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về cẩm nang</Link></State>} />

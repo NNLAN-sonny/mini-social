@@ -73,3 +73,11 @@ Sau khi cập nhật backend, chạy lại lệnh `--initialize-database` để 
 - Tài khoản bị khóa tạm vẫn trả lỗi thông tin đăng nhập chung `401`. Giới hạn lượt thử theo địa chỉ IP trả `429`.
 
 Trong Development, phản hồi có mã phiên hợp lệ kèm `Server-Timing: session-db;dur=…`. Chỉ số tính từ lúc gửi câu lệnh PostgreSQL đến lúc đọc kết quả, sau khi đã lấy kết nối từ pool. Kiểm thử tích hợp dùng `node backend/tests/auth-flow.mjs` với một bản sao Viewer dành riêng cho kiểm thử. Script đọc địa chỉ backend local, email và mật khẩu thử qua `AUTH_TEST_URL`, `AUTH_TEST_LOGIN` và `AUTH_TEST_PASSWORD`. Script đổi mật khẩu và thử khóa tài khoản, nên dùng tài khoản mẫu dùng một lần.
+
+## Quản lý tài khoản
+
+Đăng nhập bằng tài khoản Admin đã đổi mật khẩu rồi vào **Quản lý tài khoản** hoặc `/admin/users` trên frontend. Màn hình đọc từ PostgreSQL qua `/api/v1/admin/users`, hỗ trợ tìm theo tên hoặc email, lọc trạng thái và phân trang.
+
+- Khi **cấp mới**, mật khẩu ban đầu của Admin là `admin@123` và của Viewer là `viewer@123`. Giao diện xác nhận đã cấp tài khoản. **Đặt lại mật khẩu** sinh mật khẩu tạm ngẫu nhiên.
+- Mật khẩu ban đầu có hiệu lực 24 giờ. Tài khoản phải đổi mật khẩu trước khi truy cập chức năng nghiệp vụ. Màn hình chỉ hiện mật khẩu tạm sau thao tác đặt lại. Khi chưa nhận được kết quả, giao diện tải lại danh sách để Admin kiểm tra.
+- Khóa hoặc đặt lại mật khẩu sẽ thu hồi phiên trong cùng giao dịch. Mở khóa cho phép đăng nhập lại. Các thao tác quản trị đồng thời được tuần tự hóa trong PostgreSQL khi kiểm tra Admin cuối. Dùng phiên bản bản ghi để phát hiện thay đổi đã xảy ra từ khi mở màn hình.

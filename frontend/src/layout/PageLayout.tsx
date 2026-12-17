@@ -17,7 +17,7 @@ export function PageLayout({ demo, showNavigation, isAdmin, children }: PageLayo
         {demo && <NavLink to="/demo"><Compass size={19} /> Danh mục luồng</NavLink>}
         {isAdmin && <NavLink to="/admin/articles"><Shield size={19} /> Quản trị</NavLink>}
         {isAdmin && <NavLink to="/admin/notices"><BellRing size={19} /> Quản lý sự cố</NavLink>}
-        {isAdmin && <NavLink to="/admin/viewers"><Shield size={19} /> Quản lý người xem</NavLink>}
+        {isAdmin && <NavLink to={demo ? "/admin/viewers" : "/admin/users"}><Shield size={19} /> {demo ? "Quản lý người xem" : "Quản lý tài khoản"}</NavLink>}
         {isAdmin && <NavLink to="/admin/catalog"><Compass size={19} /> Danh mục</NavLink>}
       </nav>
     </aside>}

@@ -11,7 +11,7 @@ internal sealed record AuthSession(Guid Id, AuthUser User);
 internal sealed record NewSession(AuthUser User, string Token);
 internal enum PasswordChangeFailure { None, Expired, InvalidPassword }
 
-internal sealed class AuthStore(IConfiguration configuration, TimeProvider clock) : IDisposable
+internal sealed partial class AuthStore(IConfiguration configuration, TimeProvider clock) : IDisposable
 {
     private static readonly TimeSpan LockWindow = TimeSpan.FromMinutes(15);
     private static readonly PasswordHasher<object> Hasher = new();

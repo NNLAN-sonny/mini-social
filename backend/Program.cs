@@ -83,6 +83,7 @@ app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 app.MapSessionAuth();
+app.MapAdminAccounts();
 app.UseStatusCodePages();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
