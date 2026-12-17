@@ -150,6 +150,7 @@ internal static class DraftEndpoints
             "working_draft_exists" => "Bài đã có bản nháp đang soạn.",
             "publication_confirmation_required" => "Hãy xác nhận kiểm tra nội dung và phục hồi nếu có.",
             "publication_incomplete" => "Cần tiêu đề, mô tả lỗi và phương án xử lý trước khi xuất bản.",
+            "invalid_metadata" => "Danh mục đã ngừng dùng hoặc phân hệ không thuộc sản phẩm đã chọn.",
             "invalid_replacement" => "Bài thay thế phải là một bài khác đang công khai.",
             _ => "Tham chiếu đính kèm không hợp lệ."
         };

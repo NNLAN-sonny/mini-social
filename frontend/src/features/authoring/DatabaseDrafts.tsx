@@ -1,9 +1,11 @@
+import { MetadataFields } from '@/features/catalog/MetadataFields'
+import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { PublicationActions } from './DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useBeforeUnload, useBlocker, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Eye, Plus, Save } from 'lucide-react'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
-import { documentText, fromLines, type RichDocument } from '@/components/shared/richText'
+import { documentText, fromLines } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -111,8 +113,10 @@ function LoadEditor({code}: {code?:number}) {
 
 function formFrom(article?: EditorArticle): DraftForm {
   const draft = article?.draft
-  return draft ? {title:draft.title,descriptionDoc:draft.descriptionDoc,resolutionDoc:draft.resolutionDoc}
-    : {title:'',descriptionDoc:fromLines([]),resolutionDoc:fromLines([])}
+  const meta = draft?.metadata
+  return {title:draft?.title??'',descriptionDoc:draft?.descriptionDoc??fromLines([]),resolutionDoc:draft?.resolutionDoc??fromLines([]),
+    productId:meta?.productId??'',moduleId:meta?.moduleId??'',version:meta?.appliedVersions??'',tagIds:meta?.tagIds??[],
+    error:meta?.errorCodes.join('\n')??'',alternativePhrases:meta?.alternativePhrases.join('\n')??''}
 }
 function previewArticle(form:DraftForm,code:number) {
   return articleFromDraft(code,{...draftFromArticle(),...form,
@@ -120,6 +124,7 @@ function previewArticle(form:DraftForm,code:number) {
 }
 
 function Editor({initial}: {initial?:EditorArticle}) {
+  const remote = useDatabaseCatalog(true)
   const navigate = useNavigate()
   const [article,setArticle] = useState(initial)
   const [baseline,setBaseline] = useState(() => formFrom(initial))
@@ -147,7 +152,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
     useWorkspace.getState().setDirty(false)
   }
 
-  function change(field:keyof DraftForm,value:string|RichDocument) {
+  function change<K extends keyof DraftForm>(field:K,value:DraftForm[K]) {
     setSavedNotice('')
     setForm(current => ({...current,[field]:value}))
   }
@@ -206,7 +211,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
       <h2>Bản nháp đã thay đổi</h2><p>Nội dung bạn đang soạn vẫn ở đây.</p>
       {server?.draft && <details><summary>Xem bản đã lưu</summary>
         <strong>{server.draft.title || 'Bài chưa có tiêu đề'}</strong>
-        <ArticleBody article={previewArticle(server.draft,server.code)} />
+        <ArticleBody article={previewArticle(formFrom(server),server.code)} />
       </details>}
       <Button variant="outline" onClick={() => setConfirm('reload')}>Tải lại bản đã lưu</Button>
     </section>}
@@ -221,11 +226,15 @@ function Editor({initial}: {initial?:EditorArticle}) {
       <Button disabled={busy || article?.state === 'archived'} onClick={() => void act('start')}>Tạo bản nháp</Button>
     </section> : <fieldset className="stack editor-fields" disabled={busy}>
       {preview ? <article className="panel detail stack">
-        <ArticleSummary article={rendered} /><ArticleBody article={rendered} />
+        <ArticleSummary catalog={remote.catalog} article={rendered} /><ArticleBody article={rendered} />
       </article> : <>
         <section className="panel stack compact">
           <label className="field">Tiêu đề<Input maxLength={200} value={form.title} onChange={event => change('title',event.target.value)} /></label>
         </section>
+        {remote.catalog ? <MetadataFields draft={form} catalog={remote.catalog} change={change}
+          changeProduct={productId=>setForm(current=>({...current,productId,moduleId:''}))} />
+          : <State title={remote.error || 'Đang tải thông tin phân loại'}>
+            {remote.error && <Button onClick={remote.reload}>Thử lại</Button>}</State>}
         {sections.map(([key,label]) => <section className="panel stack compact" key={key}>
           <h2>{label}</h2>
           <RichEditor label={label} value={form[key]} disabled={busy} onChange={value => change(key,value)} />

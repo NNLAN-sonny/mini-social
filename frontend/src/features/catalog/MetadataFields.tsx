@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { categoryLabel, metadataLines, normalizeSearch, useCatalog } from './catalog'
+import type { Category } from './catalog'
 import type { Draft } from '@/features/authoring/workspace'
 
 export function validateMetadata(draft: Draft) {
@@ -20,14 +21,20 @@ export function validateMetadata(draft: Draft) {
   return ''
 }
 
+type MetadataForm = Pick<Draft,'productId'|'moduleId'|'tagIds'|'error'|'alternativePhrases'|'version'>
 type Props = {
-  draft: Draft
-  change: <K extends keyof Draft>(key: K, value: Draft[K]) => void
+  catalog?: {products:Category[];modules:Category[];tags:Category[]}
+  draft: MetadataForm
+  change: {
+    (key: 'tagIds', value: string[]): void
+    (key: Exclude<keyof MetadataForm,'tagIds'>, value: string): void
+  }
   changeProduct: (productId: string) => void
 }
 
-export function MetadataFields({ draft, change, changeProduct }: Props) {
-  const { products, modules, tags } = useCatalog()
+export function MetadataFields({ draft, change, changeProduct, catalog }: Props) {
+  const local = useCatalog()
+  const { products, modules, tags } = catalog ?? local
   const [tagPickerOpen, setTagPickerOpen] = useState(false)
   const [tagQuery, setTagQuery] = useState('')
   const tagPickerId = useId()
@@ -39,7 +46,7 @@ export function MetadataFields({ draft, change, changeProduct }: Props) {
   return <details className="panel">
     <summary>Thông tin bổ sung</summary>
     <div className="editor-meta">
-      <label className="field">Sản phẩm<select value={draft.productId} onChange={(event) => changeProduct(event.target.value)}>
+      <label className="field">Sản phẩm<select aria-label="Sản phẩm" value={draft.productId} onChange={(event) => changeProduct(event.target.value)}>
         <option value="">Chưa chọn</option>
         {products.filter((item) => item.active || item.id === draft.productId).map((item) => <option key={item.id} value={item.id}>
           {item.name}{!item.active && ' (Đã ngừng sử dụng)'}

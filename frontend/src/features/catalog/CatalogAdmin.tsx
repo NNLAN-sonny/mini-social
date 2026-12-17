@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useDatabaseCatalog, writeCatalog } from './catalog-api'
 import { Plus } from 'lucide-react'
 import { useDemo } from '@/mocks/demo'
 import { State } from '@/components/shared/State'
@@ -11,14 +12,15 @@ type Tab = keyof typeof catalogTitles
 type Editor = { kind: CategoryKind; category?: Category } | { kind: 'aliases'; alias?: Alias }
 type StatusChange = { kind: Tab; id: string; label: string; active: boolean }
 
-function CatalogDialog({ editor, onClose, onSaved }: {
+function CatalogDialog({ editor, products, onClose, onSaved }: {
+  products: Category[]
   editor: Editor
   onClose: () => void
   onSaved: (message: string) => void
 }) {
   const demo = useDemo((state) => state.viewMode === 'demo')
   const dialog = useRef<HTMLDialogElement>(null)
-  const products = useCatalog((state) => state.products)
+  const [busy,setBusy] = useState(false)
   const alias = editor.kind === 'aliases' ? editor.alias : undefined
   const category = editor.kind === 'aliases' ? undefined : editor.category
   const [name, setName] = useState(category?.name ?? '')
@@ -37,11 +39,16 @@ function CatalogDialog({ editor, onClose, onSaved }: {
     return () => element?.close()
   }, [])
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
-    const result = editor.kind === 'aliases'
+    if (busy) return
+    setBusy(true)
+    const result = !demo ? await writeCatalog(editor.kind,alias ?? category,editor.kind === 'aliases'
+      ? {sourcePhrase:source,expansionPhrase:target,productId:productId||null}
+      : {name,productId:productId||null}) : editor.kind === 'aliases'
       ? saveAlias(source, target, productId, alias?.id)
       : saveCategory(editor.kind, name, productId, category?.id)
+    setBusy(false)
     if (result) setError(result)
     else onSaved(editor.kind === 'aliases' ? 'Đã lưu cách gọi.' : 'Đã lưu danh mục.')
   }
@@ -83,7 +90,7 @@ function CatalogDialog({ editor, onClose, onSaved }: {
           value={source} onChange={(event) => setSource(event.target.value)} placeholder={demo ? "Ví dụ: kẹt phiếu" : undefined} /></label>
         <label className="field">Cụm dùng để tìm<Input required maxLength={200}
           value={target} onChange={(event) => setTarget(event.target.value)} placeholder={demo ? "Ví dụ: không lưu được đơn hàng" : undefined} /></label>
-        <label className="field">Phạm vi<select value={productId} onChange={(event) => setProductId(event.target.value)}>
+        <label className="field">Phạm vi<select disabled={!!alias} value={productId} onChange={(event) => setProductId(event.target.value)}>
           <option value="">Toàn kho</option>
           {products.filter((item) => item.active || item.id === alias?.productId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
@@ -104,24 +111,37 @@ function CatalogDialog({ editor, onClose, onSaved }: {
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="actions">
         <Button type="button" variant="outline" onClick={requestClose}>Hủy</Button>
-        <Button type="submit">{editor.kind === 'aliases' ? 'Lưu cách gọi' : 'Lưu danh mục'}</Button>
+        <Button type="submit" disabled={busy}>{editor.kind === 'aliases' ? 'Lưu cách gọi' : 'Lưu danh mục'}</Button>
       </div>
     </form></div>
   </dialog>
 }
 
 export function CatalogAdmin() {
-  const catalog = useCatalog()
+  const demo = useDemo(state => state.viewMode === 'demo')
+  const local = useCatalog()
+  const remote = useDatabaseCatalog(!demo)
+  const catalog = demo ? local : remote.catalog
   const [tab, setTab] = useState<Tab>(() => new URLSearchParams(window.location.search).get('tab') === 'tags' ? 'tags' : 'products')
   const [editor, setEditor] = useState<Editor>()
   const [change, setChange] = useState<StatusChange>()
   const [message, setMessage] = useState('')
   const statusDialog = useRef<HTMLDialogElement>(null)
+  if (!demo && (remote.error || !catalog)) return <State title={remote.error || 'Đang tải danh mục'}>
+    {remote.error && <Button onClick={remote.reload}>Thử lại</Button>}</State>
+  if (!catalog) return null
   const entries = tab === 'aliases' ? [] : catalog[tab]
 
-  function confirmStatus() {
+  async function confirmStatus() {
     if (!change) return
-    if (change.kind === 'aliases') toggleAlias(change.id, change.active)
+    if (!demo) {
+      const item = catalog?.[change.kind].find(entry=>entry.id===change.id)
+      if (!item) return
+      const fields = 'source' in item ? {sourcePhrase:item.source,expansionPhrase:item.target} : {name:item.name}
+      const error = await writeCatalog(change.kind,item,{...fields,isActive:change.active})
+      remote.reload()
+      if (error) { statusDialog.current?.close(); setChange(undefined); setMessage(error); return }
+    } else if (change.kind === 'aliases') toggleAlias(change.id, change.active)
     else toggleCategory(change.kind, change.id, change.active)
     setMessage(change.active ? `Đã dùng lại ${change.label}.` : `Đã ngừng dùng ${change.label}.`)
     statusDialog.current?.close()
@@ -181,8 +201,8 @@ export function CatalogAdmin() {
         })}</ul>
       </>}
     </section>
-    {editor && <CatalogDialog editor={editor} onClose={() => setEditor(undefined)}
-      onSaved={(result) => { setEditor(undefined); setMessage(result) }} />}
+    {editor && <CatalogDialog products={catalog.products} editor={editor} onClose={() => setEditor(undefined)}
+      onSaved={(result) => { if (!demo) remote.reload(); setEditor(undefined); setMessage(result) }} />}
     <dialog ref={statusDialog} className="catalog-dialog" aria-labelledby="catalog-status-title"
       onCancel={(event) => { event.preventDefault(); statusDialog.current?.close(); setChange(undefined) }}>
       {change && <>

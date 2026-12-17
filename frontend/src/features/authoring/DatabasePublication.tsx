@@ -9,7 +9,8 @@ import { syncSession } from '@/features/identity/identity'
 import { getDraftArticle, type EditorArticle } from './draft-api'
 
 type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string}
-type Revision = Card & {revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
+type Label = {id:string;name:string}
+type Revision = Card & {product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
 type Archived = {state:'archived';message:string;replacement?:Pick<Card,'title'|'url'|'code'>}
 const date = (input:string) => new Date(input).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
@@ -103,6 +104,12 @@ function Content({item}:{item:Revision}) {
   return <article className="panel detail stack">
     <header className="stack compact"><p className="eyebrow">Mã bài {item.code}</p><h1>{item.title}</h1>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></header>
+    <div className="metadata"><span>{item.product?.name || 'Chưa phân loại'}</span>
+      {item.module && <span>{item.module.name}</span>}
+      {item.tags.map(tag=><span key={tag.id}>{tag.name}</span>)}
+      {item.appliedVersions && <span>Phiên bản {item.appliedVersions}</span>}
+      {item.errorCodes?.map(code=><span key={code}>Mã lỗi {code}</span>)}
+    </div>
     <ArticleBody article={{code:item.code,title:item.title,state:'published',published:item.publishedAt,
       description:documentText(item.descriptionDoc),steps:documentText(item.resolutionDoc).split('\n'),
       descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc}} />

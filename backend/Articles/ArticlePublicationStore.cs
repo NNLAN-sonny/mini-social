@@ -122,6 +122,7 @@ internal sealed partial class ArticleDraftStore
         'restoredFromRevisionNumber',(SELECT revision_number FROM mini_social.article_revisions WHERE id=r.restored_from_revision_id)
         """;
     private const string Documents = """
+        'errorCodes',r.error_codes,'alternativePhrases',r.alternative_phrases,
         'descriptionDoc',r.description_doc,'resolutionDoc',r.resolution_doc,'richTextVersion',r.rich_text_version,'attachments','[]'::jsonb
         """;
     private const string RevisionJoins = """

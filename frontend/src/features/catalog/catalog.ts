@@ -6,8 +6,8 @@ export const moduleIds = { orders: 'orders', issuance: 'issuance' } as const
 export const tagIds = { saving: 'saving', display: 'display' } as const
 
 export type CategoryKind = 'products' | 'modules' | 'tags'
-export type Category = { id: string; name: string; active: boolean; productId?: string }
-export type Alias = { id: string; source: string; target: string; productId: string; active: boolean }
+export type Category = { id: string; name: string; active: boolean; rowVersion?: string; productId?: string }
+export type Alias = { id: string; source: string; target: string; productId: string; active: boolean; rowVersion?: string }
 type Catalog = Record<CategoryKind, Category[]> & { aliases: Alias[] }
 
 const defaults: Catalog = {

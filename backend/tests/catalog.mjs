@@ -66,11 +66,16 @@ let a = await create()
 assert.equal((await save(a,{...metadata,productId:other.id})).status,422)
 a = await json(await save(a,metadata),200)
 assert.deepEqual(a.draft.metadata,metadata)
+const second = await json(await save(await create(),{...metadata,productId:other.id,moduleId:null}),200)
+assert.deepEqual(second.draft.metadata.errorCodes,a.draft.metadata.errorCodes)
 const path = 'admin/articles/'+a.code
 await json(await writer.request(path+'/publish','POST',{...version(a),confirmVerified:true},randomUUID()),200)
 const changed = await json(await writer.request(catalog+'tags/'+label.id,'PATCH',{
   name:tag+' mới',isActive:false,rowVersion:label.rowVersion
 }),200)
+assert.equal((await writer.request(catalog+'tags/'+label.id,'PATCH',{
+  name:tag,isActive:true,rowVersion:label.rowVersion
+})).status,409)
 const publicArticle = () => reader.request('articles/'+a.code).then(r=>json(r,200))
 assert.equal((await publicArticle()).tags[0].name,changed.name)
 a = await json(await writer.request(path),200)

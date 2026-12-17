@@ -133,6 +133,20 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
         if (!Matches(article,input.DraftId,input.DraftVersion,input.ArticleVersion)) return Stale();
 
         var meta = JsonSerializer.Serialize(input.Metadata,WebJson);
+        var allowed = await ScalarAsync(connection,tx,"""
+            WITH requested AS (SELECT @meta::jsonb AS m),
+            product AS (SELECT p.* FROM mini_social.products p, requested WHERE p.id=(m->>'productId')::uuid FOR SHARE OF p),
+            module AS (SELECT mo.* FROM mini_social.modules mo, requested WHERE mo.id=(m->>'moduleId')::uuid FOR SHARE OF mo),
+            tags AS (SELECT t.* FROM mini_social.tags t, requested WHERE t.id IN
+                (SELECT jsonb_array_elements_text(m->'tagIds')::uuid) FOR SHARE OF t)
+            SELECT (m->>'productId' IS NULL OR EXISTS(SELECT 1 FROM product WHERE is_active OR id=d.product_id))
+              AND (m->>'moduleId' IS NULL OR EXISTS(SELECT 1 FROM module,product
+                  WHERE module.product_id=product.id AND ((module.is_active AND product.is_active) OR module.id=d.module_id)))
+              AND (SELECT count(*) FROM tags WHERE is_active OR EXISTS(SELECT 1 FROM mini_social.revision_tags rt
+                  WHERE rt.revision_id=d.id AND rt.tag_id=tags.id))=jsonb_array_length(m->'tagIds')
+            FROM mini_social.article_revisions d, requested WHERE d.id=@draft
+            """,ct,("meta",meta),("draft",input.DraftId));
+        if (allowed is not true) return new(422,Error:"invalid_metadata");
         var attachments = JsonSerializer.Serialize(input.AttachmentRefs,WebJson);
         var invalidRefs = (bool)(await ScalarAsync(connection,tx,"""
             WITH requested AS (
