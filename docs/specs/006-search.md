@@ -1,6 +1,6 @@
 # 006 — Tìm kiếm cho non-tech
 
-Ưu tiên cao nhất về giá trị sản phẩm. CONFIRMED: tìm nhanh bằng keyword, kể cả người dùng diễn đạt khác từ trong bài; hỗ trợ mã ngắn. ASSUMPTION: pipeline hybrid và ngưỡng D-09/D-22. BLOCKED: D-10 model/provider, D-11 dữ liệu nghiệm thu, D-12/D-21 instance full-text. Không coi baseline chạy được là đã đạt chất lượng nghiệp vụ.
+Ưu tiên cao nhất về giá trị sản phẩm. CONFIRMED: tìm nhanh bằng keyword, kể cả người dùng diễn đạt khác từ trong bài; hỗ trợ mã ngắn. ASSUMPTION: pipeline hybrid và ngưỡng D-09/D-22. BLOCKED: D-10 model/provider, D-11 dữ liệu nghiệm thu, D-12/D-21 môi trường chạy và baseline lexical. Không coi baseline chạy được là đã đạt chất lượng nghiệp vụ.
 
 ## Mục tiêu và giới hạn
 
@@ -26,23 +26,23 @@
 - SEARCH-R03: Nhận #<số> theo CODE, bỏ qua semantic/aliases/filter. Dạng #abc là cú pháp không hợp lệ, không lén fuzzy sang mã khác. Số vượt miền ArticleCode trả lỗi nhập hợp lệ, không overflow.
 - SEARCH-R04: ProductId/ModuleId/TagId là bộ lọc tùy chọn và hiển thị rõ. Filter product mặc định loại bài chưa phân loại nhưng UI cho bật includeUnclassified; khi bật, thêm bài ProductId=null, không coi chúng chắc chắn phù hợp. Module phải thuộc product nếu cùng chọn.
 - SEARCH-R05: AppliedVersions chỉ text hiển thị và searchable; chưa có bộ lọc khoảng version hoặc tự hiểu tương thích. Không tự đổi product filter từ câu query; có thể gợi ý người dùng chọn.
-- SEARCH-R06: Danh sách top kết quả gồm mã, title, mô tả ngắn/đoạn liên quan, metadata, VerifiedAt và URL; không trả body draft, raw vector score hay phần trăm “độ chính xác”. Highlight chỉ trên text đã escape, không cấy HTML query vào trang.
+- SEARCH-R06: Danh sách top kết quả gồm mã, tác giả, title, mô tả ngắn/đoạn liên quan, metadata, VerifiedAt và URL; không trả body draft, raw vector score hay phần trăm “độ chính xác”. Highlight chỉ trên text đã escape, không cấy HTML query vào trang.
 - SEARCH-R07: PageSize mặc định 20/max50, retrieval candidate window đề xuất tối đa 200 bài; UI hiển thị “kết quả phù hợp”, totalCandidates không được gọi là tổng số bài khớp toàn corpus. Dùng cursor ngắn hạn (5 phút) gắn query+filter+index/model version, không chứa dữ liệu nhạy cảm ở dạng rõ. Trang sau vẫn kiểm lại quyền/current revision; thiếu có thể trả ít mục. Cursor hết hạn/đổi index trả 409 search_restart_required để tìm lại, không âm thầm trộn ranking khác.
 - SEARCH-R08: Trạng thái indexing pending/degraded không hiển thị như dữ liệu đã đầy đủ. Query thật không có result khác API bị lỗi. Chỉ thông báo suy giảm theo mức dễ hiểu, không lộ provider/stack trace.
 
 ## Lập chỉ mục
 
-- SEARCH-R09: Nguồn chuẩn là revision đang published. Search document gắn ArticleId/PublishedRevisionId; dùng title, text hai phần, metadata tùy chọn và filename/caption của refs hiện hành. Với SQL full-text, thử cấu hình ngôn ngữ thực có trên instance; không hứa hỗ trợ mặc định đủ chất lượng.
+- SEARCH-R09: Nguồn chuẩn là revision đang published. Search document gắn ArticleId/PublishedRevisionId; dùng title, text hai phần, metadata tùy chọn và filename/caption của refs hiện hành. Baseline lập chỉ mục token và trọng số trong .NET, có thể dựng lại từ projection.
 - SEARCH-R10: Publish tạo/cập nhật projection và outbox trong cùng transaction; worker xử lý vector sau commit. Payload outbox chỉ revision key, không chứa credential. Worker có retry hữu hạn và trạng thái failed để Admin thấy; chạy lại cùng revision/model không tạo duplicate chunk.
 - SEARCH-R11: Chia đoạn theo section/heading/paragraph, giữ title/product làm ngữ cảnh; mục tiêu khởi đầu 300–500 token, overlap ≤50, nhưng tuân token limit model thực. Không cắt mất cặp triệu chứng/điều kiện quan trọng chỉ theo số ký tự; benchmark quyết định chunking.
-- SEARCH-R12: Lưu ModelKey, dimension, normalization/chunk version và RevisionId với vector. Query/document cùng model tương thích. Đổi model lập index mới và chuyển alias/config khi hoàn tất, không trộn vector khác model/dimension. Không yêu cầu nâng cấp SQL Server mới chỉ để lưu vector.
+- SEARCH-R12: Lưu ModelKey, dimension, normalization/chunk version và RevisionId với vector. Query/document cùng model tương thích. Đổi model lập index mới và chuyển alias/config khi hoàn tất, không trộn vector khác model/dimension. Chạy model trong mạng nội bộ.
 - SEARCH-R13: Index vector local in-memory .NET là phương án thử khi corpus nhỏ; SQL giữ dữ liệu có thể rebuild. Không coi cache RAM là bản duy nhất. Khi nhiều app instance, mọi instance phải nhận index version mới hoặc không nhận lưu lượng semantic cho đến khi sẵn sàng.
 - SEARCH-R14: Archive/đổi revision phải kiểm lại SQL tại thời điểm hydrate kết quả trước trả metadata/snippet. Chỉ trả hit thuộc published revision hiện tại; hit cũ bị loại, không lấy đoạn index cũ rồi trả như nội dung mới. Không phụ thuộc job xóa index để bảo vệ quyền.
 
 ## Retrieval và ranking dự kiến — cần benchmark
 
 1. Mã bài rõ ràng đi CODE lookup. Số thuần có thêm directArticle độc lập danh sách matches.
-2. Lexical lấy ứng viên bằng mã lỗi exact, title/aliases/metadata và full-text. Mã lỗi giữ dấu phân cách có nghĩa; không tự sửa E101 → E110.
+2. Lexical lấy ứng viên bằng mã lỗi exact, title/aliases/metadata và token văn bản. Mã lỗi giữ dấu phân cách có nghĩa; không tự sửa E101 → E110.
 3. Alias expansion một bước, tối đa 5 biến thể liên quan, ưu tiên scope product, tránh đệ quy/vòng lặp. Fuzzy chỉ token thường có độ dài phù hợp, giới hạn ứng viên; thử khoảng cách chỉnh sửa ≤1 cho từ 5–8 ký tự/≤2 cho từ dài hơn, không áp dụng cho mã lỗi/mã bài. Đây là tham số ASSUMPTION, không là mặc định SQL.
 4. Semantic tìm độc lập trên toàn bộ đoạn public đủ điều kiện; không chỉ rerank tập lexical. Query mang ngữ cảnh filter product nếu người dùng chọn. D-10 cần chọn model có chất lượng tiếng Việt qua thử nghiệm thực.
 5. Gom chunk về ArticleId (ví dụ max score trong nhánh semantic), trộn thứ hạng hai nhánh bằng RRF đề xuất k=60; thử top 100 mỗi nhánh/cửa sổ 200 bài. Không cộng trực tiếp rank full-text với cosine có thang khác nhau.
@@ -52,12 +52,12 @@
 
 ## Tốc độ và chế độ lỗi
 
-- SEARCH-R15: Target theo D-22: lexical p95 ≤500ms; hybrid p95 ≤1.500ms, UI nhận kết quả ≤2.500ms trên mạng test xác định. Tải 20 request đồng thời/corpus 10.000 bài là target chưa đo, không cam kết theo số người dùng 50.
-- SEARCH-R16: Timeout semantic 1 giây theo giả định, không retry model trong cùng request; lexical vẫn trả được với degraded=true và lời nhắc kết quả có thể chưa đầy đủ. Nếu cả nhánh lexical lỗi và không đủ semantic hoạt động an toàn, trả 503; không trả empty success giả.
+- SEARCH-R15: Target theo D-22: lexical p95 ≤500ms; hybrid p95 ≤1.500ms, UI nhận kết quả ≤2.500ms trên mạng test xác định. Tải 20 request đồng thời/corpus pilot dưới 50 bài là target chưa đo, không cam kết theo số người dùng 50.
+- SEARCH-R16: Timeout semantic 1 giây theo giả định, không retry model trong cùng request; lexical vẫn trả được với degraded=true và lời nhắc kết quả có thể chưa đầy đủ. Nếu nhánh lexical cốt lõi lỗi, trả 503; không trả empty success giả.
 - SEARCH-R17: Reranker timeout thì dùng hybrid rank trước rerank. Index semantic chưa sẵn sàng dùng lexical, nhưng không được tuyên bố đã đạt requirement khác từ chỉ vì có fallback.
-- SEARCH-R18: Cache query embedding có khóa model/version/query/filter context; không cache lỗi dài hạn. Search result cache phải invalidate theo publish/archive/version và hydrate lại quyền; không dùng cache để bỏ kiểm SQL. Không đưa query nội bộ ra analytics/provider chưa được duyệt D-10/D-16.
+- SEARCH-R18: Cache query embedding có khóa model/version/query/filter context; không cache lỗi dài hạn. Search result cache phải invalidate theo publish/archive/version và hydrate lại quyền; không dùng cache để bỏ kiểm SQL. Không gửi query ra dịch vụ bên ngoài hoặc lưu query vào log.
 - SEARCH-R19: Rate limit search theo session/user, đề xuất 30 request/phút/người; trả 429 với Retry-After; submit mỗi lần thay vì embedding từng phím. Thuộc D-22, cần rà trên hành vi thật.
-- SEARCH-R20: Với truy vấn mơ hồ, có thể hiển thị các kết quả liên quan và gợi ý nhập sản phẩm/thao tác; không đặt ngưỡng score chung cho mọi model. Xác định threshold qua held-out negatives; không gắn “không có bài đúng” chỉ vì score thấp.
+- SEARCH-R20: Với truy vấn mơ hồ, có thể hiển thị các kết quả liên quan và gợi ý nhập sản phẩm/thao tác; không đặt ngưỡng score chung cho mọi model. Xác định threshold trên tập tuning; đánh giá độc lập trên holdout; không gắn “không có bài đúng” chỉ vì score thấp.
 
 ## Nghiệm thu chức năng
 
@@ -80,4 +80,4 @@
 
 Theo acceptance-plan: đo riêng Hit@5/MRR cho truy vấn thông thường, không trùng keyword, sai chính tả, mã lỗi, mơ hồ và negative. Target Hit@5 ≥90% trên câu trả lời được bằng corpus; riêng nhóm khác từ cũng ≥90% theo giả định để không che thất bại của non-tech bằng nhóm mã dễ. Nếu không đạt, điều chỉnh content/model/pipeline rồi đo trên holdout mới; không đổi nhãn để làm đẹp kết quả.
 
-Nguồn kiến trúc tham khảo: [hybrid retrieval](https://learn.microsoft.com/en-us/azure/search/search-relevance-overview), [RRF](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking), [SQL full-text setup](https://learn.microsoft.com/en-us/sql/relational-databases/search/get-started-with-full-text-search), [full-text population](https://learn.microsoft.com/en-us/sql/relational-databases/search/populate-full-text-indexes). Không bắt buộc mua Azure AI Search.
+Đối chiếu pipeline và cổng chất lượng tại [kế hoạch nghiệm thu](acceptance-plan.md).

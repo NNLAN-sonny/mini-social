@@ -6,7 +6,7 @@ Base URL: /api/v1, có thể nằm dưới base path cấu hình. REST/JSON UTF-
 
 - Cookie session + CSRF theo AUTH. Tất cả endpoint trừ login/csrf/liveness yêu cầu auth; session MustChangePassword chỉ được me/change-password/logout/csrf.
 - API /admin yêu cầu Admin. Không chấp nhận Role/ActorId/VerifiedBy/StorageKey tùy ý từ client để quyết quyền.
-- Request ghi entity có RowVersion Base64; stale trả 409 concurrency_conflict. Mất rowVersion bắt buộc trả 422, không mặc định ghi đè. Upload append không đổi body draft, ref gắn khi save draft.
+- Request ghi entity có rowVersion dạng token Base64 của bigint do server tăng; stale trả 409 concurrency_conflict. Mất rowVersion bắt buộc trả 422, không mặc định ghi đè. Upload append không đổi body draft, ref gắn khi save draft.
 - Idempotency-Key bắt buộc cho create article, publish, pin; random key do client tạo cho một thao tác, giữ qua retry cùng payload, TTL 24h. Key cùng payload trả lại resource hiện hành tương ứng; cùng key khác payload trả 409 idempotency_conflict. Hết TTL phải kiểm trạng thái trước thử lại. Receipt không lưu password.
 - Page=1/pageSize=20/max50 cho danh sách thông thường, trả items/page/pageSize/totalCount. Search dùng cursor riêng và totalCandidates là số trong retrieval window, không tổng corpus.
 - Input trim/length/sanitize/validate FK ở server. Error 401/403 trả JSON, không HTML login redirect. Không lộ tên bảng, path file, stack trace, prompt/model credential.
@@ -43,7 +43,7 @@ Base URL: /api/v1, có thể nằm dưới base path cấu hình. REST/JSON UTF-
 
 Lỗi bất ngờ trả 500 có traceId, không nguyên nhân nội bộ. Scan bị reject không phải HTTP lỗi bất ngờ, xem status metadata.
 
-## Authentication và Viewer management
+## Xác thực và quản lý tài khoản
 
 | Method + path | Request | Response chính | Quyền / ghi chú |
 | --- | --- | --- | --- |
@@ -52,14 +52,14 @@ Lỗi bất ngờ trả 500 có traceId, không nguyên nhân nội bộ. Scan b
 | GET /auth/me | Không | 200 UserDto | Session hợp lệ, kể cả hạn chế |
 | POST /auth/change-password | {currentPassword,newPassword} | 200 UserDto, rotate session | User/session hạn chế, CSRF |
 | POST /auth/logout | Không | 204, revoke session/xóa cookie | Session; logout lặp cookie hết hạn có thể trả 204 không tác dụng |
-| GET /admin/viewers | q?,state?,page?,pageSize? | 200 Paged<ViewerDto> | Admin; state active/disabled/temporarily_locked |
-| POST /admin/viewers | {loginName,displayName} | 201 {viewer,temporaryPassword,expiresAt} | Admin; password trả một lần, 409 loginName trùng |
-| PATCH /admin/viewers/{id} | {displayName,rowVersion} | 200 ViewerDto | Admin, chỉ Viewer |
-| POST /admin/viewers/{id}/disable | {rowVersion} | 200 ViewerDto | Admin, revoke sessions cùng transaction |
-| POST /admin/viewers/{id}/enable | {rowVersion} | 200 ViewerDto | Admin, không hồi sinh sessions |
-| POST /admin/viewers/{id}/reset-password | {rowVersion} | 200 {viewer,temporaryPassword,expiresAt} | Admin, revoke phiên cũ; không tự retry sau timeout |
+| GET /admin/users | q?,state?,page?,pageSize? | 200 Paged<AccountDto> | Admin; state active/disabled/temporarily_locked |
+| POST /admin/users | {loginName,displayName,role} | 201 {account,temporaryPassword,expiresAt} | Chỉ Admin; role bắt buộc Viewer hoặc Admin, thiếu/sai trả 422; password trả một lần, 409 loginName trùng |
+| PATCH /admin/users/{id} | {displayName,rowVersion} | 200 AccountDto | Admin; chỉ sửa tên, từ chối role trong PATCH |
+| POST /admin/users/{id}/disable | {rowVersion} | 200 AccountDto | Admin, revoke sessions cùng transaction; 409 nếu khóa Admin hoạt động cuối |
+| POST /admin/users/{id}/enable | {rowVersion} | 200 AccountDto | Admin, không hồi sinh sessions |
+| POST /admin/users/{id}/reset-password | {rowVersion} | 200 {account,temporaryPassword,expiresAt} | Admin, revoke phiên cũ; không tự retry sau timeout |
 
-UserDto: id, displayName, loginName, role, mustChangePassword. ViewerDto thêm isActive, temporaryPasswordExpiresAt (không password), lockoutUntil, createdAt, rowVersion. Không trả hash/security version/session secrets. Tạo account/reset dùng CSRF, không cache payload; nếu mất response thì thao tác reset mới có chủ đích, không replay credential từ receipt.
+UserDto: id, displayName, loginName, role, mustChangePassword. AccountDto thêm isActive, temporaryPasswordExpiresAt (không password), lockoutUntil, createdAt, rowVersion. Không trả hash/security version/session secrets. Tạo account/reset dùng CSRF, không cache payload; nếu mất response thì thao tác reset mới có chủ đích, không replay credential từ receipt.
 
 ## Browse, mã bài và đọc
 
@@ -71,7 +71,7 @@ UserDto: id, displayName, loginName, role, mustChangePassword. ViewerDto thêm i
 | GET /notices | page?,pageSize? (mặc định 3) | 200 Paged<PublicNoticeDto>, chỉ active+pinned+article published |
 | GET /catalog | Không | 200 {products,modules,tags}, các mục dùng được hoặc có bài public |
 
-ArticleCardDto: code, title, descriptionSnippet, product/module/tags khi có, appliedVersions, verifiedAt, publishedAt, url; không draft status/body. PublishedArticleDto thêm revisionId, errorDescriptionHtml, resolutionHtml, attachments (id,name,mime,byteSize,section,caption,contentUrl,thumbnailUrl), verifiedByDisplayName. HTML đã sanitize.
+ArticleCardDto: code, title, authorDisplayName, descriptionSnippet, product/module/tags khi có, appliedVersions, verifiedAt, publishedAt, url; không draft status/body. PublishedArticleDto thêm revisionId, descriptionDoc, resolutionDoc, richTextVersion, attachments (id,name,mime,byteSize,section,caption,contentUrl,thumbnailUrl), verifiedByDisplayName. Hai doc là JSON Tiptap đã kiểm schema. DTO chi tiết thêm activeNotice nếu bài có thông báo active đang ghim.
 
 ArchivedArticleDto chỉ code, state=archived, message và replacement {code,title,url} nếu replacement hiện public. Bài chưa từng public trả 404 dù Admin đã archive draft. API public không nhận includeDraft flag.
 
@@ -93,7 +93,7 @@ GET /search?q=...&productId=...&moduleId=...&tagId=...&includeUnclassified=false
   "codeLookupStatus": null,
   "directArticle": null,
   "results": [
-    {"code":123,"title":"Không lưu được đơn hàng","descriptionSnippet":"...","product":null,"module":null,"tags":[],"appliedVersions":null,"verifiedAt":"2026-12-15T03:00:00Z","publishedAt":"2026-12-15T03:00:00Z","url":"/articles/123"}
+    {"code":123,"title":"Không lưu được đơn hàng","authorDisplayName":"Nguyễn Văn A","descriptionSnippet":"...","product":null,"module":null,"tags":[],"appliedVersions":null,"verifiedAt":"2026-12-15T03:00:00Z","publishedAt":"2026-12-15T03:00:00Z","url":"/articles/123"}
   ],
   "totalCandidates": 1,
   "nextCursor": null,
@@ -116,7 +116,7 @@ Mode enum: code/lexical/hybrid. Lexical cốt lõi không hoạt động thì tr
 | POST /admin/articles/{code}/publish | {draftId,draftVersion,articleVersion,confirmVerified:true,confirmRestore?:true} + Idempotency-Key | 200 {code,publishedRevisionId,publishedAt,indexStatus,articleVersion} |
 | POST /admin/articles/{code}/archive | {articleVersion,replacementCode?} | 200 admin summary; unpin cùng transaction |
 | GET /admin/articles/{code}/revisions | page?,pageSize? | 200 published history, không dùng cho Viewer |
-| GET /admin/articles/{code}/revisions/{revisionId} | Không | 200 immutable revision snapshot cho Admin |
+| GET /admin/articles/{code}/revisions/{revisionId} | Không | 200 immutable revision snapshot cho Admin, gồm updatedBy, publishedBy, verifiedBy và thời điểm tương ứng |
 | POST /admin/articles/{code}/draft/from-revision/{revisionId} | {articleVersion} | 200 draft mới; nếu có working draft trả 409 working_draft_exists, không ghi đè |
 
 DraftSaveDto:
@@ -124,18 +124,20 @@ DraftSaveDto:
 ```json
 {
   "draftId":"uuid",
-  "draftVersion":"base64-rowversion",
+  "articleVersion":"AAAAAAAAAAE=",
+  "draftVersion":"AAAAAAAAAAE=",
   "title":"Không lưu được đơn hàng",
-  "errorDescriptionHtml":"<p>Bấm lưu nhưng màn hình tiếp tục chờ.</p>",
-  "resolutionHtml":"<ol><li>Kiểm tra điều kiện trong hướng dẫn.</li></ol>",
+  "richTextVersion":1,
+  "descriptionDoc":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Bấm lưu nhưng màn hình tiếp tục chờ."}]}]},
+  "resolutionDoc":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Kiểm tra điều kiện trong hướng dẫn."}]}]},
   "metadata":{"productId":null,"moduleId":null,"tagIds":[],"appliedVersions":null,"errorCodes":[],"alternativePhrases":[]},
   "attachmentRefs":[]
 }
 ```
 
-AttachmentRefDto: attachmentId, section (description/resolution), position, caption optional. HTML có attachment node/link canonical phải khớp refs; không chứa arbitrary storage URL. ArticleEditorDto không bị giới hạn như ArticleCardDto nhưng chỉ Admin nhận; không expose storage absolute path.
+AttachmentRefDto: attachmentId, section (description/resolution), position, caption optional. JSON có node tham chiếu tệp phải khớp refs; không chứa arbitrary storage URL. ArticleEditorDto không bị giới hạn như ArticleCardDto nhưng chỉ Admin nhận; không expose storage absolute path.
 
-ArticleEditorDto gồm code, state, articleVersion, currentPublishedRevisionId, hasEverPublished, draft (id/draftVersion/title/errorDescriptionHtml/resolutionHtml/metadata/attachmentRefs, hoặc null), lastPublishedAt và indexStatus. File status DTO gồm id, originalName, mime, byteSize, status, safeReasonCode, rowVersion, contentUrl/thumbnailUrl chỉ khi Ready và có quyền. Không serialize trực tiếp EF entity/navigation để vô tình lộ hash, revision hay storage key.
+ArticleEditorDto gồm authorUserId, authorDisplayName, code, state, articleVersion, currentPublishedRevisionId, hasEverPublished, draft (id/draftVersion/title/descriptionDoc/resolutionDoc/richTextVersion/metadata/attachmentRefs, hoặc null), lastPublishedAt và indexStatus. File status DTO gồm id, originalName, mime, byteSize, status, safeReasonCode, rowVersion, contentUrl/thumbnailUrl chỉ khi Ready và có quyền. Không serialize trực tiếp EF entity/navigation để vô tình lộ hash, revision hay storage key.
 
 DELETE draft với bài chưa từng publish để article tồn tại và draft=null; Admin có thể tạo draft trống lại hoặc archive bài. Hành vi from-current với article chưa từng public tạo draft trống. Publish archived cần confirmRestore=true để tránh phục hồi vô tình.
 
@@ -163,7 +165,7 @@ File status pending scan không được download như Ready; Admin có thể xe
 
 PublicNoticeDto: id, articleCode, title, summary, scopeText, status=active, updatedAt, pinnedAt, articleUrl. AdminNoticeDto thêm isPinned, createdBy/At, resolvedBy/At, rowVersion. Re-pin resolved phải dùng /articles/{code}/pin để tạo lần sự cố mới, không sửa lịch sử cũ.
 
-## Catalog, aliases, insights và audit
+## Danh mục, cách gọi khác và trạng thái chỉ mục
 
 | Method + path | Request/query | Response |
 | --- | --- | --- |
@@ -173,12 +175,10 @@ PublicNoticeDto: id, articleCode, title, summary, scopeText, status=active, upda
 | GET /admin/search-aliases | productId?,q?,includeInactive?,page?,pageSize? | 200 paged alias |
 | POST /admin/search-aliases | {productId?,sourcePhrase,expansionPhrase} | 201 alias |
 | PATCH /admin/search-aliases/{id} | {sourcePhrase,expansionPhrase,isActive,rowVersion} | 200 alias; scope không đổi, tạo bản khác nếu cần |
-| GET /admin/insights/search | period=7d/30d/90d,outcome?,page?,pageSize? | 200 groups/counts theo OBS; không export raw bulk |
-| GET /admin/audit | from?,to?,actorId?,action?,entityId?,page?,pageSize? | 200 Paged<AuditDto>, metadata đã redacted |
 | GET /admin/search-index/{code} | Không | 200 {currentRevisionId,lexicalState,semanticState,updatedAt,errorCode?} |
 | POST /admin/search-index/{code}/retry | {revisionId} | 202, idempotent enqueue retry current revision; Admin |
 
-CatalogItemDto: id,name,isActive,productId nếu module,rowVersion. AuditDto không chứa body bài/credential. Không HTTP DELETE danh mục referenced và không API xóa audit.
+CatalogItemDto: id,name,isActive,productId nếu module,rowVersion. Không HTTP DELETE danh mục referenced.
 
 ## Health và maintenance
 

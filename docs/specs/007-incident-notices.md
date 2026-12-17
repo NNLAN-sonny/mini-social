@@ -18,7 +18,7 @@ Admin chọn “Ghim — sự cố đang diễn ra” ở bài published. Hệ t
 - NOTICE-R08: Mọi request list/hydrate kiểm lại trạng thái bài; archive unpin atomically. Publish lại bài không tự ghim; sự cố cũ active/unpinned có thể cần Admin resolve hoặc pin lại rõ ràng.
 - NOTICE-R09: Resolve không archive bài, sửa bài không resolve notice. Unpin/resolve không thay điểm liên quan trong search. Notice có thể cảnh báo tình trạng hiện tại nhưng không tự làm hướng dẫn cũ thành phương án đã xác minh.
 - NOTICE-R10: Không tự resolve theo thời gian; UpdatedAt hiển thị rõ. Kết quả load mới sau commit phản ánh trạng thái; trang đã mở chỉ cập nhật khi reload/điều hướng. Không hứa push/realtime.
-- NOTICE-R11: Thao tác sửa/resolve/unpin có RowVersion; stale trả 409 và tải trạng thái mới. Audit người/thời gian/hành động, không log toàn bài.
+- NOTICE-R11: Thao tác sửa/resolve/unpin có RowVersion; stale trả 409 và tải trạng thái mới. Lưu người và thời điểm thay đổi trạng thái notice.
 
 ## Nghiệm thu
 

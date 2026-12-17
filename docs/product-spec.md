@@ -1,6 +1,6 @@
-# Kho hướng dẫn xử lý sự cố nội bộ — đặc tả nháp v0.9
+# Kho hướng dẫn xử lý sự cố nội bộ — phạm vi MVP
 
-Ngày: 15/12/2026. Trạng thái: đã xác nhận nhu cầu nền tảng và phạm vi đơn giản; các đề xuất kỹ thuật/ngưỡng nghiệm thu còn cần kiểm chứng.
+Cập nhật 17/12/2026. Yêu cầu nghiệp vụ theo xác nhận của chủ dự án. Kiến trúc và PostgreSQL là kết luận kỹ thuật cho kế hoạch MVP.
 
 Bộ spec chi tiết MVP được tập hợp tại [docs/specs/README.md](specs/README.md), gồm từng chức năng, contract API, mô hình dữ liệu, kế hoạch triển khai và nghiệm thu. Các điểm chưa rõ có ID, giả thuyết và giai đoạn bị chặn tại [sổ quyết định](specs/00-decisions.md). Tài liệu này giữ vai trò tổng quan; chi tiết triển khai theo bộ spec và các quyết định sau review, không coi mọi đề xuất bên dưới là yêu cầu đã được người dùng xác nhận.
 
@@ -15,11 +15,11 @@ Sales và nhân sự triển khai cần tự tìm được hướng dẫn phù h
 ## 2. Quyết định đã xác nhận và điểm còn mở
 
 - Có hai role Admin và Viewer; Viewer được xem mọi bài đã xuất bản. Chưa cần phân quyền theo dự án/khách hàng.
-- Admin là người biên soạn/xuất bản trong MVP.
-- Quy mô công ty khoảng 50 người; chưa biết tải đồng thời, số bài và dung lượng tệp.
-- Stack đã chốt: React + Vite + TypeScript cho frontend dạng SPA, ASP.NET Core cho backend và Microsoft SQL Server cho dữ liệu. Quyết định này thay hướng Next.js trước đó; không dùng PostgreSQL được đề xuất ở v0.1.
-- Thiết kế hỗ trợ truy cập từ Internet sau đăng nhập; công ty đã có website nội bộ và chấp nhận phương án kết nối thành module. Cách tích hợp và đăng nhập chung chưa xác định.
-- Chưa rõ hạ tầng, ngân sách, phiên bản/edition SQL Server, khả năng Full-Text Search, cách triển khai và đăng nhập của website hiện có. Đây là các việc khảo sát kỹ thuật trước triển khai production, không cản trở chốt luồng MVP.
+- Admin tạo tài khoản, chọn và xác nhận một vai trò Viewer hoặc Admin. Mỗi bài ghi tác giả gốc; phiên bản ghi riêng người sửa và người xuất bản. Đề xuất cho phép các Admin cùng quản trị nội dung. Đã chốt PA2 cho MVP: DB cấp mã số chung khi tạo nháp đầu tiên. Quy tắc xử lý đồng thời nằm tại [đặc tả mã bài](specs/001-article-code.md#hai-phương-án-cấp-mã).
+- Dưới 50 người dùng, trung bình dưới 30 người dùng đồng thời, dưới 50 bài năm đầu. Có bài thật để đối chiếu.
+- Tái sử dụng React/Vite/TypeScript. Backend đề xuất dùng ASP.NET Core, EF Core/Npgsql và PostgreSQL. Quyết định nghiệp vụ PA2 áp dụng độc lập với DB.
+- Website nội bộ dùng VPN. Pilot dự kiến truy cập qua VPN và đăng nhập ứng dụng. Khảo sát IdP trước khi tích hợp SSO.
+- Hạ tầng, ngân sách, người vận hành và lịch pilot còn mở.
 - Nội dung tiếng Việt là chính, có thuật ngữ và mã lỗi tiếng Anh.
 - Viewer chưa gửi yêu cầu hỗ trợ trong MVP. Phản hồi hữu ích có cấu trúc là đề xuất chưa được xác nhận, tạm để ngoài MVP nhằm giữ phạm vi đơn giản.
 - Khi chưa giải quyết được, tiếp tục dùng kênh liên hệ hiện tại của công ty. Cần dễ bổ sung module yêu cầu hỗ trợ về sau.
@@ -33,7 +33,7 @@ Admin:
 - Quản lý sản phẩm, phân hệ, nhãn và các cách gọi tương đương.
 - Đính kèm hình/tệp; nhập chú thích giúp tìm kiếm và hiểu nội dung.
 - Ghim/bỏ ghim bài đã xuất bản để thông báo sự cố đang xảy ra; quản lý thông báo hiện hành theo mục 5.1.
-- Xem các truy vấn không có kết quả để cải thiện bài.
+- Thống kê truy vấn và nhật ký quản trị thuộc giai đoạn sau MVP.
 
 Viewer:
 
@@ -79,7 +79,7 @@ Một triệu chứng có nhiều nguyên nhân phải có điều kiện phân 
 Nhu cầu đã xác nhận: mỗi bài có ID ngắn dễ đọc, dễ nhớ để Admin hướng dẫn “Em tra mã 123” thay vì đọc cả tiêu đề. Dùng số tăng dần; đây là mã định danh lâu dài, không phải số thứ tự vị trí trong danh sách.
 
 - Hệ thống cấp ArticleCode duy nhất khi tạo bài; không cho sửa, đánh lại số hay tái sử dụng mã của bài đã xóa/lưu trữ. Có thể có khoảng trống giữa các số, không yêu cầu liên tục.
-- Mã gắn với bài, giữ nguyên khi đổi tiêu đề, sửa nội dung, xuất bản revision mới hoặc ghim/bỏ ghim. Revision có ID riêng. Cấp số bằng cơ chế database an toàn khi tạo đồng thời (identity/sequence + unique constraint), không dùng MAX + 1.
+- Mã gắn với bài, giữ nguyên khi đổi tiêu đề, sửa nội dung, xuất bản revision mới hoặc ghim/bỏ ghim. Revision có ID riêng. Cấp số bằng cơ chế database an toàn khi tạo đồng thời (sequence + unique constraint), không dùng MAX + 1.
 - Hiển thị “Mã bài: 123” trên chi tiết, kết quả tìm kiếm, danh sách quản trị và thông báo ghim. Có thao tác sao chép mã/liên kết, đường dẫn đề xuất /articles/123.
 - Ô tìm kiếm dùng chung có gợi ý “Nhập mã bài, triệu chứng hoặc mã lỗi”. Cú pháp #123 xác định rõ tìm mã bài; nhập số 123 cũng ưu tiên một lối mở nhanh nếu có bài mã 123 được phép đọc, đồng thời vẫn trả các kết quả từ khóa/mã lỗi phù hợp để tránh nhầm với lỗi có mã số. Nhập số không tự chuyển trang.
 - Tra mã là phép so khớp chính xác có index, không fuzzy và không cần semantic/embedding. Khi tra mã rõ ràng, không để bộ lọc tìm kiếm cũ vô tình che bài; server vẫn kiểm tra quyền và trạng thái xuất bản.
@@ -126,18 +126,16 @@ Không hứa tìm đúng chỉ từ vài từ khóa. Chất lượng phụ thu�
 - Giữ chuỗi truy vấn gốc; tạo bản chuẩn hóa Unicode, chữ thường, khoảng trắng và dấu tiếng Việt, bao gồm đ/Đ. Dùng cùng quy tắc khi lập chỉ mục và truy vấn.
 - Mã lỗi và phiên bản có nhánh so khớp riêng, giữ cấu trúc có ý nghĩa. Không tự sửa gần đúng E101 thành E110.
 - Mở rộng các từ/cụm đồng nghĩa do Admin quản lý, có phạm vi sản phẩm khi cần; giới hạn để tránh làm loãng kết quả.
-- Lấy tập ứng viên từ mã lỗi chính xác, tiêu đề/cách gọi đã chuẩn hóa và SQL Server Full-Text Search nếu instance hỗ trợ. Fuzzy matching là nhánh bổ trợ có giới hạn cần thử nghiệm; không so độ tương đồng của truy vấn ngắn với toàn bộ bài dài.
+- Mã bài và mã lỗi dùng tra cứu chính xác. Với văn bản, dựng tập ứng viên từ token tiếng Việt đã chuẩn hóa, tiêu đề, triệu chứng và alias.
 - Xếp theo nhóm ưu tiên ban đầu: mã lỗi chính xác trong đúng sản phẩm; tiêu đề/triệu chứng/cách gọi; nội dung xử lý. Hiệu chỉnh trọng số bằng bộ truy vấn đã gán bài phù hợp.
-- SQL Server Full-Text Search là baseline cần khảo sát trên phiên bản/edition thực tế và xác nhận thành phần đã cài. Kiểm tra sys.fulltext_languages: tài liệu Microsoft liệt kê Vietnamese (1066), nhưng phải thử bộ tách từ trên instance và dữ liệu thực tế, không suy ra chất lượng chỉ từ hỗ trợ ngôn ngữ. So sánh cấu hình tiếng Việt với neutral trên bản nội dung chuẩn hóa; chọn bằng bộ đánh giá, không hứa hiểu ngữ nghĩa.
-- Tạo projection phục vụ tìm kiếm từ revision đã xuất bản, có các trường gốc và chuẩn hóa; so khớp mã lỗi theo cột/index riêng. Thử CONTAINSTABLE với các trường tiêu đề/triệu chứng/nội dung, kết hợp điểm và độ phủ từ khóa ở tầng ứng dụng. Không dùng rank full-text như xác suất đúng.
-- Giai đoạn spike thử từ điển token chuẩn hóa trong SQL Server, lấy ứng viên theo độ dài và tiền tố rồi dùng khoảng cách chỉnh sửa trong .NET để gợi ý lỗi gõ. Đặt giới hạn ứng viên, không áp dụng với mã lỗi. Đo độ bao phủ cả trường hợp sai ký tự đầu; chỉ đưa vào bản chạy khi đạt chất lượng và thời gian đáp ứng. Không phụ thuộc tính năng fuzzy SQL mới khi chưa biết phiên bản.
-- Truy vấn rất ngắn cần xử lý riêng, tránh quét toàn bộ nội dung bằng LIKE '%...%' làm đường tìm kiếm chính. Nếu instance thiếu Full-Text Search, thử baseline token/postings có index trên SQL Server hoặc bổ sung thành phần nếu phù hợp; quyết định qua spike, không mặc định tăng chi phí thêm search server.
+- Baseline lexical chạy trong .NET trên projection của revision công khai. Đo độ trễ, RAM và mức khớp trên bài thật.
+- Thử gợi ý lỗi gõ có giới hạn trên token thường nếu kết quả đo cho thấy cần.
 - Bộ lọc sản phẩm là tùy chọn rõ ràng, không ngầm loại bài khác khi người dùng chưa chọn. Phiên bản chưa xác định không được hiển thị là chắc chắn tương thích.
 - Kết quả hiển thị triệu chứng, sản phẩm, phạm vi phiên bản, đoạn khớp và ngày xác minh. Không dùng số lượt xem làm tiêu chí xếp hạng chính.
 - Không có kết quả: gợi ý bỏ bớt từ/lọc, chọn sản phẩm, nhập mã lỗi và ghi nhận khoảng trống nội dung. Không tạo câu trả lời phỏng đoán.
 - MVP tìm trong nội dung bài, tên và chú thích tệp. Không mặc định tìm trong nội dung PDF/Word/ảnh.
 
-Projection tìm kiếm cập nhật cùng giao dịch xuất bản. Full-text index của SQL Server có thể cập nhật bất đồng bộ; không cam kết tìm được bài mới ngay sau commit. Mọi kết quả phải join lại trạng thái và published revision hiện tại trong SQL Server trước khi trả tiêu đề/đoạn trích: bài bị thu hồi không được lộ qua chỉ mục cũ. Khi revision đã đổi mà index chưa theo kịp, loại hit cũ nếu chưa kiểm tra được độ liên quan. Nếu thêm search engine riêng sau này phải có cơ chế đồng bộ, retry và thu hồi tương tự.
+Projection và job được ghi cùng giao dịch xuất bản. Khi trả kết quả, kiểm trạng thái bài và PublishedRevisionId trong PostgreSQL trước khi trả tiêu đề/đoạn trích. Tra mã có hiệu lực ngay sau commit.
 
 ### 6.1. Ưu tiên truy vấn non-tech không trùng từ trong bài
 
@@ -149,18 +147,18 @@ Yêu cầu được làm rõ: phải đánh giá trường hợp bài đã tồn
 - Khi tìm, chạy nhánh lexical (mã lỗi/full-text/aliases) và semantic trên toàn bộ nội dung đã xuất bản đủ điều kiện một cách độc lập, sau đó hợp nhất theo thứ hạng (thử RRF), gom các đoạn về bài và chọn top kết quả. Không chỉ chạy semantic trên các bài full-text đã tìm được vì sẽ mất khả năng cứu các bài không trùng từ.
 - Có thể thử reranker trên tập ứng viên hợp nhất nếu mức cải thiện đáng với độ trễ/chi phí. Reranker không cứu được bài chưa từng lọt vào tập ứng viên. Mã lỗi chính xác và điều kiện sản phẩm vẫn có quy tắc riêng.
 - Hiển thị các bài gần nhất cùng triệu chứng và phạm vi áp dụng; không trình bày điểm cosine/rank như xác suất xử lý thành công. Với truy vấn quá mơ hồ, gợi ý người dùng bổ sung sản phẩm, thao tác hoặc thông báo quan sát được. Không tự xác nhận một nguyên nhân chỉ từ “không chạy được”.
-- SQL Server tiếp tục là nguồn dữ liệu gốc. Chưa bắt buộc thêm vector database hay nâng cấp SQL Server: với corpus nhỏ có thể thử lưu vector trong SQL Server và dựng chỉ mục trong bộ nhớ backend .NET từ đó, đo RAM/CPU và độ trễ; có thể thay bằng hạ tầng vector chuyên dụng khi quy mô/chất lượng yêu cầu. Nếu dùng vector native SQL Server phải kiểm tra phiên bản và trạng thái hỗ trợ thực tế.
-- Tạo embedding bài khi xuất bản/thay đổi, không làm lại toàn bộ corpus mỗi truy vấn. Query embedding vẫn có chi phí xử lý mỗi truy vấn; cân nhắc cache, model local hoặc API theo dữ liệu benchmark và ngân sách. Chưa chọn nhà cung cấp/model.
-- Nếu gọi API embedding/reranking bên ngoài, phải xác nhận chính sách gửi dữ liệu nội bộ trước khi dùng nội dung thật. Phương án local cần tính công vận hành, phần cứng và độ trễ. Hết thời gian/chưa có embedding thì dùng nhánh lexical và ghi nhận trạng thái suy giảm.
+- PostgreSQL giữ projection và dữ liệu để dựng lại chỉ mục. Thử so vector theo đoạn trong bộ nhớ .NET, đo trước khi thêm hạ tầng chuyên dụng.
+- Tính embedding nội bộ cho revision sau publish và cho câu hỏi lúc tìm. Chọn model bằng phép đo chất lượng tiếng Việt, chi phí CPU/RAM và độ trễ.
+- Bài, tệp và truy vấn ở trong mạng nội bộ. Khi nhánh semantic timeout, trả kết quả lexical kèm trạng thái suy giảm.
 - Nếu embedding xử lý bất đồng bộ, revision mới có thể tạm chưa có kết quả semantic. Luôn kiểm tra lại PublishedRevisionId/trạng thái bài trước khi trả cả metadata và snippet; worker retry có giới hạn và có khả năng xây lại index. Chỉ dùng vector của revision hiện đang xuất bản.
 
 Thử nghiệm trên cùng một tập holdout: (A) lexical + aliases, (B) A + semantic, (C) B + reranker nếu cần. Bộ truy vấn phải có nhóm không trùng keyword nhưng còn đủ dấu hiệu nhận biết, nhóm triệu chứng mơ hồ nhiều nguyên nhân và nhóm không có bài phù hợp. Báo riêng Hit@5/MRR, các kết quả sai dễ gây nhầm, thời gian phản hồi và chi phí vận hành. Không dùng câu hỏi AI tạo từ chính bài làm toàn bộ bộ nghiệm thu; ưu tiên câu thực của sales/triển khai.
 
 ## 7. Dữ liệu và tệp
 
-Các thực thể MVP dự kiến: users (hoặc ánh xạ danh tính công ty), products, modules, articles, article_revisions, tags, article_tags, aliases, attachments, incident_notices, article_search_documents, search_events, audit_events. Search token/postings chỉ thêm nếu spike chứng minh cần thiết. Không tạo bảng requests/comments/feedback trước khi có yêu cầu. Phiên bản áp dụng cần biểu diễn theo quy ước phát hành thực tế, không so chuỗi phiên bản theo thứ tự từ điển.
+Mô hình MVP gồm tài khoản/phiên, article/revision, tệp/tham chiếu, danh mục/alias, thông báo, projection/job tìm kiếm và receipt chống lặp. Quan hệ và ràng buộc chi tiết trong [data model](specs/data-model.md).
 
-- Microsoft SQL Server lưu nội dung bài (Unicode), quan hệ, quyền và metadata tệp; đề xuất EF Core để truy cập dữ liệu trong backend .NET.
+- PostgreSQL lưu hai tài liệu Tiptap bằng JSONB, phiên bản schema, plain text, quan hệ, quyền và metadata tệp. EF Core sử dụng Npgsql.
 - File gốc lưu trên ổ đĩa/NAS riêng của ứng dụng hoặc private object storage. Database lưu object key, checksum, tên gốc, loại, dung lượng và revision sử dụng tệp; không lưu đường dẫn công khai tùy ý.
 - Với máy chủ sẵn có: ổ đĩa riêng có backup là phương án đơn giản để đánh giá trước. Không cần dựng thêm cụm lưu trữ chỉ vì có tệp đính kèm.
 - Với cloud: cân nhắc private object storage theo nhu cầu dung lượng, lượt tải, vị trí dữ liệu và công vận hành. Tạo lớp truy cập storage để có thể chuyển nơi lưu sau này.
@@ -172,9 +170,9 @@ Các thực thể MVP dự kiến: users (hoặc ánh xạ danh tính công ty),
 
 ## 8. Kiến trúc đề xuất và chi phí còn mở
 
-Ưu tiên kiểm kê website nội bộ, danh tính, server và storage công ty đang có. Không yêu cầu người dùng biết cấu hình hạ tầng ngay lúc làm rõ ý tưởng. Trước triển khai, người quản trị hạ tầng cần cung cấp công nghệ website, nơi chạy ứng dụng, SQL Server version/edition và quyền dùng production, nơi lưu tệp, cơ chế HTTPS/backup và đăng nhập hiện tại.
+IT kiểm kê VM, nơi đặt PostgreSQL, kho tệp và backup, người nhận cảnh báo, HTTPS/VPN, scanner và cơ chế đăng nhập portal.
 
-Hướng thiết kế: UI React + Vite + TypeScript dạng SPA, một ASP.NET Core backend tổ chức theo module nghiệp vụ, EF Core + Microsoft SQL Server, một nơi lưu tệp riêng tư. Chọn phiên bản framework còn được hỗ trợ và tương thích môi trường công ty khi bắt đầu code. Backend chịu trách nhiệm quyền, bài, file và search; React gọi API, không thay thế kiểm tra quyền tại server. Frontend build thành file tĩnh; cấu hình phục vụ SPA để tải lại các đường dẫn sâu như /articles/123 vẫn hoạt động, không áp dụng fallback SPA lên đường dẫn API hoặc file. Chọn thư viện routing và cách hosting cụ thể ở kế hoạch triển khai. Chưa cần microservices, Redis hay search engine độc lập.
+Hướng thiết kế: UI React + Vite + TypeScript dạng SPA, một ASP.NET Core backend tổ chức theo module nghiệp vụ, EF Core + PostgreSQL qua Npgsql, một nơi lưu tệp riêng tư. Chọn phiên bản framework còn được hỗ trợ và tương thích môi trường công ty khi bắt đầu code. Backend chịu trách nhiệm quyền, bài, file và search; React gọi API, không thay thế kiểm tra quyền tại server. Frontend build thành file tĩnh; cấu hình phục vụ SPA để tải lại các đường dẫn sâu như /articles/123 vẫn hoạt động, không áp dụng fallback SPA lên đường dẫn API hoặc file. Chọn thư viện routing và cách hosting cụ thể ở kế hoạch triển khai. Chưa cần microservices, Redis hay search engine độc lập.
 
 Tích hợp website hiện có theo mức độ đơn giản:
 
@@ -189,20 +187,20 @@ Hai hướng để so sánh khi có thông tin:
 | Hướng | Chi phí cần tính | Điều kiện lựa chọn |
 | --- | --- | --- |
 | Hạ tầng sẵn có | Dung lượng tăng thêm, backup, giám sát, điện và thời gian quản trị | Có máy phù hợp và người chịu trách nhiệm vận hành |
-| Thuê hạ tầng/dịch vụ tương thích SQL Server | Nơi chạy .NET và phục vụ frontend tĩnh, SQL Server và quyền sử dụng phù hợp, storage, egress, backup, email/SSO nếu dùng | Không có hạ tầng hoặc không đủ khả năng vận hành sẵn có |
+| Thuê hạ tầng được quản lý | App, PostgreSQL, storage, kết nối VPN, backup và giờ quản trị | Khi thiếu khả năng tự vận hành và công ty duyệt chi phí cùng vị trí xử lý dữ liệu |
 
 TCO tháng = hạ tầng + storage + truyền tải + backup + giờ vận hành × chi phí giờ. Chi phí xây dựng/nhập bài ban đầu tính riêng. Lợi ích dự kiến = giờ hỗ trợ lặp lại tiết kiệm × chi phí giờ; kiểm chứng bằng pilot.
 
-Ví dụ sizing thuần minh họa: 1.000 bài × 5 tệp/bài × 2 MB ≈ 10 GB file gốc; chưa gồm thumbnail, revision, tăng trưởng và backup. Không dùng con số này làm dự báo khi chưa kiểm kê dữ liệu.
+Ví dụ dự toán dung lượng ở quy mô năm đầu nằm trong [đề xuất backend](../demo/DE-XUAT-BACKEND.md).
 
 ## 9. Quyền, vận hành và phục hồi
 
 - Mọi API và đường tải file kiểm tra quyền ở server. Viewer không được đọc draft qua ID, tìm kiếm, tệp đính kèm hay lịch sử revision.
-- Tài khoản bị khóa không thể tiếp tục dùng session đang có. Với tài khoản tự quản lý: dùng thư viện xác thực chuẩn, hash mật khẩu phù hợp, rate limit đăng nhập và cookie bảo mật. Truy cập Internet dùng HTTPS; cơ chế VPN/SSO cần theo hạ tầng thực tế.
-- Audit cho thay đổi quyền, xuất bản/lưu trữ và thay đổi nội dung. Viewer không có chức năng tự nâng quyền.
-- Backup cả SQL Server và file, có bản ở thiết bị/nơi khác; backup DB đơn lẻ không phục hồi được hình/tệp.
+- HTTPS trong VPN, login có giới hạn tần suất và cookie bảo mật. Khóa tài khoản phải thu hồi phiên.
+- Bài và revision ghi tác giả, người sửa, người xuất bản và thời điểm. Log kỹ thuật tối thiểu phục vụ vận hành.
+- Backup đồng bộ PostgreSQL và tệp gốc, giữ bản sao ngoài máy chạy.
 - Đề xuất MVP: backup hằng ngày, RPO ≤ 24 giờ và RTO ≤ 1 ngày làm việc; cần xác nhận với công ty. Lập quy trình snapshot/manifest nhất quán và kiểm tra phục hồi bài cùng tệp trên môi trường riêng.
-- Log tìm kiếm có thể chứa thông tin khách hàng: tránh ghi token/mật khẩu, hạn chế quyền đọc, đề xuất lưu truy vấn thô 90 ngày rồi xóa/ẩn danh.
+- MVP không thu lịch sử câu tìm kiếm. Loại query string, token, mật khẩu và nội dung khỏi log kỹ thuật.
 
 ## 10. Điều kiện nghiệm thu đề xuất
 
@@ -212,9 +210,9 @@ Các ngưỡng dưới đây là mục tiêu thử nghiệm, chưa phải cam k�
 - Giữ một tập truy vấn độc lập, không dùng để chỉnh trọng số. Trên nhóm thực sự có bài phù hợp, ít nhất 90% truy vấn có một bài đúng trong top 5 (Hit@5); báo riêng theo từng nhóm truy vấn.
 - Mã lỗi chính xác kèm đúng sản phẩm phải đứng trước các mã gần giống; không coi mã lỗi không tồn tại là mã khác một cách âm thầm.
 - Truy vấn không có bài phù hợp không hiển thị thông điệp khẳng định đã có cách xử lý; người xem luôn kiểm tra điều kiện áp dụng.
-- Mục tiêu đề xuất D-22 trên corpus tương đương 10.000 bài/20 request đồng thời: lexical API p95 ≤500 ms; hybrid p95 ≤1.500 ms và UI nhận kết quả hybrid ≤2.500 ms trên mạng test đã mô tả. Đây là ngưỡng chưa đo, cần rà lại cùng budget và model; không áp một ngưỡng lexical cho đường gọi semantic.
+- Đo trên corpus pilot và 20 request tìm đồng thời. Mục tiêu p95 lexical ≤500 ms, hybrid ≤1.500 ms, UI ≤2.500 ms qua VPN. Đây là ngưỡng thử trên hạ tầng thực.
 - Viewer không đọc được draft, revision chưa xuất bản hoặc tệp tương ứng dù đoán URL/ID; tài khoản khóa bị từ chối ở request kế tiếp.
-- Bài mới/bản sửa xuất hiện trong full-text search với mục tiêu ≤ 60 giây trên môi trường thử nghiệm đã mô tả; đây là mục tiêu cần đo vì index cập nhật bất đồng bộ. Thu hồi bài có hiệu lực ở request sau commit nhờ kiểm tra trạng thái ở truy vấn trả kết quả, kể cả khi index còn cũ. Không hiển thị snippet của revision cũ.
+- Bài mới/bản sửa xuất hiện trong tìm kiếm lexical với mục tiêu ≤ 60 giây trên môi trường thử nghiệm đã mô tả; đây là mục tiêu cần đo vì index cập nhật bất đồng bộ. Thu hồi bài có hiệu lực ở request sau commit nhờ kiểm tra trạng thái ở truy vấn trả kết quả, kể cả khi index còn cũ. Không hiển thị snippet của revision cũ.
 - Phục hồi thử một bộ backup thành công: đăng nhập, mở bài, tải đúng tệp và đối chiếu checksum.
 - Pilot với nhân sự sales/triển khai trên tình huống thực; đo thời gian tìm và tỉ lệ tự xử lý, so với baseline đã thu thập.
 
@@ -222,17 +220,13 @@ Các ngưỡng dưới đây là mục tiêu thử nghiệm, chưa phải cam k�
 
 1. Thu 20–30 tình huống lỗi lặp lại và cách người dùng mô tả. Khảo sát hạ tầng/website hiện tại trước production; các quyết định nghiệp vụ tại mục 2 đủ để tiếp tục đặc tả và prototype.
 2. Chốt mẫu bài, quyền và đường truy cập. Dựng prototype luồng tìm kiếm → đối chiếu → xử lý → chuyển kỹ thuật; thử với người non-tech.
-3. Viết schema, API contract và acceptance scenarios; spike tìm kiếm SQL Server và hybrid semantic với dữ liệu tiếng Việt, có dấu/không dấu, lỗi gõ, mã lỗi và các cách diễn đạt không trùng keyword. Chốt cấu hình triển khai bằng dữ liệu chất lượng/chi phí.
+3. Dùng schema và API đã mô tả để thử JSON round-trip và tìm kiếm hybrid nội bộ trên bài thật.
 4. Xây đăng nhập/quyền, bài/revision, tệp riêng tư, tìm kiếm và màn quản trị; kiểm thử theo điều kiện nghiệm thu. Không có luồng Viewer gửi yêu cầu trong MVP.
 5. Nhập bài thực tế, hiệu chỉnh tìm kiếm và chạy pilot. Quyết định đưa semantic vào MVP dựa trên thử nghiệm ở mục 6.1; mở rộng search engine và chatbot theo nhu cầu được chứng minh sau đó.
 
 ## 12. Nguồn kỹ thuật tham khảo
 
-Đối chiếu ngày 15/12/2026. Các đề xuất PostgreSQL/Supabase ở v0.1 đã được thay bằng SQL Server theo stack công ty; chưa có ước tính tiền khi chưa khảo sát hạ tầng.
+Xem [so sánh DB và nguồn kỹ thuật](../demo/DE-XUAT-BACKEND.md) cùng [kiến trúc MVP](specs/architecture.md).
 
-- Microsoft Full-Text Search setup (thành phần cài đặt tùy chọn): https://learn.microsoft.com/en-us/sql/relational-databases/search/get-started-with-full-text-search
-- Microsoft danh sách ngôn ngữ full-text và kiểm tra trên instance: https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-fulltext-languages-transact-sql
-- Microsoft quá trình cập nhật full-text index: https://learn.microsoft.com/en-us/sql/relational-databases/search/populate-full-text-indexes
 - Microsoft tổng quan kết hợp keyword/vector retrieval: https://learn.microsoft.com/en-us/azure/search/search-relevance-overview
 - Microsoft hợp nhất kết quả hybrid bằng RRF: https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking
-- Microsoft vector search SQL Server (phải kiểm tra hỗ trợ theo phiên bản): https://learn.microsoft.com/en-us/sql/relational-databases/vectors/vectors-sql-server

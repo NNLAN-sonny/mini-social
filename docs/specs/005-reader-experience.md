@@ -11,7 +11,7 @@ CONFIRMED: Viewer xem toàn bộ bài public, thấy bài ghim khi mở website,
 | / | Sự cố đang diễn ra, ô tra cứu, bài cập nhật gần đây | User đầy đủ |
 | /search?q=... | Kết quả, bộ lọc tùy chọn, trạng thái suy giảm | User đầy đủ |
 | /articles/:code | Mã bài, tiêu đề, mô tả lỗi, phương án xử lý, tệp | User đầy đủ |
-| /admin/... | Quản trị tài khoản/bài/notice/metadata/insights/audit | Admin |
+| /admin/... | Quản trị tài khoản/bài/notice/metadata | Admin |
 
 Route tương đối theo base path triển khai D-20; không có nội dung bài nội bộ pre-render vào shell công khai.
 
@@ -19,7 +19,7 @@ Route tương đối theo base path triển khai D-20; không có nội dung bà
 
 - READ-R01: Trang chủ đặt khu sự cố đang ghim trước danh sách gần đây; ô tìm kiếm vẫn dễ thấy. Không có ghim thì ẩn khu sự cố, không hiển thị banner rỗng lớn. Không biến số lượt xem thành danh sách “lỗi hay gặp” nếu chưa có số liệu.
 - READ-R02: Bài gần đây là revision public có PublishedAt gần nhất, tie-break ArticleCode giảm dần; save draft không đẩy bài lên. Page=1, pageSize=20, tối đa 50. Sort ổn định trong cùng snapshot response; không hứa snapshot paging khi bài thay đổi giữa hai request.
-- READ-R03: Chi tiết hiển thị rõ Mã bài, tiêu đề, metadata đã biết, VerifiedAt, hai phần nội dung và file. Nội dung mô tả/phương án không bị gộp. Metadata thiếu ghi “Chưa xác định” khi cần, không tuyên bố tương thích mọi phiên bản.
+- READ-R03: Thẻ bài và chi tiết hiển thị tác giả gốc. Chi tiết hiển thị rõ mã bài, tiêu đề, metadata đã biết, VerifiedAt, hai phần nội dung và file. Nội dung mô tả/phương án không bị gộp. Metadata thiếu ghi “Chưa xác định” khi cần, không tuyên bố tương thích mọi phiên bản.
 - READ-R04: Nút sao chép mã và liên kết; clipboard lỗi hiển thị text để sao chép tay. URL dùng mã ổn định, không phụ thuộc title slug.
 - READ-R05: Article archived từng public chỉ trả trạng thái ngừng áp dụng và link bài thay thế nếu bài thay thế vẫn public. Draft/chưa từng public hoặc không tồn tại cùng 404. Không redirect tự động sang bài gần giống hoặc thay thế.
 - READ-R06: Lấy trạng thái published/current revision trên server cho mỗi lần đọc; cache client không được khiến bài bị archive vẫn hiện sau khi request mới trả trạng thái. Xóa cache cá nhân khi logout; không service-worker/offline cache trong MVP. Không thể xóa nội dung đã đọc/chụp màn hình trước đó.

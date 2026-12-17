@@ -1,6 +1,6 @@
 # 009 — Khoảng trống tìm kiếm và nhật ký quản trị
 
-ASSUMPTION: màn insights/audit phục vụ vận hành và bổ sung bài, không phải social analytics. D-16 cần chủ dự án rà quyền, retention và nội dung truy vấn được phép lưu.
+**Sau MVP.** Toàn bộ OBS-R và OBS-AC dưới đây là backlog, gồm thu sự kiện, báo cáo và nhật ký. MVP chỉ giữ metadata nghiệp vụ trên bản ghi, log lỗi/health và chỉ số vận hành không chứa truy vấn. Xác nhận chính sách retention trước khi mở lại tính năng.
 
 ## Search insights
 
@@ -13,7 +13,7 @@ ASSUMPTION: màn insights/audit phục vụ vận hành và bổ sung bài, khô
 
 ## Audit
 
-- OBS-R07: Audit quyền Admin cho tạo/khóa/reset Viewer, save/publish/archive/restore draft, pin/unpin/resolve, taxonomy/alias và cấu hình quản trị qua runbook. Ghi ActorUserId, action, entity/ref, UTC time, traceId và diff metadata đã allowlist; không password/hash/token/HTML body/file bytes.
+- OBS-R07: Audit quyền Admin cho tạo/khóa/reset tài khoản, save/publish/archive/restore draft, pin/unpin/resolve, taxonomy/alias và cấu hình quản trị qua runbook. Ghi ActorUserId, action, entity/ref, UTC time, traceId và diff metadata đã allowlist; không password/hash/token/HTML body/file bytes.
 - OBS-R08: Thay đổi nghiệp vụ trong SQL cần AuditEvent cùng transaction; nếu audit insert lỗi thì transaction ghi quan trọng thất bại. Đăng nhập sai/khóa tạm là security log riêng có giới hạn quyền và redaction, không ghi password.
 - OBS-R09: Admin xem/filter theo ngày/action/actor/entity, phân trang. Không có API sửa/xóa audit tùy ý. Job retention 365 ngày theo D-16 là thao tác vận hành có kiểm soát; đây không phải cam kết kho audit chống can thiệp cấp database.
 - OBS-R10: Insights/audit chỉ Admin. Metrics vận hành chỉ số tổng không kèm query hay nội dung bài. TraceId giúp điều tra nhưng không thay thông tin xác minh quyền.

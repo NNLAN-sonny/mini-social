@@ -1,6 +1,6 @@
 # Bộ đặc tả MVP — kho hướng dẫn xử lý sự cố
 
-Ngày lập: 15/12/2026. Trạng thái: DRAFT FOR REVIEW. Chưa có mã nguồn hay kết quả nghiệm thu.
+Cập nhật 17/12/2026. Repo có React demo. Các spec mô tả backend dự kiến và tiêu chí nghiệm thu.
 
 ## Cách đọc và mức độ chắc chắn
 
@@ -13,14 +13,14 @@ Ngày lập: 15/12/2026. Trạng thái: DRAFT FOR REVIEW. Chưa có mã nguồn 
 
 ## Các yêu cầu đã xác nhận
 
-1. Kho kiến thức nội bộ cho khoảng 50 người, giảm hỏi lặp lại nhóm lập trình.
-2. React + Vite + TypeScript, ASP.NET Core, Microsoft SQL Server.
-3. Hai role Admin/Viewer; Admin cấp tài khoản Viewer và quản trị bài. Viewer đọc toàn bộ bài đã xuất bản.
+1. Dưới 50 người dùng, trung bình dưới 30 người đồng thời, dưới 50 bài năm đầu.
+2. Tái dùng React demo; kết luận kỹ thuật cho backend tại [architecture.md](architecture.md).
+3. Hai role Admin/Viewer; Admin tạo tài khoản với vai trò Viewer hoặc Admin được chọn rõ ràng. Mỗi bài ghi tác giả, mỗi phiên bản ghi người thao tác. Viewer đọc toàn bộ bài đã xuất bản.
 4. Ba trường bài: tiêu đề, mô tả lỗi, phương án xử lý; hỗ trợ ảnh và tệp.
-5. Bài có mã ngắn dễ trao đổi. Admin có thể nói “Em tra mã 123”.
+5. PA2: dãy mã số chung, cấp khi tạo nháp đầu tiên; tra trực tiếp bằng #123.
 6. Ưu tiên tra cứu cho non-tech, bao gồm cách diễn đạt không trùng từ với bài có sẵn.
 7. Admin ghim bài để thông báo lỗi đang diễn ra; mở website có thể thấy ngay.
-8. Hướng triển khai đơn giản, có thể truy cập Internet và kết nối website nội bộ hiện có.
+8. Website nội bộ dùng VPN; chuẩn bị tích hợp menu và SSO theo khả năng portal.
 9. Chưa có form Viewer gửi yêu cầu hỗ trợ; thiết kế cho phép bổ sung về sau.
 10. Ưu tiên chi phí hợp lý và lưu tệp lâu dài. Chưa biết hạ tầng/ngân sách.
 
@@ -39,7 +39,7 @@ Các hành vi chi tiết, giới hạn và ngưỡng chất lượng bên dướ
 | [006-search.md](006-search.md) | Keyword, mã lỗi, hybrid semantic, trải nghiệm non-tech |
 | [007-incident-notices.md](007-incident-notices.md) | Ghim, bỏ ghim, đóng thông báo sự cố |
 | [008-metadata.md](008-metadata.md) | Sản phẩm, phân hệ, nhãn, phiên bản, cách gọi khác |
-| [009-insights-audit.md](009-insights-audit.md) | Truy vấn không có kết quả, nhật ký quản trị |
+| [009-insights-audit.md](009-insights-audit.md) | Sau MVP · thống kê truy vấn và nhật ký quản trị |
 | [010-integration-operations.md](010-integration-operations.md) | Tích hợp website, triển khai, backup, chi phí |
 | [architecture.md](architecture.md) | Kiến trúc, ranh giới module, bảo mật và tác vụ nền |
 | [data-model.md](data-model.md) | Mô hình dữ liệu, quan hệ, invariant và index |

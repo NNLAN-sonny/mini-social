@@ -7,7 +7,7 @@ Trạng thái: chưa chạy. Không có test pass chỉ vì đã viết scenario
 | Mức | Kiểm gì | Không dùng thay cho |
 | --- | --- | --- |
 | Unit có chọn lọc | Parser #code, normalization đ/d/Unicode, alias bounded expansion, cursor/version và pure ranking | SQL constraint, quyền endpoint, chất lượng semantic thực |
-| Integration SQL thật | Unique code, RowVersion, revision pointer, auth/session, file refs/GC, publish/outbox/audit và notice concurrency | Trải nghiệm non-tech và tốc độ production |
+| Integration SQL thật | Unique code, RowVersion, revision pointer, auth/session, file refs/GC, publish/outbox/receipt và notice concurrency | Trải nghiệm non-tech và tốc độ production |
 | API contract | JSON/status, role/CSRF, idempotency, validation/error, không rò draft/file | Tính dễ dùng trên trình duyệt |
 | Browser smoke | Login/đổi password, tạo bài hai phần, upload/publish, #code, search, pin/resolve, deep link | Đánh giá toàn corpus hoặc kiểm restore |
 | Search benchmark | Khả năng retrieve/rank bằng câu hỏi thực | Đảm bảo từng phương án xử lý trong bài đúng kỹ thuật |
@@ -20,18 +20,18 @@ Không viết test chỉ để sao chép implementation. Tập trung invariant, 
 | Chức năng | Requirement | Acceptance | Bằng chứng cần |
 | --- | --- | --- | --- |
 | Mã bài | CODE-R01–R08 | CODE-AC01–AC10 | SQL concurrent insert, UI lookup, code không đổi |
-| Tài khoản/quyền | AUTH-R01–R11 | AUTH-AC01–AC10 | API integration/session/CSRF, browser login |
-| Soạn/publish/history | ART-R01–R13 | ART-AC01–AC11 | SQL transaction, stale write, hai editor, sanitize |
+| Tài khoản/quyền | AUTH-R01–R11 | AUTH-AC01–AC12 | API integration/session/CSRF, browser login |
+| Soạn/publish/history | ART-R01–R13 | ART-AC01–AC13 | SQL transaction, stale write, hai editor, sanitize |
 | Tệp | FILE-R01–R12 | FILE-AC01–AC10 | Fake MIME/quota/quarantine/GC race/restore |
 | Người đọc | READ-R01–R12 | READ-AC01–AC08 | Browser desktop/mobile width/deep link/errors |
 | Tìm kiếm | SEARCH-R01–R20 | SEARCH-AC01–AC12 + quality gates | Benchmark/API/race index/fallback/load |
 | Ghim sự cố | NOTICE-R01–R11 | NOTICE-AC01–AC08 | Pin retry/concurrency/archive + homepage |
 | Metadata | META-R01–R10 | META-AC01–AC07 | Optional fields, FK, inactive, alias scope |
-| Insights/audit | OBS-R01–R10 | OBS-AC01–AC06 | Redaction/access/retention/best effort |
 | Tích hợp/vận hành | OPS-R01–R19 | OPS-AC01–AC07 | Deploy/health/backup/restore/runbook/TCO |
 
 ## Bộ dữ liệu chức năng tối thiểu
 
+- Hai Admin tạo hai bài song song; hai Admin publish cùng nháp; replay cùng key sau commit. Kiểm mã, tác giả, số revision/job, người publish và phản hồi 409.
 - Admin hoạt động, Viewer thường, Viewer disabled, Viewer must-change-password, session hết hạn/revoked.
 - Article published 123, published có draft mới, draft chưa public, archived từng public, archived draft chưa public, bài có replacement, bài thiếu metadata.
 - Hai sản phẩm có cùng mã lỗi; alias global và product-scoped; product/tag inactive đang được dùng.
@@ -58,7 +58,7 @@ Không viết test chỉ để sao chép implementation. Tập trung invariant, 
 
 ## Kiểm hiệu năng — target ASSUMPTION D-22
 
-- Corpus tương đương 10.000 bài với độ dài/file metadata/chunk theo corpus đã đo; có report kích thước index/dimension và máy test.
+- Corpus pilot thật, dưới 50 bài năm đầu với độ dài/file metadata/chunk theo corpus đã đo; có report kích thước index/dimension và máy test.
 - 20 request search đồng thời, test chạy đủ ≥1.000 request/mode, không chỉ query lặp cache hit; ghi tỷ lệ cold/warm và query mix.
 - Lexical p95 ≤500ms; hybrid p95 ≤1.500ms; UI hybrid nhận kết quả ≤2.500ms trên mạng đã mô tả. Nếu chưa đo UI/network thì chỉ báo API, không suy ra trải nghiệm tổng.
 - Publish-to-lexical visibility target ≤60 giây; semantic target ≤5 phút khi model bình thường và queue thấp (giả định cần rà D-22). Backlog/degraded phải nhìn thấy, tra code ngay sau publish vẫn được.
@@ -75,9 +75,9 @@ Spec/contract/schema nhất quán; requirement liên quan có acceptance chạy 
 
 ## Điều kiện phát hành
 
-- Chức năng CONFIRMED chạy end-to-end với SQL Server thật và data phù hợp; không có lỗi rò quyền/draft/file chưa xử lý.
+- Chức năng CONFIRMED chạy end-to-end với PostgreSQL thật và data phù hợp; không có lỗi rò quyền/draft/file chưa xử lý.
 - D-10/D-11 có bằng chứng đạt chất lượng search; nếu cần thay phạm vi phải có quyết định của chủ dự án, không lấy fallback làm bằng chứng tương đương.
-- D-12/D-13/D-15/D-19 giải quyết; D-01/D-02/D-06/D-07/D-16 được rà trước dữ liệu thật.
+- D-12/D-13/D-15/D-19 giải quyết; D-01/D-02/D-06/D-07 được rà trước dữ liệu thật.
 - Có domain/TLS, budget, người vận hành, backup/restore đã chạy và runbook; không còn secret trong repo/frontend.
 - Pilot đề xuất 5–10 sales/triển khai trong một tuần làm việc, đo thời gian tìm và số lần phải hỏi kỹ thuật so baseline tương đương; đây là kế hoạch cần xác nhận, không tự tạo lịch hay mời người tham gia.
 - Chủ dự án xem báo cáo acceptance và các ASSUMPTION còn lại để quyết định phát hành. Đây là bước nghiệm thu dự án dự kiến, không phải yêu cầu xin phép dừng việc viết spec.

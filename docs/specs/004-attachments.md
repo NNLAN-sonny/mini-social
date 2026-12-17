@@ -22,7 +22,7 @@ CONFIRMED: lưu ảnh/tệp lâu dài trong mô tả và phương án. ASSUMPTIO
 - FILE-R08: Ảnh raster đã xác minh được inline; tạo thumbnail có giới hạn kích thước/pixel để chống ảnh nén kích thước giải nén quá lớn. File còn lại Content-Disposition attachment, nosniff. Tên Unicode cần header an toàn. Thumbnail có cùng quyền và vòng đời với bản gốc.
 - FILE-R09: Upload được lưu nhưng chưa có revision ref là staged. Job sau 24h có thể xóa staged mồ côi bằng cơ chế claim/lock, kiểm lại không có ref trước xóa. Save đang đua với job phải thành công giữ ref hoặc trả 409 file_expired; không tạo ref trỏ blob mất. Không purge file đã được bất kỳ revision nào tham chiếu theo D-07.
 - FILE-R10: Blob và SQL không có transaction chung: persist blob xong mới Ready metadata; save ref chỉ nhận Ready. Cleanup lỗi giữ trạng thái để retry, không báo đã xóa nếu blob còn. Upload đứt giữa chừng dọn bằng manifest/job, không để file partial thành Ready.
-- FILE-R11: Trước publish, xác minh refs trong HTML và danh sách refs khớp nhau; không cho HTML tự tạo link nội bộ sang file chưa được authorize. Link có thể dùng AttachmentId canonical, server tự dựng URL.
+- FILE-R11: Kiểm attachmentRefs theo đúng ArticleId, revision, vùng và trạng thái Ready. Tệp trong demo nằm ở danh sách riêng của từng vùng; nếu JSON có node tham chiếu tệp thì ID phải khớp refs. Server dựng URL tải có kiểm quyền.
 - FILE-R12: Backup file gốc + metadata + revision refs; thumbnail có thể tái sinh. Lưu SHA-256 để kiểm phục hồi, không dùng checksum thay kiểm quyền. Admin chịu trách nhiệm che thông tin khách hàng trong ảnh trước publish; không tự nhận hệ thống đã ẩn danh.
 
 ## Lỗi và trải nghiệm

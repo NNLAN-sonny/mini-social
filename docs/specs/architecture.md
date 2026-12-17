@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Stack đã chốt: React + Vite + TypeScript / ASP.NET Core / SQL Server. Các lựa chọn chi tiết là ASSUMPTION, version/runtime và môi trường BLOCKED D-12/D-13. Không phải tài liệu xác nhận đã triển khai.
+Thiết kế MVP: React/Vite/TypeScript, ASP.NET Core theo module, EF Core/Npgsql, PostgreSQL và kho tệp riêng trong VPN. Hạ tầng cụ thể cần khảo sát theo D-12/D-13.
 
 ## Sơ đồ
 
@@ -8,9 +8,9 @@ Stack đã chốt: React + Vite + TypeScript / ASP.NET Core / SQL Server. Các l
 flowchart LR
     U[Admin / Viewer] --> W[React SPA]
     W --> A[ASP.NET Core API]
-    A --> DB[(SQL Server)]
+    A --> DB[(PostgreSQL)]
     A --> FS[Private file storage]
-    A --> S[Search service]
+    A --> S[Module tra cứu trong app]
     S --> DB
     S --> E[Embedding adapter]
     J[Background worker trong backend] --> DB
@@ -20,7 +20,7 @@ flowchart LR
     Old[Website nội bộ] -->|Menu link| W
 ```
 
-Embedding/scan có thể là local service hoặc dịch vụ được duyệt; sơ đồ không mặc định gửi dữ liệu ra Internet. Worker có thể ở cùng process cho MVP nhưng mọi job quan trọng phải bền vững trong DB.
+Model và scanner xử lý nội bộ. Worker chạy cùng app, lấy job bền vững từ DB. React và API phát hành cùng origin.
 
 ## Ranh giới module
 
@@ -32,7 +32,7 @@ Embedding/scan có thể là local service hoặc dịch vụ được duyệt; 
 | Search | Projection, lexical/semantic/ranking/index status | Tự cấp quyền từ cache/vector |
 | IncidentNotices | Active/pin/resolve/scope | Tự đổi trạng thái xuất bản bài |
 | Catalog | Product/module/tag/alias | Bắt buộc Viewer chọn product |
-| Observability | Audit/insights/metrics | Trả nội dung bài từ log |
+| Vận hành | Health, metrics, log kỹ thuật đã lọc | Thống kê truy vấn và nhật ký quản trị sau MVP |
 | Operations | Backup/migration/health/jobs | Nghiệp vụ ticket tương lai |
 
 Backend tổ chức module trong một ứng dụng; không tạo microservice. Search/storage/model thông qua interface thay implementation khi có bằng chứng cần. Không tạo interface/generic framework cho từng CRUD vô điều kiện.
@@ -43,13 +43,13 @@ Backend tổ chức module trong một ứng dụng; không tạo microservice. 
 - Ưu tiên same-origin để giảm cấu hình CORS và cookie, không bắt buộc same process khi production có hạ tầng khác.
 - Frontend không giữ credential trong JS storage và không quyết quyền bằng ẩn nút. Route guard chỉ hỗ trợ UX, policy cuối ở API.
 - Query cache phân vùng theo session/user, xóa khi logout; các bản draft không dùng chung cache với Viewer response.
-- Hai editor có cấu hình sanitize/attachment giống nhau, nhưng state và validation riêng. Nội dung canonical server là sanitized HTML + text trích xuất; lựa chọn thư viện D-05.
+- Hai vùng soạn dùng Tiptap JSON có phiên bản. Server kiểm schema, link và refs, trích text, lưu hai JSONB theo revision.
 
 ## Giao dịch và đồng thời
 
-- Save draft dùng optimistic concurrency SQL RowVersion, trả 409 khi stale.
-- Publish: kiểm draft/version, snapshot nội dung + refs/metadata, cập nhật article pointer và search document, tạo outbox, audit trong một transaction. Không gọi storage/model/scan mạng trong transaction dài.
-- Mọi mutation viết audit cùng transaction. Analytics search best-effort, không block request đọc.
+- API trả token rowVersion dạng Base64 của bộ đếm bigint do ứng dụng quản lý. UPDATE so phiên bản kỳ vọng, tăng bộ đếm nguyên tử; không khớp trả 409.
+- PA2 dùng sequence + UNIQUE khi tạo bài. Publish khóa hàng Article, kiểm nháp và version, cập nhật revision, con trỏ, projection, job và receipt trong cùng giao dịch. Retry cùng khóa trả kết quả trước đó. Xem [quy tắc mã](001-article-code.md).
+- Tác giả gốc gắn Article; người sửa, xuất bản và xác minh gắn revision. Metrics và log vận hành không lưu nội dung truy vấn.
 - Outbox/job dùng lease/claim có timeout trong SQL, retry với backoff và attempt count (giả định 5 lần), chuyển Failed để Admin/runbook có thể retry. At-least-once, handler phải idempotent.
 - Trước upsert vector/notice response kiểm current published revision; sau publish cạnh tranh không để worker cũ ghi đè version mới. Hydrate SQL ở response vẫn là hàng rào cuối.
 - Create article dùng Idempotency-Key 24h, request fingerprint để network retry không tạo hai mã; payload khác cùng key trả 409. Không lưu mật khẩu tạm vào operation receipt.
@@ -64,7 +64,7 @@ Backend tổ chức module trong một ứng dụng; không tạo microservice. 
 
 ## Search dễ thay implementation
 
-- Nguồn chuẩn là article/revision trong SQL. Native vector không phải điều kiện bắt đầu, full-text cần inventory. Lexical và semantic tạo candidate độc lập.
+- Nguồn chuẩn là PostgreSQL. Lấy ứng viên lexical theo token/alias, semantic nội bộ theo độ tương đồng trên các đoạn đủ quyền. Chọn cấu hình bằng benchmark.
 - Search cursor tham chiếu candidate snapshot ngắn hạn 5 phút; MVP một instance có thể giữ trong RAM với version, mất snapshot trả 409 tìm lại. Không giữ snapshot như nguồn quyền.
 - In-memory vector rebuild từ SQL, metric index generation/lag. Nếu tăng instance, cần shared version/invalidation trước scale; chưa dùng Redis chỉ để dự phòng.
 - Không có chatbot trong MVP. AI tạo văn bản, OCR và query rewrite sinh bằng LLM là nghiên cứu tương lai, không âm thầm thêm vào đường search production.
@@ -75,4 +75,4 @@ Sau này SupportRequests tham chiếu UserId và ArticleId/RevisionId bằng mod
 
 ## Nguồn cần đối chiếu khi triển khai
 
-[Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity-configuration), [CSRF](https://learn.microsoft.com/aspnet/core/security/anti-request-forgery), [SQL full-text](https://learn.microsoft.com/en-us/sql/relational-databases/search/get-started-with-full-text-search), [hybrid ranking](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking). Framework package/version/support phải ghi trong inventory, không suy ra từ ngày lập spec.
+Nguồn đối chiếu DB, mapping JSON và tích hợp danh tính nằm trong [đề xuất backend](../../demo/DE-XUAT-BACKEND.md).

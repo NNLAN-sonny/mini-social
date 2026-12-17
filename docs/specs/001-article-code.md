@@ -1,8 +1,31 @@
 # 001 — Tra cứu bài bằng mã ngắn
 
-Trạng thái: DRAFT FOR REVIEW; mở rộng từ ví dụ thực hành thành spec chức năng trong bộ MVP, chưa triển khai/nghiệm thu. CONFIRMED: mã ngắn để trao đổi; ASSUMPTION: cú pháp, lookup và mã tăng dần như bên dưới.
+Trạng thái: DRAFT FOR REVIEW; mở rộng từ ví dụ thực hành thành spec chức năng trong bộ MVP, chưa triển khai/nghiệm thu. CONFIRMED (17/12/2026): PA2, mã số chung tăng dần cho toàn kho. Các chi tiết tra cứu bên dưới là đặc tả để nghiệm thu.
 Nguồn yêu cầu: docs/product-spec.md, mục 4.1.
 Ngày: 15/12/2026.
+
+## Hai phương án cấp mã
+
+**Đã chọn PA2 cho MVP ngày 17/12/2026.** Mỗi bài có ArticleId nội bộ bất biến và một mã số dương duy nhất trong toàn kho. Cấp mã trong giao dịch tạo bài/nháp đầu tiên để UI có thể upload và lưu nháp theo mã. Xuất bản hoặc phục hồi chỉ tạo phiên bản mới của cùng bài.
+
+| Quyết định | PA1 · Tiền tố tác giả + số riêng | PA2 · Mã số chung |
+|---|---|---|
+| Ví dụ | Nguyễn Văn A có namespace NVA và các mã NVA-001, NVA-002. Ba chữ số là độ rộng tối thiểu. Đếm lần cấp mã của tác giả, kể cả bài đã lưu trữ. | Bài 123 của A và bài 124 của B. Hiển thị tên tác giả riêng ở thẻ/chi tiết. |
+| Tạo mã an toàn | Cấp prefix bất biến duy nhất cho mỗi tác giả; khi trùng chữ đầu, xác nhận biến thể như NVA2, giữ cả khi đổi tên hay khóa tài khoản. Khởi tạo hàng bộ đếm theo AuthorUserId khi cấp prefix. Tăng nguyên tử một hàng theo tác giả và insert bài trong cùng giao dịch. UNIQUE(prefix), UNIQUE(authorUserId, serial) và UNIQUE(articleCode chuẩn hóa). | Dùng sequence tăng, không cycle, cấp tại DB và UNIQUE(ArticleCode). Chấp nhận khoảng trống khi rollback. Hai request tạo bài khác nhau nhận số riêng. Tránh MAX+1, COUNT+1, mutex trong bộ nhớ và khóa toàn bảng. |
+| Tác động sử dụng | Nhận ra tác giả từ mã, nhưng cần quy tắc trùng tên. Đổi DTO code sang chuỗi, route và parser nhận #NVA-001, giữ tra số thuần, link /articles/123 và #123 cho mã cũ bằng ánh xạ duy nhất. Khi nhập bài cũ cần chủ nội dung xác nhận tác giả. | Giữ nguyên mã số, link, cú pháp tìm và API hiện tại. Thêm trường tác giả để tra người viết. |
+
+**Lý do chọn PA2.** Mã số chung giữ được link bài và cách tra #123. Tên tác giả được lưu riêng để ghi nhận người viết. PA1 được giữ trong bảng để tham khảo lịch sử quyết định. [PostgreSQL sequence](https://www.postgresql.org/docs/current/functions-sequence.html) · [SQL Server sequence](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql)
+
+**Quy tắc publish áp dụng cho cả hai phương án.** Trong giao dịch ngắn, lấy khóa ghi trên hàng Article (PostgreSQL SELECT FOR UPDATE hoặc SQL Server UPDLOCK trong transaction), đọc lại articleVersion, draftId và draftVersion rồi chuyển nháp thành revision đã đăng. Mọi thao tác sửa/bỏ nháp hoặc thay con trỏ public cùng tuân theo thứ tự khóa bài trước, nháp sau. Khác ArticleId có thể tiến hành song song. Ghi revision, con trỏ, người publish, job index và receipt cùng commit; UNIQUE(articleId, revisionNumber) là ràng buộc cuối. Trùng idempotency key cùng actor, scope và payload trả lại kết quả đã commit trước khi xét stale; key khác trên nháp đã đổi trả 409 để tải lại. Thả khóa lúc commit/rollback, không giữ khóa trong lúc Admin soạn hoặc khi chạy model/scan.
+
+**Ca nghiệm thu bổ sung**
+
+| Tình huống | Kỳ vọng |
+|---|---|
+| A và B đồng thời tạo hai bài rồi publish | Hai mã riêng, hai bài đúng tác giả, cả hai lần publish thành công. |
+| A và B publish cùng nháp bằng hai request riêng | Một revision mới, một job index, người publish đúng phiên thắng; phiên còn lại nhận 409. Retry cùng key sau mất phản hồi nhận lại kết quả cũ. |
+| Một Admin tạo hai bài từ hai tab bằng hai yêu cầu độc lập | DB cấp hai mã số khác nhau. Cả hai bài ghi đúng cùng một tác giả. |
+| A tạo, B sửa rồi publish, sau đó tài khoản A bị khóa | Bài còn ghi A là tác giả, lịch sử ghi B là người xuất bản. |
 
 ## A. SPEC — Cần đạt điều gì?
 
@@ -49,7 +72,7 @@ Không bao gồm trong feature này: thuật toán semantic/full-text, upload, g
 
 Các lựa chọn dưới đây là kế hoạch kỹ thuật có thể điều chỉnh, không thay thế hành vi ở phần A.
 
-- SQL Server cấp ArticleCode bằng identity/sequence và ràng buộc duy nhất. Revision tham chiếu bài, không được cấp lại ArticleCode.
+- PostgreSQL cấp ArticleCode bằng sequence và ràng buộc duy nhất. Revision tham chiếu bài, không được cấp lại ArticleCode.
 - Backend ASP.NET Core có một luồng lấy bài theo mã; kiểm tra đăng nhập và trạng thái ở server. Không phụ thuộc search engine.
 - UI React + Vite + TypeScript nhận cú pháp #<số nguyên dương>, hiển thị lối mở bài chính xác; mã sai định dạng được báo rõ.
 - Route chi tiết dự kiến /articles/123; endpoint và DTO đã mô tả trong api-contract.md. Chỉ kiểm quyền/current revision SQL, không đợi chỉ mục tìm kiếm cập nhật.
@@ -57,7 +80,7 @@ Các lựa chọn dưới đây là kế hoạch kỹ thuật có thể điều 
 
 ### Phụ thuộc hiện chưa có
 
-Workspace mới có tài liệu; chưa có ứng dụng React/.NET, schema SQL Server hay đăng nhập. Muốn triển khai thật phải khởi tạo nền tảng và mô hình bài/revision, rồi mới nghiệm thu luồng end-to-end. Có thể làm prototype với dữ liệu giả trước, nhưng prototype không chứng minh quyền và tính duy nhất đồng thời của SQL Server.
+React demo dùng dữ liệu giả. Nghiệm thu PA2 trên PostgreSQL thật bằng hai phiên song song và một lần thử lại sau khi mất phản hồi.
 
 ## C. TASKS — Liên kết kế hoạch
 
@@ -69,4 +92,3 @@ Theo M1/M2/M4 trong implementation-plan.md: schema cấp mã, lookup có auth, U
 - Khi sửa yêu cầu, cập nhật phần A và tình huống AC liên quan trước, sau đó cập nhật plan/task và code.
 - Nếu phát hiện lựa chọn kỹ thuật không phù hợp, có thể sửa phần B mà không đổi yêu cầu sản phẩm; ghi ngắn lý do.
 - Chỉ đánh dấu hoàn thành sau khi có bằng chứng kiểm tra; ghi những trường hợp chưa chạy thay vì coi đã đạt.
-

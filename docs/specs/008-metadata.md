@@ -13,7 +13,7 @@ CONFIRMED: Admin quản trị bài; nội dung soạn đơn giản. ASSUMPTION: 
 - META-R07: AlternativePhrases thuộc revision, có thể chứa “bấm lưu quay mãi”; optional và được index cùng bài. Không ép nhập lại các từ đã có trong body.
 - META-R08: SearchAlias dùng khi một cách gọi áp dụng cho nhiều bài: scope product hoặc global, phrase, expansion, IsActive, UpdatedBy. Mở rộng query một bước tối đa 5 biến thể, longest phrase trước, không suy rộng triệu chứng sang nguyên nhân thiếu căn cứ. Cho cấu hình A→B một chiều để tránh buộc coi mọi từ là đồng nghĩa hai chiều.
 - META-R09: Không fuzzy/alias đổi ArticleCode hoặc mã lỗi. Cùng một source phrase có thể khác nghĩa theo product; scope cụ thể được ưu tiên, global chỉ bổ sung khi không xung đột. UI Admin phải hiện mapping trước khi save.
-- META-R10: Admin thay alias tác động query mới, invalidate alias cache theo version; không đổi body bài. Ghi audit; Viewer không có API chỉnh danh mục.
+- META-R10: Admin thay alias tác động query mới, invalidate alias cache theo version; không đổi body bài. Ghi người cập nhật và thời điểm; Viewer không có API chỉnh danh mục.
 
 ## Nghiệm thu
 

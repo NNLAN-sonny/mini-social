@@ -1,23 +1,32 @@
 # Kế hoạch triển khai theo spec
 
-Trạng thái: tất cả task chưa thực hiện. Các tài liệu đã được viết không đồng nghĩa đã có feature. Thứ tự ưu tiên search spike sớm để tránh hoàn thành CRUD rồi mới phát hiện không giải được nhu cầu non-tech. Không ước lượng ngày công khi chưa biết người thực hiện/môi trường.
+## Mốc hiện tại · thiết kế cho bản chạy local
+
+Team dùng dữ liệu seed và mô phỏng các phụ thuộc hạ tầng. Tổng ước lượng cho bốn ticket thiết kế là **11 giờ**. Người chính chốt thiết kế, người hỗ trợ đối chiếu với React demo.
+
+1. [TK-01 · Chốt kiến trúc backend local (2 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/1)
+2. [TK-02 · Chốt ERD, tác giả và phiên bản bài (3 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/2)
+3. [TK-03 · Chốt hợp đồng API theo màn hình (4 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/3)
+4. [TK-04 · Rà UI, API, ERD và chia backlog phát triển theo giờ (2 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/4)
+
+TK-04 sẽ tách các lát triển khai thành ticket theo giờ sau khi ERD và API ổn định. Các đầu việc về dữ liệu thật, VPN/SSO, deploy, backup và vận hành production được giữ để rà sau giai đoạn local. Seed phục vụ kiểm thử chức năng; chất lượng tìm khác từ cần đo lại trên bài thật.
 
 ## M0 — Khảo sát và thử nghiệm phần rủi ro
 
-- [ ] M0-01: Inventory website/SQL Server/runtime/storage/license/domain/backup/budget, ghi D-12/D-13/D-14/D-15. Không tự mua hay nâng cấp hạ tầng.
+- [ ] M0-01: Inventory website/PostgreSQL/runtime/storage/license/domain/backup/budget, ghi D-12/D-13/D-14/D-15. Không tự mua hay nâng cấp hạ tầng.
 - [ ] M0-02: Thu 20–30 bài và câu hỏi sales để spike; xác nhận quyền dùng dữ liệu, D-10/D-11/D-16.
-- [ ] M0-03: Thử normalization + lexical trên instance thử; kiểm full-text/ngôn ngữ và phương án thay nếu thiếu, đóng D-21.
-- [ ] M0-04: So sánh model semantic tiếng Việt/local/API phù hợp, corpus khác từ, đo chi phí/latency/quality. Ghi lựa chọn và lý do D-10, không coi thử nghiệm dữ liệu giả là nghiệm thu.
-- [ ] M0-05: POC hai editor, ảnh/tệp, sanitized HTML và license; chốt D-05. Chọn scanner/storage phù hợp D-19/D-13.
+- [ ] M0-03: Thử normalization + lexical trên instance thử; đo token/alias trên corpus thật, đóng D-21.
+- [ ] M0-04: So sánh model semantic tiếng Việt chạy nội bộ, corpus khác từ, đo chi phí/latency/quality. Ghi lựa chọn và lý do D-10, không coi thử nghiệm dữ liệu giả là nghiệm thu.
+- [ ] M0-05: Thử round-trip hai vùng Tiptap JSON, ảnh/tệp, revision cũ và license; chốt D-05. Chọn scanner/storage phù hợp D-19/D-13.
 
 Đầu ra: báo cáo spike, inventory, các quyết định được cập nhật. Task độc lập có thể triển khai đồng thời trong thực tế, tài liệu này không yêu cầu tạo agent hay chạy song song tự động.
 
 ## M1 — Nền tảng và tài khoản
 
-- [ ] M1-01: Khởi tạo React/Vite/TypeScript và ASP.NET Core, chọn version còn được hỗ trợ theo inventory; tạo config dev/test và API error/trace convention.
+- [ ] M1-01: Nối React demo với ứng dụng ASP.NET Core, chọn version còn được hỗ trợ theo inventory; tạo config dev/test và API error/trace convention.
 - [ ] M1-02: Tạo SQL schema identity/session, migration và bootstrap Admin bằng runbook; không public registration.
 - [ ] M1-03: Implement login/me/change-password/logout/CSRF/revoke, policy và UI states theo AUTH.
-- [ ] M1-04: Implement quản lý Viewer/create/lock/reset, không log password; audit transaction và test quyền.
+- [ ] M1-04: Implement quản lý tài khoản/create (chọn Viewer hoặc Admin)/lock/reset, không log password; kiểm hai vai trò và bảo vệ Admin cuối.
 - [ ] M1-05: Thiết lập API client/session cache cleanup, SPA deep-link và base path. Chạy AUTH-AC + OPS-AC01 phần route (restore OPS-AC03 để M7).
 
 Điều kiện ra lát: đăng nhập/quyền có bằng chứng trên API thật. D-01 local có thể dùng theo giả định, SSO chưa chốt không kéo thêm scope.
@@ -25,7 +34,7 @@ Trạng thái: tất cả task chưa thực hiện. Các tài liệu đã đư�
 ## M2 — Bài viết, revision và mã bài
 
 - [ ] M2-01: Schema article/revision/code/concurrency, catalog tối thiểu nullable và operation receipts.
-- [ ] M2-02: API create/save draft/publish/archive/history/restore draft; invariant pointer và audit/outbox.
+- [ ] M2-02: API create/save draft/publish/archive/history/restore draft; tác giả gốc, người xuất bản, invariant pointer, receipt và outbox.
 - [ ] M2-03: Hai editor và metadata thu gọn; validate/title/mô tả/phương án, preview và unsaved warning.
 - [ ] M2-04: Viewer detail/list, #code exact và số thuần directArticle, copy link; dữ liệu draft không public.
 - [ ] M2-05: Chạy CODE/ART/READ AC liên quan, concurrency SQL và publish retry. Upload dùng sau M3, không giả file Ready để nghiệm thu.
@@ -61,13 +70,13 @@ Trạng thái: tất cả task chưa thực hiện. Các tài liệu đã đư�
 
 Phụ thuộc M1/M2, có thể làm trước M4 xong nếu search đang chờ dữ liệu/model.
 
-## M6 — Insights và audit
+## M6 — Sau MVP · thống kê truy vấn và nhật ký quản trị
 
 - [ ] M6-01: Search events phân biệt success/no_results/degraded/error/code, redaction/no userId.
 - [ ] M6-02: Admin insights 7/30/90 ngày và audit filter, quyền riêng.
 - [ ] M6-03: Retention jobs, metric lỗi, OBS-AC và rà dữ liệu log D-16.
 
-Audit nền đã có từ M1/M2; màn xem/insights ở lát này, không trì hoãn audit write tới cuối.
+M6 được tách khỏi điều kiện pilot. M1–M5 giữ thông tin người thao tác trên bản ghi nghiệp vụ.
 
 ## M7 — Vận hành và nghiệm thu
 
