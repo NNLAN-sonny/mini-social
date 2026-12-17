@@ -18,12 +18,43 @@ internal static class DraftEndpoints
         group.MapPost("", CreateAsync);
         group.MapPost("/{code:int:min(1)}/draft/from-current", FromCurrentAsync);
         group.MapPut("/{code:int:min(1)}/draft", SaveAsync);
+        group.MapPost("/{code:int:min(1)}/publish", async (int code, PublishInput input, HttpContext context,ArticleDraftStore store,CancellationToken ct) =>
+        {
+            var header=context.Request.Headers["Idempotency-Key"];
+            if(header.Count!=1 || header[0] is not {Length:>=1 and <=128} key || key.Any(ch=>ch<=' ' || ch>=127 || ch==','))
+                return Invalid("invalid_idempotency_key","Cần mã yêu cầu hợp lệ.");
+            if(!ValidVersions(input.DraftId,input.DraftVersion,input.ArticleVersion))
+                return Invalid("invalid_draft_version","Phiên bản bản nháp không hợp lệ.");
+            return Result(await store.PublishAsync(code,SessionAuthentication.Current(context)!.User.Id,key,input,ct));
+        });
+        group.MapPost("/{code:int:min(1)}/archive",async (int code,ArchiveInput input,ArticleDraftStore store,CancellationToken ct)=>
+            ValidVersion(input.ArticleVersion) ? Result(await store.ArchiveAsync(code,input.ArticleVersion,input.ReplacementCode,ct))
+                : Invalid("invalid_article_version","Phiên bản bài không hợp lệ."));
+        group.MapGet("/{code:int:min(1)}/revisions",async (int code,int? revisionNumber,int? page,int? pageSize,ArticleDraftStore store,CancellationToken ct)=>
+            revisionNumber is <1 || page is <1 || pageSize is <1 or >50 ? Invalid("invalid_page","Tham số lịch sử không hợp lệ.")
+                : Result(await store.HistoryAsync(code,revisionNumber,null,page??1,pageSize??20,ct)));
+        group.MapGet("/{code:int:min(1)}/revisions/{revision:guid}",async (int code,Guid revision,ArticleDraftStore store,CancellationToken ct)=>
+            Result(await store.HistoryAsync(code,null,revision,1,1,ct)));
+        group.MapPost("/{code:int:min(1)}/draft/from-revision/{revision:guid}",async (int code,Guid revision,ArticleVersion input,
+            HttpContext context,ArticleDraftStore store,CancellationToken ct)=>
+            ValidVersion(input.Version) ? Result(await store.RestoreAsync(code,revision,SessionAuthentication.Current(context)!.User.Id,input.Version,ct))
+                : Invalid("invalid_article_version","Phiên bản bài không hợp lệ."));
+        var pub=app.MapGroup("/api/v1/articles").RequireAuthorization();
+        pub.MapGet("",async (int? page,int? pageSize,bool? pinnedOnly,Guid? productId,Guid? moduleId,Guid? tagId,bool? includeUnclassified,
+            ArticleDraftStore store,CancellationToken ct)=> page is <1 || pageSize is <1 or >50 ? Invalid("invalid_page","Trang không hợp lệ.")
+                : Result(await store.PublicAsync(null,page??1,pageSize??20,pinnedOnly??false,productId,moduleId,tagId,includeUnclassified??false,ct)));
+        pub.MapGet("/{code:int:min(1)}",PublicDetailAsync);
+        pub.MapGet("/by-code/{code:int:min(1)}",PublicDetailAsync);
         group.MapDelete("/{code:int:min(1)}/draft", async (int code, [FromBody] DraftVersions input, ArticleDraftStore store, CancellationToken ct) =>
             ValidVersions(input.DraftId,input.DraftVersion,input.ArticleVersion)
                 ? Result(await store.DiscardAsync(code,input,ct))
                 : Invalid("invalid_draft_version","Phiên bản bản nháp không hợp lệ."));
     }
 
+    private static async Task<IResult> PublicDetailAsync(int code,ArticleDraftStore store,CancellationToken ct) =>
+        Result(await store.PublicAsync(code,1,1,false,null,null,null,false,ct));
+
+    private sealed record ArchiveInput(string? ArticleVersion,int? ReplacementCode);
     private static async Task<IResult> ListAsync(string? q,string? state,bool? hasDraft,int? page,int? pageSize,
         ArticleDraftStore store,CancellationToken ct)
     {
@@ -116,6 +147,10 @@ internal static class DraftEndpoints
             "idempotency_conflict" => "Mã yêu cầu đã được dùng cho nội dung khác.",
             "idempotency_expired" => "Mã yêu cầu đã quá hạn. Kiểm tra danh sách trước khi tạo bài.",
             "archived_article" => "Cần phục hồi bài đã lưu trữ trước khi soạn.",
+            "working_draft_exists" => "Bài đã có bản nháp đang soạn.",
+            "publication_confirmation_required" => "Hãy xác nhận kiểm tra nội dung và phục hồi nếu có.",
+            "publication_incomplete" => "Cần tiêu đề, mô tả lỗi và phương án xử lý trước khi xuất bản.",
+            "invalid_replacement" => "Bài thay thế phải là một bài khác đang công khai.",
             _ => "Tham chiếu đính kèm không hợp lệ."
         };
         return AuthEndpoints.Error(result.Status,result.Error!,message);

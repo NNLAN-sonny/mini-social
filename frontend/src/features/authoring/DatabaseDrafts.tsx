@@ -1,3 +1,4 @@
+import { PublicationActions } from './DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useBeforeUnload, useBlocker, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Eye, Plus, Save } from 'lucide-react'
@@ -67,6 +68,8 @@ export function DatabaseArticleList() {
           {(article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
             aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
             to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>}
+          <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>
+          {article.state==='archived' && <Link className="text-link" to={'/admin/articles/'+article.code}>Mở bài</Link>}
         </li>)}</ul>}
       {result && result.total > result.pageSize && <div className="actions">
         <Button variant="outline" disabled={page === 1} onClick={() => setPage(value => value-1)}>Trang trước</Button>
@@ -234,5 +237,6 @@ function Editor({initial}: {initial?:EditorArticle}) {
         {article?.draft && <Button variant="outline" disabled={conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
       </section>
     </fieldset>}
+    {article && <PublicationActions article={article} preview={preview} dirty={dirty} onArchived={adopt} />}
   </div>
 }

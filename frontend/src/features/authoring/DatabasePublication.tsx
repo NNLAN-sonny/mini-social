@@ -1,0 +1,190 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { ArticleBody } from '@/components/shared/ArticleContent'
+import { documentText, type RichDocument } from '@/components/shared/richText'
+import { State } from '@/components/shared/State'
+import { Button } from '@/components/ui/button'
+import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
+import { syncSession } from '@/features/identity/identity'
+import { getDraftArticle, type EditorArticle } from './draft-api'
+
+type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string}
+type Revision = Card & {revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
+type Page<T> = {items:T[];page:number;pageSize:number;total:number}
+type Archived = {state:'archived';message:string;replacement?:Pick<Card,'title'|'url'|'code'>}
+const date = (input:string) => new Date(input).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+
+async function read<T>(response:Promise<Response>,archived=false):Promise<T> {
+  const result=await response
+  if(result.ok || archived && result.status===410) return result.json() as Promise<T>
+  if(result.status===401) void syncSession()
+  const data=await result.json().catch(()=>({})) as {title?:string}
+  throw new Error(data.title ?? 'Không thể mở dữ liệu bài viết.')
+}
+const articlePath = (code:number) => 'admin/articles/'+code
+
+function useRead<T>(path:string,archived=false) {
+  const [data,setData]=useState<T>()
+  const [error,setError]=useState('')
+  useEffect(()=>{
+    const request = new AbortController()
+    setError('');setData(undefined)
+    void read<T>(apiRequest(path,{signal:request.signal}),archived)
+      .then(item=>{if(!request.signal.aborted)setData(item)})
+      .catch(reason=>{if(!request.signal.aborted)setError(reason.message)})
+    return ()=>request.abort()
+  },[path,archived])
+  return {data,error}
+}
+
+export function PublicationActions({article,preview,dirty,onArchived}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void}) {
+  const navigate=useNavigate()
+  const [verified,setVerified]=useState(false)
+  const [restore,setRestore]=useState(false)
+  const [archiving,setArchiving]=useState(false)
+  const [replacement,setReplacement]=useState('')
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  const receipt=useRef<{input:string;key:string}|undefined>(undefined)
+  const working=useRef(false)
+  const path=articlePath(article.code)
+
+  async function publish() {
+    if(working.current || !article.draft || dirty || !verified) return
+    const body={draftId:article.draft.id,draftVersion:article.draft.draftVersion,articleVersion:article.articleVersion,
+      confirmVerified:true,confirmRestore:restore}
+    const input=JSON.stringify(body)
+    if(receipt.current?.input!==input) receipt.current={input,key:crypto.randomUUID()}
+    working.current=true;setBusy(true);setError('')
+    try {
+      await read(writeWithCsrf(path+'/publish','POST',body,{'Idempotency-Key':receipt.current.key}))
+      navigate('/articles/'+article.code)
+    } catch(reason) { setError((reason as Error).message) }
+    finally {working.current=false;setBusy(false)}
+  }
+  async function archive() {
+    if(working.current || dirty) return
+    const code=replacement.trim()
+    if(code && !/^\d+$/.test(code)) {setError('Nhập mã bài thay thế hợp lệ.');return}
+    working.current=true;setBusy(true);setError('')
+    try {
+      const archived=await read<EditorArticle>(writeWithCsrf(path+'/archive','POST',{
+        articleVersion:article.articleVersion,replacementCode:code?Number(code):null}))
+      setArchiving(false)
+      onArchived(archived)
+    } catch(reason) {setError((reason as Error).message)}
+    finally {working.current=false;setBusy(false)}
+  }
+
+  return <section className="panel stack compact">
+    <div className="actions">
+      <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Lịch sử phiên bản</Link>
+      {article.state!=='archived' && !archiving && <Button variant="outline" disabled={busy||dirty} onClick={()=>{setError('');setArchiving(true)}}>Lưu trữ bài</Button>}
+    </div>
+    {archiving && <div className="stack compact">
+      <h2>Lưu trữ bài {article.code}?</h2>
+      <label className="field">Mã bài thay thế (tùy chọn)<input className="input" value={replacement} inputMode="numeric"
+        onChange={e=>setReplacement(e.target.value)} /></label>
+      <div className="actions"><Button disabled={busy||dirty} onClick={()=>void archive()}>Xác nhận lưu trữ</Button>
+        <Button variant="outline" disabled={busy} onClick={()=>setArchiving(false)}>Hủy</Button></div>
+    </div>}
+    {preview && article.draft && <div className="stack compact">
+      {dirty && <p>Lưu nháp trước khi xuất bản.</p>}
+      <label className="checkbox"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)} /> Tôi đã kiểm tra nội dung.</label>
+      {article.state==='archived' && <label className="checkbox"><input type="checkbox" checked={restore} onChange={e=>setRestore(e.target.checked)} /> Tôi xác nhận phục hồi bài.</label>}
+      <div className="actions"><Button disabled={busy||dirty||!verified||(article.state==='archived'&&!restore)}
+        onClick={()=>void publish()}>Xuất bản</Button></div>
+    </div>}
+    {error && <p className="field-error" role="alert">{error}</p>}
+  </section>
+}
+
+function Content({item}:{item:Revision}) {
+  return <article className="panel detail stack">
+    <header className="stack compact"><p className="eyebrow">Mã bài {item.code}</p><h1>{item.title}</h1>
+      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></header>
+    <ArticleBody article={{code:item.code,title:item.title,state:'published',published:item.publishedAt,
+      description:documentText(item.descriptionDoc),steps:documentText(item.resolutionDoc).split('\n'),
+      descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc}} />
+  </article>
+}
+
+function Pagination({page,total,size,onPage}:{page:number;total:number;size:number;onPage:(page:number)=>void}) {
+  if(total<=size)return null
+  return <div className="actions"><Button variant="outline" disabled={page<=1} onClick={()=>onPage(page-1)}>Trang trước</Button>
+    <span>Trang {page}/{Math.ceil(total/size)}</span>
+    <Button variant="outline" disabled={page*size>=total} onClick={()=>onPage(page+1)}>Trang sau</Button></div>
+}
+
+export function DatabasePublicCatalog() {
+  const [page,setPage]=useState(1)
+  const {data,error}=useRead<Page<Card>>('articles?page='+page)
+  if(error)return <State title={error} />
+  if(!data)return <State title="Đang tải cẩm nang" />
+  return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
+    {!data.items.length && <State title="Chưa có bài đã xuất bản" />}
+    <ul className="panel admin-list">{data.items.map(item=><li key={item.code}><div>
+      <p className="eyebrow">Mã bài {item.code}</p><Link to={item.url}>{item.title}</Link><p>{item.descriptionSnippet}</p>
+      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
+    </div></li>)}</ul><Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} /></div>
+}
+
+export function DatabasePublicArticle() {
+  const {code}=useParams()
+  const {data,error}=useRead<Revision|Archived>('articles/'+code,true)
+  if(error)return <State title={error}><Link to="/">Về cẩm nang</Link></State>
+  if(!data)return <State title="Đang tải bài viết" />
+  if('state' in data)return <State title={data.message}>{data.replacement && <Link to={data.replacement.url}>
+    Bài thay thế {data.replacement.code} · {data.replacement.title}</Link>}<p><Link to="/">Về cẩm nang</Link></p></State>
+  return <Content item={data} />
+}
+
+export function DatabaseHistory() {
+  const {code,number}=useParams()
+  return <History key={code+':'+number} code={Number(code)} number={number?Number(number):undefined} />
+}
+function History({code,number}:{code:number;number?:number}) {
+  const [page,setPage]=useState(1)
+  const path=articlePath(code)+'/revisions'
+  const {data,error}=useRead<Page<Revision>>(path+(number===undefined?'?page='+page:'?revisionNumber='+number))
+  if(error)return <State title={error} />
+  if(!data)return <State title="Đang tải lịch sử" />
+  return <div className="stack">
+    <Link className="back-link" to={'/admin/articles/'+code}>Về màn soạn</Link>
+    <h1>Lịch sử bài {code}</h1>
+    {number===undefined ? <>
+      {!data.items.length && <State title="Chưa có phiên bản đã xuất bản" />}
+      <ul className="panel admin-list">{data.items.map(item=><li key={item.revisionId}><div>
+        <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber}>Phiên bản {item.revisionNumber}</Link>
+        <p className="muted">{item.publishedByDisplayName} · {date(item.publishedAt)}</p>
+      </div></li>)}</ul>
+      <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />
+    </> : <>
+      <Link to={'/admin/articles/'+code+'/history'}>Tất cả phiên bản</Link>
+      {data.items[0] ? <HistoryRevision path={path} code={code} revision={data.items[0].revisionId} /> : <State title="Không tìm thấy phiên bản" />}
+    </>}
+  </div>
+}
+function HistoryRevision({path,code,revision}:{path:string;code:number;revision:string}) {
+  const {data,error}=useRead<Revision>(path+'/'+revision)
+  const [failure,setFailure]=useState('')
+  const [confirm,setConfirm]=useState(false)
+  const [busy,setBusy]=useState(false)
+  const navigate=useNavigate()
+  async function restore() {
+    setBusy(true);setFailure('')
+    try {
+      const current=await getDraftArticle(code)
+      await read(writeWithCsrf(articlePath(code)+'/draft/from-revision/'+revision,'POST',{articleVersion:current.articleVersion}))
+      navigate('/admin/articles/'+code)
+    } catch(reason) {setFailure((reason as Error).message)}
+    finally{setBusy(false)}
+  }
+  if(error)return <State title={error} />
+  if(!data)return <State title="Đang tải phiên bản" />
+  return <><p className="eyebrow">Phiên bản {data.revisionNumber}</p><Content item={data} />
+    {confirm ? <div className="actions"><Button disabled={busy} onClick={()=>void restore()}>Xác nhận phục hồi thành nháp</Button>
+      <Button variant="outline" disabled={busy} onClick={()=>setConfirm(false)}>Hủy</Button></div>
+    : <div className="actions"><Button onClick={()=>setConfirm(true)}>Phục hồi thành nháp</Button></div>}
+    {failure && <p className="field-error" role="alert">{failure}</p>}</>
+}

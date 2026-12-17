@@ -14,7 +14,7 @@ internal sealed record DraftSave(Guid DraftId, string? DraftVersion, string? Art
     int RichTextVersion, JsonElement DescriptionDoc, JsonElement ResolutionDoc, DraftMetadata? Metadata,
     DraftAttachment[]? AttachmentRefs);
 
-internal sealed class ArticleDraftStore(IConfiguration configuration)
+internal sealed partial class ArticleDraftStore(IConfiguration configuration)
 {
     private const string EmptyDoc = """{"type":"doc","content":[{"type":"paragraph"}]}""";
     private const string Scope = "article:create";

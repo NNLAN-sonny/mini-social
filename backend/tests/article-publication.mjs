@@ -41,6 +41,8 @@ const writer = new Client()
 const reader = new Client()
 await writer.login(login)
 await reader.login(process.env.TEST_VIEWER)
+const editor = process.env.TEST_EDITOR ? new Client() : writer
+if (process.env.TEST_EDITOR) await editor.login(process.env.TEST_EDITOR)
 const other = process.env.TEST_PUBLISHER ? new Client() : writer
 if (process.env.TEST_PUBLISHER) await other.login(process.env.TEST_PUBLISHER)
 const publisher = await json(await other.request('auth/me'),200)
@@ -48,7 +50,7 @@ const root = 'admin/articles'
 const doc = text => ({type:'doc',content:[{type:'paragraph',content:[{type:'text',text}]}]})
 const version = article => ({draftId:article.draft.id,draftVersion:article.draft.draftVersion,articleVersion:article.articleVersion})
 const create = suffix => writer.request(root,'POST',{title:tag+' '+suffix},randomUUID()).then(r=>json(r,201))
-const save = (article, title) => writer.request(root+'/'+article.code+'/draft','PUT',{
+const save = (article, title) => editor.request(root+'/'+article.code+'/draft','PUT',{
   ...version(article),title,richTextVersion:1,descriptionDoc:doc(title),resolutionDoc:doc('Kiểm tra rồi lưu lại.'),
   metadata:article.draft.metadata,attachmentRefs:[],
 }).then(r=>json(r,200))
@@ -61,6 +63,13 @@ const body = {...version(child),confirmVerified:true}
 const key = randomUUID()
 const first = await json(await other.request(adminPath+'/publish','POST',body,key),200,'API publish phải tồn tại')
 assert.equal(first.code,child.code)
+if (process.env.TEST_EDITOR && process.env.TEST_PUBLISHER) {
+  const editorProfile = await json(await editor.request('auth/me'),200)
+  const writerProfile = await json(await writer.request('auth/me'),200)
+  assert.equal(new Set([publisher.id,editorProfile.id,writerProfile.id]).size,3)
+  assert.equal(child.createdByDisplayName,writerProfile.displayName)
+  assert.equal(child.draft.updatedByDisplayName,editorProfile.displayName)
+}
 assert.deepEqual(await json(await other.request(adminPath+'/publish','POST',body,key),200),first)
 assert.equal((await other.request(adminPath+'/publish','POST',body,randomUUID())).status,409)
 assert.equal((await json(await reader.request(publicPath),200)).publishedByDisplayName,publisher.displayName)
