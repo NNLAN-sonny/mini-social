@@ -31,7 +31,7 @@ Không viết test chỉ để sao chép implementation. Tập trung invariant, 
 
 ## Bộ dữ liệu chức năng tối thiểu
 
-- Hai Admin tạo hai bài song song; hai Admin publish cùng nháp; replay cùng key sau commit. Kiểm mã, tác giả, số revision/job, người publish và phản hồi 409.
+- Hai Admin tạo hai bài song song; hai Admin publish cùng nháp; replay cùng key sau commit. Kiểm mã, số revision/job, người publish và phản hồi 409.
 - Admin hoạt động, Viewer thường, Viewer disabled, Viewer must-change-password, session hết hạn/revoked.
 - Article published 123, published có draft mới, draft chưa public, archived từng public, archived draft chưa public, bài có replacement, bài thiếu metadata.
 - Hai sản phẩm có cùng mã lỗi; alias global và product-scoped; product/tag inactive đang được dùng.

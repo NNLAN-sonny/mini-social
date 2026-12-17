@@ -15,7 +15,7 @@ Cập nhật 17/12/2026. Repo có React demo. Các spec mô tả backend dự ki
 
 1. Dưới 50 người dùng, trung bình dưới 30 người đồng thời, dưới 50 bài năm đầu.
 2. Tái dùng React demo; kết luận kỹ thuật cho backend tại [architecture.md](architecture.md).
-3. Hai role Admin/Viewer; Admin tạo tài khoản với vai trò Viewer hoặc Admin được chọn rõ ràng. Mỗi bài ghi tác giả, mỗi phiên bản ghi người thao tác. Viewer đọc toàn bộ bài đã xuất bản.
+3. Hai role Admin/Viewer; Admin tạo tài khoản với vai trò Viewer hoặc Admin được chọn rõ ràng. Mỗi phiên bản công khai ghi người xuất bản và thời điểm. Viewer đọc toàn bộ bài đã xuất bản.
 4. Ba trường bài: tiêu đề, mô tả lỗi, phương án xử lý; hỗ trợ ảnh và tệp.
 5. PA2: dãy mã số chung, cấp khi tạo nháp đầu tiên; tra trực tiếp bằng #123.
 6. Ưu tiên tra cứu cho non-tech, bao gồm cách diễn đạt không trùng từ với bài có sẵn.

@@ -5,7 +5,7 @@ Base URL: /api/v1, có thể nằm dưới base path cấu hình. REST/JSON UTF-
 ## Quy ước chung
 
 - Cookie session + CSRF theo AUTH. Tất cả endpoint trừ login/csrf/liveness yêu cầu auth; session MustChangePassword chỉ được me/change-password/logout/csrf.
-- API /admin yêu cầu Admin. Không chấp nhận Role/ActorId/VerifiedBy/StorageKey tùy ý từ client để quyết quyền.
+- API /admin yêu cầu Admin. Không chấp nhận Role/ActorId/PublishedBy/StorageKey tùy ý từ client để quyết quyền.
 - Request ghi entity có rowVersion dạng token Base64 của bigint do server tăng; stale trả 409 concurrency_conflict. Mất rowVersion bắt buộc trả 422, không mặc định ghi đè. Upload append không đổi body draft, ref gắn khi save draft.
 - Idempotency-Key bắt buộc cho create article, publish, pin; random key do client tạo cho một thao tác, giữ qua retry cùng payload, TTL 24h. Key cùng payload trả lại resource hiện hành tương ứng; cùng key khác payload trả 409 idempotency_conflict. Hết TTL phải kiểm trạng thái trước thử lại. Receipt không lưu password.
 - Page=1/pageSize=20/max50 cho danh sách thông thường, trả items/page/pageSize/totalCount. Search dùng cursor riêng và totalCandidates là số trong retrieval window, không tổng corpus.
@@ -45,6 +45,8 @@ Lỗi bất ngờ trả 500 có traceId, không nguyên nhân nội bộ. Scan b
 
 ## Xác thực và quản lý tài khoản
 
+Admin đầu tiên có sẵn từ seed. POST /admin/users là điểm tạo tài khoản duy nhất qua API. MVP không có endpoint tự đăng ký.
+
 | Method + path | Request | Response chính | Quyền / ghi chú |
 | --- | --- | --- | --- |
 | GET /auth/csrf | Không | 200 {headerName,token} | Anonymous hoặc user, no-store |
@@ -71,7 +73,7 @@ UserDto: id, displayName, loginName, role, mustChangePassword. AccountDto thêm 
 | GET /notices | page?,pageSize? (mặc định 3) | 200 Paged<PublicNoticeDto>, chỉ active+pinned+article published |
 | GET /catalog | Không | 200 {products,modules,tags}, các mục dùng được hoặc có bài public |
 
-ArticleCardDto: code, title, authorDisplayName, descriptionSnippet, product/module/tags khi có, appliedVersions, verifiedAt, publishedAt, url; không draft status/body. PublishedArticleDto thêm revisionId, descriptionDoc, resolutionDoc, richTextVersion, attachments (id,name,mime,byteSize,section,caption,contentUrl,thumbnailUrl), verifiedByDisplayName. Hai doc là JSON Tiptap đã kiểm schema. DTO chi tiết thêm activeNotice nếu bài có thông báo active đang ghim.
+ArticleCardDto: code, title, publishedByDisplayName, descriptionSnippet, product/module/tags khi có, appliedVersions, verifiedAt, publishedAt, url; không draft status/body. PublishedArticleDto thêm revisionId, descriptionDoc, resolutionDoc, richTextVersion, attachments (id,name,mime,byteSize,section,caption,contentUrl,thumbnailUrl). Hai doc là JSON Tiptap đã kiểm schema. DTO chi tiết thêm activeNotice nếu bài có thông báo active đang ghim.
 
 ArchivedArticleDto chỉ code, state=archived, message và replacement {code,title,url} nếu replacement hiện public. Bài chưa từng public trả 404 dù Admin đã archive draft. API public không nhận includeDraft flag.
 
@@ -93,7 +95,7 @@ GET /search?q=...&productId=...&moduleId=...&tagId=...&includeUnclassified=false
   "codeLookupStatus": null,
   "directArticle": null,
   "results": [
-    {"code":123,"title":"Không lưu được đơn hàng","authorDisplayName":"Nguyễn Văn A","descriptionSnippet":"...","product":null,"module":null,"tags":[],"appliedVersions":null,"verifiedAt":"2026-12-15T03:00:00Z","publishedAt":"2026-12-15T03:00:00Z","url":"/articles/123"}
+    {"code":123,"title":"Không lưu được đơn hàng","publishedByDisplayName":"Nguyễn Văn A","descriptionSnippet":"...","product":null,"module":null,"tags":[],"appliedVersions":null,"verifiedAt":"2026-12-15T03:00:00Z","publishedAt":"2026-12-15T03:00:00Z","url":"/articles/123"}
   ],
   "totalCandidates": 1,
   "nextCursor": null,
@@ -116,7 +118,7 @@ Mode enum: code/lexical/hybrid. Lexical cốt lõi không hoạt động thì tr
 | POST /admin/articles/{code}/publish | {draftId,draftVersion,articleVersion,confirmVerified:true,confirmRestore?:true} + Idempotency-Key | 200 {code,publishedRevisionId,publishedAt,indexStatus,articleVersion} |
 | POST /admin/articles/{code}/archive | {articleVersion,replacementCode?} | 200 admin summary; unpin cùng transaction |
 | GET /admin/articles/{code}/revisions | page?,pageSize? | 200 published history, không dùng cho Viewer |
-| GET /admin/articles/{code}/revisions/{revisionId} | Không | 200 immutable revision snapshot cho Admin, gồm updatedBy, publishedBy, verifiedBy và thời điểm tương ứng |
+| GET /admin/articles/{code}/revisions/{revisionId} | Không | 200 immutable revision snapshot cho Admin, gồm publishedByDisplayName và publishedAt của bản đó |
 | POST /admin/articles/{code}/draft/from-revision/{revisionId} | {articleVersion} | 200 draft mới; nếu có working draft trả 409 working_draft_exists, không ghi đè |
 
 DraftSaveDto:
@@ -137,7 +139,7 @@ DraftSaveDto:
 
 AttachmentRefDto: attachmentId, section (description/resolution), position, caption optional. JSON có node tham chiếu tệp phải khớp refs; không chứa arbitrary storage URL. ArticleEditorDto không bị giới hạn như ArticleCardDto nhưng chỉ Admin nhận; không expose storage absolute path.
 
-ArticleEditorDto gồm authorUserId, authorDisplayName, code, state, articleVersion, currentPublishedRevisionId, hasEverPublished, draft (id/draftVersion/title/descriptionDoc/resolutionDoc/richTextVersion/metadata/attachmentRefs, hoặc null), lastPublishedAt và indexStatus. File status DTO gồm id, originalName, mime, byteSize, status, safeReasonCode, rowVersion, contentUrl/thumbnailUrl chỉ khi Ready và có quyền. Không serialize trực tiếp EF entity/navigation để vô tình lộ hash, revision hay storage key.
+ArticleEditorDto gồm createdByDisplayName, publishedByDisplayName (null nếu chưa xuất bản), code, state, articleVersion, currentPublishedRevisionId, hasEverPublished, draft (id/draftVersion/title/descriptionDoc/resolutionDoc/richTextVersion/metadata/attachmentRefs/updatedByDisplayName/updatedAt, hoặc null), lastPublishedAt và indexStatus. File status DTO gồm id, originalName, mime, byteSize, status, safeReasonCode, rowVersion, contentUrl/thumbnailUrl chỉ khi Ready và có quyền. Không serialize trực tiếp EF entity/navigation để vô tình lộ hash, revision hay storage key.
 
 DELETE draft với bài chưa từng publish để article tồn tại và draft=null; Admin có thể tạo draft trống lại hoặc archive bài. Hành vi from-current với article chưa từng public tạo draft trống. Publish archived cần confirmRestore=true để tránh phục hồi vô tình.
 

@@ -10,11 +10,11 @@ Ngày: 15/12/2026.
 
 | Quyết định | PA1 · Tiền tố tác giả + số riêng | PA2 · Mã số chung |
 |---|---|---|
-| Ví dụ | Nguyễn Văn A có namespace NVA và các mã NVA-001, NVA-002. Ba chữ số là độ rộng tối thiểu. Đếm lần cấp mã của tác giả, kể cả bài đã lưu trữ. | Bài 123 của A và bài 124 của B. Hiển thị tên tác giả riêng ở thẻ/chi tiết. |
+| Ví dụ | Nguyễn Văn A có namespace NVA và các mã NVA-001, NVA-002. Ba chữ số là độ rộng tối thiểu. Đếm lần cấp mã của tác giả, kể cả bài đã lưu trữ. | Bài 123 và bài 124 dùng chung một dãy số. |
 | Tạo mã an toàn | Cấp prefix bất biến duy nhất cho mỗi tác giả; khi trùng chữ đầu, xác nhận biến thể như NVA2, giữ cả khi đổi tên hay khóa tài khoản. Khởi tạo hàng bộ đếm theo AuthorUserId khi cấp prefix. Tăng nguyên tử một hàng theo tác giả và insert bài trong cùng giao dịch. UNIQUE(prefix), UNIQUE(authorUserId, serial) và UNIQUE(articleCode chuẩn hóa). | Dùng sequence tăng, không cycle, cấp tại DB và UNIQUE(ArticleCode). Chấp nhận khoảng trống khi rollback. Hai request tạo bài khác nhau nhận số riêng. Tránh MAX+1, COUNT+1, mutex trong bộ nhớ và khóa toàn bảng. |
-| Tác động sử dụng | Nhận ra tác giả từ mã, nhưng cần quy tắc trùng tên. Đổi DTO code sang chuỗi, route và parser nhận #NVA-001, giữ tra số thuần, link /articles/123 và #123 cho mã cũ bằng ánh xạ duy nhất. Khi nhập bài cũ cần chủ nội dung xác nhận tác giả. | Giữ nguyên mã số, link, cú pháp tìm và API hiện tại. Thêm trường tác giả để tra người viết. |
+| Tác động sử dụng | Nhận ra tác giả từ mã, nhưng cần quy tắc trùng tên. Đổi DTO code sang chuỗi, route và parser nhận #NVA-001, giữ tra số thuần, link /articles/123 và #123 cho mã cũ bằng ánh xạ duy nhất. Khi nhập bài cũ cần chủ nội dung xác nhận tác giả. | Giữ nguyên mã số, link, cú pháp tìm và API hiện tại. |
 
-**Lý do chọn PA2.** Mã số chung giữ được link bài và cách tra #123. Tên tác giả được lưu riêng để ghi nhận người viết. PA1 được giữ trong bảng để tham khảo lịch sử quyết định. [PostgreSQL sequence](https://www.postgresql.org/docs/current/functions-sequence.html) · [SQL Server sequence](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql)
+**Lý do chọn PA2.** Mã số chung giữ được link bài và cách tra #123. PA1 được giữ trong bảng để tham khảo lịch sử quyết định. [PostgreSQL sequence](https://www.postgresql.org/docs/current/functions-sequence.html) · [SQL Server sequence](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql)
 
 **Quy tắc publish áp dụng cho cả hai phương án.** Trong giao dịch ngắn, lấy khóa ghi trên hàng Article (PostgreSQL SELECT FOR UPDATE hoặc SQL Server UPDLOCK trong transaction), đọc lại articleVersion, draftId và draftVersion rồi chuyển nháp thành revision đã đăng. Mọi thao tác sửa/bỏ nháp hoặc thay con trỏ public cùng tuân theo thứ tự khóa bài trước, nháp sau. Khác ArticleId có thể tiến hành song song. Ghi revision, con trỏ, người publish, job index và receipt cùng commit; UNIQUE(articleId, revisionNumber) là ràng buộc cuối. Trùng idempotency key cùng actor, scope và payload trả lại kết quả đã commit trước khi xét stale; key khác trên nháp đã đổi trả 409 để tải lại. Thả khóa lúc commit/rollback, không giữ khóa trong lúc Admin soạn hoặc khi chạy model/scan.
 
@@ -22,10 +22,10 @@ Ngày: 15/12/2026.
 
 | Tình huống | Kỳ vọng |
 |---|---|
-| A và B đồng thời tạo hai bài rồi publish | Hai mã riêng, hai bài đúng tác giả, cả hai lần publish thành công. |
+| A và B đồng thời tạo hai bài rồi publish | Hai mã riêng, mỗi phiên bản ghi đúng người xuất bản. |
 | A và B publish cùng nháp bằng hai request riêng | Một revision mới, một job index, người publish đúng phiên thắng; phiên còn lại nhận 409. Retry cùng key sau mất phản hồi nhận lại kết quả cũ. |
-| Một Admin tạo hai bài từ hai tab bằng hai yêu cầu độc lập | DB cấp hai mã số khác nhau. Cả hai bài ghi đúng cùng một tác giả. |
-| A tạo, B sửa rồi publish, sau đó tài khoản A bị khóa | Bài còn ghi A là tác giả, lịch sử ghi B là người xuất bản. |
+| Một Admin tạo hai bài từ hai tab bằng hai yêu cầu độc lập | DB cấp hai mã số khác nhau. |
+| A tạo nháp, B sửa, C xuất bản | Thẻ, chi tiết và lịch sử của phiên bản vừa đăng ghi C. |
 
 ## A. SPEC — Cần đạt điều gì?
 

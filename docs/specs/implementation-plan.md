@@ -5,7 +5,7 @@
 Team dùng dữ liệu seed và mô phỏng các phụ thuộc hạ tầng. Tổng ước lượng cho bốn ticket thiết kế là **11 giờ**. Người chính chốt thiết kế, người hỗ trợ đối chiếu với React demo.
 
 1. [TK-01 · Chốt kiến trúc backend local (2 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/1)
-2. [TK-02 · Chốt ERD, tác giả và phiên bản bài (3 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/2)
+2. [TK-02 · Chốt ERD, người xuất bản và phiên bản bài (3 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/2)
 3. [TK-03 · Chốt hợp đồng API theo màn hình (4 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/3)
 4. [TK-04 · Rà UI, API, ERD và chia backlog phát triển theo giờ (2 giờ)](https://github.com/NNLAN-sonny/mini-social/issues/4)
 
@@ -24,7 +24,7 @@ TK-04 sẽ tách các lát triển khai thành ticket theo giờ sau khi ERD và
 ## M1 — Nền tảng và tài khoản
 
 - [ ] M1-01: Nối React demo với ứng dụng ASP.NET Core, chọn version còn được hỗ trợ theo inventory; tạo config dev/test và API error/trace convention.
-- [ ] M1-02: Tạo SQL schema identity/session, migration và bootstrap Admin bằng runbook; không public registration.
+- [ ] M1-02: Tạo SQL schema identity/session, migration và seed Admin đầu tiên vào PostgreSQL; kiểm chạy seed hai lần và giữ nguyên mật khẩu đã đổi. Chỉ Admin đăng nhập mới tạo tài khoản qua API.
 - [ ] M1-03: Implement login/me/change-password/logout/CSRF/revoke, policy và UI states theo AUTH.
 - [ ] M1-04: Implement quản lý tài khoản/create (chọn Viewer hoặc Admin)/lock/reset, không log password; kiểm hai vai trò và bảo vệ Admin cuối.
 - [ ] M1-05: Thiết lập API client/session cache cleanup, SPA deep-link và base path. Chạy AUTH-AC + OPS-AC01 phần route (restore OPS-AC03 để M7).
@@ -34,7 +34,7 @@ TK-04 sẽ tách các lát triển khai thành ticket theo giờ sau khi ERD và
 ## M2 — Bài viết, revision và mã bài
 
 - [ ] M2-01: Schema article/revision/code/concurrency, catalog tối thiểu nullable và operation receipts.
-- [ ] M2-02: API create/save draft/publish/archive/history/restore draft; tác giả gốc, người xuất bản, invariant pointer, receipt và outbox.
+- [ ] M2-02: API create/save draft/publish/archive/history/restore draft; người xuất bản theo revision, invariant pointer, receipt và outbox.
 - [ ] M2-03: Hai editor và metadata thu gọn; validate/title/mô tả/phương án, preview và unsaved warning.
 - [ ] M2-04: Viewer detail/list, #code exact và số thuần directArticle, copy link; dữ liệu draft không public.
 - [ ] M2-05: Chạy CODE/ART/READ AC liên quan, concurrency SQL và publish retry. Upload dùng sau M3, không giả file Ready để nghiệm thu.

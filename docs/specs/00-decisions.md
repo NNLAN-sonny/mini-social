@@ -4,7 +4,11 @@ Trạng thái cập nhật: 17/12/2026. Người rà nghiệp vụ: chủ dự �
 
 ## Quyết định đã duyệt
 
-**D-23 · CONFIRMED · 17/12/2026.** Chủ dự án chọn PA2 cho MVP. Toàn kho dùng một dãy mã số dương. DB cấp mã bằng sequence khi tạo nháp đầu tiên và bảo đảm duy nhất bằng UNIQUE. Chấp nhận khoảng trống giữa các mã. Tác giả được lưu bằng định danh riêng. [Quy tắc và ca nghiệm thu](001-article-code.md#hai-phương-án-cấp-mã)
+**D-23 · CONFIRMED · 17/12/2026.** Chủ dự án chọn PA2 cho MVP. Toàn kho dùng một dãy mã số dương. DB cấp mã bằng sequence khi tạo nháp đầu tiên và bảo đảm duy nhất bằng UNIQUE. Chấp nhận khoảng trống giữa các mã. [Quy tắc và ca nghiệm thu](001-article-code.md#hai-phương-án-cấp-mã)
+
+**D-24 · CONFIRMED.** Người xem chỉ đọc nội dung của revision công khai hiện hành trên bài đang published. Mỗi yêu cầu tải tệp hoặc thumbnail phải xác minh tệp Ready và có tham chiếu trong revision công khai hiện hành của bài sở hữu tệp. Tìm kiếm cũng kiểm lại cùng điều kiện trước khi trả kết quả. [Quy tắc kiến trúc](architecture.md#quy-tắc-đọc-phiên-bản-công-khai)
+
+**D-25 · CONFIRMED.** Bài công khai hiển thị Admin đã xuất bản thành công phiên bản hiện hành và thời điểm xuất bản. Màn quản trị có thể hiển thị người tạo và người cập nhật nháp để hỗ trợ biên tập.
 
 ## Bảng cần rà lại
 
@@ -25,7 +29,7 @@ Trạng thái cập nhật: 17/12/2026. Người rà nghiệp vụ: chủ dự �
 | D-13 | BLOCKED | VM/NAS/TLS/backup và ngân sách | Một app .NET, React cùng origin, PostgreSQL, kho tệp riêng, pilot qua VPN | Chốt hạ tầng và chi phí trước phát hành |
 | D-14 | BLOCKED | Công nghệ và cơ chế đăng nhập website hiện tại | Thêm menu dẫn sang ứng dụng, không iframe/không tin userId từ URL; chưa hứa SSO hay nhúng trực tiếp | Chặn tích hợp trực tiếp/SSO; menu-link có thể làm sau khi biết URL và người quản trị cho phép cập nhật website |
 | D-15 | BLOCKED | Ai vận hành, mục tiêu phục hồi có phù hợp? | Backup hằng ngày, RPO ≤24h, RTO ≤1 ngày làm việc; có bản ngoài máy chạy; test restore DB + file | Chặn phát hành production nếu chưa có người phụ trách và bản phục hồi thử; không chặn code |
-| D-16 | SAU MVP | Chính sách log truy vấn và audit nghiệp vụ | Hoãn thu search events, API và màn hình insights/audit; MVP giữ metadata tác giả/thao tác và log kỹ thuật đã loại dữ liệu nhạy cảm | Rà retention nếu mở lại feature 009 |
+| D-16 | SAU MVP | Chính sách log truy vấn và audit nghiệp vụ | Hoãn thu search events, API và màn hình insights/audit; MVP giữ metadata xuất bản và các trạng thái nghiệp vụ và log kỹ thuật đã loại dữ liệu nhạy cảm | Rà retention nếu mở lại feature 009 |
 | D-17 | ASSUMPTION | Thiết bị/trình duyệt | Desktop Chrome/Edge hai bản stable gần nhất tại thời điểm QA; responsive tối thiểu 360px; ngôn ngữ UI tiếng Việt | Rà thiết bị thực; không bao gồm offline/PWA hoặc app mobile native |
 | D-18 | ASSUMPTION | Ai xác minh nội dung và bao lâu rà lại? | Admin tự xác nhận khi publish, lưu VerifiedBy/At; chỉnh bản nháp không đổi ngày xác minh; nhắc bằng badge sau 90 ngày | Rà chủ nội dung; không tự gắn “đã xác minh” chỉ vì autosave/lượt xem |
 | D-19 | BLOCKED | Cơ chế scan file và công cụ vận hành | Upload vào quarantine; chỉ Ready sau kiểm tra/scan; thử local bằng fixture an toàn, production fail closed nếu scan không hoạt động | Chặn bật upload thật ở production; mở bằng chọn giải pháp scan, thử file mẫu và quy trình xử lý. Không bắt buộc một nhà cung cấp |

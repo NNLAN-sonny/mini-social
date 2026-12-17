@@ -4,7 +4,7 @@ CONFIRMED: hai role, Admin cấp tài khoản với vai trò được xác nhậ
 
 ## Luồng nghiệp vụ
 
-1. Admin đầu tiên được khởi tạo một lần bằng thao tác vận hành kín, không có trang bootstrap công khai.
+1. Admin đầu tiên được khởi tạo từ dữ liệu seed trong PostgreSQL. Seed dùng thông tin đăng nhập từ cấu hình local, lưu hash qua ASP.NET Core Identity và chạy lại không tạo trùng hoặc đặt lại mật khẩu. MVP không có màn hình hoặc API tự đăng ký hay bootstrap công khai.
 2. Admin nhập tên hiển thị và email công ty rồi chọn một vai trò (Viewer hoặc Admin) và xác nhận tên, email, quyền trước khi tạo. Form ban đầu để trống vai trò. Server tạo mật khẩu tạm ngẫu nhiên, trả đúng một lần; Admin chuyển bằng kênh công ty hiện có. Không lưu/ghi log bản rõ hoặc tự gửi email.
 3. Tài khoản mới đăng nhập, phải đổi mật khẩu tạm trước khi đọc nội dung. Session hạn chế lúc này chỉ gọi me/change-password/logout.
 4. Sau đổi mật khẩu, vào trang chủ hoặc đường dẫn nội bộ đã yêu cầu trước đó. Không chấp nhận returnUrl ra domain ngoài.
@@ -60,4 +60,4 @@ Login có loading chống submit lặp, lỗi chung và trạng thái throttle; 
 
 ## Phụ thuộc và mở rộng
 
-Tách UserId nội bộ khỏi ExternalSubject để SSO không buộc đổi tác giả bài. Không xây connector SSO trước khi D-14 rõ. Kiểm tra policy thư viện theo [Identity configuration](https://learn.microsoft.com/aspnet/core/security/authentication/identity-configuration) và [antiforgery](https://learn.microsoft.com/aspnet/core/security/anti-request-forgery); các con số ở đây là policy đề xuất, không khẳng định là mặc định framework.
+Tách UserId nội bộ khỏi ExternalSubject để SSO không buộc đổi liên kết người xuất bản. Không xây connector SSO trước khi D-14 rõ. Kiểm tra policy thư viện theo [Identity configuration](https://learn.microsoft.com/aspnet/core/security/authentication/identity-configuration) và [antiforgery](https://learn.microsoft.com/aspnet/core/security/anti-request-forgery); các con số ở đây là policy đề xuất, không khẳng định là mặc định framework.

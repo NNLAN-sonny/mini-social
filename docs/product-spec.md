@@ -15,7 +15,7 @@ Sales và nhân sự triển khai cần tự tìm được hướng dẫn phù h
 ## 2. Quyết định đã xác nhận và điểm còn mở
 
 - Có hai role Admin và Viewer; Viewer được xem mọi bài đã xuất bản. Chưa cần phân quyền theo dự án/khách hàng.
-- Admin tạo tài khoản, chọn và xác nhận một vai trò Viewer hoặc Admin. Mỗi bài ghi tác giả gốc; phiên bản ghi riêng người sửa và người xuất bản. Đề xuất cho phép các Admin cùng quản trị nội dung. Đã chốt PA2 cho MVP: DB cấp mã số chung khi tạo nháp đầu tiên. Quy tắc xử lý đồng thời nằm tại [đặc tả mã bài](specs/001-article-code.md#hai-phương-án-cấp-mã).
+- Admin tạo tài khoản, chọn và xác nhận một vai trò Viewer hoặc Admin. Mỗi phiên bản công khai ghi Admin đã bấm Xuất bản thành công và thời điểm xuất bản. Các Admin được cùng quản trị nội dung. Đã chốt PA2 cho MVP: DB cấp mã số chung khi tạo nháp đầu tiên. Quy tắc xử lý đồng thời nằm tại [đặc tả mã bài](specs/001-article-code.md#hai-phương-án-cấp-mã).
 - Dưới 50 người dùng, trung bình dưới 30 người dùng đồng thời, dưới 50 bài năm đầu. Có bài thật để đối chiếu.
 - Tái sử dụng React/Vite/TypeScript. Backend đề xuất dùng ASP.NET Core, EF Core/Npgsql và PostgreSQL. Quyết định nghiệp vụ PA2 áp dụng độc lập với DB.
 - Website nội bộ dùng VPN. Pilot dự kiến truy cập qua VPN và đăng nhập ứng dụng. Khảo sát IdP trước khi tích hợp SSO.
@@ -29,7 +29,7 @@ Sales và nhân sự triển khai cần tự tìm được hướng dẫn phù h
 Admin:
 
 - Cấp, khóa tài khoản và đặt lại quyền truy cập; không có đăng ký công khai. Tái sử dụng hệ thống danh tính công ty nếu phù hợp.
-- Tạo, sửa, xem trước, xuất bản, lưu trữ bài; lưu lịch sử nội dung và người thay đổi.
+- Tạo, sửa, xem trước, xuất bản, lưu trữ bài; lưu các phiên bản công khai và người xuất bản từng bản.
 - Quản lý sản phẩm, phân hệ, nhãn và các cách gọi tương đương.
 - Đính kèm hình/tệp; nhập chú thích giúp tìm kiếm và hiểu nội dung.
 - Ghim/bỏ ghim bài đã xuất bản để thông báo sự cố đang xảy ra; quản lý thông báo hiện hành theo mục 5.1.
@@ -55,7 +55,7 @@ Chưa đưa vào MVP: gửi yêu cầu hỗ trợ, phản hồi hữu ích, news
 | Mô tả lỗi | Bắt buộc; rich-text editor mô tả hiện tượng, thông báo lỗi và hoàn cảnh xảy ra; hỗ trợ ảnh và tệp |
 | Phương án xử lý | Bắt buộc; rich-text editor trình bày các bước xử lý, kết quả cần kiểm tra và hướng liên hệ nếu chưa được; hỗ trợ ảnh và tệp |
 | Thông tin bổ sung | Mặc định thu gọn, không bắt buộc: sản phẩm, phân hệ, phiên bản, mã lỗi, cách gọi khác, nhãn |
-| Mã bài, tác giả, thời gian | Hệ thống tự cấp/ghi nhận, không bắt Admin nhập |
+| Mã bài, người xuất bản, thời gian xuất bản | Hệ thống tự cấp/ghi nhận, không bắt Admin nhập |
 | Lưu nháp / Xem trước / Xuất bản | Các thao tác rõ ràng ở cuối hoặc thanh công cụ |
 
 Trong mỗi editor có gợi ý ngắn để Admin dễ viết; không bắt điền thêm mục con. Phần mô tả gợi ý “Người dùng gặp hiện tượng gì, khi thực hiện thao tác nào?”. Phần phương án gợi ý “Các bước xử lý, cách kiểm tra kết quả và khi nào cần liên hệ kỹ thuật”. Cần phân biệt đoạn gợi ý/placeholder với nội dung thực; khung mẫu trống không được tính là nội dung hợp lệ. Lưu nháp cho phép thiếu trường; xuất bản yêu cầu cả ba trường có nội dung thực. Giả định D-03 trong bộ spec chi tiết yêu cầu có chữ hiển thị ở cả hai phần (chú thích ảnh cũng được), ảnh/tệp bổ trợ; cần chủ dự án rà lại yêu cầu này.
@@ -68,7 +68,7 @@ Mỗi article revision lưu riêng ErrorDescription và Resolution, không ghép
 
 Ngày cập nhật do hệ thống ghi nhận tự động; ngày xác minh chỉ đổi khi Admin thực hiện thao tác xác nhận nội dung, không đồng nhất với mọi lần lưu. Ghim sự cố là thao tác riêng trên bài đã xuất bản, không thêm một nhóm trường bắt buộc khi viết bài thường.
 
-Nghiệm thu: Admin có thể lưu nháp chưa đầy đủ, nhưng chỉ xuất bản khi tiêu đề, mô tả lỗi và phương án xử lý đều có nội dung thực; ảnh/tệp là tùy chọn và có thể gắn trong từng phần; không buộc chọn sản phẩm hoặc nhập nhãn; bài không có metadata vẫn được tìm thấy; mã/tác giả/thời gian được tự ghi nhận; editor không xuất bản một mẫu trống như hướng dẫn đã hoàn chỉnh. Sửa một trong hai phần nội dung tạo revision nháp theo vòng đời bài hiện có.
+Nghiệm thu: Admin có thể lưu nháp chưa đầy đủ, nhưng chỉ xuất bản khi tiêu đề, mô tả lỗi và phương án xử lý đều có nội dung thực; ảnh/tệp là tùy chọn và có thể gắn trong từng phần; không buộc chọn sản phẩm hoặc nhập nhãn; bài không có metadata vẫn được tìm thấy; mã, người xuất bản và thời gian xuất bản được tự ghi nhận; editor không xuất bản một mẫu trống như hướng dẫn đã hoàn chỉnh. Sửa một trong hai phần nội dung tạo revision nháp theo vòng đời bài hiện có.
 
 Ví dụ tiêu đề: “Không đăng nhập được sau khi đổi mật khẩu”. Cách gọi khác: “không vào được”, “sai mật khẩu”, “login failed”. Ví dụ chỉ minh họa cách biên soạn; không khẳng định các triệu chứng có cùng nguyên nhân.
 
@@ -197,7 +197,7 @@ Ví dụ dự toán dung lượng ở quy mô năm đầu nằm trong [đề xu�
 
 - Mọi API và đường tải file kiểm tra quyền ở server. Viewer không được đọc draft qua ID, tìm kiếm, tệp đính kèm hay lịch sử revision.
 - HTTPS trong VPN, login có giới hạn tần suất và cookie bảo mật. Khóa tài khoản phải thu hồi phiên.
-- Bài và revision ghi tác giả, người sửa, người xuất bản và thời điểm. Log kỹ thuật tối thiểu phục vụ vận hành.
+- Mỗi revision công khai ghi người xuất bản và thời điểm. Log kỹ thuật tối thiểu phục vụ vận hành.
 - Backup đồng bộ PostgreSQL và tệp gốc, giữ bản sao ngoài máy chạy.
 - Đề xuất MVP: backup hằng ngày, RPO ≤ 24 giờ và RTO ≤ 1 ngày làm việc; cần xác nhận với công ty. Lập quy trình snapshot/manifest nhất quán và kiểm tra phục hồi bài cùng tệp trên môi trường riêng.
 - MVP không thu lịch sử câu tìm kiếm. Loại query string, token, mật khẩu và nội dung khỏi log kỹ thuật.

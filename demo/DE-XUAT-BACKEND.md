@@ -2,7 +2,7 @@
 
 Kết luận kiến trúc MVP · 17/12/2026 · Phạm vi MVP theo React demo
 
-**Chọn một ứng dụng ASP.NET Core tổ chức theo module, một PostgreSQL và một kho tệp riêng trong mạng công ty.** React và API dùng cùng origin. Giữ hai vùng nội dung dưới dạng JSON Tiptap có phiên bản. Đầu tư thử nghiệm sớm nhất vào tìm kiếm tiếng Việt trên bài thật. Với dưới 50 bài, phần khó là tìm đúng hướng dẫn khi nhân viên diễn đạt khác tác giả. Số lượng bản ghi chưa phải lý do mua dịch vụ tìm kiếm hay triển khai nhiều máy chủ.
+**Chọn một ứng dụng ASP.NET Core tổ chức theo module, một PostgreSQL và một kho tệp riêng trong mạng công ty.** React và API dùng cùng origin. Giữ hai vùng nội dung dưới dạng JSON Tiptap có phiên bản. Đầu tư thử nghiệm sớm nhất vào tìm kiếm tiếng Việt trên bài thật. Với dưới 50 bài, phần khó là tìm đúng hướng dẫn khi nhân viên diễn đạt khác nội dung trong bài. Số lượng bản ghi chưa phải lý do mua dịch vụ tìm kiếm hay triển khai nhiều máy chủ.
 
 Chốt thiết kế và ước lượng theo PostgreSQL với EF Core/Npgsql. Chỉ mở lại quyết định nếu IT chứng minh dùng SQL Server hiện có tiết kiệm đáng kể tổng chi phí và có người vận hành. MVP triển khai một provider.
 
@@ -51,7 +51,6 @@ ERD logic dưới đây biểu diễn cả nháp lẫn lịch sử bằng Revisi
 ```mermaid
 erDiagram
     AppUser ||--o{ Session : owns
-    AppUser ||--o{ Article : authors
     AppUser ||--o{ Revision : publishes
     Article ||--o{ Revision : contains
     Article ||--o{ Attachment : owns
@@ -73,15 +72,15 @@ erDiagram
 | Bản ghi | Khóa, quan hệ và dữ liệu cần giữ |
 |---|---|
 | AppUser, Session | ID nội bộ cố định, email chuẩn hóa duy nhất, vai trò, trạng thái, cờ đổi mật khẩu; Identity quản lý hash. Phiên gắn user, thời hạn và trạng thái thu hồi. Khi có SSO thêm liên kết duy nhất (issuer, subject) → user. |
-| Article, Revision | Article có authorUserId bất biến và mã số dương duy nhất do DB cấp theo PA2, trạng thái, currentPublishedRevisionId, replacementArticleId tùy chọn. Revision có FK article, số bản, hai JSON, schema version, text, tiêu đề, phạm vi version sản phẩm, người soạn/xác minh và thời gian. Unique từng cặp bài/số bản và nhiều nhất một working draft/bài. Con trỏ bản hiện hành chỉ nhận revision thuộc cùng bài. |
+| Article, Revision | Article có mã số dương duy nhất do DB cấp theo PA2, trạng thái, currentPublishedRevisionId, replacementArticleId tùy chọn. Revision có FK article, số bản, hai JSON, schema version, text, tiêu đề, phạm vi version sản phẩm, người xuất bản và thời gian. Unique từng cặp bài/số bản và nhiều nhất một working draft/bài. Con trỏ bản hiện hành chỉ nhận revision thuộc cùng bài. |
 | Product, ProductModule, Tag | Module thuộc một sản phẩm; metadata và liên kết tag gắn theo revision. Cho phép bài chưa phân loại. Mã lỗi và cách mô tả khác thuộc revision; cùng mã lỗi có thể gặp ở nhiều sản phẩm. Alias một chiều có phạm vi toàn cục hoặc theo sản phẩm. Ngừng sử dụng danh mục vẫn giữ được tham chiếu lịch sử. |
 | Attachment, FileRef | Attachment có articleId, khóa kho riêng, tên gốc, loại đã kiểm, số byte, checksum và trạng thái scan. FileRef gồm revisionId, attachmentId, vùng, vị trí và chú thích. Tệp gắn cùng bài; các revision dùng lại cùng bytes. |
 | IncidentNotice | Gắn một Article; trạng thái active/resolved độc lập với pinnedAt; tiêu đề/tóm tắt thay thế tùy chọn. Một lần sự cố active/bài, nhiều bài có thể ghim đồng thời. |
 | IndexJob, SearchChunk, receipt | Job duy nhất theo revision/model/thao tác, lưu trạng thái, lần thử và thời điểm thử lại. Chunk gắn revision, đoạn, phiên bản model và vector. Receipt lưu kết quả thao tác tạo/xuất bản/ghim để trả cùng kết quả khi retry, có scope theo user và thao tác. |
 
-**Tác giả và mã bài.** Tên tác giả hiển thị ở thẻ và trang chi tiết. Giả định Admin A tạo bài thì A là tác giả gốc, Admin B được sửa hoặc xuất bản và được ghi tên ở lịch sử revision. Việc khóa tài khoản giữ nguyên liên kết tác giả. Chủ dự án đã chọn PA2 cho MVP. DB dùng sequence và ràng buộc UNIQUE để cấp mã số chung ngay khi tạo nháp đầu tiên. Mã giữ nguyên qua các lần xuất bản và phục hồi, tương thích với link bài và cú pháp #123. Khi publish, server khóa ngắn trên đúng bài và kiểm phiên bản nháp. [So sánh, cơ chế giao dịch và ca nghiệm thu](../docs/specs/001-article-code.md#hai-phương-án-cấp-mã)
+**Người xuất bản và mã bài.** Thẻ và chi tiết hiển thị Admin đã xuất bản phiên bản công khai hiện hành. Lịch sử giữ người xuất bản của từng phiên bản. Màn quản trị có thể hiển thị người tạo bài và người lưu nháp gần nhất. Chủ dự án đã chọn PA2 cho MVP. DB dùng sequence và ràng buộc UNIQUE để cấp mã số chung ngay khi tạo nháp đầu tiên. Mã giữ nguyên qua các lần xuất bản và phục hồi, tương thích với link bài và cú pháp #123. Khi publish, server khóa ngắn trên đúng bài và kiểm phiên bản nháp. [So sánh, cơ chế giao dịch và ca nghiệm thu](../docs/specs/001-article-code.md#hai-phương-án-cấp-mã)
 
-**Soạn và xuất bản.** Tạo bài cấp mã cố định, cho lưu nháp thiếu trường. Admin xem trước đúng nháp. Khi publish, so phiên bản bài/nháp, kiểm tiêu đề, hai vùng có chữ, metadata, tệp Ready và xác nhận đã kiểm tra. Trong một giao dịch, đóng băng revision, chuyển con trỏ public, ghi người xác minh, tạo job index và receipt. Người đọc có thể mở bằng mã ngay. Nháp mới độc lập với phiên bản đang đọc. Ghi token phiên bản tăng dần ở server với điều kiện cập nhật khớp token cũ; xung đột trả 409 và cho mở bản mới trước khi sửa tiếp.
+**Soạn và xuất bản.** Tạo bài cấp mã cố định, cho lưu nháp thiếu trường. Admin xem trước đúng nháp. Khi publish, so phiên bản bài/nháp, kiểm tiêu đề, hai vùng có chữ, metadata, tệp Ready và xác nhận đã kiểm tra. Trong một giao dịch, đóng băng revision, chuyển con trỏ public, ghi người xuất bản, tạo job index và receipt. Người đọc có thể mở bằng mã ngay. Nháp mới độc lập với phiên bản đang đọc. Ghi token phiên bản tăng dần ở server với điều kiện cập nhật khớp token cũ; xung đột trả 409 và cho mở bản mới trước khi sửa tiếp.
 
 **Lịch sử và lưu trữ.** Phục hồi một bản cũ tạo nháp; nếu có nháp thì yêu cầu xử lý nháp hiện tại. Xuất bản nháp phục hồi tạo số bản mới, giữ mã bài. Archive giữ lịch sử và bỏ ghim trong cùng giao dịch. Link từng công khai trả thông báo ngừng áp dụng kèm bài thay thế còn công khai nếu có. Draft chưa từng đăng và mã lạ có cùng phản hồi 404.
 
@@ -111,7 +110,7 @@ Lỗi dùng Problem Details có mã nghiệp vụ và traceId. Phân biệt 401 
 
 ## 6. Danh tính và tích hợp nội bộ
 
-- Pilot trong VPN dùng HTTPS cùng origin, ASP.NET Core Identity, cookie Secure/HttpOnly, chính sách SameSite phù hợp luồng đăng nhập và CSRF cho thao tác ghi. Không mở tự đăng ký. IT khởi tạo Admin đầu tiên; Admin trong UI quản lý tài khoản và chọn rõ vai trò khi tạo. Bảo vệ Admin hoạt động cuối cùng theo AUTH-R09. Khóa hoặc reset thu hồi phiên đang dùng, mở khóa yêu cầu đăng nhập lại. Hạn phiên idle 30 phút, tuyệt đối 8 giờ theo giả định D-02; đối chiếu chính sách công ty trước pilot.
+- Pilot trong VPN dùng HTTPS cùng origin, ASP.NET Core Identity, cookie Secure/HttpOnly, chính sách SameSite phù hợp luồng đăng nhập và CSRF cho thao tác ghi. MVP không có tự đăng ký. Admin đầu tiên được tạo bằng dữ liệu seed; Admin trong UI quản lý tài khoản và chọn rõ vai trò khi tạo. Bảo vệ Admin hoạt động cuối cùng theo AUTH-R09. Khóa hoặc reset thu hồi phiên đang dùng, mở khóa yêu cầu đăng nhập lại. Hạn phiên idle 30 phút, tuyệt đối 8 giờ theo giả định D-02; đối chiếu chính sách công ty trước pilot.
 - Viewer được đọc mọi bản hiện hành đã đăng, tìm, xem sự cố và tải tệp được tham chiếu từ bản hiện hành. Admin được soạn và truy cập lịch sử. Endpoint file/thumbnail kiểm quyền theo ref mỗi lần, kể cả URL cũ sau archive. Tệp chỉ có trong nháp hoặc lịch sử không được lộ qua danh sách, chỉ mục hoặc đường tải trực tiếp của Viewer.
 - Bước tích hợp đầu là mục menu dẫn tới URL ứng dụng trong VPN. Hỗ trợ base path cấu hình và refresh link sâu. Nếu portal cần cùng tên miền, có thể reverse proxy theo tiền tố, cô lập đường cookie và kiểm thử callback. Nếu cần chung phiên đăng nhập, khảo sát IdP trước; với OIDC dùng authorization code + PKCE phía server, map issuer/subject sang ID nội bộ rồi áp quyền ứng dụng. Có thể làm menu và SSO độc lập. Tài khoản chỉ dùng SSO phải đổi/reset ở IdP. Không suy ra danh tính từ kết nối VPN, userId trong URL hoặc email chưa liên kết. [Microsoft ASP.NET Core OIDC](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-oidc-web-authentication)
 

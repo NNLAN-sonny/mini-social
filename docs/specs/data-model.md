@@ -23,8 +23,8 @@ Nếu triển khai Identity tables tiêu chuẩn, ánh xạ các trường bổ 
 
 | Bảng | Trường chính | Invariant/index |
 | --- | --- | --- |
-| Articles | Id, ArticleCode, State(draft/published/archived), HasEverPublished, PublishedRevisionId nullable, WorkingDraftId nullable, ReplacementArticleId nullable, AuthorUserId (FK Users, bất biến), CreatedAt/By, LastPublishedAt, ArchivedAt, RowVersion | Unique ArticleCode; lookup code; browse State+LastPublishedAt+Code |
-| ArticleRevisions | Id, ArticleId, RevisionNumber nullable cho draft, State(working/published), Title, DescriptionDoc jsonb, ResolutionDoc jsonb, RichTextVersion, DescriptionText, ResolutionText, ProductId/ModuleId nullable, AppliedVersions, CreatedAt/By, UpdatedAt/By, PublishedAt/By nullable, VerifiedAt/By nullable, RestoredFromRevisionId nullable, PublishOperationId nullable, RowVersion | Unique ArticleId+RevisionNumber khi number không null; tối đa một working/bài; published content bất biến |
+| Articles | Id, ArticleCode, State(draft/published/archived), HasEverPublished, PublishedRevisionId nullable, WorkingDraftId nullable, ReplacementArticleId nullable, CreatedAt/CreatedByUserId, LastPublishedAt, ArchivedAt, RowVersion | Unique ArticleCode; lookup code; browse State+LastPublishedAt+Code |
+| ArticleRevisions | Id, ArticleId, RevisionNumber nullable cho draft, State(working/published), Title, DescriptionDoc jsonb, ResolutionDoc jsonb, RichTextVersion, DescriptionText, ResolutionText, ProductId/ModuleId nullable, AppliedVersions, CreatedAt, UpdatedAt/UpdatedByUserId nullable (lần lưu nội dung gần nhất), PublishedAt/PublishedByUserId nullable (FK Users), VerifiedAt nullable, RestoredFromRevisionId nullable, PublishOperationId nullable, RowVersion | Unique ArticleId+RevisionNumber khi number không null; tối đa một working/bài; published content bất biến |
 | RevisionTags | RevisionId, TagId | PK composite, không duplicate |
 | RevisionErrorCodes | RevisionId, Value, NormalizedExactValue | Unique RevisionId+NormalizedExactValue, index exact value |
 | RevisionAlternativePhrases | Id, RevisionId, Value, NormalizedValue | Unique revision+normalized value |
