@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { apiRequest } from '@/features/identity/auth-api'
 import { syncSession } from '@/features/identity/identity'
@@ -30,23 +31,12 @@ function SearchCard({card}:{card:Card}) {
     <p>{card.descriptionSnippet}</p><p className="muted">Mã bài {card.code} · {card.publishedByDisplayName}</p></Link></article>
 }
 
-export function DatabaseSearch() {
-  const [params,setParams]=useSearchParams()
-  return <SearchResults key={params.toString()} params={params} update={setParams}/>
-}
-
-function SearchResults({params,update}:{params:URLSearchParams;update:(params:URLSearchParams)=>void}) {
-  const [query,setQuery]=useState(params.get('q')??'')
+export function DatabaseSearchFilters({params,change}:{params:URLSearchParams;change:(name:string,value:string)=>void}) {
+  const count = [...selectors.map(([key])=>key), 'publishedFrom', 'publishedTo', 'includeUnclassified']
+    .filter(key=>Boolean(params.get(key))).length
   const [catalog,setCatalog]=useState<Catalog>()
   const [catalogError,setCatalogError]=useState('')
-  const [result,setResult]=useState<Result>()
-  const [cursor,setCursor]=useState<string|null>(null)
-  const [error,setError]=useState<{message:string;status?:number}>()
   const [retry,setRetry]=useState(0)
-  const [pending,setPending]=useState(false)
-  const active=Boolean(params.get('q')?.trim() || selectors.some(([key])=>params.get(key)) ||
-    params.get('publishedFrom') || params.get('publishedTo'))
-
   useEffect(()=>{
     const controller=new AbortController()
     setCatalogError('')
@@ -55,6 +45,41 @@ function SearchResults({params,update}:{params:URLSearchParams;update:(params:UR
     })
     return ()=>controller.abort()
   },[retry])
+  return <details className="search-filter-disclosure" open>
+      <summary><h2>Bộ lọc{count > 0 && <span className="muted text-sm font-normal"> - Đã chọn {count} điều kiện</span>}</h2>
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
+      {catalogError && <p role="alert">{catalogError} <Button onClick={()=>setRetry(n=>n+1)}>Tải lại bộ lọc</Button></p>}
+      <fieldset className="filters"><legend className="sr-only">Điều kiện lọc</legend>
+        {selectors.map(([key,label,list])=><label key={key}>{label}<select value={params.get(key)??''}
+          onChange={e=>change(key,e.target.value)}>
+          <option value="">Tất cả</option>
+          {catalog?.[list].filter(x=>list!=='modules'||!params.get('productId')||params.get('productId')===x.productId)
+            .map(x=><option value={x.id} key={x.id}>{x.name??x.displayName}</option>)}
+        </select></label>)}
+        <label>Từ ngày<Input type="date" value={params.get('publishedFrom')??''} onChange={e=>change('publishedFrom',e.target.value)}/></label>
+        <label>Đến ngày<Input type="date" value={params.get('publishedTo')??''} onChange={e=>change('publishedTo',e.target.value)}/></label>
+        <label className="checkbox"><input type="checkbox" checked={params.get('includeUnclassified')==='true'}
+          onChange={e=>change('includeUnclassified',e.target.checked?'true':'')}/> Gồm bài chưa phân loại</label>
+      </fieldset>
+  </details>
+}
+
+export function DatabaseSearch() {
+  const [params,setParams]=useSearchParams()
+  return <SearchResults key={params.toString()} params={params} update={setParams}/>
+}
+
+function SearchResults({params,update}:{params:URLSearchParams;update:(params:URLSearchParams)=>void}) {
+  const [query,setQuery]=useState(params.get('q')??'')
+  const [result,setResult]=useState<Result>()
+  const [cursor,setCursor]=useState<string|null>(null)
+  const [error,setError]=useState<{message:string;status?:number}>()
+  const [retry,setRetry]=useState(0)
+  const [pending,setPending]=useState(false)
+  const active=Boolean(params.get('q')?.trim() || selectors.some(([key])=>params.get(key)) ||
+    params.get('publishedFrom') || params.get('publishedTo') || params.get('includeUnclassified')==='true')
+
   useEffect(()=>{
     if(!active)return
     const controller=new AbortController()
@@ -85,19 +110,7 @@ function SearchResults({params,update}:{params:URLSearchParams;update:(params:UR
         <Input aria-label="Từ khóa hoặc mã bài" value={query} onChange={e=>setQuery(e.target.value)}/>
         <Button type="submit">Tra cứu</Button>
       </form>
-      {catalogError && <p role="alert">{catalogError} <Button onClick={()=>setRetry(n=>n+1)}>Tải lại bộ lọc</Button></p>}
-      <fieldset className="filters"><legend>Bộ lọc</legend>
-        {selectors.map(([key,label,list])=><label key={key}>{label}<select value={params.get(key)??''}
-          onChange={e=>change(key,e.target.value)}>
-          <option value="">Tất cả</option>
-          {catalog?.[list].filter(x=>list!=='modules'||!params.get('productId')||params.get('productId')===x.productId)
-            .map(x=><option value={x.id} key={x.id}>{x.name??x.displayName}</option>)}
-        </select></label>)}
-        <label>Từ ngày<Input type="date" value={params.get('publishedFrom')??''} onChange={e=>change('publishedFrom',e.target.value)}/></label>
-        <label>Đến ngày<Input type="date" value={params.get('publishedTo')??''} onChange={e=>change('publishedTo',e.target.value)}/></label>
-        <label><input type="checkbox" checked={params.get('includeUnclassified')==='true'}
-          onChange={e=>change('includeUnclassified',e.target.checked?'true':'')}/> Gồm bài chưa phân loại</label>
-      </fieldset>
+      <DatabaseSearchFilters params={params} change={change}/>
     </section>
     {pending && <p role="status">Đang tra cứu…</p>}
     {error && <div role="alert">{error.message} {error.status!==422 && <Button onClick={()=>{

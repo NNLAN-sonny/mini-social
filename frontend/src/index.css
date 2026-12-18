@@ -122,6 +122,11 @@ nav a:hover, nav a.active { background: var(--accent); color: var(--primary); }
 .filters label:not(.checkbox) { display: grid; gap: .2rem; font-size: .86rem; }
 .checkbox { display: flex; align-items: center; gap: .3rem; grid-column: span 2; font-size: .86rem; }
 .filters:disabled { opacity: .58; }
+.search-filter-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--space) * 3); list-style: none; cursor: pointer; }
+.search-filter-disclosure > summary::-webkit-details-marker { display: none; }
+.search-filter-disclosure[open] > summary { margin-bottom: calc(var(--space) * 4); }
+.search-filter-disclosure[open] > summary > svg { transform: rotate(180deg); }
+.pinned-toggle { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--space) * 3); width: 100%; text-align: left; }
 input[type=checkbox] { accent-color: var(--primary); }
 .state { display: grid; justify-items: start; gap: .65rem; }
 .skeleton { background: var(--border); height: 1rem; border-radius: var(--radius); animation: pulse 1.2s ease-in-out infinite alternate; }
