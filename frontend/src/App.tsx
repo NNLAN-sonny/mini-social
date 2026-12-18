@@ -118,7 +118,7 @@ export function App() {
         <Route path="/admin/articles/:code" element={role === 'Admin' ? <DatabaseArticleEditor /> : denied} />
         <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <DatabaseHistory /> : denied} />
         <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <DatabaseHistory /> : denied} />
-        <Route path="/admin/notices" element={role === 'Admin' ? <DatabaseArticleList key="notices" notices /> : denied} />
+        <Route path="/admin/notices" element={role === 'Admin' ? <Navigate to="/admin/articles?pinnedOnly=true" replace /> : denied} />
         <Route path="/admin/users" element={role === 'Admin' ? <AccountsAdmin /> : denied} />
         <Route path="/admin/viewers" element={role === 'Admin' ? <Navigate to="/admin/users" replace /> : denied} />
         <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />

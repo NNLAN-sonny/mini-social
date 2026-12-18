@@ -158,6 +158,11 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .admin-list strong, .upload-row strong { overflow-wrap: anywhere; }
 .admin-filters, .editor-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .admin-filters label, .field { display: grid; gap: .25rem; min-width: 0; }
+.article-list-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.article-list-filters form { min-width: 0; grid-column: 1 / -1; }
+.article-search-label { margin-bottom: .25rem; }
+.article-list-filters select { min-height: 48px; }
+.article-list-filters .search-form .button { flex-shrink: 0; }
 .operation-switch { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .editor-fields { min-width: 0; }
 .editor-fields textarea { width: 100%; min-height: 7rem; resize: vertical; }
