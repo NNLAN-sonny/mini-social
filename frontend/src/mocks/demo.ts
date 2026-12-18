@@ -14,22 +14,14 @@ type DemoState = {
   viewMode: ViewMode
   scenario: Scenario
   version: number
-  switchMode: () => void
   setScenario: (scenario: Scenario) => void
   reset: () => void
 }
 
 export const useDemo = create<DemoState>((set) => ({
-  viewMode: localStorage.getItem('vacom-view-mode') === 'demo' ? 'demo' : 'interface',
+  viewMode: 'interface',
   scenario: 'standard',
   version: 0,
-  switchMode() {
-    set((state) => {
-      const viewMode = state.viewMode === 'demo' ? 'interface' : 'demo'
-      localStorage.setItem('vacom-view-mode', viewMode)
-      return { viewMode, scenario: 'standard', version: state.version + 1 }
-    })
-  },
   setScenario(scenario) {
     set((state) => state.viewMode === 'demo' ? { scenario, version: state.version + 1 } : state)
   },
