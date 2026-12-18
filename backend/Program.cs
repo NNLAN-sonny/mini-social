@@ -65,6 +65,8 @@ builder.Services.AddHealthChecks()
 
 builder.AddSessionAuth();
 builder.Services.AddSingleton<ArticleDraftStore>();
+builder.Services.AddSingleton<AttachmentStorage>();
+if (builder.Environment.IsDevelopment()) builder.Services.AddHostedService<LocalAttachmentWorker>();
 
 var app = builder.Build();
 
@@ -87,6 +89,9 @@ app.UseAuthorization();
 app.MapSessionAuth();
 app.MapAdminAccounts();
 app.MapArticleDrafts();
+app.MapCatalog();
+app.MapArticleSearch();
+if (app.Environment.IsDevelopment()) app.MapAttachments();
 app.UseStatusCodePages();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions

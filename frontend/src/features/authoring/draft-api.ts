@@ -1,15 +1,18 @@
 import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
+import { metadataLines } from '@/features/catalog/catalog'
+import type { Draft as WorkspaceDraft } from './workspace'
 import type { RichDocument } from '@/components/shared/richText'
 
 export type ArticleStatus = 'draft' | 'published' | 'archived'
 type Metadata = { productId: string | null; moduleId: string | null; tagIds: string[]; appliedVersions: string | null
   errorCodes: string[]; alternativePhrases: string[] }
-type AttachmentRef = { attachmentId: string; section: 'description' | 'resolution'; position: number; caption: string | null }
-export type DraftForm = { title: string; descriptionDoc: RichDocument; resolutionDoc: RichDocument }
-type Draft = DraftForm & { id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
+type AttachmentRef = { name?: string; mime?: string; attachmentId: string; section: 'description' | 'resolution'; position: number; caption: string | null }
+type Content = { title: string; descriptionDoc: RichDocument; resolutionDoc: RichDocument }
+export type DraftForm = Content & {attachmentRefs:AttachmentRef[]} & Pick<WorkspaceDraft,'productId'|'moduleId'|'tagIds'|'error'|'alternativePhrases'|'version'>
+type Draft = Content & { id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
 export type EditorArticle = { code: number; state: ArticleStatus; articleVersion: string; draft: Draft | null
   currentPublicSummary: { title: string } | null }
-type ListItem = { code: number; state: ArticleStatus; title: string; hasDraft: boolean }
+export type ListItem = { pinnedAt:string|null; articleVersion:string; code: number; state: ArticleStatus; title: string; hasDraft: boolean }
 export type ArticlePage = { items: ListItem[]; page: number; pageSize: number; total: number }
 
 export class DraftApiError extends Error {
@@ -35,6 +38,11 @@ export function listDraftArticles(q: string, state: string, page: number, signal
   return read<ArticlePage>(apiRequest(endpoint+'?'+query,{signal}))
 }
 
+export function toggleArticlePin(article:ListItem,key:string) {
+  return read<Pick<ListItem,'code'|'pinnedAt'|'articleVersion'>>(writeWithCsrf(articlePath(article.code)+(article.pinnedAt?'/unpin':'/pin'),
+    'POST',{articleVersion:article.articleVersion},article.pinnedAt?undefined:{'Idempotency-Key':key}))
+}
+
 export function getDraftArticle(code: number, signal?: AbortSignal) {
   return read<EditorArticle>(apiRequest(articlePath(code),{signal}))
 }
@@ -55,8 +63,9 @@ function versions(article: EditorArticle) {
 
 export function saveDraft(article: EditorArticle, form: DraftForm) {
   return read<EditorArticle>(writeWithCsrf(articlePath(article.code)+'/draft','PUT',{
-    ...versions(article),...form,richTextVersion:article.draft!.richTextVersion,
-    metadata:article.draft!.metadata,attachmentRefs:article.draft!.attachmentRefs,
+    ...versions(article),title:form.title,descriptionDoc:form.descriptionDoc,resolutionDoc:form.resolutionDoc,richTextVersion:article.draft!.richTextVersion,
+    metadata:{productId:form.productId||null,moduleId:form.moduleId||null,tagIds:form.tagIds,appliedVersions:form.version||null,
+      errorCodes:metadataLines(form.error),alternativePhrases:metadataLines(form.alternativePhrases)},attachmentRefs:form.attachmentRefs,
   }))
 }
 

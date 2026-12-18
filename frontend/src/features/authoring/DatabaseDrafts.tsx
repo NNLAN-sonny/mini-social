@@ -1,9 +1,12 @@
+import { PrivateUpload } from './PrivateUpload'
+import { MetadataFields } from '@/features/catalog/MetadataFields'
+import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { PublicationActions } from './DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useBeforeUnload, useBlocker, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Eye, Plus, Save } from 'lucide-react'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
-import { documentText, fromLines, type RichDocument } from '@/components/shared/richText'
+import { documentText, fromLines } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,7 +14,7 @@ import { syncSession } from '@/features/identity/identity'
 import { RichEditor } from './RichEditor'
 import { articleFromDraft, draftFromArticle, useWorkspace } from './workspace'
 import { createDraftArticle, discardDraft, DraftApiError, getDraftArticle, listDraftArticles, saveDraft, startDraft,
-  type ArticlePage, type DraftForm, type EditorArticle } from './draft-api'
+  toggleArticlePin, type ListItem, type ArticlePage, type DraftForm, type EditorArticle } from './draft-api'
 
 const statusText = { draft: 'Bản nháp', published: 'Đã xuất bản', archived: 'Đã lưu trữ' }
 const sections = [
@@ -26,7 +29,23 @@ function showError(reason: unknown, fallback: string) {
   return fallback
 }
 
-export function DatabaseArticleList() {
+function PinButton({article,onUpdate}:{article:ListItem;onUpdate:()=>void}) {
+  const key=useRef(crypto.randomUUID())
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  async function toggle() {
+    setBusy(true);setError('')
+    try { await toggleArticlePin(article,key.current);onUpdate() }
+    catch(reason) {
+      if(reason instanceof DraftApiError && reason.status===409) onUpdate()
+      else setError(showError(reason,'Thao tác chưa thành công. Vui lòng thử lại.'))
+    } finally {setBusy(false)}
+  }
+  return <div><Button variant="outline" disabled={busy} onClick={()=>void toggle()}>{article.pinnedAt?'Bỏ ghim':'Ghim'}</Button>
+    {error && <p role="alert">{error}</p>}</div>
+}
+
+export function DatabaseArticleList({notices=false}:{notices?:boolean}) {
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState('')
   const [page,setPage] = useState(1)
@@ -38,37 +57,39 @@ export function DatabaseArticleList() {
     setError('')
     setResult(undefined)
     const timer = window.setTimeout(() => {
-      void listDraftArticles(query.trim(),filter,page,controller.signal)
+      void listDraftArticles(query.trim(),notices?'published':filter,page,controller.signal)
         .then(value => { if (!controller.signal.aborted) setResult(value) })
         .catch(reason => { if (!controller.signal.aborted) setError(showError(reason,'Chưa thể tải danh sách bài.')) })
     },160)
     return () => { window.clearTimeout(timer); controller.abort() }
-  },[query,filter,page,retry])
+  },[query,filter,page,retry,notices])
 
   return <div className="stack">
     <header className="panel admin-heading">
-      <h1>Quản lý bài</h1>
-      <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
+      <h1>{notices?'Quản lý bài ghim':'Quản lý bài'}</h1>
+      {!notices && <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>}
     </header>
     <section className="panel stack compact" aria-label="Danh sách bài" aria-busy={!result && !error}>
       <div className="admin-filters">
         <label>Tìm mã hoặc tiêu đề<Input value={query} maxLength={254}
           onChange={event => { setQuery(event.target.value); setPage(1) }} /></label>
-        <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
+        {!notices && <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
           <option value="">Tất cả</option>
           {Object.entries(statusText).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
-        </select></label>
+        </select></label>}
       </div>
       {error ? <State title={error}><Button onClick={() => setRetry(value => value+1)}>Thử lại</Button></State>
         : !result ? <State title="Đang tải danh sách bài" />
         : !result.items.length ? <State title="Không có bài phù hợp" />
         : <ul className="admin-list">{result.items.map(article => <li key={article.code}>
           <div><p className="eyebrow">Mã bài {article.code}</p><strong>{article.title || 'Bài chưa có tiêu đề'}</strong>
-            <p className="muted">{statusText[article.state]}{article.state === 'published' && article.hasDraft ? ' · Có bản nháp' : ''}</p></div>
-          {(article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
+            <p className="muted">{statusText[article.state]}{article.state === 'published' && article.hasDraft ? ' · Có bản nháp' : ''}</p>
+            {article.pinnedAt && <p className="muted">Đã ghim · {new Date(article.pinnedAt).toLocaleString('vi-VN')}</p>}</div>
+          {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}
+          {!notices && (article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
             aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
             to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>}
-          <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>
+          {!notices && <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>}
           {article.state==='archived' && <Link className="text-link" to={'/admin/articles/'+article.code}>Mở bài</Link>}
         </li>)}</ul>}
       {result && result.total > result.pageSize && <div className="actions">
@@ -111,19 +132,29 @@ function LoadEditor({code}: {code?:number}) {
 
 function formFrom(article?: EditorArticle): DraftForm {
   const draft = article?.draft
-  return draft ? {title:draft.title,descriptionDoc:draft.descriptionDoc,resolutionDoc:draft.resolutionDoc}
-    : {title:'',descriptionDoc:fromLines([]),resolutionDoc:fromLines([])}
+  const meta = draft?.metadata
+  return {attachmentRefs:draft?.attachmentRefs??[],title:draft?.title??'',descriptionDoc:draft?.descriptionDoc??fromLines([]),resolutionDoc:draft?.resolutionDoc??fromLines([]),
+    productId:meta?.productId??'',moduleId:meta?.moduleId??'',version:meta?.appliedVersions??'',tagIds:meta?.tagIds??[],
+    error:meta?.errorCodes.join('\n')??'',alternativePhrases:meta?.alternativePhrases.join('\n')??''}
 }
 function previewArticle(form:DraftForm,code:number) {
-  return articleFromDraft(code,{...draftFromArticle(),...form,
+  const files=(section:string)=>form.attachmentRefs.filter(r=>r.section===section).map(r=>({
+    src:"/api/v1/files/"+r.attachmentId+"/content",name:r.name??"Tệp đính kèm",caption:r.caption??"",
+    kind:r.mime?.startsWith("image/")?"image" as const:"file" as const,
+    thumbnailUrl:r.mime?.startsWith("image/")?"/api/v1/files/"+r.attachmentId+"/thumbnail":undefined
+  }))
+  const article=articleFromDraft(code,{...draftFromArticle(),...form,
     description:documentText(form.descriptionDoc),resolution:documentText(form.resolutionDoc)})
+  return {...article,descriptionFiles:files("description"),resolutionFiles:files("resolution")}
 }
 
 function Editor({initial}: {initial?:EditorArticle}) {
+  const remote = useDatabaseCatalog(true)
   const navigate = useNavigate()
   const [article,setArticle] = useState(initial)
   const [baseline,setBaseline] = useState(() => formFrom(initial))
   const [form,setForm] = useState(baseline)
+  const [uploads,setUploads] = useState(0)
   const [preview,setPreview] = useState(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
@@ -133,7 +164,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
   const [savedNotice,setSavedNotice] = useState('')
   const pendingCreate = useRef<{key:string;title:string} | undefined>(undefined)
   const working = useRef(false)
-  const dirty = form !== baseline
+  const dirty = form !== baseline || uploads>0
   const blocker = useBlocker(() => useWorkspace.getState().dirty)
 
   useEffect(() => { useWorkspace.getState().setDirty(dirty) },[dirty])
@@ -147,7 +178,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
     useWorkspace.getState().setDirty(false)
   }
 
-  function change(field:keyof DraftForm,value:string|RichDocument) {
+  function change<K extends keyof DraftForm>(field:K,value:DraftForm[K]) {
     setSavedNotice('')
     setForm(current => ({...current,[field]:value}))
   }
@@ -206,7 +237,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
       <h2>Bản nháp đã thay đổi</h2><p>Nội dung bạn đang soạn vẫn ở đây.</p>
       {server?.draft && <details><summary>Xem bản đã lưu</summary>
         <strong>{server.draft.title || 'Bài chưa có tiêu đề'}</strong>
-        <ArticleBody article={previewArticle(server.draft,server.code)} />
+        <ArticleBody article={previewArticle(formFrom(server),server.code)} />
       </details>}
       <Button variant="outline" onClick={() => setConfirm('reload')}>Tải lại bản đã lưu</Button>
     </section>}
@@ -221,22 +252,37 @@ function Editor({initial}: {initial?:EditorArticle}) {
       <Button disabled={busy || article?.state === 'archived'} onClick={() => void act('start')}>Tạo bản nháp</Button>
     </section> : <fieldset className="stack editor-fields" disabled={busy}>
       {preview ? <article className="panel detail stack">
-        <ArticleSummary article={rendered} /><ArticleBody article={rendered} />
+        <ArticleSummary catalog={remote.catalog} article={rendered} /><ArticleBody article={rendered} />
       </article> : <>
         <section className="panel stack compact">
           <label className="field">Tiêu đề<Input maxLength={200} value={form.title} onChange={event => change('title',event.target.value)} /></label>
         </section>
+        {remote.catalog ? <MetadataFields draft={form} catalog={remote.catalog} change={change}
+          changeProduct={productId=>setForm(current=>({...current,productId,moduleId:''}))} />
+          : <State title={remote.error || 'Đang tải thông tin phân loại'}>
+            {remote.error && <Button onClick={remote.reload}>Thử lại</Button>}</State>}
         {sections.map(([key,label]) => <section className="panel stack compact" key={key}>
           <h2>{label}</h2>
+
+          {article?.draft ? <PrivateUpload code={article.code}
+            onBusy={start=>setUploads(n=>n+(start?1:-1))}
+            onReady={(id,name,mime)=>setForm(old=>{const section=key==="descriptionDoc"?"description":"resolution";
+              const position=Math.max(-1,...old.attachmentRefs.filter(r=>r.section===section).map(r=>r.position))+1;
+              return {...old,attachmentRefs:[...old.attachmentRefs,{attachmentId:id,section,position,name,mime,caption:null}]}
+            })}>
           <RichEditor label={label} value={form[key]} disabled={busy} onChange={value => change(key,value)} />
+          </PrivateUpload> : <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />}
+          {form.attachmentRefs.filter(r=>r.section===(key==="descriptionDoc"?"description":"resolution")).map(r=><div key={r.attachmentId}>
+            <a href={"/api/v1/files/"+r.attachmentId+"/content"} target="_blank" rel="noreferrer">{r.name || r.caption || "Mở tệp"}</a>
+            <button type="button" onClick={()=>setForm(old=>({...old,attachmentRefs:old.attachmentRefs.filter(x=>x!==r)}))}>Bỏ tệp</button></div>)}
         </section>)}
       </>}
       <section className="panel actions">
-        <Button disabled={conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
-        <Button variant="outline" onClick={() => setPreview(value => !value)}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
-        {article?.draft && <Button variant="outline" disabled={conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
+        <Button disabled={uploads>0 || conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
+        <Button variant="outline" disabled={uploads>0} onClick={() => setPreview(value => !value)}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
+        {article?.draft && <Button variant="outline" disabled={uploads>0 || conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
       </section>
     </fieldset>}
-    {article && <PublicationActions article={article} preview={preview} dirty={dirty} onArchived={adopt} />}
+    {article && <PublicationActions article={article} preview={preview} dirty={dirty || uploads>0} onArchived={adopt} />}
   </div>
 }

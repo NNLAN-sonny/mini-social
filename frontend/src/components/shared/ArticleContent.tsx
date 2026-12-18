@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Article, Attachment } from '@/mocks/articles'
-import { categoryLabel, useCatalog } from '@/features/catalog/catalog'
+import { categoryLabel, useCatalog, type Category } from '@/features/catalog/catalog'
 import { authPath, sessionStatus, touchSession, useIdentity } from '@/features/identity/identity'
 import { createElement, Fragment, type ReactNode } from 'react'
 import { safeLink, type RichDocument } from './richText'
@@ -19,7 +19,7 @@ function AttachmentList({ files }: { files?: Attachment[] }) {
   }
   return files?.map((file, index) => file.kind === 'image'
     ? <figure key={index}>
-      <a href={file.src} target="_blank" rel="noreferrer" aria-label={`Mở ảnh: ${file.name}`} onClick={authorizeFile}><img src={file.src} alt={file.name} /></a>
+      <a href={file.src} target="_blank" rel="noreferrer" aria-label={`Mở ảnh: ${file.name}`} onClick={authorizeFile}><img src={file.thumbnailUrl ?? file.src} alt={file.name} /></a>
       {file.caption && <figcaption>{file.caption}</figcaption>}
     </figure>
     : <a className="attachment" key={index} href={file.src} download={file.name} onClick={authorizeFile}>
@@ -27,8 +27,9 @@ function AttachmentList({ files }: { files?: Attachment[] }) {
     </a>)
 }
 
-export function ArticleSummary({ article }: { article: Article }) {
-  const { products, modules, tags } = useCatalog()
+export function ArticleSummary({ article, catalog }: { article: Article; catalog?: Record<'products'|'modules'|'tags',Category[]> }) {
+  const local = useCatalog()
+  const { products, modules, tags } = catalog ?? local
   const product = categoryLabel(products, article.productId)
   const module = categoryLabel(modules, article.moduleId)
   return <>

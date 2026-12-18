@@ -28,12 +28,13 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
         catch { await connection.DisposeAsync(); throw; }
     }
 
-    internal async Task<string> ListAsync(string query, string state, bool? hasDraft, int page, int size, CancellationToken ct)
+    internal async Task<string> ListAsync(string query, string state, bool? hasDraft, bool pinnedOnly, int page, int size, CancellationToken ct)
     {
         const string sql = """
             WITH filtered AS (
                 SELECT a.article_code AS code, a.state, coalesce(d.title,p.title,'') AS title,
                        a.working_draft_id IS NOT NULL AS "hasDraft",
+                       a.pinned_at AS "pinnedAt", encode(int8send(a.row_version),'base64') AS "articleVersion",
                        creator.display_name AS "createdByDisplayName",
                        publisher.display_name AS "publishedByDisplayName",
                        coalesce(d.updated_at,d.created_at) AS "draftUpdatedAt"
@@ -43,6 +44,7 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
                 LEFT JOIN mini_social.article_revisions p ON p.id=a.published_revision_id
                 LEFT JOIN mini_social.users publisher ON publisher.id=p.published_by_user_id
                 WHERE (@state='' OR a.state=@state)
+                    AND (NOT @pinned OR a.pinned_at IS NOT NULL)
                     AND (@has=-1 OR (a.working_draft_id IS NOT NULL)=(@has=1))
                     AND (@q='' OR strpos(a.article_code::text,trim(leading '#' from @q))>0
                          OR strpos(lower(coalesce(d.title,p.title,'')),lower(@q))>0)
@@ -52,7 +54,7 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
             """;
         await using var connection = await OpenAsync(ct);
         return (string)(await ScalarAsync(connection, null, sql, ct, ("state",state),("q",query),
-            ("has",hasDraft.HasValue ? hasDraft.Value ? 1 : 0 : -1),("size",size),("page",page),("offset",((long)page-1)*size)))!;
+            ("pinned",pinnedOnly),("has",hasDraft.HasValue ? hasDraft.Value ? 1 : 0 : -1),("size",size),("page",page),("offset",((long)page-1)*size)))!;
     }
 
     internal async Task<DraftResult> FindAsync(int code, CancellationToken ct)
@@ -133,7 +135,28 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
         if (!Matches(article,input.DraftId,input.DraftVersion,input.ArticleVersion)) return Stale();
 
         var meta = JsonSerializer.Serialize(input.Metadata,WebJson);
+        var allowed = await ScalarAsync(connection,tx,"""
+            WITH requested AS (SELECT @meta::jsonb AS m),
+            product AS (SELECT p.* FROM mini_social.products p, requested WHERE p.id=(m->>'productId')::uuid FOR SHARE OF p),
+            module AS (SELECT mo.* FROM mini_social.modules mo, requested WHERE mo.id=(m->>'moduleId')::uuid FOR SHARE OF mo),
+            tags AS (SELECT t.* FROM mini_social.tags t, requested WHERE t.id IN
+                (SELECT jsonb_array_elements_text(m->'tagIds')::uuid) FOR SHARE OF t)
+            SELECT (m->>'productId' IS NULL OR EXISTS(SELECT 1 FROM product WHERE is_active OR id=d.product_id))
+              AND (m->>'moduleId' IS NULL OR EXISTS(SELECT 1 FROM module,product
+                  WHERE module.product_id=product.id AND ((module.is_active AND product.is_active) OR module.id=d.module_id)))
+              AND (SELECT count(*) FROM tags WHERE is_active OR EXISTS(SELECT 1 FROM mini_social.revision_tags rt
+                  WHERE rt.revision_id=d.id AND rt.tag_id=tags.id))=jsonb_array_length(m->'tagIds')
+            FROM mini_social.article_revisions d, requested WHERE d.id=@draft
+            """,ct,("meta",meta),("draft",input.DraftId));
+        if (allowed is not true) return new(422,Error:"invalid_metadata");
         var attachments = JsonSerializer.Serialize(input.AttachmentRefs,WebJson);
+        var lockedRefs = await ScalarAsync(connection,tx,"""
+            SELECT count(*) FROM (SELECT f.id FROM mini_social.attachments f
+                WHERE f.article_id=@article AND f.id IN (SELECT (v->>'attachmentId')::uuid FROM jsonb_array_elements(@refs::jsonb) v)
+                  AND f.status='ready' ORDER BY f.id FOR UPDATE) locked
+            """,ct,("refs",attachments),("article",article.Id));
+        if (Convert.ToInt64(lockedRefs) != input.AttachmentRefs!.Select(r=>r.AttachmentId).Distinct().Count())
+            return new(409,Error:"file_expired");
         var invalidRefs = (bool)(await ScalarAsync(connection,tx,"""
             WITH requested AS (
                 SELECT (v->>'attachmentId')::uuid AS id FROM jsonb_array_elements(@refs::jsonb) v
@@ -234,8 +257,8 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
                         'tagIds',coalesce((SELECT jsonb_agg(t.tag_id ORDER BY t.tag_id) FROM mini_social.revision_tags t WHERE t.revision_id=d.id),'[]'::jsonb),
                         'errorCodes',d.error_codes,'alternativePhrases',d.alternative_phrases),
                     'attachmentRefs',coalesce((SELECT jsonb_agg(jsonb_build_object('attachmentId',r.attachment_id,
-                        'section',r.section,'position',r.position,'caption',r.caption) ORDER BY r.section,r.position,r.attachment_id)
-                        FROM mini_social.revision_attachment_refs r WHERE r.revision_id=d.id),'[]'::jsonb)) END)::text
+                        'section',r.section,'position',r.position,'caption',r.caption,'name',f.original_name,'mime',f.detected_mime) ORDER BY r.section,r.position,r.attachment_id)
+                        FROM mini_social.revision_attachment_refs r JOIN mini_social.attachments f ON f.id=r.attachment_id WHERE r.revision_id=d.id),'[]'::jsonb)) END)::text
             FROM mini_social.articles a
             JOIN mini_social.users creator ON creator.id=a.created_by_user_id
             LEFT JOIN mini_social.article_revisions d ON d.id=a.working_draft_id

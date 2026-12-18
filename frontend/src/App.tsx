@@ -1,4 +1,5 @@
-import { DatabaseHistory, DatabasePublicArticle, DatabasePublicCatalog } from '@/features/authoring/DatabasePublication'
+import { DatabaseSearch } from '@/features/viewer/DatabaseSearch'
+import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicCatalog } from '@/features/authoring/DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, Compass, FlaskConical, RotateCcw } from 'lucide-react'
@@ -157,16 +158,16 @@ export function App() {
         <Route path="/frontend" element={<FlowDirectory />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
-        <Route path="/search" element={accessRedirect ?? <SearchPage />} />
+        <Route path="/search" element={accessRedirect ?? (demo ? <SearchPage /> : <DatabaseSearch />)} />
         <Route path="/articles/:code" element={accessRedirect ?? (demo ? <ArticlePage /> : <DatabasePublicArticle />)} />
-        <Route path="/incidents" element={accessRedirect ?? <PublicNoticesPage />} />
+        <Route path="/incidents" element={accessRedirect ?? (demo ? <PublicNoticesPage /> : <PinnedArticles />)} />
         <Route path="/admin" element={role === 'Admin' ? demo ? <ArticleAdminList /> : <DatabaseArticleList /> : denied} />
         <Route path="/admin/articles" element={role === 'Admin' ? demo ? <ArticleAdminList /> : <DatabaseArticleList /> : denied} />
         <Route path="/admin/articles/new" element={role === 'Admin' ? demo ? <ArticleAdminEditor /> : <DatabaseArticleEditor /> : denied} />
         <Route path="/admin/articles/:code" element={role === 'Admin' ? demo ? <ArticleAdminEditor /> : <DatabaseArticleEditor /> : denied} />
         <Route path="/admin/articles/:code/history" element={role === 'Admin' ? demo ? <HistoryPage /> : <DatabaseHistory /> : denied} />
         <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? demo ? <HistoryPage /> : <DatabaseHistory /> : denied} />
-        <Route path="/admin/notices" element={role === 'Admin' ? <AdminNoticesPage /> : denied} />
+        <Route path="/admin/notices" element={role === 'Admin' ? demo ? <AdminNoticesPage /> : <DatabaseArticleList key="notices" notices /> : denied} />
         <Route path="/admin/users" element={role === 'Admin' ? demo ? <Navigate to="/admin/viewers" replace /> : <AccountsAdmin /> : denied} />
         <Route path="/admin/viewers" element={role === 'Admin' ? demo ? <ViewersAdmin /> : <Navigate to="/admin/users" replace /> : denied} />
         <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />

@@ -1,3 +1,4 @@
+import { SearchForm } from '@/features/viewer/Viewer'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
@@ -9,7 +10,8 @@ import { syncSession } from '@/features/identity/identity'
 import { getDraftArticle, type EditorArticle } from './draft-api'
 
 type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string}
-type Revision = Card & {revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
+type Label = {id:string;name:string}
+type Revision = Card & {attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
 type Archived = {state:'archived';message:string;replacement?:Pick<Card,'title'|'url'|'code'>}
 const date = (input:string) => new Date(input).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
@@ -100,12 +102,21 @@ export function PublicationActions({article,preview,dirty,onArchived}:{article:E
 }
 
 function Content({item}:{item:Revision}) {
+  const files=(section:string)=>item.attachments.filter(f=>f.section===section).map(f=>({
+    src:f.contentUrl,thumbnailUrl:f.thumbnailUrl,name:f.name,caption:f.caption??"",kind:f.mime.startsWith("image/")?"image" as const:"file" as const
+  }))
   return <article className="panel detail stack">
     <header className="stack compact"><p className="eyebrow">Mã bài {item.code}</p><h1>{item.title}</h1>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></header>
+    <div className="metadata"><span>{item.product?.name || 'Chưa phân loại'}</span>
+      {item.module && <span>{item.module.name}</span>}
+      {item.tags.map(tag=><span key={tag.id}>{tag.name}</span>)}
+      {item.appliedVersions && <span>Phiên bản {item.appliedVersions}</span>}
+      {item.errorCodes?.map(code=><span key={code}>Mã lỗi {code}</span>)}
+    </div>
     <ArticleBody article={{code:item.code,title:item.title,state:'published',published:item.publishedAt,
       description:documentText(item.descriptionDoc),steps:documentText(item.resolutionDoc).split('\n'),
-      descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc}} />
+      descriptionFiles:files("description"),resolutionFiles:files("resolution"),descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc}} />
   </article>
 }
 
@@ -116,17 +127,36 @@ function Pagination({page,total,size,onPage}:{page:number;total:number;size:numb
     <Button variant="outline" disabled={page*size>=total} onClick={()=>onPage(page+1)}>Trang sau</Button></div>
 }
 
+function PublicCards({items}:{items:Card[]}) {
+  return <ul className="panel admin-list">{items.map(item=><li key={item.code}><div>
+      <p className="eyebrow">Mã bài {item.code}</p><Link to={item.url}>{item.title}</Link><p>{item.descriptionSnippet}</p>
+      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
+    </div></li>)}</ul>
+}
+
+export function PinnedArticles({home=false}:{home?:boolean}) {
+  const [page,setPage]=useState(1)
+  const {data,error}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
+  return <section className="stack compact" aria-label="Bài ghim">
+    <header className="panel admin-heading">{home?<h2>Bài ghim</h2>:<h1>Sự cố</h1>}
+      {home && <Link className="text-link" to="/incidents">Xem tất cả</Link>}
+    </header>
+    {error ? <State title={error}/> : !data ? <State title="Đang tải bài ghim"/> :
+      data.items.length ? <PublicCards items={data.items}/> : <State title="Chưa có bài ghim"/>}
+    {!home && data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
+  </section>
+}
+
 export function DatabasePublicCatalog() {
   const [page,setPage]=useState(1)
   const {data,error}=useRead<Page<Card>>('articles?page='+page)
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải cẩm nang" />
   return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
+    <SearchForm/>
+    <PinnedArticles home/>
     {!data.items.length && <State title="Chưa có bài đã xuất bản" />}
-    <ul className="panel admin-list">{data.items.map(item=><li key={item.code}><div>
-      <p className="eyebrow">Mã bài {item.code}</p><Link to={item.url}>{item.title}</Link><p>{item.descriptionSnippet}</p>
-      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
-    </div></li>)}</ul><Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} /></div>
+    <PublicCards items={data.items} /><Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} /></div>
 }
 
 export function DatabasePublicArticle() {

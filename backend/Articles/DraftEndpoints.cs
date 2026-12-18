@@ -27,6 +27,15 @@ internal static class DraftEndpoints
                 return Invalid("invalid_draft_version","Phiên bản bản nháp không hợp lệ.");
             return Result(await store.PublishAsync(code,SessionAuthentication.Current(context)!.User.Id,key,input,ct));
         });
+        group.MapPost("/{code:int:min(1)}/pin", async (int code,ArticleVersion input,HttpContext context,ArticleDraftStore store,CancellationToken ct) =>
+        {
+            var header=context.Request.Headers["Idempotency-Key"];
+            if(header.Count!=1 || header[0] is not {Length:>=1 and <=128} key || key.Any(ch=>ch<=' ' || ch>=127 || ch==','))
+                return Invalid("invalid_idempotency_key","Cần mã yêu cầu hợp lệ.");
+            return await SetPinAsync(code,input,key,context,store,ct);
+        });
+        group.MapPost("/{code:int:min(1)}/unpin", async (int code,ArticleVersion input,HttpContext context,ArticleDraftStore store,CancellationToken ct) =>
+            await SetPinAsync(code,input,null,context,store,ct));
         group.MapPost("/{code:int:min(1)}/archive",async (int code,ArchiveInput input,ArticleDraftStore store,CancellationToken ct)=>
             ValidVersion(input.ArticleVersion) ? Result(await store.ArchiveAsync(code,input.ArticleVersion,input.ReplacementCode,ct))
                 : Invalid("invalid_article_version","Phiên bản bài không hợp lệ."));
@@ -54,14 +63,18 @@ internal static class DraftEndpoints
     private static async Task<IResult> PublicDetailAsync(int code,ArticleDraftStore store,CancellationToken ct) =>
         Result(await store.PublicAsync(code,1,1,false,null,null,null,false,ct));
 
+    private static async Task<IResult> SetPinAsync(int code,ArticleVersion input,string? key,HttpContext context,ArticleDraftStore store,CancellationToken ct) =>
+        ValidVersion(input.Version) ? Result(await store.SetPinAsync(code,input.Version!,SessionAuthentication.Current(context)!.User.Id,key,ct))
+            : Invalid("invalid_article_version","Phiên bản bài không hợp lệ.");
+
     private sealed record ArchiveInput(string? ArticleVersion,int? ReplacementCode);
-    private static async Task<IResult> ListAsync(string? q,string? state,bool? hasDraft,int? page,int? pageSize,
+    private static async Task<IResult> ListAsync(string? q,string? state,bool? hasDraft,bool? pinnedOnly,int? page,int? pageSize,
         ArticleDraftStore store,CancellationToken ct)
     {
         if (state is not (null or "draft" or "published" or "archived") || q?.Length > 254
             || page is < 1 || pageSize is < 1 or > 50)
             return Invalid("invalid_article_filters","Bộ lọc bài viết không hợp lệ.");
-        return Results.Text(await store.ListAsync(q?.Trim()??"",state??"",hasDraft,page??1,pageSize??20,ct),
+        return Results.Text(await store.ListAsync(q?.Trim()??"",state??"",hasDraft,pinnedOnly??false,page??1,pageSize??20,ct),
             "application/json");
     }
 
@@ -150,6 +163,7 @@ internal static class DraftEndpoints
             "working_draft_exists" => "Bài đã có bản nháp đang soạn.",
             "publication_confirmation_required" => "Hãy xác nhận kiểm tra nội dung và phục hồi nếu có.",
             "publication_incomplete" => "Cần tiêu đề, mô tả lỗi và phương án xử lý trước khi xuất bản.",
+            "invalid_metadata" => "Danh mục đã ngừng dùng hoặc phân hệ không thuộc sản phẩm đã chọn.",
             "invalid_replacement" => "Bài thay thế phải là một bài khác đang công khai.",
             _ => "Tham chiếu đính kèm không hợp lệ."
         };
