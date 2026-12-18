@@ -155,6 +155,11 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .admin-heading h1 { margin-bottom: .35rem; }
 .admin-list li { border-top: 1px solid var(--border); padding-block: .8rem; }
 .admin-list li:last-child { padding-bottom: 0; }
+.public-article-list > li { display: block; padding: 0; }
+.public-article-list > li:last-child { padding-bottom: 0; }
+.public-article-link { display: block; border-radius: var(--radius); padding: calc(var(--space) * 4); }
+.public-article-link:hover, .public-article-link:focus-visible { background: var(--accent); }
+.public-article-link:hover h3, .public-article-link:focus-visible h3 { color: var(--primary); }
 .admin-list strong, .upload-row strong { overflow-wrap: anywhere; }
 .admin-filters, .editor-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .admin-filters label, .field { display: grid; gap: .25rem; min-width: 0; }

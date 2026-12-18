@@ -26,8 +26,8 @@ async function load<T>(path:string,signal:AbortSignal):Promise<T> {
 }
 
 function SearchCard({card}:{card:Card}) {
-  return <article className="panel stack compact"><Link to={card.url}>{card.title}</Link>
-    <p>{card.descriptionSnippet}</p><p className="muted">Mã bài {card.code} · {card.publishedByDisplayName}</p></article>
+  return <article><Link className="panel stack compact public-article-link" to={card.url}><h3>{card.title}</h3>
+    <p>{card.descriptionSnippet}</p><p className="muted">Mã bài {card.code} · {card.publishedByDisplayName}</p></Link></article>
 }
 
 export function DatabaseSearch() {
