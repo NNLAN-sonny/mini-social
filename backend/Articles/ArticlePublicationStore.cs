@@ -15,21 +15,8 @@ internal sealed partial class ArticleDraftStore
         const string scope="article:publish";
         var hash=SHA256.HashData(Encoding.UTF8.GetBytes(key));
         var fingerprint=SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {code,input},WebJson));
-        await ScalarAsync(connection,tx,"SELECT pg_advisory_xact_lock(hashtextextended(@gate,0))",ct,
-            ("gate",$"{scope}:{actor:N}:{Convert.ToHexString(hash)}"));
-        await using(var cmd=Command(connection,tx,"""
-            SELECT request_fingerprint,result_payload::text,expires_at>statement_timestamp()
-            FROM mini_social.operation_receipts WHERE actor_id=@actor AND scope=@scope AND idempotency_key_hash=@hash
-            """,("actor",actor),("scope",scope),("hash",hash)))
-        await using(var previous=await cmd.ExecuteReaderAsync(ct))
-        {
-            if(await previous.ReadAsync(ct))
-            {
-                if(!previous.GetBoolean(2)) return new(409,Error:"idempotency_expired");
-                return previous.GetFieldValue<byte[]>(0).AsSpan().SequenceEqual(fingerprint) && !previous.IsDBNull(1)
-                    ? new(200,previous.GetString(1)) : new(409,Error:"idempotency_conflict");
-            }
-        }
+        var replay=await ReadReceiptAsync(connection,tx,actor,scope,hash,fingerprint,ct);
+        if(replay is not null) return replay;
         var article=await LockAsync(connection,tx,code,ct);
         if(article is null) return Missing();
         if(!Matches(article,input.DraftId,input.DraftVersion,input.ArticleVersion)) return Stale();
@@ -59,10 +46,66 @@ internal sealed partial class ArticleDraftStore
             SELECT jsonb_build_object('code',article_code,'publishedRevisionId',id,'publishedAt',published_at,
               'articleVersion',encode(int8send(row_version),'base64'))::text FROM article
             """,ct,("id",article.Id),("draft",input.DraftId),("actor",actor)))!;
+        await WriteReceiptAsync(connection,tx,actor,scope,hash,fingerprint,article.Id,result,ct);
+        await tx.CommitAsync(ct);
+        return new(200,result);
+    }
+
+    private static async Task<DraftResult?> ReadReceiptAsync(NpgsqlConnection connection,NpgsqlTransaction tx,Guid actor,string scope,
+        byte[] hash,byte[] fingerprint,CancellationToken ct)
+    {
+        await ScalarAsync(connection,tx,"SELECT pg_advisory_xact_lock(hashtextextended(@gate,0))",ct,
+            ("gate",$"{scope}:{actor:N}:{Convert.ToHexString(hash)}"));
+        await using(var cmd=Command(connection,tx,"""
+            SELECT request_fingerprint,result_payload::text,expires_at>statement_timestamp()
+            FROM mini_social.operation_receipts WHERE actor_id=@actor AND scope=@scope AND idempotency_key_hash=@hash
+            """,("actor",actor),("scope",scope),("hash",hash)))
+        await using(var previous=await cmd.ExecuteReaderAsync(ct))
+        {
+            if(await previous.ReadAsync(ct))
+            {
+                if(!previous.GetBoolean(2)) return new(409,Error:"idempotency_expired");
+                return previous.GetFieldValue<byte[]>(0).AsSpan().SequenceEqual(fingerprint) && !previous.IsDBNull(1)
+                    ? new(200,previous.GetString(1)) : new(409,Error:"idempotency_conflict");
+            }
+        }
+        return null;
+    }
+
+    private static async Task WriteReceiptAsync(NpgsqlConnection connection,NpgsqlTransaction tx,Guid actor,string scope,
+        byte[] hash,byte[] fingerprint,Guid articleId,string result,CancellationToken ct)
+    {
         await ExecuteAsync(connection,tx,"""
             INSERT INTO mini_social.operation_receipts(actor_id,scope,idempotency_key_hash,request_fingerprint,
               resource_id,result_payload,expires_at) VALUES (@actor,@scope,@hash,@fingerprint,@id,@result::jsonb,statement_timestamp()+interval '24 hours')
-            """,ct,("actor",actor),("scope",scope),("hash",hash),("fingerprint",fingerprint),("id",article.Id),("result",result));
+            """,ct,("actor",actor),("scope",scope),("hash",hash),("fingerprint",fingerprint),("id",articleId),("result",result));
+    }
+
+    internal async Task<DraftResult> SetPinAsync(int code,string version,Guid actor,string? key,CancellationToken ct)
+    {
+        await using var connection=await OpenAsync(ct);
+        await using var tx=await connection.BeginTransactionAsync(ct);
+        const string scope="article:pin";
+        var hash=key is null ? null : SHA256.HashData(Encoding.UTF8.GetBytes(key));
+        var fingerprint=SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {code,version},WebJson));
+        if(hash is not null)
+        {
+            var replay=await ReadReceiptAsync(connection,tx,actor,scope,hash,fingerprint,ct);
+            if(replay is not null) return replay;
+        }
+        var article=await LockAsync(connection,tx,code,ct);
+        if(article is null) return Missing();
+        if(article.Version!=version) return Stale();
+        if(key is not null && article.State!="published") return new(422,Error:"article_not_published");
+        await ExecuteAsync(connection,tx,"""
+            UPDATE mini_social.articles SET pinned_at=CASE WHEN @pin THEN statement_timestamp() END,row_version=row_version+1
+            WHERE id=@id AND (pinned_at IS NOT NULL)<>@pin
+            """,ct,("pin",key is not null),("id",article.Id));
+        var result=(string)(await ScalarAsync(connection,tx,"""
+            SELECT jsonb_build_object('code',article_code,'pinnedAt',pinned_at,'articleVersion',encode(int8send(row_version),'base64'))::text
+            FROM mini_social.articles WHERE id=@id
+            """,ct,("id",article.Id)))!;
+        if(hash is not null) await WriteReceiptAsync(connection,tx,actor,scope,hash,fingerprint,article.Id,result,ct);
         await tx.CommitAsync(ct);
         return new(200,result);
     }

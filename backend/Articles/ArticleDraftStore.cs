@@ -28,12 +28,13 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
         catch { await connection.DisposeAsync(); throw; }
     }
 
-    internal async Task<string> ListAsync(string query, string state, bool? hasDraft, int page, int size, CancellationToken ct)
+    internal async Task<string> ListAsync(string query, string state, bool? hasDraft, bool pinnedOnly, int page, int size, CancellationToken ct)
     {
         const string sql = """
             WITH filtered AS (
                 SELECT a.article_code AS code, a.state, coalesce(d.title,p.title,'') AS title,
                        a.working_draft_id IS NOT NULL AS "hasDraft",
+                       a.pinned_at AS "pinnedAt", encode(int8send(a.row_version),'base64') AS "articleVersion",
                        creator.display_name AS "createdByDisplayName",
                        publisher.display_name AS "publishedByDisplayName",
                        coalesce(d.updated_at,d.created_at) AS "draftUpdatedAt"
@@ -43,6 +44,7 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
                 LEFT JOIN mini_social.article_revisions p ON p.id=a.published_revision_id
                 LEFT JOIN mini_social.users publisher ON publisher.id=p.published_by_user_id
                 WHERE (@state='' OR a.state=@state)
+                    AND (NOT @pinned OR a.pinned_at IS NOT NULL)
                     AND (@has=-1 OR (a.working_draft_id IS NOT NULL)=(@has=1))
                     AND (@q='' OR strpos(a.article_code::text,trim(leading '#' from @q))>0
                          OR strpos(lower(coalesce(d.title,p.title,'')),lower(@q))>0)
@@ -52,7 +54,7 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
             """;
         await using var connection = await OpenAsync(ct);
         return (string)(await ScalarAsync(connection, null, sql, ct, ("state",state),("q",query),
-            ("has",hasDraft.HasValue ? hasDraft.Value ? 1 : 0 : -1),("size",size),("page",page),("offset",((long)page-1)*size)))!;
+            ("pinned",pinnedOnly),("has",hasDraft.HasValue ? hasDraft.Value ? 1 : 0 : -1),("size",size),("page",page),("offset",((long)page-1)*size)))!;
     }
 
     internal async Task<DraftResult> FindAsync(int code, CancellationToken ct)

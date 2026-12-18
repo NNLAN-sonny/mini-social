@@ -12,7 +12,7 @@ export type DraftForm = Content & {attachmentRefs:AttachmentRef[]} & Pick<Worksp
 type Draft = Content & { id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
 export type EditorArticle = { code: number; state: ArticleStatus; articleVersion: string; draft: Draft | null
   currentPublicSummary: { title: string } | null }
-type ListItem = { code: number; state: ArticleStatus; title: string; hasDraft: boolean }
+export type ListItem = { pinnedAt:string|null; articleVersion:string; code: number; state: ArticleStatus; title: string; hasDraft: boolean }
 export type ArticlePage = { items: ListItem[]; page: number; pageSize: number; total: number }
 
 export class DraftApiError extends Error {
@@ -36,6 +36,11 @@ export function listDraftArticles(q: string, state: string, page: number, signal
   const query = new URLSearchParams({ q, page: String(page) })
   if (state) query.set('state',state)
   return read<ArticlePage>(apiRequest(endpoint+'?'+query,{signal}))
+}
+
+export function toggleArticlePin(article:ListItem,key:string) {
+  return read<Pick<ListItem,'code'|'pinnedAt'|'articleVersion'>>(writeWithCsrf(articlePath(article.code)+(article.pinnedAt?'/unpin':'/pin'),
+    'POST',{articleVersion:article.articleVersion},article.pinnedAt?undefined:{'Idempotency-Key':key}))
 }
 
 export function getDraftArticle(code: number, signal?: AbortSignal) {

@@ -14,7 +14,7 @@ import { syncSession } from '@/features/identity/identity'
 import { RichEditor } from './RichEditor'
 import { articleFromDraft, draftFromArticle, useWorkspace } from './workspace'
 import { createDraftArticle, discardDraft, DraftApiError, getDraftArticle, listDraftArticles, saveDraft, startDraft,
-  type ArticlePage, type DraftForm, type EditorArticle } from './draft-api'
+  toggleArticlePin, type ListItem, type ArticlePage, type DraftForm, type EditorArticle } from './draft-api'
 
 const statusText = { draft: 'Bản nháp', published: 'Đã xuất bản', archived: 'Đã lưu trữ' }
 const sections = [
@@ -29,7 +29,23 @@ function showError(reason: unknown, fallback: string) {
   return fallback
 }
 
-export function DatabaseArticleList() {
+function PinButton({article,onUpdate}:{article:ListItem;onUpdate:()=>void}) {
+  const key=useRef(crypto.randomUUID())
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  async function toggle() {
+    setBusy(true);setError('')
+    try { await toggleArticlePin(article,key.current);onUpdate() }
+    catch(reason) {
+      if(reason instanceof DraftApiError && reason.status===409) onUpdate()
+      else setError(showError(reason,'Thao tác chưa thành công. Vui lòng thử lại.'))
+    } finally {setBusy(false)}
+  }
+  return <div><Button variant="outline" disabled={busy} onClick={()=>void toggle()}>{article.pinnedAt?'Bỏ ghim':'Ghim'}</Button>
+    {error && <p role="alert">{error}</p>}</div>
+}
+
+export function DatabaseArticleList({notices=false}:{notices?:boolean}) {
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState('')
   const [page,setPage] = useState(1)
@@ -41,37 +57,39 @@ export function DatabaseArticleList() {
     setError('')
     setResult(undefined)
     const timer = window.setTimeout(() => {
-      void listDraftArticles(query.trim(),filter,page,controller.signal)
+      void listDraftArticles(query.trim(),notices?'published':filter,page,controller.signal)
         .then(value => { if (!controller.signal.aborted) setResult(value) })
         .catch(reason => { if (!controller.signal.aborted) setError(showError(reason,'Chưa thể tải danh sách bài.')) })
     },160)
     return () => { window.clearTimeout(timer); controller.abort() }
-  },[query,filter,page,retry])
+  },[query,filter,page,retry,notices])
 
   return <div className="stack">
     <header className="panel admin-heading">
-      <h1>Quản lý bài</h1>
-      <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
+      <h1>{notices?'Quản lý bài ghim':'Quản lý bài'}</h1>
+      {!notices && <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>}
     </header>
     <section className="panel stack compact" aria-label="Danh sách bài" aria-busy={!result && !error}>
       <div className="admin-filters">
         <label>Tìm mã hoặc tiêu đề<Input value={query} maxLength={254}
           onChange={event => { setQuery(event.target.value); setPage(1) }} /></label>
-        <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
+        {!notices && <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
           <option value="">Tất cả</option>
           {Object.entries(statusText).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
-        </select></label>
+        </select></label>}
       </div>
       {error ? <State title={error}><Button onClick={() => setRetry(value => value+1)}>Thử lại</Button></State>
         : !result ? <State title="Đang tải danh sách bài" />
         : !result.items.length ? <State title="Không có bài phù hợp" />
         : <ul className="admin-list">{result.items.map(article => <li key={article.code}>
           <div><p className="eyebrow">Mã bài {article.code}</p><strong>{article.title || 'Bài chưa có tiêu đề'}</strong>
-            <p className="muted">{statusText[article.state]}{article.state === 'published' && article.hasDraft ? ' · Có bản nháp' : ''}</p></div>
-          {(article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
+            <p className="muted">{statusText[article.state]}{article.state === 'published' && article.hasDraft ? ' · Có bản nháp' : ''}</p>
+            {article.pinnedAt && <p className="muted">Đã ghim · {new Date(article.pinnedAt).toLocaleString('vi-VN')}</p>}</div>
+          {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}
+          {!notices && (article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
             aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
             to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>}
-          <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>
+          {!notices && <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>}
           {article.state==='archived' && <Link className="text-link" to={'/admin/articles/'+article.code}>Mở bài</Link>}
         </li>)}</ul>}
       {result && result.total > result.pageSize && <div className="actions">

@@ -126,17 +126,35 @@ function Pagination({page,total,size,onPage}:{page:number;total:number;size:numb
     <Button variant="outline" disabled={page*size>=total} onClick={()=>onPage(page+1)}>Trang sau</Button></div>
 }
 
+function PublicCards({items}:{items:Card[]}) {
+  return <ul className="panel admin-list">{items.map(item=><li key={item.code}><div>
+      <p className="eyebrow">Mã bài {item.code}</p><Link to={item.url}>{item.title}</Link><p>{item.descriptionSnippet}</p>
+      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
+    </div></li>)}</ul>
+}
+
+export function PinnedArticles({home=false}:{home?:boolean}) {
+  const [page,setPage]=useState(1)
+  const {data,error}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
+  return <section className="stack compact" aria-label="Bài ghim">
+    <header className="panel admin-heading">{home?<h2>Bài ghim</h2>:<h1>Sự cố</h1>}
+      {home && <Link className="text-link" to="/incidents">Xem tất cả</Link>}
+    </header>
+    {error ? <State title={error}/> : !data ? <State title="Đang tải bài ghim"/> :
+      data.items.length ? <PublicCards items={data.items}/> : <State title="Chưa có bài ghim"/>}
+    {!home && data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
+  </section>
+}
+
 export function DatabasePublicCatalog() {
   const [page,setPage]=useState(1)
   const {data,error}=useRead<Page<Card>>('articles?page='+page)
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải cẩm nang" />
   return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
+    <PinnedArticles home/>
     {!data.items.length && <State title="Chưa có bài đã xuất bản" />}
-    <ul className="panel admin-list">{data.items.map(item=><li key={item.code}><div>
-      <p className="eyebrow">Mã bài {item.code}</p><Link to={item.url}>{item.title}</Link><p>{item.descriptionSnippet}</p>
-      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
-    </div></li>)}</ul><Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} /></div>
+    <PublicCards items={data.items} /><Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} /></div>
 }
 
 export function DatabasePublicArticle() {
