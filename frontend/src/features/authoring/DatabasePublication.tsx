@@ -1,3 +1,4 @@
+import { SearchForm } from '@/features/viewer/Viewer'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
@@ -152,6 +153,7 @@ export function DatabasePublicCatalog() {
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải cẩm nang" />
   return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
+    <SearchForm/>
     <PinnedArticles home/>
     {!data.items.length && <State title="Chưa có bài đã xuất bản" />}
     <PublicCards items={data.items} /><Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} /></div>

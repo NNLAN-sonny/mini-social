@@ -50,6 +50,12 @@ internal static class AuthEndpoints
                     QueueLimit = 0,
                     AutoReplenishment = true
                 }));
+            options.AddPolicy("article-search", context => RateLimitPartition.GetFixedWindowLimiter(
+                SessionAuthentication.Current(context)?.User.Id.ToString() ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+                }));
             options.OnRejected = async (rejection, _) =>
             {
                 if (rejection.Lease.TryGetMetadata(MetadataName.RetryAfter, out var delay))

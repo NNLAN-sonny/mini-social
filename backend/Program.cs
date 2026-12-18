@@ -90,6 +90,7 @@ app.MapSessionAuth();
 app.MapAdminAccounts();
 app.MapArticleDrafts();
 app.MapCatalog();
+app.MapArticleSearch();
 if (app.Environment.IsDevelopment()) app.MapAttachments();
 app.UseStatusCodePages();
 
