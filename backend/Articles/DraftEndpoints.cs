@@ -68,13 +68,13 @@ internal static class DraftEndpoints
             : Invalid("invalid_article_version","Phiên bản bài không hợp lệ.");
 
     private sealed record ArchiveInput(string? ArticleVersion,int? ReplacementCode);
-    private static async Task<IResult> ListAsync(string? q,string? state,bool? hasDraft,bool? pinnedOnly,int? page,int? pageSize,
+    private static async Task<IResult> ListAsync(string? q,string? state,bool? hasDraft,bool? pinnedOnly,bool? unpinnedOnly,int? page,int? pageSize,
         ArticleDraftStore store,CancellationToken ct)
     {
         if (state is not (null or "draft" or "published" or "archived") || q?.Length > 254
             || page is < 1 || pageSize is < 1 or > 50)
             return Invalid("invalid_article_filters","Bộ lọc bài viết không hợp lệ.");
-        return Results.Text(await store.ListAsync(q?.Trim()??"",state??"",hasDraft,pinnedOnly??false,page??1,pageSize??20,ct),
+        return Results.Text(await store.ListAsync(q?.Trim()??"",state??"",hasDraft,pinnedOnly??false,unpinnedOnly??false,page??1,pageSize??20,ct),
             "application/json");
     }
 

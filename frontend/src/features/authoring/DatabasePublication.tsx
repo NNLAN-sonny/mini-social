@@ -1,4 +1,5 @@
 import { SearchForm } from '@/features/viewer/Viewer'
+import { Pin } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
@@ -127,8 +128,8 @@ function Pagination({page,total,size,onPage}:{page:number;total:number;size:numb
     <Button variant="outline" disabled={page*size>=total} onClick={()=>onPage(page+1)}>Trang sau</Button></div>
 }
 
-function PublicCards({items}:{items:Card[]}) {
-  return <ul className="panel admin-list">{items.map(item=><li key={item.code}><div>
+function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
+  return <ul className={embedded ? 'admin-list' : 'panel admin-list'}>{items.map(item=><li key={item.code}><div>
       <p className="eyebrow">Mã bài {item.code}</p><Link to={item.url}>{item.title}</Link><p>{item.descriptionSnippet}</p>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
     </div></li>)}</ul>
@@ -137,12 +138,14 @@ function PublicCards({items}:{items:Card[]}) {
 export function PinnedArticles({home=false}:{home?:boolean}) {
   const [page,setPage]=useState(1)
   const {data,error}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
-  return <section className="stack compact" aria-label="Bài ghim">
-    <header className="panel admin-heading">{home?<h2>Bài ghim</h2>:<h1>Sự cố</h1>}
-      {home && <Link className="text-link" to="/incidents">Xem tất cả</Link>}
+  return <section className="panel stack compact" aria-label="Bài ghim">
+    <header className="admin-heading">{home?<h2 className="flex items-center gap-2">Bài ghim <Pin size={18} aria-hidden="true" /></h2>:<h1>Sự cố</h1>}
     </header>
     {error ? <State title={error}/> : !data ? <State title="Đang tải bài ghim"/> :
-      data.items.length ? <PublicCards items={data.items}/> : <State title="Chưa có bài ghim"/>}
+      data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
+    {home && data && data.items.length > 0 && <footer className="actions">
+      <Link className="button button-outline" to="/incidents">Xem tất cả</Link>
+    </footer>}
     {!home && data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
   </section>
 }
