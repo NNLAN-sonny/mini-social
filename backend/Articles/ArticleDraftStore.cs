@@ -28,7 +28,7 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
         catch { await connection.DisposeAsync(); throw; }
     }
 
-    internal async Task<string> ListAsync(string query, string state, bool? hasDraft, bool pinnedOnly, int page, int size, CancellationToken ct)
+    internal async Task<string> ListAsync(string query, string state, bool? hasDraft, bool pinnedOnly, bool unpinnedOnly, int page, int size, CancellationToken ct)
     {
         const string sql = """
             WITH filtered AS (
@@ -45,6 +45,7 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
                 LEFT JOIN mini_social.users publisher ON publisher.id=p.published_by_user_id
                 WHERE (@state='' OR a.state=@state)
                     AND (NOT @pinned OR a.pinned_at IS NOT NULL)
+                    AND (NOT @unpinned OR a.pinned_at IS NULL)
                     AND (@has=-1 OR (a.working_draft_id IS NOT NULL)=(@has=1))
                     AND (@q='' OR strpos(a.article_code::text,trim(leading '#' from @q))>0
                          OR strpos(lower(coalesce(d.title,p.title,'')),lower(@q))>0)
@@ -54,7 +55,7 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
             """;
         await using var connection = await OpenAsync(ct);
         return (string)(await ScalarAsync(connection, null, sql, ct, ("state",state),("q",query),
-            ("pinned",pinnedOnly),("has",hasDraft.HasValue ? hasDraft.Value ? 1 : 0 : -1),("size",size),("page",page),("offset",((long)page-1)*size)))!;
+            ("pinned",pinnedOnly),("unpinned",unpinnedOnly),("has",hasDraft.HasValue ? hasDraft.Value ? 1 : 0 : -1),("size",size),("page",page),("offset",((long)page-1)*size)))!;
     }
 
     internal async Task<DraftResult> FindAsync(int code, CancellationToken ct)

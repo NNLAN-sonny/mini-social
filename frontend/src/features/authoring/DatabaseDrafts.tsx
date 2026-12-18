@@ -3,8 +3,8 @@ import { MetadataFields } from '@/features/catalog/MetadataFields'
 import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { PublicationActions } from './DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useBeforeUnload, useBlocker, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Eye, Plus, Save } from 'lucide-react'
+import { Link, useBeforeUnload, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
+import { ArrowLeft, Eye, Plus, Save, Search } from 'lucide-react'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { documentText, fromLines } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
@@ -45,7 +45,9 @@ function PinButton({article,onUpdate}:{article:ListItem;onUpdate:()=>void}) {
     {error && <p role="alert">{error}</p>}</div>
 }
 
-export function DatabaseArticleList({notices=false}:{notices?:boolean}) {
+export function DatabaseArticleList() {
+  const [params,setParams] = useSearchParams()
+  const pinFilter = params.get('pinnedOnly') === 'true' ? 'true' : params.get('pinnedOnly') === 'false' ? 'false' : ''
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState('')
   const [page,setPage] = useState(1)
@@ -57,26 +59,51 @@ export function DatabaseArticleList({notices=false}:{notices?:boolean}) {
     setError('')
     setResult(undefined)
     const timer = window.setTimeout(() => {
-      void listDraftArticles(query.trim(),notices?'published':filter,page,controller.signal)
+      void listDraftArticles(query.trim(),filter,page,controller.signal,pinFilter)
         .then(value => { if (!controller.signal.aborted) setResult(value) })
         .catch(reason => { if (!controller.signal.aborted) setError(showError(reason,'Chưa thể tải danh sách bài.')) })
     },160)
     return () => { window.clearTimeout(timer); controller.abort() }
-  },[query,filter,page,retry,notices])
+  },[query,filter,page,retry,pinFilter])
 
   return <div className="stack">
     <header className="panel admin-heading">
-      <h1>{notices?'Quản lý bài ghim':'Quản lý bài'}</h1>
-      {!notices && <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>}
+      <h1>Quản lý bài viết</h1>
+      <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
     </header>
     <section className="panel stack compact" aria-label="Danh sách bài" aria-busy={!result && !error}>
-      <div className="admin-filters">
-        <label>Tìm mã hoặc tiêu đề<Input value={query} maxLength={254}
-          onChange={event => { setQuery(event.target.value); setPage(1) }} /></label>
-        {!notices && <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
+      <div className="admin-filters article-list-filters">
+        <form role="search" aria-label="Tìm bài viết" onSubmit={event => {
+          event.preventDefault()
+          setPage(1)
+          setRetry(value => value+1)
+        }}>
+          <label className="article-search-label" htmlFor="article-search">Tìm kiếm</label>
+          <div className="search-form">
+            <Search size={19} aria-hidden="true" />
+            <Input id="article-search" type="search" value={query} maxLength={254} placeholder="Tìm mã hoặc tiêu đề"
+              onChange={event => { setQuery(event.target.value); setPage(1) }} />
+            <Button type="submit">Tìm kiếm</Button>
+          </div>
+        </form>
+        <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
           <option value="">Tất cả</option>
           {Object.entries(statusText).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
-        </select></label>}
+        </select></label>
+        <label>Ghim<select value={pinFilter} onChange={event => {
+          const value = event.target.value
+          setPage(1)
+          setParams(previous => {
+            const next = new URLSearchParams(previous)
+            if (value) next.set('pinnedOnly',value)
+            else next.delete('pinnedOnly')
+            return next
+          })
+        }}>
+          <option value="">Tất cả</option>
+          <option value="true">Đã ghim</option>
+          <option value="false">Chưa ghim</option>
+        </select></label>
       </div>
       {error ? <State title={error}><Button onClick={() => setRetry(value => value+1)}>Thử lại</Button></State>
         : !result ? <State title="Đang tải danh sách bài" />
@@ -86,10 +113,10 @@ export function DatabaseArticleList({notices=false}:{notices?:boolean}) {
             <p className="muted">{statusText[article.state]}{article.state === 'published' && article.hasDraft ? ' · Có bản nháp' : ''}</p>
             {article.pinnedAt && <p className="muted">Đã ghim · {new Date(article.pinnedAt).toLocaleString('vi-VN')}</p>}</div>
           {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}
-          {!notices && (article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
+          {(article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
             aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
             to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>}
-          {!notices && <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>}
+          <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>
           {article.state==='archived' && <Link className="text-link" to={'/admin/articles/'+article.code}>Mở bài</Link>}
         </li>)}</ul>}
       {result && result.total > result.pageSize && <div className="actions">

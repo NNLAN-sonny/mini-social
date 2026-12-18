@@ -1,5 +1,8 @@
+import { DatabaseSearchFilters } from '@/features/viewer/DatabaseSearch'
 import { SearchForm } from '@/features/viewer/Viewer'
-import { useEffect, useRef, useState } from 'react'
+import { BackButton } from '@/components/shared/BackButton'
+import { ChevronDown, Pin } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
 import { documentText, type RichDocument } from '@/components/shared/richText'
@@ -127,39 +130,79 @@ function Pagination({page,total,size,onPage}:{page:number;total:number;size:numb
     <Button variant="outline" disabled={page*size>=total} onClick={()=>onPage(page+1)}>Trang sau</Button></div>
 }
 
-function PublicCards({items}:{items:Card[]}) {
-  return <ul className="panel admin-list">{items.map(item=><li key={item.code}><div>
-      <p className="eyebrow">Mã bài {item.code}</p><Link to={item.url}>{item.title}</Link><p>{item.descriptionSnippet}</p>
+function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
+  return <ul className={embedded ? 'admin-list public-article-list' : 'panel admin-list public-article-list'}>{items.map(item=><li key={item.code}><Link className="public-article-link" to={item.url}>
+      <p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
-    </div></li>)}</ul>
+    </Link></li>)}</ul>
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
+  const [expanded,setExpanded]=useState(true)
+  const contentId=useId()
   const [page,setPage]=useState(1)
   const {data,error}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
-  return <section className="stack compact" aria-label="Bài ghim">
-    <header className="panel admin-heading">{home?<h2>Bài ghim</h2>:<h1>Sự cố</h1>}
-      {home && <Link className="text-link" to="/incidents">Xem tất cả</Link>}
+  return <div className="stack">
+    {!home && <BackButton/>}
+    <section className="panel stack compact" aria-label="Bài ghim">
+    <header>{home?<h2><button type="button" className="pinned-toggle" aria-expanded={expanded} aria-controls={contentId} onClick={()=>setExpanded(value=>!value)}>
+      <span className="flex items-center gap-2">Bài ghim <Pin size={18} aria-hidden="true" /></span>
+      <ChevronDown size={18} aria-hidden="true" className={expanded?'rotate-180':''}/>
+    </button></h2>:<h1>Sự cố</h1>}
     </header>
+    <div id={contentId} hidden={home && !expanded}>
+    <div className="stack compact">
     {error ? <State title={error}/> : !data ? <State title="Đang tải bài ghim"/> :
-      data.items.length ? <PublicCards items={data.items}/> : <State title="Chưa có bài ghim"/>}
+      data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
+    {home && data && data.items.length > 0 && <footer className="actions justify-end">
+      <Link className="button button-outline" to="/incidents">Xem tất cả</Link>
+    </footer>}
     {!home && data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
+    </div>
+    </div>
   </section>
+  </div>
 }
 
 export function DatabasePublicCatalog() {
   const [page,setPage]=useState(1)
+  const navigate=useNavigate()
+  const [filters,setFilters]=useState(()=>new URLSearchParams())
   const {data,error}=useRead<Page<Card>>('articles?page='+page)
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải cẩm nang" />
   return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
-    <SearchForm/>
+    <section className="panel stack">
+      <SearchForm filters={filters}/>
+      <DatabaseSearchFilters params={filters} change={(name,value)=>{
+        setFilters(previous=>{
+          const next=new URLSearchParams(previous)
+          if(value) next.set(name,value)
+          else next.delete(name)
+          if(name==='productId') next.delete('moduleId')
+          return next
+        })
+      }}>
+      <div className="actions justify-end">
+        <Button disabled={!filters.size} onClick={()=>navigate('/search?'+filters)}>Áp dụng bộ lọc</Button>
+        {filters.size > 0 && <Button variant="outline" onClick={()=>setFilters(new URLSearchParams())}>Xóa bộ lọc</Button>}
+      </div>
+      </DatabaseSearchFilters>
+    </section>
     <PinnedArticles home/>
-    {!data.items.length && <State title="Chưa có bài đã xuất bản" />}
-    <PublicCards items={data.items} /><Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} /></div>
+    <section className="panel stack compact" aria-label="Bài viết">
+      <h2>Bài viết</h2>
+      {!data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
+      <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />
+    </section>
+  </div>
 }
 
 export function DatabasePublicArticle() {
+  return <div className="stack"><BackButton/><PublicArticleContent/></div>
+}
+
+function PublicArticleContent() {
   const {code}=useParams()
   const {data,error}=useRead<Revision|Archived>('articles/'+code,true)
   if(error)return <State title={error}><Link to="/">Về cẩm nang</Link></State>
