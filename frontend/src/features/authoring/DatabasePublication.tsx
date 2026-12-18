@@ -142,7 +142,9 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
   const contentId=useId()
   const [page,setPage]=useState(1)
   const {data,error}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
-  return <section className="panel stack compact" aria-label="Bài ghim">
+  return <div className="stack">
+    {!home && <BackButton/>}
+    <section className="panel stack compact" aria-label="Bài ghim">
     <header>{home?<h2><button type="button" className="pinned-toggle" aria-expanded={expanded} aria-controls={contentId} onClick={()=>setExpanded(value=>!value)}>
       <span className="flex items-center gap-2">Bài ghim <Pin size={18} aria-hidden="true" /></span>
       <ChevronDown size={18} aria-hidden="true" className={expanded?'rotate-180':''}/>
@@ -152,13 +154,14 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
     <div className="stack compact">
     {error ? <State title={error}/> : !data ? <State title="Đang tải bài ghim"/> :
       data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
-    {home && data && data.items.length > 0 && <footer className="actions">
+    {home && data && data.items.length > 0 && <footer className="actions justify-end">
       <Link className="button button-outline" to="/incidents">Xem tất cả</Link>
     </footer>}
     {!home && data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
     </div>
     </div>
   </section>
+  </div>
 }
 
 export function DatabasePublicCatalog() {
@@ -179,11 +182,12 @@ export function DatabasePublicCatalog() {
           if(name==='productId') next.delete('moduleId')
           return next
         })
-      }}/>
-      <div className="actions">
+      }}>
+      <div className="actions justify-end">
         <Button disabled={!filters.size} onClick={()=>navigate('/search?'+filters)}>Áp dụng bộ lọc</Button>
         {filters.size > 0 && <Button variant="outline" onClick={()=>setFilters(new URLSearchParams())}>Xóa bộ lọc</Button>}
       </div>
+      </DatabaseSearchFilters>
     </section>
     <PinnedArticles home/>
     <section className="panel stack compact" aria-label="Bài viết">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { BackButton } from '@/components/shared/BackButton'
 import { ChevronDown } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
@@ -32,7 +32,7 @@ function SearchCard({card}:{card:Card}) {
     <p>{card.descriptionSnippet}</p><p className="muted">Mã bài {card.code} · {card.publishedByDisplayName}</p></Link></article>
 }
 
-export function DatabaseSearchFilters({params,change}:{params:URLSearchParams;change:(name:string,value:string)=>void}) {
+export function DatabaseSearchFilters({params,change,children}:{params:URLSearchParams;change:(name:string,value:string)=>void;children?:ReactNode}) {
   const count = [...selectors.map(([key])=>key), 'publishedFrom', 'publishedTo', 'includeUnclassified']
     .filter(key=>Boolean(params.get(key))).length
   const [catalog,setCatalog]=useState<Catalog>()
@@ -63,6 +63,7 @@ export function DatabaseSearchFilters({params,change}:{params:URLSearchParams;ch
         <label className="checkbox"><input type="checkbox" checked={params.get('includeUnclassified')==='true'}
           onChange={e=>change('includeUnclassified',e.target.checked?'true':'')}/> Gồm bài chưa phân loại</label>
       </fieldset>
+      {children && <div className="mt-4">{children}</div>}
   </details>
 }
 
