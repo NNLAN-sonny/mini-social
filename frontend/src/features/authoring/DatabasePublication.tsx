@@ -1,5 +1,6 @@
 import { DatabaseSearchFilters } from '@/features/viewer/DatabaseSearch'
 import { SearchForm } from '@/features/viewer/Viewer'
+import { BackButton } from '@/components/shared/BackButton'
 import { ChevronDown, Pin } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -194,6 +195,10 @@ export function DatabasePublicCatalog() {
 }
 
 export function DatabasePublicArticle() {
+  return <div className="stack"><BackButton/><PublicArticleContent/></div>
+}
+
+function PublicArticleContent() {
   const {code}=useParams()
   const {data,error}=useRead<Revision|Archived>('articles/'+code,true)
   if(error)return <State title={error}><Link to="/">Về cẩm nang</Link></State>

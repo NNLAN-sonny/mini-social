@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { BackButton } from '@/components/shared/BackButton'
 import { ChevronDown } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { apiRequest } from '@/features/identity/auth-api'
@@ -67,7 +68,7 @@ export function DatabaseSearchFilters({params,change}:{params:URLSearchParams;ch
 
 export function DatabaseSearch() {
   const [params,setParams]=useSearchParams()
-  return <SearchResults key={params.toString()} params={params} update={setParams}/>
+  return <div className="stack"><BackButton/><SearchResults key={params.toString()} params={params} update={setParams}/></div>
 }
 
 function SearchResults({params,update}:{params:URLSearchParams;update:(params:URLSearchParams)=>void}) {
