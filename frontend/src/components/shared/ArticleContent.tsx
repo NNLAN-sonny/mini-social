@@ -19,7 +19,7 @@ function AttachmentList({ files }: { files?: Attachment[] }) {
   }
   return files?.map((file, index) => file.kind === 'image'
     ? <figure key={index}>
-      <a href={file.src} target="_blank" rel="noreferrer" aria-label={`Mở ảnh: ${file.name}`} onClick={authorizeFile}><img src={file.src} alt={file.name} /></a>
+      <a href={file.src} target="_blank" rel="noreferrer" aria-label={`Mở ảnh: ${file.name}`} onClick={authorizeFile}><img src={file.thumbnailUrl ?? file.src} alt={file.name} /></a>
       {file.caption && <figcaption>{file.caption}</figcaption>}
     </figure>
     : <a className="attachment" key={index} href={file.src} download={file.name} onClick={authorizeFile}>

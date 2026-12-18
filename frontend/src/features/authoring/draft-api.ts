@@ -6,9 +6,9 @@ import type { RichDocument } from '@/components/shared/richText'
 export type ArticleStatus = 'draft' | 'published' | 'archived'
 type Metadata = { productId: string | null; moduleId: string | null; tagIds: string[]; appliedVersions: string | null
   errorCodes: string[]; alternativePhrases: string[] }
-type AttachmentRef = { attachmentId: string; section: 'description' | 'resolution'; position: number; caption: string | null }
+type AttachmentRef = { name?: string; mime?: string; attachmentId: string; section: 'description' | 'resolution'; position: number; caption: string | null }
 type Content = { title: string; descriptionDoc: RichDocument; resolutionDoc: RichDocument }
-export type DraftForm = Content & Pick<WorkspaceDraft,'productId'|'moduleId'|'tagIds'|'error'|'alternativePhrases'|'version'>
+export type DraftForm = Content & {attachmentRefs:AttachmentRef[]} & Pick<WorkspaceDraft,'productId'|'moduleId'|'tagIds'|'error'|'alternativePhrases'|'version'>
 type Draft = Content & { id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
 export type EditorArticle = { code: number; state: ArticleStatus; articleVersion: string; draft: Draft | null
   currentPublicSummary: { title: string } | null }
@@ -60,7 +60,7 @@ export function saveDraft(article: EditorArticle, form: DraftForm) {
   return read<EditorArticle>(writeWithCsrf(articlePath(article.code)+'/draft','PUT',{
     ...versions(article),title:form.title,descriptionDoc:form.descriptionDoc,resolutionDoc:form.resolutionDoc,richTextVersion:article.draft!.richTextVersion,
     metadata:{productId:form.productId||null,moduleId:form.moduleId||null,tagIds:form.tagIds,appliedVersions:form.version||null,
-      errorCodes:metadataLines(form.error),alternativePhrases:metadataLines(form.alternativePhrases)},attachmentRefs:article.draft!.attachmentRefs,
+      errorCodes:metadataLines(form.error),alternativePhrases:metadataLines(form.alternativePhrases)},attachmentRefs:form.attachmentRefs,
   }))
 }
 

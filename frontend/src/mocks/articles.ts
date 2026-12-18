@@ -1,5 +1,5 @@
 import type { RichDocument } from '@/components/shared/richText'
-export type Attachment = { name: string; src: string; caption: string; kind: 'image' | 'file'; size?: number }
+export type Attachment = { thumbnailUrl?:string; name: string; src: string; caption: string; kind: 'image' | 'file'; size?: number }
 export type Article = {
   code: number
   state: 'published' | 'draft' | 'archived'
@@ -78,4 +78,3 @@ export const formatPublication = (article: Article) => article.publishedAt === u
   ? formatDate(article.published) : `${formatDate(article.published)} · ${publicationClock.format(article.publishedAt)}`
 
 import { moduleIds, productIds, tagIds } from '@/features/catalog/catalog'
-

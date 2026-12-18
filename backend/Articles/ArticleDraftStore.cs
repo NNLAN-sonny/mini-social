@@ -148,6 +148,13 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
             """,ct,("meta",meta),("draft",input.DraftId));
         if (allowed is not true) return new(422,Error:"invalid_metadata");
         var attachments = JsonSerializer.Serialize(input.AttachmentRefs,WebJson);
+        var lockedRefs = await ScalarAsync(connection,tx,"""
+            SELECT count(*) FROM (SELECT f.id FROM mini_social.attachments f
+                WHERE f.article_id=@article AND f.id IN (SELECT (v->>'attachmentId')::uuid FROM jsonb_array_elements(@refs::jsonb) v)
+                  AND f.status='ready' ORDER BY f.id FOR UPDATE) locked
+            """,ct,("refs",attachments),("article",article.Id));
+        if (Convert.ToInt64(lockedRefs) != input.AttachmentRefs!.Select(r=>r.AttachmentId).Distinct().Count())
+            return new(409,Error:"file_expired");
         var invalidRefs = (bool)(await ScalarAsync(connection,tx,"""
             WITH requested AS (
                 SELECT (v->>'attachmentId')::uuid AS id FROM jsonb_array_elements(@refs::jsonb) v
@@ -248,8 +255,8 @@ internal sealed partial class ArticleDraftStore(IConfiguration configuration)
                         'tagIds',coalesce((SELECT jsonb_agg(t.tag_id ORDER BY t.tag_id) FROM mini_social.revision_tags t WHERE t.revision_id=d.id),'[]'::jsonb),
                         'errorCodes',d.error_codes,'alternativePhrases',d.alternative_phrases),
                     'attachmentRefs',coalesce((SELECT jsonb_agg(jsonb_build_object('attachmentId',r.attachment_id,
-                        'section',r.section,'position',r.position,'caption',r.caption) ORDER BY r.section,r.position,r.attachment_id)
-                        FROM mini_social.revision_attachment_refs r WHERE r.revision_id=d.id),'[]'::jsonb)) END)::text
+                        'section',r.section,'position',r.position,'caption',r.caption,'name',f.original_name,'mime',f.detected_mime) ORDER BY r.section,r.position,r.attachment_id)
+                        FROM mini_social.revision_attachment_refs r JOIN mini_social.attachments f ON f.id=r.attachment_id WHERE r.revision_id=d.id),'[]'::jsonb)) END)::text
             FROM mini_social.articles a
             JOIN mini_social.users creator ON creator.id=a.created_by_user_id
             LEFT JOIN mini_social.article_revisions d ON d.id=a.working_draft_id

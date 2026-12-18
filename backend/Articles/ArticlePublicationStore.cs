@@ -37,6 +37,8 @@ internal sealed partial class ArticleDraftStore
         var valid=await ScalarAsync(connection,tx,"""
             SELECT char_length(btrim(d.title)) BETWEEN 1 AND 200
                AND d.description_text ~ '[^[:space:]]' AND d.resolution_text ~ '[^[:space:]]'
+               AND (SELECT count(*)<=20 AND coalesce(sum(byte_size),0)<=104857600 FROM mini_social.attachments WHERE id IN
+                  (SELECT attachment_id FROM mini_social.revision_attachment_refs WHERE revision_id=d.id))
                AND NOT EXISTS(SELECT 1 FROM mini_social.revision_attachment_refs r
                    JOIN mini_social.attachments f ON f.id=r.attachment_id WHERE r.revision_id=d.id AND f.status<>'ready')
             FROM mini_social.article_revisions d WHERE d.id=@draft
@@ -123,7 +125,11 @@ internal sealed partial class ArticleDraftStore
         """;
     private const string Documents = """
         'errorCodes',r.error_codes,'alternativePhrases',r.alternative_phrases,
-        'descriptionDoc',r.description_doc,'resolutionDoc',r.resolution_doc,'richTextVersion',r.rich_text_version,'attachments','[]'::jsonb
+        'descriptionDoc',r.description_doc,'resolutionDoc',r.resolution_doc,'richTextVersion',r.rich_text_version,'attachments',coalesce((SELECT jsonb_agg(jsonb_build_object(
+           'id',f.id,'name',f.original_name,'mime',f.detected_mime,'byteSize',f.byte_size,'section',ref.section,'caption',ref.caption,
+           'contentUrl','/api/v1/files/'||f.id||'/content','thumbnailUrl',CASE WHEN f.thumbnail_key IS NOT NULL THEN '/api/v1/files/'||f.id||'/thumbnail' END)
+           ORDER BY ref.section,ref.position) FROM mini_social.revision_attachment_refs ref JOIN mini_social.attachments f ON f.id=ref.attachment_id
+           WHERE ref.revision_id=r.id AND f.status='ready'),'[]'::jsonb)
         """;
     private const string RevisionJoins = """
         JOIN mini_social.users u ON u.id=r.published_by_user_id

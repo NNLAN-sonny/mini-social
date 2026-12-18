@@ -81,3 +81,11 @@ Trong Development, phản hồi có mã phiên hợp lệ kèm `Server-Timing: s
 - Khi **cấp mới**, mật khẩu ban đầu của Admin là `admin@123` và của Viewer là `viewer@123`. Giao diện xác nhận đã cấp tài khoản. **Đặt lại mật khẩu** sinh mật khẩu tạm ngẫu nhiên.
 - Mật khẩu ban đầu có hiệu lực 24 giờ. Tài khoản phải đổi mật khẩu trước khi truy cập chức năng nghiệp vụ. Màn hình chỉ hiện mật khẩu tạm sau thao tác đặt lại. Khi chưa nhận được kết quả, giao diện tải lại danh sách để Admin kiểm tra.
 - Khóa hoặc đặt lại mật khẩu sẽ thu hồi phiên trong cùng giao dịch. Mở khóa cho phép đăng nhập lại. Các thao tác quản trị đồng thời được tuần tự hóa trong PostgreSQL khi kiểm tra Admin cuối. Dùng phiên bản bản ghi để phát hiện thay đổi đã xảy ra từ khi mở màn hình.
+
+## Tệp đính kèm trong Development
+
+Lưu nháp để có mã bài, sau đó chọn, kéo thả hoặc dán tệp vào vùng Mô tả hoặc Phương án. Mỗi lượt upload trả 202. Khi worker xác nhận Ready, lưu nháp để ghi ref vào revision. Tệp chưa có ref tự hết hạn sau 24 giờ. API đọc lại phiên và revision hiện hành mỗi lần tải nội dung hoặc thumbnail.
+
+Worker dùng Python 3 có Pillow trên PATH để giải mã JPEG, PNG, WebP và tạo thumbnail PNG tối đa 384 × 384. Có thể kiểm tra môi trường bằng `python -c "from PIL import Image; print(Image.__version__)"`. Blob nằm trong `.local-storage` của backend. Sao lưu thư mục này cùng PostgreSQL khi đã tạm dừng ghi để giữ blob và revision refs nhất quán.
+
+Chạy `node backend/tests/attachments.mjs` với `TEST_API` là URL gốc của API loopback, `TEST_ADMIN`, `TEST_VIEWER`, `TEST_PASSWORD` là tài khoản seed thử nghiệm và `TEST_PREFIX` dạng `draft-check-<32 ký tự hex>`. Test tạo bài và upload hơn 100 MiB nên dùng DB và storage tạm riêng. Trong môi trường kiểm thử riêng có thể đặt `Attachments:PauseScanner` hoặc `Attachments:ScannerUnavailable` để kiểm pending và retry. Test Chrome dùng `node backend/tests/attachment-browser.cjs`, `TEST_UI` trỏ tới Vite loopback có proxy vào API thử và `PLAYWRIGHT_PATH` trỏ tới Playwright đã cài.

@@ -1,3 +1,4 @@
+import { PrivateUpload } from './PrivateUpload'
 import { MetadataFields } from '@/features/catalog/MetadataFields'
 import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { PublicationActions } from './DatabasePublication'
@@ -114,13 +115,19 @@ function LoadEditor({code}: {code?:number}) {
 function formFrom(article?: EditorArticle): DraftForm {
   const draft = article?.draft
   const meta = draft?.metadata
-  return {title:draft?.title??'',descriptionDoc:draft?.descriptionDoc??fromLines([]),resolutionDoc:draft?.resolutionDoc??fromLines([]),
+  return {attachmentRefs:draft?.attachmentRefs??[],title:draft?.title??'',descriptionDoc:draft?.descriptionDoc??fromLines([]),resolutionDoc:draft?.resolutionDoc??fromLines([]),
     productId:meta?.productId??'',moduleId:meta?.moduleId??'',version:meta?.appliedVersions??'',tagIds:meta?.tagIds??[],
     error:meta?.errorCodes.join('\n')??'',alternativePhrases:meta?.alternativePhrases.join('\n')??''}
 }
 function previewArticle(form:DraftForm,code:number) {
-  return articleFromDraft(code,{...draftFromArticle(),...form,
+  const files=(section:string)=>form.attachmentRefs.filter(r=>r.section===section).map(r=>({
+    src:"/api/v1/files/"+r.attachmentId+"/content",name:r.name??"Tệp đính kèm",caption:r.caption??"",
+    kind:r.mime?.startsWith("image/")?"image" as const:"file" as const,
+    thumbnailUrl:r.mime?.startsWith("image/")?"/api/v1/files/"+r.attachmentId+"/thumbnail":undefined
+  }))
+  const article=articleFromDraft(code,{...draftFromArticle(),...form,
     description:documentText(form.descriptionDoc),resolution:documentText(form.resolutionDoc)})
+  return {...article,descriptionFiles:files("description"),resolutionFiles:files("resolution")}
 }
 
 function Editor({initial}: {initial?:EditorArticle}) {
@@ -129,6 +136,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
   const [article,setArticle] = useState(initial)
   const [baseline,setBaseline] = useState(() => formFrom(initial))
   const [form,setForm] = useState(baseline)
+  const [uploads,setUploads] = useState(0)
   const [preview,setPreview] = useState(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
@@ -138,7 +146,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
   const [savedNotice,setSavedNotice] = useState('')
   const pendingCreate = useRef<{key:string;title:string} | undefined>(undefined)
   const working = useRef(false)
-  const dirty = form !== baseline
+  const dirty = form !== baseline || uploads>0
   const blocker = useBlocker(() => useWorkspace.getState().dirty)
 
   useEffect(() => { useWorkspace.getState().setDirty(dirty) },[dirty])
@@ -237,15 +245,26 @@ function Editor({initial}: {initial?:EditorArticle}) {
             {remote.error && <Button onClick={remote.reload}>Thử lại</Button>}</State>}
         {sections.map(([key,label]) => <section className="panel stack compact" key={key}>
           <h2>{label}</h2>
+
+          {article?.draft ? <PrivateUpload code={article.code}
+            onBusy={start=>setUploads(n=>n+(start?1:-1))}
+            onReady={(id,name,mime)=>setForm(old=>{const section=key==="descriptionDoc"?"description":"resolution";
+              const position=Math.max(-1,...old.attachmentRefs.filter(r=>r.section===section).map(r=>r.position))+1;
+              return {...old,attachmentRefs:[...old.attachmentRefs,{attachmentId:id,section,position,name,mime,caption:null}]}
+            })}>
           <RichEditor label={label} value={form[key]} disabled={busy} onChange={value => change(key,value)} />
+          </PrivateUpload> : <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />}
+          {form.attachmentRefs.filter(r=>r.section===(key==="descriptionDoc"?"description":"resolution")).map(r=><div key={r.attachmentId}>
+            <a href={"/api/v1/files/"+r.attachmentId+"/content"} target="_blank" rel="noreferrer">{r.name || r.caption || "Mở tệp"}</a>
+            <button type="button" onClick={()=>setForm(old=>({...old,attachmentRefs:old.attachmentRefs.filter(x=>x!==r)}))}>Bỏ tệp</button></div>)}
         </section>)}
       </>}
       <section className="panel actions">
-        <Button disabled={conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
-        <Button variant="outline" onClick={() => setPreview(value => !value)}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
-        {article?.draft && <Button variant="outline" disabled={conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
+        <Button disabled={uploads>0 || conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
+        <Button variant="outline" disabled={uploads>0} onClick={() => setPreview(value => !value)}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
+        {article?.draft && <Button variant="outline" disabled={uploads>0 || conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
       </section>
     </fieldset>}
-    {article && <PublicationActions article={article} preview={preview} dirty={dirty} onArchived={adopt} />}
+    {article && <PublicationActions article={article} preview={preview} dirty={dirty || uploads>0} onArchived={adopt} />}
   </div>
 }
