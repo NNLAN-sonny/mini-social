@@ -1,3 +1,4 @@
+import { ArticleCover } from '@/components/shared/ArticleCover'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Check, Eye, FilePlus2, Plus, Save } from 'lucide-react'
@@ -47,30 +48,33 @@ export function ArticleAdminList() {
       </div>
       {noticeMessage && <p role="status">{noticeMessage}</p>}
       {!list.length && <State title="Không có bài phù hợp"><Button variant="outline" onClick={() => { setQuery(''); setFilter('') }}>Xóa bộ lọc</Button></State>}
-      {list.length > 0 && <ul className="admin-list">{list.map((item) => {
+      {list.length > 0 && <div className="article-table-scroll"><table className="article-admin-table"><caption className="sr-only">Danh sách quản lý bài viết</caption><thead><tr><th scope="col">Ảnh</th><th scope="col">Mã bài</th><th scope="col">Tiêu đề</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead><tbody>{list.map((item) => {
         const draft = drafts[item.code]
         const title = (draft?.content.title ?? item.title) || 'Bài chưa có tiêu đề'
         const pinned = incidents.some((notice) => notice.code === item.code && notice.pinnedAt !== null && notice.resolvedAt === null)
-        return <li key={item.code}>
-          <div><p className="eyebrow">Mã bài {item.code}</p><strong>{title}</strong>
+        const content = draft?.content ?? item
+        const cover = [...(content.descriptionFiles ?? []), ...(content.resolutionFiles ?? [])].find(file => file.kind === 'image')
+        return <tr key={item.code}>
+          <td><ArticleCover src={cover?.src} /></td><td><span className="eyebrow">#{item.code}</span></td><td><strong>{title}</strong></td><td>
+
             <p className="muted">{statusLabels[item.state]}{draft && item.state === 'published' ? ' · Có bản nháp' : ''}</p>
             {item.state === 'published' && pinned && <p className="muted">Đang ghim sự cố</p>}
-          </div>
-          <div className="actions">
+          </td>
+          <td><div className="article-table-actions article-table-actions-demo"><div>
           {item.state === 'archived' && !draft
             ? <Link className="text-link" to={`/admin/articles/${item.code}/history`}>Phục hồi bài {item.code}</Link>
             : <Link className="button button-outline" to={`/admin/articles/${item.code}`} aria-label={`${draft ? 'Mở nháp' : 'Soạn bản sửa'} bài ${item.code}`}>
               {draft ? 'Mở nháp' : 'Soạn bản sửa'}
             </Link>}
-            <Link className="button button-outline" to={`/admin/articles/${item.code}/history`} aria-label={`Xem lịch sử bài ${item.code}`}>Xem lịch sử</Link>
-            {item.state !== 'archived' && <Button variant="outline" aria-label={`Lưu trữ bài ${item.code}`} onClick={() => setArchiveTarget(item)}>Lưu trữ</Button>}
+          </div><div><Link className="button button-outline" to={`/admin/articles/${item.code}/history`} aria-label={`Xem lịch sử bài ${item.code}`}>Xem lịch sử</Link></div><div>
+            {item.state !== 'archived' && <Button variant="outline" aria-label={`Lưu trữ bài ${item.code}`} onClick={() => setArchiveTarget(item)}>Lưu trữ</Button>}</div><div>
             {item.state === 'published' && <Button variant="outline" aria-label={`Ghim sự cố bài ${item.code}`} onClick={() => {
               const result = pinNotice(item.code)
               setNoticeMessage(result === 'ok' ? `Bài ${item.code} đang được ghim ở trang kho.` : 'Bài chưa thể ghim.')
             }}>Ghim sự cố</Button>}
-          </div>
-        </li>
-      })}</ul>}
+          </div></div></td>
+        </tr>
+      })}</tbody></table></div>}
     </section>
     {archiveTarget && <ArchiveDialog article={archiveTarget} onClose={() => setArchiveTarget(undefined)}
       onDone={(message) => { setNoticeMessage(message); setArchiveTarget(undefined) }} />}

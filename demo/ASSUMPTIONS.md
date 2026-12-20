@@ -4,6 +4,7 @@
 
 | Giả định đề xuất | Lý do | Màn hình bị ảnh hưởng |
 | --- | --- | --- |
+| Seed Supabase dùng Admin Auth đã liên kết làm người tạo/xuất bản, 12 bài có tiền tố [DEMO], mã bài do sequence cấp và không tạo tệp giả. | Yêu cầu seed bằng SQL Editor ngày 20/12/2026 chưa chỉ định tài khoản/số lượng; tái sử dụng các tình huống mẫu trong frontend, không tạo mật khẩu hay metadata trỏ tới blob không tồn tại. | Trang chủ, tra cứu, danh mục, quản lý bài, nháp và lịch sử |
 | Bản Supabase dùng thử chỉ nhận PDF, DOCX, TXT, JPG/JPEG, PNG, WebP; kiểm định dạng/kích thước rồi cho gắn và xuất bản tệp, không hiển thị cảnh báo antivirus. | Người dùng chọn phạm vi demo/dùng thử và yêu cầu giữ trọn luồng upload/publish/download ngày 19/12/2026. Chưa tích hợp antivirus; đây là ngoại lệ FILE-R03 cho bản dùng thử, không sửa spec. | Soạn bài, xem trước, xuất bản, đọc bài và tải tệp |
 | Dùng thẻ hướng dẫn, ô tra cứu và thao tác soạn của Quản trị viên trong bố cục ba cột. Bỏ tương tác xã hội và dùng lưu trữ có xác nhận. | [AGENTS.md](../AGENTS.md) mô tả bảng tin, còn [phạm vi MVP §3](../docs/product-spec.md) giới hạn Người xem ở đọc, tìm, tải tệp và loại trừ bảng tin, bình luận. Lưu trữ giữ được liên kết cũ và lịch sử bài. | Cẩm nang xử lý sự cố, chi tiết bài, quản lý bài, soạn bài |
 | Đặt danh mục luồng ở `/demo`, giữ `/` cho nhân viên. Thanh công cụ có thể nạp sẵn phiên Người xem/Quản trị viên mẫu. | Người trình bày cần bắt đầu lại từng kịch bản. READ-R01 yêu cầu người đọc thấy ngay sự cố và ô tìm kiếm sau đăng nhập. | Danh mục luồng, cẩm nang, thanh công cụ |

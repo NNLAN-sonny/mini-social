@@ -1,6 +1,18 @@
 # Demo cẩm nang VACOM
 
+## Dữ liệu Supabase hiện tại
+
+Frontend hiện dùng Supabase; dùng tài khoản Auth đã được cấp và liên kết profile. Các tài khoản mô phỏng trong phần hướng dẫn cũ bên dưới không dùng cho Supabase. Cách chạy hiện tại xem [RUN-LOCAL.md](../RUN-LOCAL.md).
+
+Để nạp 12 bài demo, chạy toàn bộ [seed-demo.sql](../backend-supabase/scripts/seed-demo.sql) trong Supabase SQL Editor dưới role `postgres`; script tự dùng Admin hợp lệ có sẵn. Sau đó đăng nhập, xem bài ghim, tra `luu don`/E101, thử lịch sử, nháp và bài lưu trữ theo [kịch bản seed](../backend-supabase/scripts/SEED-DEMO.md). Script chạy lại không ghi đè bài đã sửa. Đã kiểm thử SQL local; chưa đi thử giao diện với bộ seed này.
+
 ## Chạy ứng dụng
+
+### Giao diện được khôi phục từ worktree demo
+
+Quản lý bài viết hiển thị bảng Ảnh / Mã bài / Tiêu đề / Trạng thái / Thao tác. Thẻ bài trên cẩm nang, bài ghim và kết quả tra cứu có ảnh đại diện. Ảnh lấy từ ảnh đính kèm đầu tiên; nếu không có hoặc tải lỗi thì hiện biểu tượng tài liệu. Trên Supabase, ảnh được tải bằng bearer session qua gateway và hiển thị bằng blob URL; Admin xem ảnh bài lưu trữ qua API revision có sẵn.
+
+Kịch bản kiểm tra: đăng nhập → cẩm nang/bài ghim → tra cứu → quản lý bài → lọc trạng thái → ghim/bỏ ghim → mở nháp → đăng xuất. Đã chạy trên trình duyệt và xem ảnh chụp ở 1440px/1280px bằng phản hồi Supabase mô phỏng trong `backend-supabase/tests/ui-restoration.cjs`, gồm ảnh công khai, nháp, lưu trữ và ảnh lỗi. Không ghi dữ liệu cloud. Để chạy lại fixture, mở Vite tại `http://127.0.0.1:5174` và truyền Playwright page vào hàm export của file kiểm tra.
 
 Dùng Node.js 22.12+ trong dòng 22 LTS. Từ thư mục gốc repo, chạy:
 

@@ -1,3 +1,4 @@
+import { ArticleCover } from '@/components/shared/ArticleCover'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, ChevronRight, Clipboard, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
@@ -52,7 +53,7 @@ export function SearchForm({ initial = '', filters }: { initial?: string; filter
 function ArticleCard({ article, from }: { article: Article; from?: string }) {
   const products = useCatalog((state) => state.products)
   return <Link className="panel article-card" to={`/articles/${article.code}`} state={from ? { from } : undefined}>
-    <span className="icon-tile"><FileText size={19} /></span>
+    <ArticleCover src={[...(article.descriptionFiles ?? []), ...(article.resolutionFiles ?? [])].find(file => file.kind === 'image')?.src} />
     <div>
       <div className="eyebrow">Mã bài {article.code}</div>
       <h3>{article.title}</h3>

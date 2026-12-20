@@ -1,3 +1,4 @@
+import { ArticleCover } from '@/components/shared/ArticleCover'
 import { useEffect, useState, type ReactNode } from 'react'
 import { BackButton } from '@/components/shared/BackButton'
 import { ChevronDown } from 'lucide-react'
@@ -28,8 +29,11 @@ async function load<T>(path:string,signal:AbortSignal):Promise<T> {
 }
 
 function SearchCard({card}:{card:Card}) {
-  return <article><Link className="panel stack compact public-article-link" to={card.url}><h3>{card.title}</h3>
-    <p>{card.descriptionSnippet}</p><p className="muted">Mã bài {card.code} · {card.publishedByDisplayName}</p></Link></article>
+  return <article><Link className="panel public-article-link article-card-with-cover" to={card.url}>
+    <ArticleCover code={card.code} />
+    <div className="stack compact"><h3>{card.title}</h3><p>{card.descriptionSnippet}</p>
+      <p className="muted">Mã bài {card.code} · {card.publishedByDisplayName}</p></div>
+  </Link></article>
 }
 
 export function DatabaseSearchFilters({params,change,children}:{params:URLSearchParams;change:(name:string,value:string)=>void;children?:ReactNode}) {

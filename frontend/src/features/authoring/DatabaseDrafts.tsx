@@ -1,3 +1,4 @@
+import { ArticleCover } from '@/components/shared/ArticleCover'
 import { PrivateUpload } from './PrivateUpload'
 import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { MetadataFields } from '@/features/catalog/MetadataFields'
@@ -109,17 +110,24 @@ export function DatabaseArticleList() {
       {error ? <State title={error}><Button onClick={() => setRetry(value => value+1)}>Thử lại</Button></State>
         : !result ? <State title="Đang tải danh sách bài" />
         : !result.items.length ? <State title="Không có bài phù hợp" />
-        : <ul className="admin-list">{result.items.map(article => <li key={article.code}>
-          <div><p className="eyebrow">Mã bài {article.code}</p><strong>{article.title || 'Bài chưa có tiêu đề'}</strong>
-            <p className="muted">{statusText[article.state]}{article.state === 'published' && article.hasDraft ? ' · Có bản nháp' : ''}</p>
-            {article.pinnedAt && <p className="muted">Đã ghim · {new Date(article.pinnedAt).toLocaleString('vi-VN')}</p>}</div>
-          {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}
-          {(article.state !== 'archived' || article.hasDraft) && <Link className="button button-outline"
-            aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
-            to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>}
-          <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>
-          {article.state==='archived' && <Link className="text-link" to={'/admin/articles/'+article.code}>Mở bài</Link>}
-        </li>)}</ul>}
+        : <div className="article-table-scroll"><table className="article-admin-table">
+          <caption className="sr-only">Danh sách quản lý bài viết</caption>
+          <thead><tr><th scope="col">Ảnh</th><th scope="col">Mã bài</th><th scope="col">Tiêu đề</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+          <tbody>{result.items.map(article => <tr key={article.code}>
+            <td><ArticleCover code={article.code} admin /></td>
+            <td><span className="eyebrow">#{article.code}</span></td>
+            <td><strong>{article.title || 'Bài chưa có tiêu đề'}</strong></td>
+            <td><p>{statusText[article.state]}</p>{article.state === 'published' && article.hasDraft && <p className="muted">Có bản nháp</p>}</td>
+            <td><div className="article-table-actions">
+              <div>{article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}</div>
+              <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className="button button-outline"
+                aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
+                to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>
+                : <Link className="button button-outline" to={'/admin/articles/'+article.code}>Mở bài</Link>}</div>
+              <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>
+            </div></td>
+          </tr>)}</tbody>
+        </table></div>}
       {result && result.total > result.pageSize && <div className="actions">
         <Button variant="outline" disabled={page === 1} onClick={() => setPage(value => value-1)}>Trang trước</Button>
         <span>Trang {page}/{Math.ceil(result.total/result.pageSize)}</span>

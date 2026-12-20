@@ -56,6 +56,12 @@ npm.cmd --prefix frontend run dev
 
 Chạy lệnh frontend từ gốc repo. GitHub Pages tại `/mini-social/` dùng `VITE_BASE_PATH=/mini-social/` khi build; deploy `frontend/dist`. Token chỉ trong bộ nhớ nên reload cần đăng nhập lại.
 
+## Seed dữ liệu mẫu bằng SQL Editor
+
+Dán toàn bộ [scripts/seed-demo.sql](scripts/seed-demo.sql) vào Supabase SQL Editor với role `postgres`. Script tự dùng Admin hợp lệ có sẵn làm người tạo/xuất bản, không cần nhập email. Script yêu cầu đủ 6 migrations; thêm 12 bài cùng danh mục/alias, có bài ghim, lịch sử, nháp và lưu trữ. Chạy lại giữ nguyên bài đã có. Không tạo tài khoản/mật khẩu hoặc metadata file không có blob.
+
+Hướng dẫn, dữ liệu và kịch bản kiểm tra: [scripts/SEED-DEMO.md](scripts/SEED-DEMO.md).
+
 ## Kịch bản thử từng bước
 
 1. Đăng nhập Admin đã provision; tạo sản phẩm, phân hệ, nhãn và alias.

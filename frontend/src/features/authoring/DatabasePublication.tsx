@@ -1,3 +1,4 @@
+import { ArticleCover } from '@/components/shared/ArticleCover'
 import { DatabaseSearchFilters } from '@/features/viewer/DatabaseSearch'
 import { SearchForm } from '@/features/viewer/Viewer'
 import { BackButton } from '@/components/shared/BackButton'
@@ -131,10 +132,13 @@ function Pagination({page,total,size,onPage}:{page:number;total:number;size:numb
 }
 
 function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
-  return <ul className={embedded ? 'admin-list public-article-list' : 'panel admin-list public-article-list'}>{items.map(item=><li key={item.code}><Link className="public-article-link" to={item.url}>
-      <p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
-      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p>
-    </Link></li>)}</ul>
+  return <ul className={embedded ? 'admin-list public-article-list' : 'panel admin-list public-article-list'}>{items.map(item => <li key={item.code}>
+    <Link className="public-article-link article-card-with-cover" to={item.url}>
+      <ArticleCover code={item.code} />
+      <div><p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
+        <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></div>
+    </Link>
+  </li>)}</ul>
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
