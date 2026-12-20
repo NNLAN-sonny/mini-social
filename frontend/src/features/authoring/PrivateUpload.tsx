@@ -1,54 +1,35 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { apiRequest } from '@/features/identity/auth-api'
+import { useRef, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Paperclip } from 'lucide-react'
+import type { AttachmentSection, AttachmentUploads } from './attachment-uploads'
 
-export function PrivateUpload({code,onReady,onBusy,children}:{children:ReactNode;code:number;onReady:(id:string,name:string,mime:string)=>void;onBusy:(busy:boolean)=>void}) {
-  const active = useRef<AbortController | null>(null)
+const states = { uploading: 'Đang tải', processing: 'Đang xử lý', checking: 'Đang kiểm tra', error: 'Tải thất bại' }
+
+export function PrivateUpload({ uploads, section, children, disabled = false, allowAdd = true }: {
+  uploads: AttachmentUploads; section: AttachmentSection; children?: ReactNode; disabled?: boolean; allowAdd?: boolean
+}) {
   const fileInput = useRef<HTMLInputElement | null>(null)
-  const [message,setMessage] = useState('')
-  const [retry,setRetry] = useState<File>()
-  const [busy,setBusy] = useState(false)
-  useEffect(()=>()=>{active.current?.abort()},[])
-  async function upload(file:File) {
-    if(active.current) return
-    const controller = new AbortController()
-    active.current = controller
-    const signal = controller.signal
-    setBusy(true); if(!retry)onBusy(true); setRetry(undefined); setMessage('Đang tải '+file.name)
-    try {
-      const path='admin/articles/'+code+'/attachments'
-      const body = new FormData()
-      body.append('file', file)
-      const sent = await apiRequest(path, { method: 'POST', body, signal })
-      const status = await sent.json().catch(() => ({})) as { id: string; status: string; mime: string; safeReasonCode?: string; title?: string }
-      if (!sent.ok) throw new Error(sent.status === 413 ? 'Tệp vượt quá 20 MiB.' : sent.status === 415 ? 'Loại hoặc cấu trúc tệp không được hỗ trợ.' : status.title ?? 'Không tải được tệp.')
-      if (status.status === 'ready') {
-        onReady(status.id, file.name, status.mime)
-        // Code cũ: setMessage(status.safeReasonCode === 'demo_validation_only' ? 'Đã thêm tệp. Chế độ dùng thử: đã kiểm định dạng, chưa quét antivirus.' : 'Đã thêm tệp.')
-        setMessage('Đã thêm tệp.')
-      } else setMessage('Đã tải lên vùng riêng tư. Tệp đang chờ quét và chưa thể gắn vào bài.')
-      onBusy(false)
-    } catch(error) {
-      if(!signal.aborted){setMessage(error instanceof Error?error.message:'Tải tệp thất bại.');setRetry(file)}
-    } finally {
-      active.current=null
-      if(!signal.aborted)setBusy(false)
-    }
-  }
+  const add = (files: File[]) => { if (!disabled && allowAdd) uploads.add(files, section) }
   return <div className="stack compact"
-    onDragOver={e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault()}}
-    onDropCapture={e=>{const file=e.dataTransfer.files[0];if(file){e.preventDefault();e.stopPropagation();void upload(file)}}}
-    onPasteCapture={e=>{const file=e.clipboardData.files[0];if(file){e.preventDefault();e.stopPropagation();void upload(file)}}}>
-    {/* Code cũ:
-    {children}<label>Thêm tệp<input type="file" disabled={busy} accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp"
-    onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)void upload(file)}}/></label>
-    */}
+    onDragOver={event => { if (allowAdd && event.dataTransfer.types.includes('Files')) event.preventDefault() }}
+    onDropCapture={event => { if (allowAdd && event.dataTransfer.files.length) { event.preventDefault(); event.stopPropagation(); add(Array.from(event.dataTransfer.files)) } }}
+    onPasteCapture={event => { if (allowAdd && event.clipboardData.files.length) { event.preventDefault(); event.stopPropagation(); add(Array.from(event.clipboardData.files)) } }}>
     {children}
-    <div className="actions"><Button type="button" variant="outline" disabled={busy} onClick={() => fileInput.current?.click()}><Paperclip size={17} />Thêm ảnh hoặc tệp</Button></div>
-    <input ref={fileInput} type="file" hidden disabled={busy} aria-label="Chọn ảnh hoặc tệp" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp"
-      onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)void upload(file)}} />
-    {message && <p role="status">{message}</p>}
-    {retry && <div className="actions"><button type="button" onClick={()=>void upload(retry)}>Thử lại</button>
-      <button type="button" onClick={()=>{setRetry(undefined);setMessage('');onBusy(false)}}>Bỏ lượt tải</button></div>}</div>
+    {allowAdd && <>
+      <div className="actions"><Button type="button" variant="outline" disabled={disabled} onClick={() => fileInput.current?.click()}><Paperclip size={17} />Thêm ảnh hoặc tệp</Button></div>
+      <input ref={fileInput} type="file" hidden multiple disabled={disabled} aria-label="Chọn ảnh hoặc tệp" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp"
+        onChange={event => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; add(files) }} />
+    </>}
+    {uploads.items.filter(item => item.section === section).map(item => <div className="upload-row stack compact" key={item.key} role="group" aria-label={'Tệp ' + item.file.name}>
+      <strong>{item.file.name}</strong>
+      <p role="status">{states[item.state]}{item.message ? ': ' + item.message : '…'}</p>
+      {item.state === 'error' && <p className="field-error">Tệp chưa được gắn vào bài. Nội dung bài vẫn có thể lưu nháp.</p>}
+      <div className="actions">
+        {(item.state === 'error' || item.state === 'processing') && <Button type="button" variant="outline" disabled={disabled} onClick={() => uploads.retry(item.key)}>
+          {item.attachmentId ? 'Kiểm tra lại' : 'Thử lại'}
+        </Button>}
+        <Button type="button" variant="ghost" disabled={disabled} onClick={() => uploads.remove(item.key)}>Bỏ tệp</Button>
+      </div>
+    </div>)}
+  </div>
 }

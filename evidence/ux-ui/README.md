@@ -1,5 +1,29 @@
 # Kết quả triển khai UX và khung giao diện — 20/12/2026
 
+## Sửa xác thực nội dung xem trước
+
+`PublicationActions` trước đây kiểm thiếu trường bằng `article.draft` đã lưu, trong khi preview đọc `form` mới. Đã truyền nội dung hiện tại vào phần xác thực; giữ điều kiện phải lưu trước khi publish và không đổi payload/API backend. Khi đủ nội dung nhưng chưa lưu, thông báo hướng dẫn Lưu nháp ngay ở màn hình xem trước.
+
+Fixture authoring-upload đã kiểm cả hai chiều: xóa Phương án xử lý chưa lưu phải báo thiếu dù bản server có chữ; điền lại nội dung chưa lưu không được báo thiếu dù bản server trống. Lưu trực tiếp từ preview, xác minh và publish thành công qua API mô phỏng. Build đạt; không ghi cloud.
+
+## Trạng thái tệp và điều kiện xuất bản — bản hiện tại
+
+- Hàng đợi upload thuộc editor (`attachment-uploads.ts`), không thuộc component bị tháo khi xem trước. Theo dõi nhiều tệp theo đúng phần nội dung; lỗi/pending giữ tên, thông báo, Thử lại/Kiểm tra lại/Bỏ tệp.
+- Chỉ response ready hợp lệ mới thêm ref. Nhãn phân biệt đã tải/chưa lưu và đã lưu; failed save giữ refs, file hoàn tất trong lúc save không bị snapshot cũ ghi đè.
+- Lưu nội dung được phép trong khi tải/lỗi/pending. Guard UI và handler publish cùng chặn khi còn hàng đợi hoặc nội dung/ref chưa lưu; không chỉ vô hiệu hóa một nút. Xác minh bị khóa trong các trạng thái đó.
+- Bỏ tệp chủ động giải phóng block của đúng tệp, abort request tương ứng, bỏ response muộn. Không phát DELETE blob; upload pending chỉ gọi API GET trạng thái đã có khi người dùng yêu cầu.
+- Fixture `frontend/tests/authoring-upload.cjs` đạt 12 nhóm kiểm tra: tạo/lưu trước upload (gồm first-save failure không tạo trùng); trạng thái từng tệp; lưu khi lỗi/pending; preview vẫn giữ lỗi và chặn publish; retry gắn một lần; save lỗi giữ tệp ready; pending→kiểm trạng thái→ready; cảnh báo rời trang khi còn tệp; bỏ từng lỗi trong nhiều tệp; hủy upload không bị response muộn gắn lại; upload hoàn tất giữa save không mất ref; cuối cùng preview/publish còn các tệp thành công.
+- Đã xem ảnh preview ở 1280px, không tràn ngang. Bằng chứng fixture: `attachment-error-preview.png`, `attachment-processing-preview.png`. TypeScript/Vite build đạt, còn cảnh báo bundle lớn đã có trước.
+- Chỉ thay frontend và fixture/tài liệu. Không sửa/deploy backend, không ghi Supabase thật; không kết luận lỗi database trên cloud đã hết. Hàng đợi chưa hoàn tất không tồn tại qua reload có xác nhận.
+
+Các mục bên dưới ghi lịch sử các đợt kiểm tra trước.
+
+## Luồng tạo bài và upload gặp database_unavailable
+
+Đã tái hiện bằng fixture: sau lỗi upload, frontend trước đây giữ bộ đếm upload > 0 làm nút Lưu nháp bị khóa. `PrivateUpload` nay kết thúc trạng thái đang tải trong `finally` cho cả thành công/lỗi/hủy, mỗi lần retry bắt đầu một lượt riêng; bỏ lượt tải không giảm bộ đếm lần nữa. Thông báo có tên tệp, giải thích chưa gắn vào bài và giữ mã lỗi API để đối chiếu. Tệp chưa ready không được gọi onReady.
+
+Test `frontend/tests/authoring-upload.cjs` đã thất bại trước bản sửa tại assertion nút Lưu nháp phải hoạt động sau lỗi. Sau bản sửa, test đạt: tạo/lưu bài một lần, multipart, lỗi 503/database_unavailable giữ nội dung, retry gắn đúng một tệp, lưu/xem trước/xuất bản giữ tệp. Đây là kiểm thử frontend với Supabase mô phỏng; không sửa backend và chưa xác định nguyên nhân database_unavailable trên cloud.
+
 ## Sửa debounce và khoảng trắng — yêu cầu mới nhất
 
 - Debounce **200 ms**, thay cho 220/350 ms ở các phiên trước.

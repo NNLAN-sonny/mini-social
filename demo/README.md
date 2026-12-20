@@ -22,6 +22,21 @@ Khi nhập tiếng Việt qua bộ gõ IME, gợi ý tạm ẩn trong lúc ghép
 
 Theo yêu cầu mới nhất, debounce gợi ý là **200 ms**. Thêm/xóa khoảng trắng đầu hoặc cuối vẫn khởi động lại lượt gợi ý, dù từ khóa gửi API đã được trim. Test `frontend/tests/search-suggestions.cjs` nhận Playwright page, chặn toàn bộ request Supabase bằng dữ liệu mô phỏng và dùng đồng hồ kiểm thử để xác nhận mốc 199/200 ms, khoảng trắng khi chờ/khi tải, cache và kết quả rỗng. Không thay đổi backend.
 
+Nếu upload báo `database_unavailable`, tệp chưa được gắn vào bài; đây là lỗi API, không phải xác nhận tệp sai định dạng. Frontend giữ nội dung, giải phóng trạng thái đang tải để vẫn lưu nháp được và cho Thử lại/Bỏ lượt tải. Đã kiểm bằng fixture `frontend/tests/authoring-upload.cjs` trên một tab dùng riêng: tạo bài → lưu nháp → upload lỗi → thử lại thành công → lưu → xem trước → xuất bản còn tệp. Không ghi cloud; kết quả này không xác nhận lỗi database của môi trường thật đã được sửa.
+
+### Luồng tệp hiện tại
+
+1. Lưu nháp lần đầu thành công để có mã bài và bật chọn tệp. Nếu tạo bài đã nhận mã nhưng lưu nội dung lỗi, giữ nội dung và thử lưu lại; chưa bật upload và không tạo bài trùng.
+2. Chọn, kéo thả hoặc dán tệp vào Mô tả lỗi/Phương án xử lý. Mỗi tệp có tên và trạng thái riêng: **Đang tải**, **Đang xử lý**, **Tải thất bại**, **Đã tải, chưa lưu vào bản nháp**, **Đã lưu vào bản nháp**.
+3. Lưu nháp vẫn lưu nội dung và các tệp đã sẵn sàng khi còn tệp lỗi/đang xử lý. Các tệp chưa hoàn tất không bị gửi như attachmentRefs hợp lệ; vẫn hiện khi quay lại soạn hoặc Xem trước.
+4. Tệp lỗi có **Thử lại / Bỏ tệp**. Tệp đang xử lý có **Kiểm tra lại / Bỏ tệp**; kiểm tra qua API trạng thái hiện có, chỉ gắn vào bài sau khi nhận `ready`. Bỏ tệp đang tải hủy lượt tải và bỏ qua phản hồi muộn; không xóa blob hoặc revision trên server.
+5. Xem trước liệt kê tệp chưa hoàn tất. **Xuất bản và xác nhận đã kiểm tra bị khóa khi còn bất kỳ tệp lỗi/đang tải/đang xử lý hoặc thay đổi chưa lưu**. Hoàn tất hoặc chủ động bỏ từng tệp, lưu nháp nếu có thay đổi rồi xác minh và xuất bản.
+6. Lưu bài lỗi giữ tệp đã tải để thử lưu lại, không bắt upload lại. Tệp tải xong trong lúc lưu cũng được giữ với nhãn chưa lưu, cần lưu tiếp trước khi xuất bản.
+
+Hàng đợi tệp chưa hoàn tất chỉ giữ trong phiên màn soạn, không lưu File vào localStorage. Rời trang/tải lại có cảnh báo khi còn tệp chưa hoàn tất; xác nhận rời có thể mất hàng đợi chưa lưu. Backend, scanner và việc dọn file tạm không thay đổi trong đợt này.
+
+Kiểm tra thiếu trường ở Xem trước sử dụng chính nội dung đang soạn, không dùng bản đã lưu cũ. Nếu nội dung đã đủ nhưng còn thay đổi chưa lưu, bấm **Lưu nháp ngay trên màn hình xem trước**, rồi xem trước/xác minh để xuất bản. Lưu nháp vẫn cho phép nội dung chưa đầy đủ; chỉ Xuất bản yêu cầu đủ ba trường và tệp hoàn tất.
+
 ## Dữ liệu Supabase hiện tại
 
 Frontend hiện dùng Supabase; dùng tài khoản Auth đã được cấp và liên kết profile. Các tài khoản mô phỏng trong phần hướng dẫn cũ bên dưới không dùng cho Supabase. Cách chạy hiện tại xem [RUN-LOCAL.md](../RUN-LOCAL.md).

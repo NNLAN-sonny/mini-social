@@ -11,7 +11,7 @@ import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
 import { safeReturnTo, syncSession } from '@/features/identity/identity'
-import { getDraftArticle, type EditorArticle } from './draft-api'
+import { getDraftArticle, type DraftForm, type EditorArticle } from './draft-api'
 
 type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;appliedVersions?:string|null}
 type Label = {id:string;name:string}
@@ -44,7 +44,7 @@ function useRead<T>(path:string,archived=false) {
   return {data,error,reload:()=>setAttempt(value=>value+1)}
 }
 
-export function PublicationActions({article,preview,dirty,onArchived}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void}) {
+export function PublicationActions({article,preview,dirty,onArchived,attachmentIssues=[],previewContent}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void;attachmentIssues?:string[];previewContent?:Pick<DraftForm,'title'|'descriptionDoc'|'resolutionDoc'>}) {
   const navigate=useNavigate()
   const [verified,setVerified]=useState(false)
   const [restore,setRestore]=useState(false)
@@ -55,11 +55,13 @@ export function PublicationActions({article,preview,dirty,onArchived}:{article:E
   const receipt=useRef<{input:string;key:string}|undefined>(undefined)
   const working=useRef(false)
   const path=articlePath(article.code)
-  const missing=article.draft ? [!article.draft.title.trim()?'Tiêu đề':'',!documentText(article.draft.descriptionDoc).trim()?'Mô tả lỗi':'',!documentText(article.draft.resolutionDoc).trim()?'Phương án xử lý':''].filter(Boolean) : []
-  useEffect(()=>{if(dirty){setVerified(false);setRestore(false)}},[dirty])
+  const content=previewContent??article.draft
+  const missing=content ? [!content.title.trim()?'Tiêu đề':'',!documentText(content.descriptionDoc).trim()?'Mô tả lỗi':'',!documentText(content.resolutionDoc).trim()?'Phương án xử lý':''].filter(Boolean) : []
+  const filesBlocked=attachmentIssues.length>0
+  useEffect(()=>{if(dirty||filesBlocked){setVerified(false);setRestore(false)}},[dirty,filesBlocked])
 
   async function publish() {
-    if(working.current || !article.draft || dirty || !verified || missing.length>0) return
+    if(working.current || !article.draft || dirty || filesBlocked || !verified || missing.length>0) return
     const body={draftId:article.draft.id,draftVersion:article.draft.draftVersion,articleVersion:article.articleVersion,
       confirmVerified:true,confirmRestore:restore}
     const input=JSON.stringify(body)
@@ -99,11 +101,12 @@ export function PublicationActions({article,preview,dirty,onArchived}:{article:E
     </div>}
     {preview && article.draft && <div className="stack compact">
       <h2>Kiểm tra trước khi xuất bản</h2>
+      {filesBlocked&&<p className="field-error" role="alert">Chưa thể xuất bản: còn tệp lỗi, đang tải hoặc đang xử lý ({attachmentIssues.join(', ')}). Hoàn tất hoặc bỏ tệp trước khi tiếp tục.</p>}
       {missing.length>0 && <div className="field-error" role="alert">Chưa thể xuất bản. Bổ sung: {missing.join(', ')}. Quay lại soạn rồi lưu nháp.</div>}
-      {dirty && <p>Lưu nháp trước khi xuất bản.</p>}
-      <label className="checkbox"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)} /> Tôi đã kiểm tra nội dung.</label>
+      {dirty && <p role="status">Nội dung hoặc tệp mới chưa được lưu. Bấm Lưu nháp ngay trên màn hình này trước khi xuất bản.</p>}
+      <label className="checkbox"><input type="checkbox" checked={verified} disabled={busy||dirty||filesBlocked} onChange={e=>setVerified(e.target.checked)} /> Tôi đã kiểm tra nội dung.</label>
       {article.state==='archived' && <label className="checkbox"><input type="checkbox" checked={restore} onChange={e=>setRestore(e.target.checked)} /> Tôi xác nhận phục hồi bài.</label>}
-      <div className="actions"><Button disabled={busy||dirty||!verified||missing.length>0||(article.state==='archived'&&!restore)}
+      <div className="actions"><Button disabled={busy||dirty||filesBlocked||!verified||missing.length>0||(article.state==='archived'&&!restore)}
         onClick={()=>void publish()}>Xuất bản</Button></div>
     </div>}
     {error && <p className="field-error" role="alert">{error}</p>}

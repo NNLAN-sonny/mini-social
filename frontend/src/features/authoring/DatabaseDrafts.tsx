@@ -1,5 +1,6 @@
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { PrivateUpload } from './PrivateUpload'
+import { useAttachmentUploads } from './attachment-uploads'
 import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { MetadataFields } from '@/features/catalog/MetadataFields'
 import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
@@ -201,7 +202,11 @@ function Editor({initial}: {initial?:EditorArticle}) {
   const [article,setArticle] = useState(initial)
   const [baseline,setBaseline] = useState(() => formFrom(initial))
   const [form,setForm] = useState(baseline)
-  const [uploads,setUploads] = useState(0)
+  const attachmentUploads=useAttachmentUploads(initial&&article?.draft?article.code:undefined,file=>setForm(old=>{
+    if(old.attachmentRefs.some(ref=>ref.attachmentId===file.id))return old
+    const position=Math.max(-1,...old.attachmentRefs.filter(ref=>ref.section===file.section).map(ref=>ref.position))+1
+    return {...old,attachmentRefs:[...old.attachmentRefs,{attachmentId:file.id,section:file.section,position,name:file.name,mime:file.mime,caption:null}]}
+  }))
   const [preview,setPreview] = useState(false)
   const [reviewed,setReviewed] = useState(false)
   const [busy,setBusy] = useState(false)
@@ -212,18 +217,28 @@ function Editor({initial}: {initial?:EditorArticle}) {
   const [savedNotice,setSavedNotice] = useState('')
   const pendingCreate = useRef<{key:string;title:string} | undefined>(undefined)
   const working = useRef(false)
-  const dirty = form !== baseline || uploads>0
+  const dirty = form !== baseline || attachmentUploads.items.length>0
   const blocker = useBlocker(() => useWorkspace.getState().dirty)
 
   useEffect(() => { useWorkspace.getState().setDirty(dirty) },[dirty])
   useEffect(() => () => useWorkspace.getState().setDirty(false),[])
   useBeforeUnload(event => { if (dirty) { event.preventDefault(); event.returnValue = '' } })
 
-  function adopt(value:EditorArticle) {
+  function adopt(value:EditorArticle,submitted?:DraftForm) {
     const saved = formFrom(value)
-    setArticle(value); setForm(saved); setBaseline(saved); setConflict(false); setServer(undefined)
+    setArticle(value)
+    // Upload can finish while a save is in flight. Preserve refs added after that save's snapshot.
+    setForm(current=>{
+      if(!submitted)return saved
+      const late=current.attachmentRefs.filter(ref=>!submitted.attachmentRefs.some(sent=>sent.attachmentId===ref.attachmentId)&&!saved.attachmentRefs.some(stored=>stored.attachmentId===ref.attachmentId))
+      return late.length?{...saved,attachmentRefs:[...saved.attachmentRefs,...late]}:saved
+    })
+    setBaseline(saved); setConflict(false); setServer(undefined)
     setConfirm(undefined); setPreview(false)
-    useWorkspace.getState().setDirty(false)
+    if(!submitted) {
+      attachmentUploads.items.forEach(item=>attachmentUploads.remove(item.key))
+      useWorkspace.getState().setDirty(false)
+    }
   }
 
   function change<K extends keyof DraftForm>(field:K,value:DraftForm[K]) {
@@ -253,9 +268,12 @@ function Editor({initial}: {initial?:EditorArticle}) {
         setArticle(target)
       }
       const saved = await saveDraft(target,form)
-      adopt(saved)
+      adopt(saved,form)
       setSavedNotice('Đã lưu nháp')
-      if (!initial) navigate('/admin/articles/'+saved.code,{replace:true,state:{from:listPath}})
+      if (!initial) {
+        useWorkspace.getState().setDirty(false)
+        navigate('/admin/articles/'+saved.code,{replace:true,state:{from:listPath}})
+      }
     } catch(reason) {
       setConfirm(undefined)
       if (reason instanceof DraftApiError && reason.code === 'concurrency_conflict' && target) {
@@ -279,7 +297,8 @@ function Editor({initial}: {initial?:EditorArticle}) {
     </section>}
     <section className="panel stack compact">
       <h1>{preview ? 'Xem trước bản nháp' : article ? 'Soạn bài '+article.code : 'Tạo hướng dẫn'}</h1>
-      <p className="muted" role="status">{busy ? 'Đang xử lý…' : dirty ? 'Có thay đổi chưa lưu'
+      <p className="muted" role="status">{busy ? 'Đang xử lý…' : form!==baseline ? 'Có thay đổi chưa lưu'
+        : attachmentUploads.items.length>0 ? 'Đã lưu nội dung; còn tệp chưa hoàn tất.'
         : savedNotice || (article?.draft ? 'Đã lưu nháp' : article ? 'Chưa có bản nháp' : 'Lưu nháp để nhận mã bài. Nội dung chỉ được lưu khi bạn bấm Lưu nháp.')}</p>
       {article?.state === 'published' && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
     </section>
@@ -303,6 +322,12 @@ function Editor({initial}: {initial?:EditorArticle}) {
     </section> : <fieldset className="stack editor-fields" disabled={busy}>
       {preview ? <article className="panel detail stack">
         <ArticleSummary catalog={remote.catalog} article={rendered} /><ArticleBody article={rendered} />
+        {form.attachmentRefs.map(ref=><p className="muted" key={ref.attachmentId}>{ref.name||'Tệp đính kèm'}: {baseline.attachmentRefs.some(saved=>saved.attachmentId===ref.attachmentId)?'Đã lưu vào bản nháp':'Đã tải, chưa lưu vào bản nháp'}</p>)}
+        {attachmentUploads.items.length>0&&<section className="stack compact" aria-label="Tệp cần xử lý">
+          <h2>Tệp chưa hoàn tất</h2><p>Hoàn tất hoặc chủ động bỏ các tệp dưới đây trước khi xuất bản.</p>
+          <PrivateUpload uploads={attachmentUploads} section="description" disabled={busy} allowAdd={false}/>
+          <PrivateUpload uploads={attachmentUploads} section="resolution" disabled={busy} allowAdd={false}/>
+        </section>}
       </article> : <>
         <section className="panel stack compact">
           <label className="field">Tiêu đề<Input aria-invalid={!!titleError} aria-describedby={titleError?'article-title-error':undefined} maxLength={200} value={form.title} onChange={event => change('title',event.target.value)} /></label>
@@ -311,24 +336,19 @@ function Editor({initial}: {initial?:EditorArticle}) {
         {sections.map(([key,label]) => <section className="panel stack compact" key={key}>
           <h2>{label}</h2>
 
-          {article?.draft ? <PrivateUpload code={article.code}
-            onBusy={start=>setUploads(n=>n+(start?1:-1))}
-            onReady={(id,name,mime)=>setForm(old=>{const section=key==="descriptionDoc"?"description":"resolution";
-              const position=Math.max(-1,...old.attachmentRefs.filter(r=>r.section===section).map(r=>r.position))+1;
-              return {...old,attachmentRefs:[...old.attachmentRefs,{attachmentId:id,section,position,name,mime,caption:null}]}
-            })}>
+          {initial&&article?.draft ? <PrivateUpload uploads={attachmentUploads} section={key==='descriptionDoc'?'description':'resolution'} disabled={busy}>
           <RichEditor label={label} value={form[key]} error={sectionError(key)} disabled={busy} onChange={value => change(key,value)} />
-          {/* Code cũ: </PrivateUpload> : <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />} */}
           </PrivateUpload> : <>
             <RichEditor label={label} value={form[key]} error={sectionError(key)} disabled={busy} onChange={value=>change(key,value)} />
             <p className="muted">Lưu nháp lần đầu để cấp mã bài trước khi thêm ảnh hoặc tệp.</p>
             <div className="actions"><Button type="button" variant="outline" disabled={busy} onClick={() => void act('save')}>Lưu nháp để thêm ảnh/tệp</Button></div>
           </>}
           {sectionError(key)&&<p className="field-error">{sectionError(key)}</p>}
-          {form.attachmentRefs.filter(r=>r.section===(key==="descriptionDoc"?"description":"resolution")).map(r=><div key={r.attachmentId}>
+          {form.attachmentRefs.filter(r=>r.section===(key==="descriptionDoc"?"description":"resolution")).map(r=><div key={r.attachmentId} role="group" aria-label={'Tệp '+(r.name||'đính kèm')}>
             {/* Code cũ: <a href={"/api/v1/files/"+r.attachmentId+"/content"} target="_blank" rel="noreferrer">{r.name || r.caption || "Mở tệp"}</a> */}
             <PrivateAttachment file={{ src: '/api/v1/files/'+r.attachmentId+'/content', name: r.name || 'Tệp đính kèm', caption: r.caption || '', kind: r.mime?.startsWith('image/') ? 'image' : 'file' }} />
-            <button type="button" onClick={()=>setForm(old=>({...old,attachmentRefs:old.attachmentRefs.filter(x=>x!==r)}))}>Bỏ tệp</button></div>)}
+            <p className="muted" role="status">{baseline.attachmentRefs.some(saved=>saved.attachmentId===r.attachmentId)?'Đã lưu vào bản nháp':'Đã tải, chưa lưu vào bản nháp'}</p>
+            <button type="button" aria-label={'Bỏ tệp '+(r.name||'đính kèm')} onClick={()=>setForm(old=>({...old,attachmentRefs:old.attachmentRefs.filter(x=>x!==r)}))}>Bỏ tệp</button></div>)}
         </section>)}
         {remote.catalog ? <MetadataFields draft={form} catalog={remote.catalog} change={change}
           changeProduct={productId=>setForm(current=>({...current,productId,moduleId:''}))} />
@@ -336,11 +356,11 @@ function Editor({initial}: {initial?:EditorArticle}) {
             {remote.error && <Button onClick={remote.reload}>Thử lại</Button>}</State>}
       </>}
       <section className="panel actions editor-actions" aria-label="Thao tác bản nháp">
-        <Button disabled={uploads>0 || conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
-        <Button variant="outline" disabled={uploads>0} onClick={() => {setReviewed(true);setPreview(value => !value)}}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
-        {article?.draft && <Button variant="outline" disabled={uploads>0 || conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
+        <Button disabled={conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
+        <Button variant="outline" disabled={!!confirm || conflict} onClick={() => {setReviewed(true);setPreview(value => !value)}}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
+        {article?.draft && <Button variant="outline" disabled={conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
       </section>
     </fieldset>}
-    {article && <PublicationActions article={article} preview={preview} dirty={dirty || uploads>0} onArchived={adopt} />}
+    {article && <PublicationActions article={article} preview={preview} previewContent={form} dirty={form !== baseline} attachmentIssues={attachmentUploads.items.map(item=>item.file.name)} onArchived={adopt} />}
   </div>
 }
