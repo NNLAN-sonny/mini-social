@@ -1,20 +1,19 @@
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
-import { DatabaseSearchFilters } from '@/features/viewer/DatabaseSearch'
-import { SearchForm } from '@/features/viewer/Viewer'
+import { DatabaseSearchPanel } from '@/features/viewer/DatabaseSearch'
 import { BackButton } from '@/components/shared/BackButton'
 import { ChevronDown, Pin } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
 import { documentText, type RichDocument } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
-import { syncSession } from '@/features/identity/identity'
+import { safeReturnTo, syncSession } from '@/features/identity/identity'
 import { getDraftArticle, type EditorArticle } from './draft-api'
 
-type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null}
+type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;appliedVersions?:string|null}
 type Label = {id:string;name:string}
 type Revision = Card & {attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
@@ -33,6 +32,7 @@ const articlePath = (code:number) => 'admin/articles/'+code
 function useRead<T>(path:string,archived=false) {
   const [data,setData]=useState<T>()
   const [error,setError]=useState('')
+  const [attempt,setAttempt]=useState(0)
   useEffect(()=>{
     const request = new AbortController()
     setError('');setData(undefined)
@@ -40,8 +40,8 @@ function useRead<T>(path:string,archived=false) {
       .then(item=>{if(!request.signal.aborted)setData(item)})
       .catch(reason=>{if(!request.signal.aborted)setError(reason.message)})
     return ()=>request.abort()
-  },[path,archived])
-  return {data,error}
+  },[path,archived,attempt])
+  return {data,error,reload:()=>setAttempt(value=>value+1)}
 }
 
 export function PublicationActions({article,preview,dirty,onArchived}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void}) {
@@ -55,9 +55,11 @@ export function PublicationActions({article,preview,dirty,onArchived}:{article:E
   const receipt=useRef<{input:string;key:string}|undefined>(undefined)
   const working=useRef(false)
   const path=articlePath(article.code)
+  const missing=article.draft ? [!article.draft.title.trim()?'Tiêu đề':'',!documentText(article.draft.descriptionDoc).trim()?'Mô tả lỗi':'',!documentText(article.draft.resolutionDoc).trim()?'Phương án xử lý':''].filter(Boolean) : []
+  useEffect(()=>{if(dirty){setVerified(false);setRestore(false)}},[dirty])
 
   async function publish() {
-    if(working.current || !article.draft || dirty || !verified) return
+    if(working.current || !article.draft || dirty || !verified || missing.length>0) return
     const body={draftId:article.draft.id,draftVersion:article.draft.draftVersion,articleVersion:article.articleVersion,
       confirmVerified:true,confirmRestore:restore}
     const input=JSON.stringify(body)
@@ -96,10 +98,12 @@ export function PublicationActions({article,preview,dirty,onArchived}:{article:E
         <Button variant="outline" disabled={busy} onClick={()=>setArchiving(false)}>Hủy</Button></div>
     </div>}
     {preview && article.draft && <div className="stack compact">
+      <h2>Kiểm tra trước khi xuất bản</h2>
+      {missing.length>0 && <div className="field-error" role="alert">Chưa thể xuất bản. Bổ sung: {missing.join(', ')}. Quay lại soạn rồi lưu nháp.</div>}
       {dirty && <p>Lưu nháp trước khi xuất bản.</p>}
       <label className="checkbox"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)} /> Tôi đã kiểm tra nội dung.</label>
       {article.state==='archived' && <label className="checkbox"><input type="checkbox" checked={restore} onChange={e=>setRestore(e.target.checked)} /> Tôi xác nhận phục hồi bài.</label>}
-      <div className="actions"><Button disabled={busy||dirty||!verified||(article.state==='archived'&&!restore)}
+      <div className="actions"><Button disabled={busy||dirty||!verified||missing.length>0||(article.state==='archived'&&!restore)}
         onClick={()=>void publish()}>Xuất bản</Button></div>
     </div>}
     {error && <p className="field-error" role="alert">{error}</p>}
@@ -124,9 +128,10 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
     <div className="metadata"><span>{item.product?.name || 'Chưa phân loại'}</span>
       {item.module && <span>{item.module.name}</span>}
       {item.tags.map(tag=><span key={tag.id}>{tag.name}</span>)}
-      {item.appliedVersions && <span>Phiên bản {item.appliedVersions}</span>}
+      <span>Phiên bản {item.appliedVersions || 'chưa xác định'}</span>
       {item.errorCodes?.map(code=><span key={code}>Mã lỗi {code}</span>)}
     </div>
+    {documentText(item.descriptionDoc).length+documentText(item.resolutionDoc).length>1500 && <nav aria-label="Mục lục bài viết" className="article-toc"><a href="#error-description" onClick={event=>{event.preventDefault();document.getElementById('error-description')?.scrollIntoView({behavior:'smooth'})}}>Mô tả lỗi</a><a href="#resolution" onClick={event=>{event.preventDefault();document.getElementById('resolution')?.scrollIntoView({behavior:'smooth'})}}>Phương án xử lý</a></nav>}
     <ArticleBody article={{code:item.code,title:item.title,state:'published',published:item.publishedAt,
       description:documentText(item.descriptionDoc),steps:documentText(item.resolutionDoc).split('\n'),
       descriptionFiles:files("description"),resolutionFiles:files("resolution"),descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc}} />
@@ -145,6 +150,7 @@ function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
     <Link className="public-article-link article-card-with-cover" to={item.url}>
       <ArticleCover code={item.code} />
       <div><p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
+        <p className="metadata"><span>{item.product?.name||'Chưa phân loại'}</span>{item.module&&<span>{item.module.name}</span>}{item.appliedVersions&&<span>Phiên bản {item.appliedVersions}</span>}</p>
         <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></div>
     </Link>
   </li>)}</ul>
@@ -154,18 +160,19 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
   const [expanded,setExpanded]=useState(true)
   const contentId=useId()
   const [page,setPage]=useState(1)
-  const {data,error}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
+  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
+  if(home && data && !data.items.length) return null
   return <div className="stack">
     {!home && <BackButton/>}
-    <section className="panel stack compact" aria-label="Bài ghim">
+    <section className="panel stack compact" aria-label="Sự cố đang diễn ra">
     <header>{home?<h2><button type="button" className="pinned-toggle" aria-expanded={expanded} aria-controls={contentId} onClick={()=>setExpanded(value=>!value)}>
-      <span className="flex items-center gap-2">Bài ghim <Pin size={18} aria-hidden="true" /></span>
+      <span className="flex items-center gap-2">Sự cố đang diễn ra <Pin size={18} aria-hidden="true" /></span>
       <ChevronDown size={18} aria-hidden="true" className={expanded?'rotate-180':''}/>
-    </button></h2>:<h1>Sự cố</h1>}
+    </button></h2>:<h1>Sự cố đang diễn ra</h1>}
     </header>
     <div id={contentId} hidden={home && !expanded}>
     <div className="stack compact">
-    {error ? <State title={error}/> : !data ? <State title="Đang tải bài ghim"/> :
+    {error ? <State title={error}><Button onClick={reload}>Thử tải lại sự cố</Button></State> : !data ? <State title="Đang tải bài ghim"/> :
       data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
     {home && data && data.items.length > 0 && <footer className="actions justify-end">
       <Link className="button button-outline" to="/incidents">Xem tất cả</Link>
@@ -179,46 +186,31 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
 
 export function DatabasePublicCatalog() {
   const [page,setPage]=useState(1)
-  const navigate=useNavigate()
-  const [filters,setFilters]=useState(()=>new URLSearchParams())
-  const {data,error}=useRead<Page<Card>>('articles?page='+page)
-  if(error)return <State title={error} />
-  if(!data)return <State title="Đang tải cẩm nang" />
+  const {data,error,reload}=useRead<Page<Card>>('articles?page='+page)
   return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
-    <section className="panel stack">
-      <SearchForm filters={filters}/>
-      <DatabaseSearchFilters params={filters} change={(name,value)=>{
-        setFilters(previous=>{
-          const next=new URLSearchParams(previous)
-          if(value) next.set(name,value)
-          else next.delete(name)
-          if(name==='productId') next.delete('moduleId')
-          return next
-        })
-      }}>
-      <div className="actions justify-end">
-        <Button disabled={!filters.size} onClick={()=>navigate('/search?'+filters)}>Áp dụng bộ lọc</Button>
-        {filters.size > 0 && <Button variant="outline" onClick={()=>setFilters(new URLSearchParams())}>Xóa bộ lọc</Button>}
-      </div>
-      </DatabaseSearchFilters>
-    </section>
+    <p className="muted">Tìm hướng dẫn theo triệu chứng, mã lỗi hoặc mã bài, rồi đối chiếu điều kiện trước khi xử lý.</p>
+    <DatabaseSearchPanel/>
     <PinnedArticles home/>
     <section className="panel stack compact" aria-label="Bài viết">
-      <h2>Bài viết</h2>
-      {!data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
-      <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />
+      <h2>Bài cập nhật gần đây</h2>
+      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
+      {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />}
     </section>
   </div>
 }
 
 export function DatabasePublicArticle() {
-  return <div className="stack"><BackButton/><PublicArticleContent/></div>
+  const location=useLocation()
+  const from=safeReturnTo(location.state?.from)
+  return <div className="stack">{from.startsWith('/search?')
+    ? <Link className="back-link" to={from} state={{searchPages:location.state?.searchPages??1,searchScroll:location.state?.searchScroll??0}}>← Về kết quả tra cứu</Link>
+    : <Link className="back-link" to="/">← Về cẩm nang</Link>}<PublicArticleContent/></div>
 }
 
 function PublicArticleContent() {
   const {code}=useParams()
-  const {data,error}=useRead<Revision|Archived>('articles/'+code,true)
-  if(error)return <State title={error}><Link to="/">Về cẩm nang</Link></State>
+  const {data,error,reload}=useRead<Revision|Archived>('articles/'+code,true)
+  if(error)return <State title={error}><Button onClick={reload}>Thử lại</Button><Link to="/">Về cẩm nang</Link></State>
   if(!data)return <State title="Đang tải bài viết" />
   if('state' in data)return <State title={data.message}>{data.replacement && <Link to={data.replacement.url}>
     Bài thay thế {data.replacement.code} · {data.replacement.title}</Link>}<p><Link to="/">Về cẩm nang</Link></p></State>
@@ -230,23 +222,26 @@ export function DatabaseHistory() {
   return <History key={code+':'+number} code={Number(code)} number={number?Number(number):undefined} />
 }
 function History({code,number}:{code:number;number?:number}) {
+  const location=useLocation()
+  const from=safeReturnTo(location.state?.from)
+  const navigationState={from:from.startsWith('/admin/articles')?from:'/admin/articles'}
   const [page,setPage]=useState(1)
   const path=articlePath(code)+'/revisions'
   const {data,error}=useRead<Page<Revision>>(path+(number===undefined?'?page='+page:'?revisionNumber='+number))
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải lịch sử" />
   return <div className="stack">
-    <Link className="back-link" to={'/admin/articles/'+code}>Về màn soạn</Link>
+    <Link className="back-link" to={'/admin/articles/'+code} state={navigationState}>Về màn soạn</Link>
     <h1>Lịch sử bài {code}</h1>
     {number===undefined ? <>
       {!data.items.length && <State title="Chưa có phiên bản đã xuất bản" />}
       <ul className="panel admin-list">{data.items.map(item=><li key={item.revisionId}><div>
-        <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber}>Phiên bản {item.revisionNumber}</Link>
+        <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber} state={navigationState}>Phiên bản {item.revisionNumber}</Link>
         <p className="muted">{item.publishedByDisplayName} · {date(item.publishedAt)}</p>
       </div></li>)}</ul>
       <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />
     </> : <>
-      <Link to={'/admin/articles/'+code+'/history'}>Tất cả phiên bản</Link>
+      <Link to={'/admin/articles/'+code+'/history'} state={navigationState}>Tất cả phiên bản</Link>
       {data.items[0] ? <HistoryRevision path={path} code={code} revision={data.items[0].revisionId} /> : <State title="Không tìm thấy phiên bản" />}
     </>}
   </div>
@@ -256,11 +251,13 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
   const [failure,setFailure]=useState('')
   const [confirm,setConfirm]=useState(false)
   const [busy,setBusy]=useState(false)
+  const [existingDraft,setExistingDraft]=useState(false)
   const navigate=useNavigate()
   async function restore() {
     setBusy(true);setFailure('')
     try {
       const current=await getDraftArticle(code)
+      if(current.draft) {setExistingDraft(true);setFailure('Bài này đã có bản nháp. Mở nháp hiện tại để xử lý trước khi phục hồi phiên bản.');setConfirm(false);return}
       await read(writeWithCsrf(articlePath(code)+'/draft/from-revision/'+revision,'POST',{articleVersion:current.articleVersion}))
       navigate('/admin/articles/'+code)
     } catch(reason) {setFailure((reason as Error).message)}
@@ -272,5 +269,6 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
     {confirm ? <div className="actions"><Button disabled={busy} onClick={()=>void restore()}>Xác nhận phục hồi thành nháp</Button>
       <Button variant="outline" disabled={busy} onClick={()=>setConfirm(false)}>Hủy</Button></div>
     : <div className="actions"><Button onClick={()=>setConfirm(true)}>Phục hồi thành nháp</Button></div>}
-    {failure && <p className="field-error" role="alert">{failure}</p>}</>
+    {failure && <p className="field-error" role="alert">{failure}</p>}
+    {existingDraft&&<Link className="button button-outline" to={'/admin/articles/'+code}>Mở bản nháp hiện tại</Link>}</>
 }

@@ -34,7 +34,11 @@ export function LoginPage() {
       setPassword('')
       if (result === 'ready') navigate(next, { replace: true })
       else if (result === 'change-password') navigate(authPath('/change-password', next), { replace: true })
-      else setError(result === 'throttled' ? 'Quá nhiều lần thử. Vui lòng thử lại sau.' : result === 'profile-unavailable' ? 'Đã xác thực email và mật khẩu, nhưng chưa truy cập được hồ sơ ứng dụng. Kiểm tra phản hồi auth/me và cấu hình tài khoản.' : 'Email hoặc mật khẩu không hợp lệ.')
+      else setError(result === 'throttled' ? 'Quá nhiều lần thử. Vui lòng thử lại sau.'
+        : result === 'connection-unavailable' ? 'Không kết nối được dịch vụ đăng nhập. Kiểm tra kết nối mạng rồi thử lại.'
+        : result === 'application-unavailable' ? 'Đã xác thực tài khoản nhưng chưa kết nối được ứng dụng. Hãy mở đúng địa chỉ được cung cấp hoặc liên hệ quản trị viên.'
+        : result === 'profile-unavailable' ? 'Đã xác thực email và mật khẩu, nhưng tài khoản chưa được phép truy cập ứng dụng. Liên hệ quản trị viên để kiểm tra tài khoản.'
+        : 'Email hoặc mật khẩu không hợp lệ.')
     } catch {
       setError('Chưa thể đăng nhập. Vui lòng thử lại.')
     } finally {

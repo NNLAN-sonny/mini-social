@@ -5,14 +5,14 @@ import { MetadataFields } from '@/features/catalog/MetadataFields'
 import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { PublicationActions } from './DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useBeforeUnload, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Eye, Plus, Save, Search } from 'lucide-react'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { documentText, fromLines } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { syncSession } from '@/features/identity/identity'
+import { safeReturnTo, syncSession } from '@/features/identity/identity'
 import { RichEditor } from './RichEditor'
 import { articleFromDraft, draftFromArticle, useWorkspace } from './workspace'
 import { createDraftArticle, discardDraft, DraftApiError, getDraftArticle, listDraftArticles, saveDraft, startDraft,
@@ -50,9 +50,14 @@ function PinButton({article,onUpdate}:{article:ListItem;onUpdate:()=>void}) {
 export function DatabaseArticleList() {
   const [params,setParams] = useSearchParams()
   const pinFilter = params.get('pinnedOnly') === 'true' ? 'true' : params.get('pinnedOnly') === 'false' ? 'false' : ''
-  const [query,setQuery] = useState('')
-  const [filter,setFilter] = useState('')
-  const [page,setPage] = useState(1)
+  const query=params.get('q')??''
+  const filter=params.get('state')??''
+  const page=Math.max(1,Number(params.get('page'))||1)
+  function updateFilters(name:string,value:string) {
+    setParams(previous=>{const next=new URLSearchParams(previous);if(value)next.set(name,value);else next.delete(name);if(name!=='page')next.delete('page');return next},{replace:true})
+  }
+  const setPage=(value:number|((value:number)=>number))=>updateFilters('page',String(typeof value==='function'?value(page):value))
+  const from='/admin/articles'+(params.size?'?'+params:'')
   const [result,setResult] = useState<ArticlePage>()
   const [error,setError] = useState('')
   const [retry,setRetry] = useState(0)
@@ -71,7 +76,7 @@ export function DatabaseArticleList() {
   return <div className="stack">
     <header className="panel admin-heading">
       <h1>Quản lý bài viết</h1>
-      <Link className="button button-primary" to="/admin/articles/new"><Plus size={17} /> Tạo bài</Link>
+      <Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link>
     </header>
     <section className="panel stack compact" aria-label="Danh sách bài" aria-busy={!result && !error}>
       <div className="admin-filters article-list-filters">
@@ -84,11 +89,11 @@ export function DatabaseArticleList() {
           <div className="search-form">
             <Search size={19} aria-hidden="true" />
             <Input id="article-search" type="search" value={query} maxLength={254} placeholder="Tìm mã hoặc tiêu đề"
-              onChange={event => { setQuery(event.target.value); setPage(1) }} />
+              onChange={event => { updateFilters('q',event.target.value) }} />
             <Button type="submit">Tìm kiếm</Button>
           </div>
         </form>
-        <label>Trạng thái<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1) }}>
+        <label>Trạng thái<select value={filter} onChange={event => { updateFilters('state',event.target.value) }}>
           <option value="">Tất cả</option>
           {Object.entries(statusText).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
@@ -117,14 +122,17 @@ export function DatabaseArticleList() {
             <td><ArticleCover code={article.code} admin /></td>
             <td><span className="eyebrow">#{article.code}</span></td>
             <td><strong>{article.title || 'Bài chưa có tiêu đề'}</strong></td>
-            <td><p>{statusText[article.state]}</p>{article.state === 'published' && article.hasDraft && <p className="muted">Có bản nháp</p>}</td>
+            <td><p className="status-badge">{statusText[article.state]}</p>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted">Có bản nháp</p>}</td>
             <td><div className="article-table-actions">
-              <div>{article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}</div>
+
               <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className="button button-outline"
                 aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
-                to={'/admin/articles/'+article.code}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>
-                : <Link className="button button-outline" to={'/admin/articles/'+article.code}>Mở bài</Link>}</div>
-              <Link className="text-link" to={'/admin/articles/'+article.code+'/history'}>Lịch sử</Link>
+                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>
+                : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
+              <details className="row-menu"><summary className="button button-outline" aria-label={'Thao tác khác bài '+article.code}>Thao tác khác</summary><div className="row-menu-content">
+                <Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from}}>Lịch sử</Link>
+                {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}
+              </div></details>
             </div></td>
           </tr>)}</tbody>
         </table></div>}
@@ -186,12 +194,16 @@ function previewArticle(form:DraftForm,code:number) {
 
 function Editor({initial}: {initial?:EditorArticle}) {
   const remote = useDatabaseCatalog(true)
+  const location=useLocation()
+  const returnTo=safeReturnTo(location.state?.from)
+  const listPath=returnTo.startsWith('/admin/articles')?returnTo:'/admin/articles'
   const navigate = useNavigate()
   const [article,setArticle] = useState(initial)
   const [baseline,setBaseline] = useState(() => formFrom(initial))
   const [form,setForm] = useState(baseline)
   const [uploads,setUploads] = useState(0)
   const [preview,setPreview] = useState(false)
+  const [reviewed,setReviewed] = useState(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [conflict,setConflict] = useState(false)
@@ -229,7 +241,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
       if (action === 'discard' && target) {
         await discardDraft(target)
         useWorkspace.getState().setDirty(false)
-        navigate('/admin/articles')
+        navigate(listPath)
         return
       }
       if (action === 'start' && target) { adopt(await startDraft(target)); return }
@@ -243,7 +255,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
       const saved = await saveDraft(target,form)
       adopt(saved)
       setSavedNotice('Đã lưu nháp')
-      if (!initial) navigate('/admin/articles/'+saved.code,{replace:true})
+      if (!initial) navigate('/admin/articles/'+saved.code,{replace:true,state:{from:listPath}})
     } catch(reason) {
       setConfirm(undefined)
       if (reason instanceof DraftApiError && reason.code === 'concurrency_conflict' && target) {
@@ -256,8 +268,10 @@ function Editor({initial}: {initial?:EditorArticle}) {
   }
 
   const rendered = previewArticle(form,article?.code??0)
+  const titleError=reviewed&&!form.title.trim()?'Nhập tiêu đề trước khi xuất bản.':''
+  const sectionError=(key:typeof sections[number][0])=>reviewed&&!documentText(form[key]).trim()?'Bổ sung nội dung có chữ trước khi xuất bản.':''
   return <div className="stack">
-    <Link className="back-link" to="/admin/articles"><ArrowLeft size={17} /> Về quản lý bài</Link>
+    <Link className="back-link" to={listPath}><ArrowLeft size={17} /> Về quản lý bài</Link>
     {blocker.state === 'blocked' && <section className="panel stack compact" role="alert">
       <h2>Nội dung chưa lưu</h2><p>Rời màn hình sẽ bỏ các thay đổi kể từ lần lưu gần nhất.</p>
       <div className="actions"><Button variant="outline" onClick={blocker.reset}>Ở lại</Button>
@@ -266,8 +280,8 @@ function Editor({initial}: {initial?:EditorArticle}) {
     <section className="panel stack compact">
       <h1>{preview ? 'Xem trước bản nháp' : article ? 'Soạn bài '+article.code : 'Tạo hướng dẫn'}</h1>
       <p className="muted" role="status">{busy ? 'Đang xử lý…' : dirty ? 'Có thay đổi chưa lưu'
-        : savedNotice || (article?.draft ? 'Đã lưu nháp' : article ? 'Chưa có bản nháp' : 'Lưu nháp để nhận mã bài.')}</p>
-      {article?.state === 'published' && <p className="notice">Người xem vẫn thấy bản đã xuất bản.</p>}
+        : savedNotice || (article?.draft ? 'Đã lưu nháp' : article ? 'Chưa có bản nháp' : 'Lưu nháp để nhận mã bài. Nội dung chỉ được lưu khi bạn bấm Lưu nháp.')}</p>
+      {article?.state === 'published' && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
     </section>
     {conflict && <section className="panel stack compact" role="alert">
       <h2>Bản nháp đã thay đổi</h2><p>Nội dung bạn đang soạn vẫn ở đây.</p>
@@ -291,12 +305,9 @@ function Editor({initial}: {initial?:EditorArticle}) {
         <ArticleSummary catalog={remote.catalog} article={rendered} /><ArticleBody article={rendered} />
       </article> : <>
         <section className="panel stack compact">
-          <label className="field">Tiêu đề<Input maxLength={200} value={form.title} onChange={event => change('title',event.target.value)} /></label>
+          <label className="field">Tiêu đề<Input aria-invalid={!!titleError} aria-describedby={titleError?'article-title-error':undefined} maxLength={200} value={form.title} onChange={event => change('title',event.target.value)} /></label>
+          {titleError&&<p id="article-title-error" className="field-error">{titleError}</p>}
         </section>
-        {remote.catalog ? <MetadataFields draft={form} catalog={remote.catalog} change={change}
-          changeProduct={productId=>setForm(current=>({...current,productId,moduleId:''}))} />
-          : <State title={remote.error || 'Đang tải thông tin phân loại'}>
-            {remote.error && <Button onClick={remote.reload}>Thử lại</Button>}</State>}
         {sections.map(([key,label]) => <section className="panel stack compact" key={key}>
           <h2>{label}</h2>
 
@@ -306,22 +317,27 @@ function Editor({initial}: {initial?:EditorArticle}) {
               const position=Math.max(-1,...old.attachmentRefs.filter(r=>r.section===section).map(r=>r.position))+1;
               return {...old,attachmentRefs:[...old.attachmentRefs,{attachmentId:id,section,position,name,mime,caption:null}]}
             })}>
-          <RichEditor label={label} value={form[key]} disabled={busy} onChange={value => change(key,value)} />
+          <RichEditor label={label} value={form[key]} error={sectionError(key)} disabled={busy} onChange={value => change(key,value)} />
           {/* Code cũ: </PrivateUpload> : <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />} */}
           </PrivateUpload> : <>
-            <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />
+            <RichEditor label={label} value={form[key]} error={sectionError(key)} disabled={busy} onChange={value=>change(key,value)} />
             <p className="muted">Lưu nháp lần đầu để cấp mã bài trước khi thêm ảnh hoặc tệp.</p>
             <div className="actions"><Button type="button" variant="outline" disabled={busy} onClick={() => void act('save')}>Lưu nháp để thêm ảnh/tệp</Button></div>
           </>}
+          {sectionError(key)&&<p className="field-error">{sectionError(key)}</p>}
           {form.attachmentRefs.filter(r=>r.section===(key==="descriptionDoc"?"description":"resolution")).map(r=><div key={r.attachmentId}>
             {/* Code cũ: <a href={"/api/v1/files/"+r.attachmentId+"/content"} target="_blank" rel="noreferrer">{r.name || r.caption || "Mở tệp"}</a> */}
             <PrivateAttachment file={{ src: '/api/v1/files/'+r.attachmentId+'/content', name: r.name || 'Tệp đính kèm', caption: r.caption || '', kind: r.mime?.startsWith('image/') ? 'image' : 'file' }} />
             <button type="button" onClick={()=>setForm(old=>({...old,attachmentRefs:old.attachmentRefs.filter(x=>x!==r)}))}>Bỏ tệp</button></div>)}
         </section>)}
+        {remote.catalog ? <MetadataFields draft={form} catalog={remote.catalog} change={change}
+          changeProduct={productId=>setForm(current=>({...current,productId,moduleId:''}))} />
+          : <State title={remote.error || 'Đang tải thông tin phân loại'}>
+            {remote.error && <Button onClick={remote.reload}>Thử lại</Button>}</State>}
       </>}
-      <section className="panel actions">
+      <section className="panel actions editor-actions" aria-label="Thao tác bản nháp">
         <Button disabled={uploads>0 || conflict || !!confirm} onClick={() => void act('save')}><Save size={17} /> Lưu nháp</Button>
-        <Button variant="outline" disabled={uploads>0} onClick={() => setPreview(value => !value)}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
+        <Button variant="outline" disabled={uploads>0} onClick={() => {setReviewed(true);setPreview(value => !value)}}><Eye size={17} /> {preview ? 'Quay lại soạn' : 'Xem trước'}</Button>
         {article?.draft && <Button variant="outline" disabled={uploads>0 || conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
       </section>
     </fieldset>}

@@ -1,5 +1,18 @@
 # Giả định cho bản mẫu VACOM
 
+## Bổ sung UX02-S — 20/12/2026
+
+Người dùng đã đồng ý bổ sung gợi ý khi đang gõ vào kế hoạch. Các lựa chọn chi tiết sau là giả định thiết kế để thử, không phải cấu hình backend đã duyệt.
+
+| Giả định | Lý do | Màn hình ảnh hưởng |
+| --- | --- | --- |
+| Gợi ý từ 2 ký tự, debounce khoảng 350 ms, tối đa 5 bài; không gọi lúc bộ gõ đang composition | Giảm nhiễu, giữ nhập tiếng Việt và tránh request mỗi phím | Trang chủ, kết quả tra cứu |
+| Tạm giới hạn request gợi ý trong tab: cách nhau ít nhất 3 giây, tối đa 10/60 giây; TTL bộ nhớ cùng query/bộ lọc tối đa 15 giây | Code search có ngưỡng 30 lượt/phút/actor, chưa có quota gợi ý riêng; cần thử runtime và nhiều tab | Combobox và phản hồi giới hạn tần suất |
+| Gợi ý theo query/bộ lọc đang nhập, kết quả chính chỉ đổi khi submit; Enter chỉ mở bài nếu chủ động chọn dòng | Phân biệt gợi ý với kết quả đã áp dụng và tránh mở nhầm bài | Trang chủ, kết quả tra cứu |
+| Tái dùng API search chỉ là gợi ý bài theo phần đã nhập; chưa cam kết hoàn thành từ đang gõ dở | Implementation hiện có token/fuzzy/exact, chưa có prefix endpoint riêng. Nếu thử không đạt thì ghi phụ thuộc backend; không tự mở rộng scope | Gợi ý bài, nghiệm thu UX02-S |
+
+Chi tiết API, hành vi và ca kiểm tra tại [UX02-S trong kế hoạch](UX-UI-METRONIC-PLAN.md#ux02-s--gợi-ý-bài-khi-đang-gõ-bổ-sung-20122026). Các giả định mô phỏng lịch sử bên dưới cần được đọc theo bối cảnh bản mẫu cũ.
+
 **Phạm vi demo đã được duyệt theo [kế hoạch](PLAN.md).** Bảng dưới ghi cách mô phỏng và các giả định dùng để trình diễn. Trạng thái của từng quyết định nghiệp vụ hoặc kỹ thuật cho sản phẩm thật được theo dõi tại [sổ quyết định của spec](../docs/specs/00-decisions.md).
 
 | Giả định đề xuất | Lý do | Màn hình bị ảnh hưởng |

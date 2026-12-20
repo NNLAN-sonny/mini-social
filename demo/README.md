@@ -1,5 +1,25 @@
 # Demo cẩm nang VACOM
 
+## UX tra cứu và biên tập — cập nhật 20/12/2026
+
+Đã triển khai UX tìm kiếm dùng chung và khung sáng tham khảo Metronic Demo 1. Chi tiết phạm vi và giới hạn: [báo cáo kiểm tra](../evidence/ux-ui/README.md); [kế hoạch](UX-UI-METRONIC-PLAN.md).
+
+Kịch bản kiểm tra trên môi trường có dữ liệu thử và tài khoản được cấp:
+
+1. Đăng nhập. Kiểm tra tên Cẩm nang xử lý sự cố, điều hướng theo vai trò và mục Sự cố đang diễn ra. Không có bài ghim thì trang chủ ẩn vùng này.
+2. Gõ triệu chứng, đợi ngắn để thấy gợi ý; dùng ↑/↓ và Enter mở bài hoặc Esc đóng. Gõ không tự thay trang/kết quả chính. Gợi ý tái dùng search hiện có, chưa bảo đảm hoàn thành từ đang gõ dở.
+3. Chọn Sản phẩm/Phân hệ hoặc mở Bộ lọc nâng cao. Bấm Tra cứu mới áp dụng. Thử bỏ từng điều kiện và Xóa tất cả bộ lọc; từ khóa vẫn giữ.
+4. Tra `#mã bài` hợp lệ và số thuần, đối chiếu đúng bài. Không có gợi ý hoặc gợi ý tạm nghỉ vẫn có thể bấm Tra cứu. Mã lỗi không được tự đổi sang mã gần giống.
+5. Mở bài từ kết quả, đối chiếu hai phần nội dung, thông tin áp dụng, sao chép mã/liên kết. Về kết quả tra cứu giữ query/bộ lọc và đọc lại các trang đã tải; bài dài có mục lục.
+6. Với Admin, tìm bài và chọn Mở nháp/Soạn bản sửa. Trở về quản lý giữ điều kiện tìm/lọc. Thao tác khác có Lịch sử và Ghim/Bỏ ghim theo trạng thái bài.
+7. Nhập tiêu đề, Mô tả lỗi, Phương án xử lý; Thông tin bổ sung nằm sau nội dung, mặc định thu gọn. Lưu nháp trước khi thêm ảnh/tệp cho bài mới. Nội dung không tự lưu.
+8. Thử rời trang khi chưa lưu và chọn Ở lại. Xem trước, kiểm tra phần thiếu, quay lại sửa rồi lưu. Xác minh nội dung trước Xuất bản. Khi sửa bài public, Viewer tiếp tục đọc bản đã xuất bản.
+9. Mở lịch sử và thử Phục hồi thành nháp. Nếu đã có nháp, mở nháp hiện tại để xử lý; phục hồi không được ghi đè âm thầm. Lưu trữ/hủy nháp cần xác nhận.
+
+Các nhánh lỗi mạng, xung đột lưu, giới hạn gợi ý và clipboard đã kiểm tra bằng fixture trình duyệt, không gây lỗi trên cloud thật. Fixture `backend-supabase/tests/ux-search.cjs` export hàm `run(page)` cho Playwright page, Vite local tại `http://localhost:5173`. Hai fixture hồi quy cũ tiếp tục kiểm ảnh/tệp và tài khoản/danh mục; thông số server ghi ở đầu mỗi file.
+
+Khi nhập tiếng Việt qua bộ gõ IME, gợi ý tạm ẩn trong lúc ghép dấu và có chú thích dưới ô nhập. Enter để chốt dấu không tự submit; nút Tra cứu vẫn bấm được để tìm theo nội dung hiện tại. Khi ngừng nhập, vùng gợi ý hiển thị trạng thái chờ hoặc kết quả, không có hộp trống chỉ chứa nút Xem kết quả tra cứu.
+
 ## Dữ liệu Supabase hiện tại
 
 Frontend hiện dùng Supabase; dùng tài khoản Auth đã được cấp và liên kết profile. Các tài khoản mô phỏng trong phần hướng dẫn cũ bên dưới không dùng cho Supabase. Cách chạy hiện tại xem [RUN-LOCAL.md](../RUN-LOCAL.md).
@@ -32,7 +52,11 @@ npm run dev
 
 Mở [VACOM](http://localhost:5173/). Để kiểm bản dựng, chạy `npm run build` rồi `npm run preview` trong `frontend/` và mở [bản xem trước](http://localhost:4173/).
 
-## Hai chế độ và tài khoản ban đầu
+## Hướng dẫn prototype mô phỏng cũ (lịch sử)
+
+Các mục từ đây mô tả bản mẫu cũ, không phải các route/chế độ đang chạy trên Supabase. `/demo` hiện chuyển về trang chủ; không có công cụ đổi vai/kịch bản trong ứng dụng hiện tại. Sự cố hiện tại là bài được ghim, chưa có vòng đời từng lần phát sinh hoặc thao tác Đã xử lý. Dùng phần UX và hướng dẫn Supabase phía trên để thử phiên bản hiện tại.
+
+### Hai chế độ và tài khoản ban đầu của prototype cũ
 
 | Vai trò | Email | Mật khẩu |
 | --- | --- | --- |

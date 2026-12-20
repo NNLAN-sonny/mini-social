@@ -6,6 +6,34 @@ const config = { url: 'https://project.supabase.co', key: 'sb_publishable_test' 
 const user = { id: 'user-1', loginName: 'user@example.com', displayName: 'User', role: 'Viewer', mustChangePassword: false }
 const tokens = { access_token: 'jwt', refresh_token: 'refresh', expires_in: 3600 }
 
+test('Auth network failure is distinct from invalid credentials', async () => {
+  const client=createSupabaseTransport(config,async()=>{throw new TypeError('Failed to fetch')})
+  const response=await client.postAuth('login',{loginName:user.loginName,password:'fixture-password'})
+  assert.equal(response.status,503)
+  assert.equal((await response.json()).code,'auth_connection_failed')
+  assert.equal((await client.request('articles')).status,401)
+})
+
+test('application CORS/network failure after Auth success clears the session and identifies the failed stage', async () => {
+  const client=createSupabaseTransport(config,async url=>{
+    if(url.includes('grant_type=password'))return Response.json(tokens)
+    if(url.endsWith('auth/me'))throw new TypeError('Failed to fetch')
+    return new Response(null,{status:204})
+  })
+  const response=await client.postAuth('login',{loginName:user.loginName,password:'fixture-password'})
+  assert.equal(response.status,503)
+  assert.equal((await response.json()).code,'application_connection_failed')
+  assert.equal((await client.request('articles')).status,401)
+})
+
+test('application service outage is distinct from a forbidden profile', async () => {
+  const client=createSupabaseTransport(config,async url=>url.includes('grant_type=password')?Response.json(tokens):new Response(null,{status:url.endsWith('auth/me')?503:204}))
+  const response=await client.postAuth('login',{loginName:user.loginName,password:'fixture-password'})
+  assert.equal(response.status,503)
+  assert.equal((await response.json()).code,'application_service_unavailable')
+  assert.equal((await client.request('articles')).status,401)
+})
+
 test('a secret key or non-HTTPS cloud URL cannot be bundled as a client configuration', () => {
   assert.throws(() => createSupabaseTransport({ ...config, key: 'sb_secret_bad' }))
   assert.throws(() => createSupabaseTransport({ ...config, url: 'http://project.supabase.co' }))

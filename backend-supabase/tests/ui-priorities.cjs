@@ -117,7 +117,7 @@ module.exports = async function run(page) {
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Reader must fit 1280px')
   await page.screenshot({ path: 'N:/VACOM/social/mini-social/.playwright-mcp/ui-priorities-reader-1280.png', fullPage: true })
   await page.getByRole('link', { name: /Bài đang được ghim/ }).click()
-  await page.getByRole('heading', { name: 'Sự cố', exact: true }).waitFor()
+  await page.getByRole('heading', { name: 'Sự cố đang diễn ra', exact: true }).waitFor()
   await page.evaluate(() => { location.hash = '#/articles/1001' })
   await page.getByRole('heading', { name: 'Hướng dẫn mới', exact: true }).waitFor()
   check(await page.getByText(/đã quá 90 ngày/).count() === 0, 'Recent verification must not show stale warning')

@@ -79,9 +79,9 @@ export function App() {
     <Link className="text-link" to="/">Về cẩm nang</Link>
   </State>
   return <div data-mode="interface" className="mode-shell">
-    <a className="skip-link" href="#content">Đến nội dung chính</a>
+    <a className="skip-link" href="#content" onClick={event=>{event.preventDefault();document.getElementById('content')?.focus()}}>Đến nội dung chính</a>
     <header className="site-header"><div className="header-inner">
-      <Link className="brand" to="/"><img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" /><span>Bảng tin thời sự truyền hình Vacom</span></Link>
+      <Link className="brand" to="/"><img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" /><span>Cẩm nang xử lý sự cố</span></Link>
       <div className="actions">
         {status === 'ready' && <Link className="header-link" to={authPath('/change-password', locationPath)}>Đổi mật khẩu</Link>}
         {(status === 'ready' || status === 'change-password') && <Button variant="outline" disabled={loggingOut} onClick={() => {

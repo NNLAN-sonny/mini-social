@@ -43,6 +43,7 @@ export function RichEditor({ label, value, onChange, disabled, error }: {
     undo: editor.can().undo(), redo: editor.can().redo(),
   } : null
   useEffect(() => { editor?.setEditable(!disabled, false) }, [editor, disabled])
+  useEffect(() => { editor?.view.dom.setAttribute('aria-invalid',String(Boolean(error))) },[editor,error])
   useEffect(() => {
     if (editor && JSON.stringify(editor.getJSON()) !== JSON.stringify(value)) {
       editor.commands.setContent(value, { emitUpdate: false })

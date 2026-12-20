@@ -63,7 +63,8 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
     const input = body as { loginName?: string; password?: string }
     const generation = ++revision
     session = undefined
-    const response = await auth('token?grant_type=password', { email: input.loginName?.trim(), password: input.password })
+    const response = await auth('token?grant_type=password', { email: input.loginName?.trim(), password: input.password }).catch(() => undefined)
+    if (!response) return problem(503, 'auth_connection_failed')
     if (!response.ok) return problem(response.status === 429 ? 429 : response.status >= 500 ? 503 : 401, 'login_failed')
     const value = readSession(await response.json())
     if (generation !== revision) return problem(401, 'session_invalid')
@@ -74,14 +75,14 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
       if (!me.ok) {
         session = undefined
         await auth('logout?scope=local', undefined, value.access_token).catch(() => undefined)
-        return problem(me.status >= 500 ? 503 : 403, 'application_session_failed')
+        return problem(me.status >= 500 ? 503 : 403, me.status >= 500 ? 'application_service_unavailable' : 'application_session_failed')
       }
       const user = await me.json() as { mustChangePassword: boolean }
       return Response.json({ user, mustChangePassword: user.mustChangePassword })
-    } catch (error) {
+    } catch {
       if (generation === revision) session = undefined
       await auth('logout?scope=local', undefined, value.access_token).catch(() => undefined)
-      throw error
+      return problem(503, 'application_connection_failed')
     }
   }
 

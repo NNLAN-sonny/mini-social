@@ -86,14 +86,14 @@ function renderDocument(node: RichDocument, key: string): ReactNode {
 
 export function ArticleBody({ article }: { article: Article }) {
   return <>
-    <section className="stack compact"><h2>Mô tả lỗi</h2>
+    <section id="error-description" className="stack compact"><h2>Mô tả lỗi</h2>
       <p>Đối chiếu triệu chứng và phiên bản áp dụng trước khi làm theo hướng dẫn.</p>
       {article.descriptionDoc
         ? <div className="rich-content">{renderDocument(article.descriptionDoc, 'description')}</div>
         : <SectionText lines={article.description.split('\n')} list={article.descriptionList ?? false} />}
       <AttachmentList files={article.descriptionFiles} />
     </section>
-    <section className="stack compact"><h2>Phương án xử lý</h2>
+    <section id="resolution" className="stack compact"><h2>Phương án xử lý</h2>
       {article.resolutionDoc
         ? <div className="rich-content">{renderDocument(article.resolutionDoc, 'resolution')}</div>
         : <SectionText lines={article.steps} list={article.resolutionList ?? true} />}

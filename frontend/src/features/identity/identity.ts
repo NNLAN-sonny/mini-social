@@ -209,7 +209,13 @@ export async function login(address: string, password: string) {
     if (response.status === 429) return 'throttled'
     if (response.status === 403) return 'profile-unavailable'
     if (response.status === 401) return 'invalid'
-    if (!response.ok) throw new Error('Login failed')
+    if (!response.ok) {
+      if(response.status>=500) {
+        const problem=await response.json().catch(()=>({})) as {code?:string}
+        return problem.code?.startsWith('application_')?'application-unavailable':'connection-unavailable'
+      }
+      throw new Error('Login failed')
+    }
     const result = await response.json() as { user: ApiUser; mustChangePassword: boolean }
     if (revision !== remoteRevision) return 'invalid'
     setRemoteUser(result.user)

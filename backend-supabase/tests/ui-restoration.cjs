@@ -95,9 +95,12 @@ module.exports = async function run(page) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Page overflows at ' + width)
   }
   await page.screenshot({ path: 'N:/VACOM/social/mini-social/.playwright-mcp/ui-restored-admin-1280.png', fullPage: true })
+  await table.getByRole('row').filter({ hasText: 'Không lưu được đơn hàng' }).getByText('Thao tác khác', {exact:true}).click()
   await table.getByRole('row').filter({ hasText: 'Không lưu được đơn hàng' }).getByRole('button', { name: 'Bỏ ghim', exact: true }).click()
+  await table.getByRole('row').filter({ hasText: 'Không lưu được đơn hàng' }).getByText('Thao tác khác', {exact:true}).click()
   await table.getByRole('row').filter({ hasText: 'Không lưu được đơn hàng' }).getByRole('button', { name: 'Ghim', exact: true }).waitFor()
   await page.locator('.article-list-filters select').first().selectOption('draft')
+  await page.waitForFunction(() => document.querySelectorAll('.article-admin-table tbody tr').length === 2)
   await table.getByRole('link', { name: 'Mở nháp bài 1001', exact: true }).waitFor()
   assert.equal(await table.getByRole('row').count(), 3)
   await table.getByRole('link', { name: 'Mở nháp bài 1001', exact: true }).click()
