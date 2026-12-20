@@ -626,14 +626,16 @@ Không sửa nội dung các bài có sẵn. Không tự xóa lịch sử hoặc
 
 ### 8.2. Lỗi và vướng mắc quan sát được
 
-Các mục dưới đây giữ kết quả quan sát trên web thật trước sửa. **NT-01/02/03 và UX-01 đã được sửa, triển khai và kiểm tra lại trên GitHub Pages** trong các bước ghi ở [báo cáo sau deploy](../evidence/ux-ui/deployed-0d1ace2/README.md). Xem thêm [kết quả kiểm tra mô phỏng](../evidence/ux-ui/README.md) cho các nhánh lỗi; không coi mọi nhánh mô phỏng đều đã tái hiện trên dịch vụ thật.
+**Trạng thái hiện tại: cả 4 mục dưới đây đã được xử lý và kiểm tra lại trên web đã deploy, ngày 20/12/2026, commit frontend `0d1ace2`. Không còn mục nào đang chờ xử lý trong danh sách này.**
 
-| ID | Vai trò / bước tái hiện | Kết quả thực tế | Kết quả mong đợi / ảnh hưởng | Ảnh |
+| ID | Trạng thái | Hiện tượng trước sửa — lưu để đối chiếu | Kết quả hiện tại, đã kiểm tra sau deploy | Ảnh đối chiếu |
 | --- | --- | --- | --- | --- |
-| **NT-01** | Admin → Cấp tài khoản → nhập lại email `hdsd.viewer@example.test` đã tồn tại → chọn Viewer → Tiếp tục → Xác nhận cấp tài khoản | Hiển thị **`auth_account_update_failed`** | Cần thông báo dễ hiểu rằng email đã tồn tại nếu đúng nguyên nhân; mã kỹ thuật hiện tại không giúp người mới biết cách xử lý. Không kết luận mọi lỗi cùng mã đều do email trùng | [Ảnh lỗi](images/huong-dan/35-email-trung.png) |
-| **NT-02** | Mở màn quản trị bài 1016 ngay sau xuất bản, khi chưa có nháp | Đồng thời hiện **Chưa có bản nháp**, nút **Tạo bản nháp** và câu **“Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.”** | Câu nhắc nên chỉ xuất hiện khi thực sự có nháp; hiện gây nhầm rằng đã bắt đầu soạn | [Ảnh màn bài](images/huong-dan/20-tao-ban-sua.png) |
-| **NT-03** | Admin → Lưu trữ bài 1016 thành công | Vẫn ở màn Soạn bài, không có thông báo thành công/trạng thái Đã lưu trữ rõ ràng; nút Tạo bản nháp bị khóa | Cần phản hồi trạng thái đủ rõ ngay sau thao tác. Hiện phải về danh sách hoặc mở liên kết Viewer để xác nhận; thao tác lưu trữ thật vẫn thành công | [Ảnh sau lưu trữ](images/huong-dan/42-sau-luu-tru.png) |
-| **UX-01** | Ở Xem trước → Lưu nháp | Trở về màn soạn, phải bấm Xem trước lần nữa để xuất bản | Thêm một bước dễ gây hụt mạch; tài liệu đã hướng dẫn đúng hành vi hiện tại. Đây là vướng mắc UX, không phải mất nội dung | [Ảnh Xem trước](images/huong-dan/09-xem-truoc-xuat-ban.png) |
+| **NT-01** | **Đã xử lý · Đã kiểm tra trên web** | Cấp trùng email hiện mã kỹ thuật `auth_account_update_failed` | Email đã có được báo rõ bằng tiếng Việt; thử với `viewer@gmail.com` không phát sinh POST tạo tài khoản. Lỗi dịch vụ chung không bị mặc định là email trùng | [Trước sửa](images/huong-dan/35-email-trung.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/05-email-da-ton-tai.png) |
+| **NT-02** | **Đã xử lý · Đã kiểm tra trên web** | Bài công khai chưa có nháp vẫn báo đang sửa bản nháp | Bài 1017 sau xuất bản hiển thị Đã xuất bản và Tạo bản nháp; không còn câu đang sửa nháp khi chưa có nháp | [Trước sửa](images/huong-dan/20-tao-ban-sua.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/04-bai-cong-khai-chua-co-nhap.png) |
+| **NT-03** | **Đã xử lý · Đã kiểm tra trên web** | Sau lưu trữ thiếu phản hồi thành công và trạng thái rõ ràng | Có popup Đã lưu trữ bài 1017; sau đóng vẫn có nhãn Đã lưu trữ, giải thích và liên kết Chọn phiên bản để phục hồi | [Trước sửa](images/huong-dan/42-sau-luu-tru.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/07-popup-luu-tru-thanh-cong.png) |
+| **UX-01** | **Đã xử lý · Đã kiểm tra trên web** | Lưu nháp ở Xem trước đưa người dùng về màn soạn | Giữ nguyên Xem trước sau lưu lần đầu nhận mã và sau lưu kèm tệp; xác minh rồi xuất bản ngay tại đó | [Trước sửa](images/huong-dan/09-xem-truoc-xuat-ban.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/02-luu-lan-dau-giu-xem-truoc.png) |
+
+Bảng giữ mô tả **trước sửa** để truy vết, không phải danh sách lỗi đang tồn tại. Chi tiết các bước thực hiện ở [báo cáo kiểm tra web sau deploy](../evidence/ux-ui/deployed-0d1ace2/README.md). Các nhánh lỗi mạng/xung đột chưa tái hiện trên dịch vụ thật được tách riêng trong [kết quả kiểm tra mô phỏng](../evidence/ux-ui/README.md) và giới hạn tại mục 8.3.
 
 Lỗi loại tệp CSV, thiếu trường bắt buộc, kết quả rỗng, chặn quyền Viewer và thông báo do URL `expired=1` là **các trạng thái kiểm soát có chủ đích**, không được tính là lỗi sản phẩm.
 
