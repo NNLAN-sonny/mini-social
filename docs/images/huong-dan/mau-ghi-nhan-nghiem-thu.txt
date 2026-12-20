@@ -1,0 +1,1 @@
+TỆP MINH HỌA NGHIỆM THU HƯỚNG DẪN SỬ DỤNG. Không chứa dữ liệu khách hàng. Ghi nhận: thời điểm, thao tác, thông báo lỗi, phiên bản sản phẩm.
