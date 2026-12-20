@@ -1,5 +1,7 @@
 # Sửa lỗi frontend sau nghiệm thu hướng dẫn
 
+**Đã triển khai và kiểm tra web thật:** commit `0d1ace2`, [kết quả và 10 ảnh sau deploy](deployed-0d1ace2/README.md). UX-01, NT-01/02/03, popup rời trang/lưu trữ/phục hồi và luồng Viewer đã đạt trong các bước thực hiện; bài thử 1017 đã lưu trữ. Phần dưới đây giữ kết quả kiểm tra mô phỏng trước khi triển khai.
+
 Đã kiểm bằng trình duyệt local với API/Auth/Supabase mô phỏng qua `frontend/tests/acceptance-ux.cjs` và `frontend/tests/authoring-upload.cjs`; không thay backend và không ghi dữ liệu cloud. Build TypeScript/Vite đạt. Các ảnh dưới đây là **fixture local sau sửa**, khác với bộ ảnh nghiệm thu web thật trong `docs/images/huong-dan/`.
 
 - UX-01: giữ Xem trước khi lưu nháp, kể cả lần lưu đầu tiên và upload hoàn tất trong lúc lưu; vẫn khóa xuất bản khi còn thay đổi/tệp chưa hoàn tất hoặc đang lưu.

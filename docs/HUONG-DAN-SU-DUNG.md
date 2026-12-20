@@ -4,7 +4,7 @@
 **Bản nghiệm thu:** GitHub Pages, ngày 20/12/2026, trên trình duyệt desktop.  
 **Phạm vi:** thao tác người dùng; không hướng dẫn triển khai hay sửa hệ thống.
 
-**Cập nhật sau nghiệm thu:** đã sửa frontend cho UX-01 và NT-01/02/03, bổ sung popup xác nhận/thông báo. Các bước bên dưới đã cập nhật theo bản sửa local, kiểm tra bằng dữ liệu mô phỏng; chưa xác nhận bản sửa trên URL GitHub Pages. Bộ ảnh ngày 20/12/2026 giữ làm bằng chứng nghiệm thu ban đầu; ảnh mới sau sửa được ghi rõ là mô phỏng local.
+**Cập nhật sau nghiệm thu:** đã sửa frontend cho UX-01 và NT-01/02/03, bổ sung popup xác nhận/thông báo; commit `0d1ace2` đã triển khai lên GitHub Pages và [kiểm tra các luồng chính trên web thật](../evidence/ux-ui/deployed-0d1ace2/README.md). Bộ ảnh nghiệm thu ban đầu, ảnh mô phỏng local và 10 ảnh web thật sau deploy được tách rõ. Các nhánh lỗi chưa tái hiện trên dịch vụ thật vẫn ghi giới hạn trong báo cáo.
 
 ## Thông tin truy cập và tài khoản test
 
@@ -626,7 +626,7 @@ Không sửa nội dung các bài có sẵn. Không tự xóa lịch sử hoặc
 
 ### 8.2. Lỗi và vướng mắc quan sát được
 
-Các mục dưới đây giữ kết quả quan sát trên web thật trước sửa. **Sau công việc viết tài liệu, frontend đã sửa NT-01/02/03 và UX-01**, kiểm tra local bằng dữ liệu mô phỏng; chưa xác nhận triển khai bản sửa trên GitHub Pages. Xem [kết quả kiểm tra sau sửa](../evidence/ux-ui/README.md) và [ảnh giữ màn xem trước](../evidence/ux-ui/acceptance-preview-saved.png).
+Các mục dưới đây giữ kết quả quan sát trên web thật trước sửa. **NT-01/02/03 và UX-01 đã được sửa, triển khai và kiểm tra lại trên GitHub Pages** trong các bước ghi ở [báo cáo sau deploy](../evidence/ux-ui/deployed-0d1ace2/README.md). Xem thêm [kết quả kiểm tra mô phỏng](../evidence/ux-ui/README.md) cho các nhánh lỗi; không coi mọi nhánh mô phỏng đều đã tái hiện trên dịch vụ thật.
 
 | ID | Vai trò / bước tái hiện | Kết quả thực tế | Kết quả mong đợi / ảnh hưởng | Ảnh |
 | --- | --- | --- | --- | --- |
