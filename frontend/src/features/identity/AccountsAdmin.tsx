@@ -120,7 +120,7 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
     <h2 id="account-dialog-title">{reveal ? 'Mật khẩu tạm' : title}</h2>
     {reveal ? <div className="stack compact">
       <p role="status">{action.kind === 'create' ? 'Đã cấp tài khoản thành công.' : 'Đã đặt lại mật khẩu.'}</p>
-      <p>{reveal.account.loginName} · {reveal.account.role}</p>
+      <p>{reveal.account.loginName} ({reveal.account.role})</p>
       <p>Gửi mật khẩu qua kênh công ty trước khi đóng. Mật khẩu chỉ hiển thị trong lần này; người dùng phải đổi khi đăng nhập lần đầu.</p>
       <p>Hết hạn {new Date(reveal.expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}.</p>
       <label className="field">Mật khẩu tạm
@@ -135,7 +135,7 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
       </div>
       {copyError && <p role="status">Không thể sao chép tự động. Mật khẩu đã được chọn, nhấn Ctrl+C để sao chép.</p>}
     </div> : <form className="stack compact" onSubmit={(event) => void submit(event)}>
-      {action.kind !== 'create' && <p>{action.account.loginName} · {action.account.role}</p>}
+      {action.kind !== 'create' && <p>{action.account.loginName} ({action.account.role})</p>}
       {action.kind === 'create' && (confirmed ? <dl>
         <dt>Tên hiển thị</dt><dd>{name.trim()}</dd>
         <dt>Email</dt><dd>{email.trim()}</dd>
@@ -230,7 +230,7 @@ export function AccountsAdmin() {
         : <>
           <ul className="admin-list">{data.items.map((account) => <li key={account.id}>
             <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
-              <p className="muted">{account.role} · {accountStatus(account)}</p></div>
+              <p className="muted">{account.role} | {accountStatus(account)}</p></div>
             <div className="actions">
               <Button variant="outline" onClick={() => open({ kind: 'rename', account })}>Sửa tên</Button>
               <Button variant="outline" onClick={() => open({ kind: 'toggle', account })}>{account.isActive ? 'Khóa' : 'Mở khóa'}</Button>

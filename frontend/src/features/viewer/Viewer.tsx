@@ -215,7 +215,7 @@ export function ArticlePage() {
     {(!article || article.state === 'draft') && <State title="Không tìm thấy bài có thể truy cập"><p>Kiểm tra mã bài hoặc quay về cẩm nang.</p></State>}
     {article?.state === 'archived' && <State title="Bài đã ngừng áp dụng">
       <p>Mã bài {article.code}</p>
-      {replacement && <Link className="text-link" to={`/articles/${replacement.code}`}>Mở bài thay thế #{replacement.code} · {replacement.title}</Link>}
+      {replacement && <Link className="text-link" to={`/articles/${replacement.code}`}>Mở bài thay thế #{replacement.code} - {replacement.title}</Link>}
     </State>}
     {article?.state === 'published' && <article className="panel detail stack">
       <header className="stack compact">

@@ -31,7 +31,7 @@ function NoticeDialog({ incident, action, onClose, onDone }: {
   return <dialog ref={dialog} className="notice-dialog" aria-labelledby="notice-dialog-title"
     onCancel={(event) => { event.preventDefault(); onClose() }}>
     <form onSubmit={submit} className="stack compact">
-      <h2 id="notice-dialog-title">{labels[action]} · Mã bài {incident.code}</h2>
+      <h2 id="notice-dialog-title">{labels[action]} - Mã bài {incident.code}</h2>
       {action === 'edit' ? <>
         <p className="muted">Để trống để dùng thông tin mặc định từ bài đã xuất bản.</p>
         <label className="field">Tiêu đề thông báo<Input maxLength={noticeLimits.title} value={text.title}
@@ -83,7 +83,7 @@ export function AdminNoticesPage() {
             <span>{notice.pinnedAt !== null && article ? 'Đang ghim' : 'Không ghim'}</span></div>
           <h2>{text.title}</h2>
           {text.summary && <p>{text.summary}</p>}
-          <p className="muted">{text.scope} · Cập nhật {noticeTime(notice.updatedAt)}</p>
+          <p className="muted">{text.scope} | Cập nhật {noticeTime(notice.updatedAt)}</p>
           {notice.resolvedAt !== null && <p className="muted">Đã xử lý lúc {noticeTime(notice.resolvedAt)}</p>}
           <div className="actions">
             {article && <Link className="text-link" to={`/articles/${notice.code}`}>Mở bài {notice.code}</Link>}

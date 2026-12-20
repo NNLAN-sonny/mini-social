@@ -51,19 +51,19 @@ export function RichEditor({ label, value, onChange, disabled, error }: {
   }, [editor, value])
   if (!editor || !state) return <div className="rich-editor" />
   const tool = (name: string, active: boolean, action: () => void, icon: React.ReactNode, unavailable = false) =>
-    <Button type="button" variant="ghost" title={name} aria-label={name + ' · ' + label} aria-pressed={active}
+    <Button type="button" variant="ghost" title={name} aria-label={name + ' - ' + label} aria-pressed={active}
       disabled={disabled || unavailable} onMouseDown={(event) => event.preventDefault()} onClick={action}>{icon}</Button>
   return <div className={'rich-editor' + (error ? ' rich-invalid' : '')}>
-    <div className="rich-toolbar" role="toolbar" aria-label={'Định dạng · ' + label}>
+    <div className="rich-toolbar" role="toolbar" aria-label={'Định dạng - ' + label}>
       {tool('In đậm', state.bold, () => { editor.chain().focus().toggleBold().run() }, <Bold size={17} />)}
       {tool('In nghiêng', state.italic, () => { editor.chain().focus().toggleItalic().run() }, <Italic size={17} />)}
       {tool('Gạch chân', state.underline, () => { editor.chain().focus().toggleUnderline().run() }, <Underline size={17} />)}
-      <select aria-label={'Kiểu đoạn · ' + label} value={state.heading} disabled={disabled} onChange={(event) => {
+      <select aria-label={'Kiểu đoạn - ' + label} value={state.heading} disabled={disabled} onChange={(event) => {
         const level = event.target.value
         if (level === 'p') editor.chain().focus().setParagraph().run()
         else editor.chain().focus().toggleHeading({ level: level === '2' ? 2 : 3 }).run()
       }}><option value="p">Đoạn thường</option><option value="2">Tiêu đề mục</option><option value="3">Tiêu đề phụ</option></select>
-      <select aria-label={'Kích cỡ chữ · ' + label} value={state.size} disabled={disabled} onChange={(event) => {
+      <select aria-label={'Kích cỡ chữ - ' + label} value={state.size} disabled={disabled} onChange={(event) => {
         const size = event.target.value
         const chain = editor.chain().focus()
         if (size === 'normal') chain.unsetMark('textSize').run()

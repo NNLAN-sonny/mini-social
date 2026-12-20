@@ -174,7 +174,7 @@ export function DatabaseSearchFilters({
       </fieldset>
       <details className="search-filter-disclosure">
         <summary>
-          Bộ lọc nâng cao{count > 0 ? ' · ' + count + ' điều kiện đang chọn' : ''}
+          Bộ lọc nâng cao{count > 0 ? ' (' + count + ' điều kiện đang chọn)' : ''}
           <ChevronDown size={18} aria-hidden="true" />
         </summary>
         <fieldset className="filters" disabled={disabled}>
@@ -410,7 +410,7 @@ function SearchResults({ params }: { params: URLSearchParams }) {
         <p className="muted">
           Kết quả{params.get('q') ? ' cho “' + params.get('q') + '”' : ''}
           {result && otherResults.length > 0
-            ? ` · Hiển thị ${otherResults.length}${
+            ? ` — Hiển thị ${otherResults.length}${
                 typeof result.totalCandidates === 'number' && result.totalCandidates > otherResults.length
                   ? ` / ${result.totalCandidates}`
                   : ''

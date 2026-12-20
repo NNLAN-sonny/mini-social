@@ -57,7 +57,7 @@ export function ArticleAdminList() {
         return <tr key={item.code}>
           <td><ArticleCover src={cover?.src} /></td><td><span className="eyebrow">#{item.code}</span></td><td><strong>{title}</strong></td><td>
 
-            <p className="muted">{statusLabels[item.state]}{draft && item.state === 'published' ? ' · Có bản nháp' : ''}</p>
+            <p className="muted">{statusLabels[item.state]}{draft && item.state === 'published' ? ' (Có bản nháp)' : ''}</p>
             {item.state === 'published' && pinned && <p className="muted">Đang ghim sự cố</p>}
           </td>
           <td><div className="article-table-actions article-table-actions-demo"><div>
@@ -304,7 +304,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
       <h1>{view === 'preview' ? 'Xem trước bản nháp' : initialCode ? `Soạn bài ${initialCode}` : 'Tạo hướng dẫn'}</h1>
       <p className="muted" role="status">{busy === 'save' ? 'Đang lưu…' : busy === 'publish' ? 'Đang xuất bản…' :
         dirty ? 'Có thay đổi chưa lưu' : version ? 'Đã lưu nháp' : 'Lưu nháp để nhận mã và thêm tệp.'}</p>
-      {published && <p className="notice">Đang sửa bản nháp · người xem vẫn thấy bản đã xuất bản.</p>}
+      {published && <p className="notice">Đang sửa bản nháp — người xem vẫn thấy bản đã xuất bản.</p>}
       {archived && <p className="notice">Bài đang lưu trữ. Người xem chỉ đọc được sau khi bạn xác nhận phục hồi và xuất bản.</p>}
       {existing?.restoredFrom && <p className="muted">Nháp phục hồi từ phiên bản {existing.restoredFrom}.</p>}
       {initialCode && <Link className="text-link" to={`/admin/articles/${initialCode}/history`}>Xem lịch sử phiên bản</Link>}
@@ -347,7 +347,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
             <FieldError id={`${section}-error`}>{errors[section]}</FieldError>
             <div className="actions">
               <label className={`button button-outline file-picker${canAttach ? '' : ' file-picker-disabled'}`}><FilePlus2 size={17} /> Chọn ảnh hoặc tệp
-                <input id={`attachment-picker-${section}`} type="file" aria-label={`Chọn tệp · ${label}`} accept={acceptedExtensions}
+                <input id={`attachment-picker-${section}`} type="file" aria-label={`Chọn tệp - ${label}`} accept={acceptedExtensions}
                   disabled={!canAttach} aria-describedby={canAttach ? undefined : `attachment-help-${section}`} onChange={(event) => {
                   const file = event.target.files?.[0]
                   if (file) addAttachment(section, file)
@@ -365,9 +365,9 @@ function Editor({ initialCode }: { initialCode?: number }) {
               {message && <FieldError>{message}</FieldError>}
             </div>}
             {files.map((file) => <div key={file.id} className="upload-row stack compact">
-              <div><strong>{file.name}</strong><p role="status">{uploadLabels[file.status]}{file.reason && ` · ${file.reason}`}</p></div>
-              {file.status === 'pending' && <progress aria-label={`Tiến trình · ${file.name}`} />}
-              {file.status === 'ready' && <label className="field">Chú thích · {file.name}
+              <div><strong>{file.name}</strong><p role="status">{uploadLabels[file.status]}{file.reason && ` - ${file.reason}`}</p></div>
+              {file.status === 'pending' && <progress aria-label={`Tiến trình - ${file.name}`} />}
+              {file.status === 'ready' && <label className="field">Chú thích - {file.name}
                 <Input value={file.caption} maxLength={300} onChange={(event) => updateAttachment(section, file.id, { caption: event.target.value })} />
               </label>}
               <div className="actions">

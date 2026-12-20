@@ -118,10 +118,10 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
   }))
   return <article className="panel detail stack">
     <header className="stack compact"><p className="eyebrow">Mã bài {item.code}</p><h1>{item.title}</h1>
-      <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></header>
+      <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></header>
     {historical ? <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code}>Mở bài hiện hành</Link></p> : <>
       <ArticleCopyActions key={item.code} code={item.code} />
-      {item.pinnedAt && <Link className="notice notice-heading" to="/incidents"><Pin size={18} aria-hidden="true" />Bài đang được ghim trong mục Sự cố · Xem trạng thái</Link>}
+      {item.pinnedAt && <Link className="notice notice-heading" to="/incidents"><Pin size={18} aria-hidden="true" />Bài đang được ghim trong mục Sự cố — Xem trạng thái</Link>}
     </>}
     <p className="muted">{Number.isFinite(verifiedAt) ? 'Đã xác minh nội dung: '+date(item.verifiedAt!) : 'Chưa có thông tin xác minh nội dung.'}</p>
     {needsReview && <p className="notice" role="status">{historical ? 'Phiên bản này' : 'Hướng dẫn này'} đã quá 90 ngày kể từ lần xác minh. Cần rà soát lại điều kiện áp dụng trước khi sử dụng.</p>}
@@ -151,7 +151,7 @@ function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
       <ArticleCover code={item.code} />
       <div><p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
         <p className="metadata"><span>{item.product?.name||'Chưa phân loại'}</span>{item.module&&<span>{item.module.name}</span>}{item.appliedVersions&&<span>Phiên bản {item.appliedVersions}</span>}</p>
-        <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></div>
+        <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></div>
     </Link>
   </li>)}</ul>
 }
@@ -213,7 +213,7 @@ function PublicArticleContent() {
   if(error)return <State title={error}><Button onClick={reload}>Thử lại</Button><Link to="/">Về cẩm nang</Link></State>
   if(!data)return <State title="Đang tải bài viết" />
   if('state' in data)return <State title={data.message}>{data.replacement && <Link to={data.replacement.url}>
-    Bài thay thế {data.replacement.code} · {data.replacement.title}</Link>}<p><Link to="/">Về cẩm nang</Link></p></State>
+    Bài thay thế {data.replacement.code} - {data.replacement.title}</Link>}<p><Link to="/">Về cẩm nang</Link></p></State>
   return <Content item={data} />
 }
 
@@ -237,7 +237,7 @@ function History({code,number}:{code:number;number?:number}) {
       {!data.items.length && <State title="Chưa có phiên bản đã xuất bản" />}
       <ul className="panel admin-list">{data.items.map(item=><li key={item.revisionId}><div>
         <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber} state={navigationState}>Phiên bản {item.revisionNumber}</Link>
-        <p className="muted">{item.publishedByDisplayName} · {date(item.publishedAt)}</p>
+        <p className="muted">{item.publishedByDisplayName} | {date(item.publishedAt)}</p>
       </div></li>)}</ul>
       <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />
     </> : <>

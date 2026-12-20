@@ -37,6 +37,6 @@ export function PublicNoticesPage() {
 export function ArticleIncident({ code }: { code: number }) {
   const notice = usePublicNotices().find((item) => item.code === code)
   return notice ? <Link className="notice notice-heading" to="/incidents">
-    <BellRing size={18} /> Sự cố đang diễn ra · {noticeTime(notice.updatedAt)}
+    <BellRing size={18} /> Sự cố đang diễn ra — {noticeTime(notice.updatedAt)}
   </Link> : null
 }

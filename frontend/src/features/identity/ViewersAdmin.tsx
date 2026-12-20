@@ -65,7 +65,7 @@ function ViewerDialog({ action, timeout, onClose, onDone }: {
     onCancel={(event) => { event.preventDefault(); if (!lock.current) onClose() }}>
     <h2 id="viewer-dialog-title">{titles[visible.kind]}</h2>
     {currentReveal ? <div className="stack compact">
-      <p role="status">Đã cấp tài khoản · {currentReveal.email}</p>
+      <p role="status">Đã cấp tài khoản: {currentReveal.email}</p>
       <p>Mật khẩu tạm chỉ hiện lần này và có hiệu lực 24 giờ. Chuyển mật khẩu cho người dùng qua kênh phù hợp.</p>
       <label className="field">Mật khẩu tạm<Input readOnly value={currentReveal.password} onFocus={(event) => event.target.select()} /></label>
       <div className="actions">

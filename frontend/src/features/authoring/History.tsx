@@ -39,7 +39,7 @@ export function ArchiveDialog({ article, onClose, onDone }: {
       {article.published && <label className="field">Bài thay thế (tùy chọn)
         <select value={replacement} onChange={(event) => { setReplacement(event.target.value); setError('') }}>
           <option value="">Không chọn bài thay thế</option>
-          {choices.map((item) => <option value={item.code} key={item.code}>#{item.code} · {item.title}</option>)}
+          {choices.map((item) => <option value={item.code} key={item.code}>#{item.code} - {item.title}</option>)}
         </select>
       </label>}
       {error && <p className="field-error" role="alert">{error}</p>}
@@ -106,7 +106,7 @@ export function HistoryPage() {
         <header className="stack compact">
           <span className="eyebrow">Phiên bản {revision.number}</span>
           <ArticleSummary article={revision.article} />
-          <p className="muted">Xuất bản {formatPublication(revision.article)} · {revision.article.verifiedBy}</p>
+          <p className="muted">Xuất bản {formatPublication(revision.article)} | {revision.article.verifiedBy}</p>
           {revision.restoredFrom && <p className="muted">Nội dung phục hồi từ phiên bản {revision.restoredFrom}.</p>}
         </header>
         <ArticleBody article={revision.article} />
@@ -117,13 +117,13 @@ export function HistoryPage() {
       </div>
     </> : <section className="panel stack compact">
       <h1>Lịch sử phiên bản</h1>
-      <p>Mã bài {code} · {item.title || 'Bài chưa có tiêu đề'}</p>
+      <p>Mã bài {code} - {item.title || 'Bài chưa có tiêu đề'}</p>
       {item.state === 'archived' && <p className="muted">Bài đang lưu trữ.</p>}
       {item.state === 'archived' && !revisions?.length && !workingDraft &&
         <Link className="text-link" to={`/admin/articles/${code}`}>Soạn nháp để phục hồi bài</Link>}
       {revisions?.length ? <ul className="admin-list">{revisions.map((entry, index) => <li key={entry.number}>
         <div><strong>Phiên bản {entry.number}</strong><p>{entry.article.title}</p>
-          <p className="muted">{formatPublication(entry.article)} · {entry.article.verifiedBy}</p>
+          <p className="muted">{formatPublication(entry.article)} | {entry.article.verifiedBy}</p>
           {index === 0 && item.state === 'published' && <p className="muted">Người xem đang đọc phiên bản này</p>}
           {entry.restoredFrom && <p className="muted">Phục hồi từ phiên bản {entry.restoredFrom}</p>}
         </div>

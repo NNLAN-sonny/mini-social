@@ -482,8 +482,8 @@ export function SearchCombobox({
                       <p className="search-option-snippet">{highlightText(item.descriptionSnippet, query)}</p>
                     )}
                     <span className="muted">
-                      #{item.code} · {item.product?.name || 'Chưa phân loại'}
-                      {item.module ? ' · ' + item.module.name : ''}
+                      #{item.code} | {item.product?.name || 'Chưa phân loại'}
+                      {item.module ? ' | ' + item.module.name : ''}
                     </span>
                   </div>
                 ))}
@@ -507,7 +507,7 @@ export function SearchCombobox({
       <p id={id + '-hint'} className="muted search-hint">
         {composing
           ? 'Đang nhập tiếng Việt. Gợi ý sẽ xuất hiện sau khi bạn nhập xong.'
-          : 'Nhấn / để tìm nhanh · Ví dụ: #123 · E101 · không lưu được đơn'}
+          : 'Nhấn / để tìm nhanh — Ví dụ: #123, E101, không lưu được đơn'}
       </p>
     </div>
   )

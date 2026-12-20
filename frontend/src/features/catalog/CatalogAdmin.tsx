@@ -101,7 +101,7 @@ function CatalogDialog({ editor, products, onClose, onSaved }: {
         </p>
       </> : <>
         {editor.kind === 'modules' && (category
-          ? <p className="muted">Sản phẩm · {scopeLabel}</p>
+          ? <p className="muted">Sản phẩm: {scopeLabel}</p>
           : <label className="field">Sản phẩm<select required value={productId} onChange={(event) => setProductId(event.target.value)}>
             <option value="">Chọn sản phẩm</option>
             {products.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -180,7 +180,7 @@ export function CatalogAdmin() {
         <ul className="admin-list">{catalog.aliases.map((alias) => <li key={alias.id}>
           <div className="catalog-item">
             <strong>{alias.source} → {alias.target}</strong>
-            <p className="muted">{categoryLabel(catalog.products, alias.productId) || 'Toàn kho'} · {alias.active ? 'Đang sử dụng' : 'Đã ngừng sử dụng'}</p>
+            <p className="muted">{categoryLabel(catalog.products, alias.productId) || 'Toàn kho'} | {alias.active ? 'Đang sử dụng' : 'Đã ngừng sử dụng'}</p>
           </div>
           <div className="actions">
             <Button variant="outline" onClick={() => setEditor({ kind: 'aliases', alias })}>Sửa</Button>
@@ -195,7 +195,7 @@ export function CatalogAdmin() {
           const parent = catalog.products.find((item) => item.id === category.productId)
           return <li key={category.id}>
             <div className="catalog-item"><strong>{category.name}</strong>
-              <p className="muted">{parent && `${parent.name} · `}
+              <p className="muted">{parent && `${parent.name} | `}
                 {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
               </p>
             </div>

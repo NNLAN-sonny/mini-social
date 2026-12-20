@@ -75,6 +75,6 @@ const publicationClock = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit',
 })
 export const formatPublication = (article: Article) => article.publishedAt === undefined
-  ? formatDate(article.published) : `${formatDate(article.published)} · ${publicationClock.format(article.publishedAt)}`
+  ? formatDate(article.published) : `${formatDate(article.published)} ${publicationClock.format(article.publishedAt)}`
 
 import { moduleIds, productIds, tagIds } from '@/features/catalog/catalog'
