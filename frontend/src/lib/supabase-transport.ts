@@ -2,17 +2,50 @@ type Config = { url: string; key: string }
 type Token = { access_token: string; refresh_token: string; expires_in: number }
 type Session = Token & { expiresAt: number }
 
-// Native fetch only: no new dependency. Never persist credentials to browser storage.
+// Native fetch only: no new dependency. Persist session in localStorage so reloads and reopened tabs stay signed in.
 export function createSupabaseTransport(config: Config, request: typeof fetch = fetch) {
   const url = new URL(config.url)
   if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname)) throw new Error('Supabase requires HTTPS')
   if (url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('Invalid Supabase project URL')
   if (!config.key.startsWith('sb_publishable_')) throw new Error('Use a Supabase publishable key; secret/service-role keys are forbidden')
   const base = url.origin
-  let session: Session | undefined
+  const storageKey = 'vacom.supabase.session.' + base
+  let session: Session | undefined = loadStoredSession()
   let revision = 0
   let refreshing: Promise<void> | undefined
   const problem = (status: number, code: string) => Response.json({ status, code, title: code }, { status })
+
+  function loadStoredSession(): Session | undefined {
+    try {
+      const storage = typeof window !== 'undefined' ? window.localStorage : undefined
+      const raw = storage?.getItem(storageKey)
+      if (!raw) return undefined
+      const parsed = JSON.parse(raw) as Partial<Session>
+      if (
+        typeof parsed.access_token === 'string' &&
+        typeof parsed.refresh_token === 'string' &&
+        typeof parsed.expires_in === 'number' &&
+        Number.isFinite(parsed.expiresAt)
+      ) {
+        return parsed as Session
+      }
+    } catch {
+      // Ignore storage access or JSON parse errors
+    }
+    return undefined
+  }
+
+  function setSession(next?: Session) {
+    session = next
+    try {
+      const storage = typeof window !== 'undefined' ? window.localStorage : undefined
+      if (!storage) return
+      if (next) storage.setItem(storageKey, JSON.stringify(next))
+      else storage.removeItem(storageKey)
+    } catch {
+      // Ignore storage quota or privacy mode errors
+    }
+  }
 
   async function auth(path: string, body?: object, token?: string) {
     const headers = new Headers({ apikey: config.key })
@@ -37,11 +70,11 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
         const response = await auth('token?grant_type=refresh_token', { refresh_token: current.refresh_token })
         if (generation !== revision) return
         if (!response.ok) {
-          if (response.status === 400 || response.status === 401 || response.status === 403) { session = undefined; revision++; return }
+          if (response.status === 400 || response.status === 401 || response.status === 403) { setSession(undefined); revision++; return }
           throw new Error('Session refresh failed')
         }
         const value = readSession(await response.json())
-        if (generation === revision) session = value
+        if (generation === revision) setSession(value)
       })().finally(() => { refreshing = undefined })
     }
     await refreshing
@@ -62,25 +95,25 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
   async function login(body: object) {
     const input = body as { loginName?: string; password?: string }
     const generation = ++revision
-    session = undefined
+    setSession(undefined)
     const response = await auth('token?grant_type=password', { email: input.loginName?.trim(), password: input.password }).catch(() => undefined)
     if (!response) return problem(503, 'auth_connection_failed')
     if (!response.ok) return problem(response.status === 429 ? 429 : response.status >= 500 ? 503 : 401, 'login_failed')
     const value = readSession(await response.json())
     if (generation !== revision) return problem(401, 'session_invalid')
-    session = value
+    setSession(value)
     try {
       const me = await api('auth/me')
       if (generation !== revision) return problem(401, 'session_invalid')
       if (!me.ok) {
-        session = undefined
+        setSession(undefined)
         await auth('logout?scope=local', undefined, value.access_token).catch(() => undefined)
         return problem(me.status >= 500 ? 503 : 403, me.status >= 500 ? 'application_service_unavailable' : 'application_session_failed')
       }
       const user = await me.json() as { mustChangePassword: boolean }
       return Response.json({ user, mustChangePassword: user.mustChangePassword })
     } catch {
-      if (generation === revision) session = undefined
+      if (generation === revision) setSession(undefined)
       await auth('logout?scope=local', undefined, value.access_token).catch(() => undefined)
       return problem(503, 'application_connection_failed')
     }
@@ -95,7 +128,7 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
     if (!response.ok && response.status !== 401) return response
     // Revoke the application session first; retrying Auth sign-out cannot restore it.
     if (accessToken) await auth('logout?scope=local', undefined, accessToken).catch(() => undefined)
-    if (generation === revision) { session = undefined; revision++ }
+    if (generation === revision) { setSession(undefined); revision++ }
     return new Response(null, { status: 204 })
   }
 
@@ -107,7 +140,7 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     })
     if (!changed.ok) return changed
-    session = undefined
+    setSession(undefined)
     const signedIn = await login({ loginName: user.loginName, password: (body as { newPassword?: string }).newPassword })
     if (!signedIn.ok) return signedIn
     return Response.json((await signedIn.json() as { user: unknown }).user)
