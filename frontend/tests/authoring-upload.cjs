@@ -59,14 +59,18 @@ module.exports = async function run(page) {
     await page.getByLabel('Tiêu đề',{exact:true}).fill('Bài thử đính kèm tệp')
     await page.getByRole('textbox',{name:'Mô tả lỗi',exact:true}).fill('Mô tả cần giữ khi upload lỗi.')
     await page.getByRole('textbox',{name:'Phương án xử lý',exact:true}).fill('Phương án cần giữ khi upload lỗi.')
+    await page.getByRole('button',{name:'Xem trước',exact:true}).click()
     saveFails=true
     await page.getByRole('button',{name:'Lưu nháp',exact:true}).click()
     await page.getByText('database_unavailable',{exact:true}).waitFor()
     check(await page.locator('input[type="file"]').count()===0,'First-save failure keeps attachments unavailable')
     check(creates===1,'A failed save still keeps the allocated article instead of recreating it')
+    await page.getByRole('dialog').getByRole('button',{name:'Đóng',exact:true}).click()
     saveFails=false
     await page.getByRole('button',{name:'Lưu nháp',exact:true}).click()
     await page.waitForURL('**/#/admin/articles/1000')
+    await page.getByRole('heading',{name:'Xem trước bản nháp',exact:true}).waitFor()
+    await page.getByRole('button',{name:'Quay lại soạn',exact:true}).click()
     await page.getByRole('heading',{name:'Soạn bài 1000',exact:true}).waitFor()
     const input=page.locator('input[type="file"]').first()
     await input.waitFor({state:'attached'})
@@ -94,7 +98,7 @@ module.exports = async function run(page) {
     await page.getByRole('button',{name:'Lưu nháp',exact:true}).click()
     await fileRow('huong-dan.txt').getByText('Tải thất bại',{exact:false}).waitFor()
     await previewBlocked('huong-dan.txt')
-    await page.screenshot({path:'N:/VACOM/social/mini-social/evidence/ux-ui/attachment-error-preview.png',fullPage:true})
+    await page.screenshot({path:'N:/VACOM/social/mini-social/evidence/ux-ui/attachment-error-preview-current.png',fullPage:true})
     await page.getByRole('button',{name:'Quay lại soạn',exact:true}).click()
     uploadFails=false
     await page.getByRole('button',{name:'Thử lại',exact:true}).click()
@@ -103,6 +107,7 @@ module.exports = async function run(page) {
     saveFails=true
     await page.getByRole('button',{name:'Lưu nháp',exact:true}).click()
     await page.getByText('database_unavailable',{exact:true}).waitFor()
+    await page.getByRole('dialog').getByRole('button',{name:'Đóng',exact:true}).click()
     await fileRow('huong-dan.txt').getByText('Đã tải, chưa lưu vào bản nháp',{exact:true}).waitFor()
     check(uploads===2,'Failed draft save does not upload the file again')
     saveFails=false
@@ -121,7 +126,7 @@ module.exports = async function run(page) {
     await previewBlocked('cho-xu-ly.txt')
     await page.setViewportSize({width:1280,height:1000})
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Pending-file preview fits 1280px')
-    await page.screenshot({path:'N:/VACOM/social/mini-social/evidence/ux-ui/attachment-processing-preview.png',fullPage:true})
+    await page.screenshot({path:'N:/VACOM/social/mini-social/evidence/ux-ui/attachment-processing-preview-current.png',fullPage:true})
     await page.setViewportSize({width:1440,height:1000})
     await fileRow('cho-xu-ly.txt').getByRole('button',{name:'Kiểm tra lại',exact:true}).click()
     await fileRow('cho-xu-ly.txt').getByText('Đang xử lý',{exact:false}).waitFor()
@@ -131,6 +136,8 @@ module.exports = async function run(page) {
     await fileRow('cho-xu-ly.txt').waitFor({state:'hidden'})
     check(await page.getByRole('button',{name:'Xuất bản',exact:true}).isDisabled(),'Ready file must still be saved before publication')
     await page.getByRole('button',{name:'Lưu nháp',exact:true}).click()
+    await page.getByRole('heading',{name:'Xem trước bản nháp',exact:true}).waitFor()
+    await page.getByRole('button',{name:'Quay lại soạn',exact:true}).click()
     await fileRow('cho-xu-ly.txt').getByText('Đã lưu vào bản nháp',{exact:true}).waitFor()
     processing=false
 
@@ -167,6 +174,8 @@ module.exports = async function run(page) {
     heldUploads.get('dang-tai.txt')()
     await page.getByRole('link',{name:'dang-tai.txt',exact:true}).waitFor()
     holdSave=false;releaseSave()
+    await page.getByText('dang-tai.txt: Đã tải, chưa lưu vào bản nháp',{exact:true}).waitFor()
+    await page.getByRole('button',{name:'Quay lại soạn',exact:true}).click()
     await fileRow('dang-tai.txt').getByText('Đã tải, chưa lưu vào bản nháp',{exact:true}).waitFor()
     await page.getByRole('button',{name:'Lưu nháp',exact:true}).click()
     await fileRow('dang-tai.txt').getByText('Đã lưu vào bản nháp',{exact:true}).waitFor()
@@ -200,14 +209,14 @@ module.exports = async function run(page) {
     check(await page.getByRole('button',{name:'Xuất bản',exact:true}).isDisabled(),'Unsaved complete content still requires a draft save')
     await page.getByRole('button',{name:'Lưu nháp',exact:true}).click()
     await page.getByText('Đã lưu nháp',{exact:true}).waitFor()
-    await page.getByRole('button',{name:'Xem trước',exact:true}).click()
+    await page.getByRole('heading',{name:'Xem trước bản nháp',exact:true}).waitFor()
     await page.getByRole('link',{name:'huong-dan.txt',exact:true}).waitFor()
     await page.getByRole('checkbox',{name:'Tôi đã kiểm tra nội dung.'}).check()
     await page.getByRole('button',{name:'Xuất bản',exact:true}).click()
     await page.getByRole('heading',{name:'Bài thử đính kèm tệp',exact:true}).waitFor()
     await page.getByRole('link',{name:'huong-dan.txt',exact:true}).waitFor()
     check(creates===1&&publishes===1,'Retry does not create duplicate articles or publish twice')
-    return {passed:true,checks:['create/save before upload','per-file states','save content with failed/pending upload','preview retains errors and blocks publication','retry attaches once','failed save preserves ready file','processing/status check','navigation guard with unresolved files','explicit discard including multiple errors','discard during upload ignores late response','late upload survives in-flight save','validation follows visible unsaved content in both directions','save from preview then publish retains files'],uploads}
+    return {passed:true,checks:['create/save before upload, preserving first-save preview','per-file states','save content with failed/pending upload','preview retains errors and blocks publication','retry attaches once','failed save preserves ready file','processing/status check','navigation guard with unresolved files','explicit discard including multiple errors','discard during upload ignores late response','late upload survives in-flight save','validation follows visible unsaved content in both directions','save from preview then publish retains files'],uploads}
   } catch(error) {
     throw new Error(error.message+'; UI: '+await page.locator('main').innerText())
   } finally {

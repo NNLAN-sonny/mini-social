@@ -23,7 +23,16 @@ export class AccountRequestError extends Error {
 async function json<T>(response: Response): Promise<T> {
   if (response.ok) return response.json() as Promise<T>
   const problem = await response.json().catch(() => ({})) as { code?: string; title?: string }
-  throw new AccountRequestError(response.status, problem.code ?? '', problem.title ?? 'Không thể kết nối API quản lý tài khoản.')
+  const code = problem.code ?? problem.title ?? ''
+  const messages: Record<string,string> = {
+    auth_account_update_failed: 'Chưa thể cập nhật tài khoản. Kiểm tra email, trạng thái tài khoản và thử lại.',
+    email_already_exists: 'Email này đã có tài khoản. Kiểm tra danh sách hoặc dùng email khác.',
+    account_exists: 'Email này đã có tài khoản. Kiểm tra danh sách hoặc dùng email khác.',
+    concurrency_conflict: 'Tài khoản đã thay đổi. Hãy tải lại danh sách trước khi tiếp tục.',
+  }
+  const title = problem.title
+  const message = messages[code] ?? (title && !/^[a-z][a-z0-9_]*$/.test(title) ? title : 'Chưa thể xử lý tài khoản. Kiểm tra thông tin và thử lại.')
+  throw new AccountRequestError(response.status, code, message)
 }
 
 export async function listAccounts(query: string, state: AccountState, page: number, signal: AbortSignal) {

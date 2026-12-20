@@ -5,6 +5,7 @@ import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { MetadataFields } from '@/features/catalog/MetadataFields'
 import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { PublicationActions } from './DatabasePublication'
+import { Modal } from '@/components/shared/Modal'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Eye, Plus, Save, Search } from 'lucide-react'
@@ -207,11 +208,12 @@ function Editor({initial}: {initial?:EditorArticle}) {
     const position=Math.max(-1,...old.attachmentRefs.filter(ref=>ref.section===file.section).map(ref=>ref.position))+1
     return {...old,attachmentRefs:[...old.attachmentRefs,{attachmentId:file.id,section:file.section,position,name:file.name,mime:file.mime,caption:null}]}
   }))
-  const [preview,setPreview] = useState(false)
+  const [preview,setPreview] = useState(Boolean(initial?.draft && location.state?.preview === true))
   const [reviewed,setReviewed] = useState(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [conflict,setConflict] = useState(false)
+  const [showConflict,setShowConflict] = useState(false)
   const [server,setServer] = useState<EditorArticle>()
   const [confirm,setConfirm] = useState<'discard' | 'reload'>()
   const [savedNotice,setSavedNotice] = useState('')
@@ -233,9 +235,11 @@ function Editor({initial}: {initial?:EditorArticle}) {
       const late=current.attachmentRefs.filter(ref=>!submitted.attachmentRefs.some(sent=>sent.attachmentId===ref.attachmentId)&&!saved.attachmentRefs.some(stored=>stored.attachmentId===ref.attachmentId))
       return late.length?{...saved,attachmentRefs:[...saved.attachmentRefs,...late]}:saved
     })
-    setBaseline(saved); setConflict(false); setServer(undefined)
-    setConfirm(undefined); setPreview(false)
+    setBaseline(saved); setConflict(false); setShowConflict(false); setServer(undefined)
+    setConfirm(undefined)
     if(!submitted) {
+      setPreview(false)
+      setSavedNotice('')
       attachmentUploads.items.forEach(item=>attachmentUploads.remove(item.key))
       useWorkspace.getState().setDirty(false)
     }
@@ -272,12 +276,13 @@ function Editor({initial}: {initial?:EditorArticle}) {
       setSavedNotice('Đã lưu nháp')
       if (!initial) {
         useWorkspace.getState().setDirty(false)
-        navigate('/admin/articles/'+saved.code,{replace:true,state:{from:listPath}})
+        navigate('/admin/articles/'+saved.code,{replace:true,state:{from:listPath,preview}})
       }
     } catch(reason) {
       setConfirm(undefined)
       if (reason instanceof DraftApiError && reason.code === 'concurrency_conflict' && target) {
         setConflict(true)
+        setShowConflict(true)
         try { setServer(await getDraftArticle(target.code)) } catch { /* Có thể tải lại riêng khi cần. */ }
       } else {
         setError(showError(reason,'Chưa thể lưu thay đổi. Nội dung đang soạn vẫn ở đây.'))
@@ -290,35 +295,45 @@ function Editor({initial}: {initial?:EditorArticle}) {
   const sectionError=(key:typeof sections[number][0])=>reviewed&&!documentText(form[key]).trim()?'Bổ sung nội dung có chữ trước khi xuất bản.':''
   return <div className="stack">
     <Link className="back-link" to={listPath}><ArrowLeft size={17} /> Về quản lý bài</Link>
-    {blocker.state === 'blocked' && <section className="panel stack compact" role="alert">
-      <h2>Nội dung chưa lưu</h2><p>Rời màn hình sẽ bỏ các thay đổi kể từ lần lưu gần nhất.</p>
-      <div className="actions"><Button variant="outline" onClick={blocker.reset}>Ở lại</Button>
+    {blocker.state === 'blocked' && <Modal title="Nội dung chưa lưu" onClose={blocker.reset}>
+      <p>Rời màn hình sẽ bỏ các thay đổi kể từ lần lưu gần nhất. Tệp chưa hoàn tất có thể cần chọn lại.</p>
+      <div className="actions"><Button variant="outline" autoFocus onClick={blocker.reset}>Ở lại</Button>
         <Button onClick={() => { useWorkspace.getState().setDirty(false); blocker.proceed() }}>Rời trang</Button></div>
-    </section>}
+    </Modal>}
     <section className="panel stack compact">
       <h1>{preview ? 'Xem trước bản nháp' : article ? 'Soạn bài '+article.code : 'Tạo hướng dẫn'}</h1>
+      {article && <p className="status-badge">{statusText[article.state]}{article.state === 'published' && article.draft ? ' · Có bản nháp' : ''}</p>}
       <p className="muted" role="status">{busy ? 'Đang xử lý…' : form!==baseline ? 'Có thay đổi chưa lưu'
         : attachmentUploads.items.length>0 ? 'Đã lưu nội dung; còn tệp chưa hoàn tất.'
         : savedNotice || (article?.draft ? 'Đã lưu nháp' : article ? 'Chưa có bản nháp' : 'Lưu nháp để nhận mã bài. Nội dung chỉ được lưu khi bạn bấm Lưu nháp.')}</p>
-      {article?.state === 'published' && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
+      {article?.state === 'published' && article.draft && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
+      {article?.state === 'published' && !article.draft && <p>Bài đang được công khai. Tạo bản nháp khi cần soạn bản sửa.</p>}
+      {article?.state === 'archived' && <p className="notice">Bài đã ngừng áp dụng và không còn trong kết quả tra cứu thông thường. Vào lịch sử phiên bản để phục hồi thành nháp nếu cần.</p>}
+      {conflict && <Button variant="outline" onClick={()=>setShowConflict(true)}>Xem xung đột bản nháp</Button>}
     </section>
-    {conflict && <section className="panel stack compact" role="alert">
-      <h2>Bản nháp đã thay đổi</h2><p>Nội dung bạn đang soạn vẫn ở đây.</p>
+    {conflict && showConflict && !confirm && <Modal title="Bản nháp đã thay đổi" onClose={()=>setShowConflict(false)}>
+      <p>Nội dung bạn đang soạn vẫn ở đây. Đối chiếu bản đã lưu trước khi quyết định tải lại.</p>
       {server?.draft && <details><summary>Xem bản đã lưu</summary>
         <strong>{server.draft.title || 'Bài chưa có tiêu đề'}</strong>
         <ArticleBody article={previewArticle(formFrom(server),server.code)} />
       </details>}
-      <Button variant="outline" onClick={() => setConfirm('reload')}>Tải lại bản đã lưu</Button>
-    </section>}
-    {error && <p className="field-error" role="alert">{error}</p>}
-    {confirm && <section className="panel stack compact" role="alert">
-      <h2>{confirm === 'discard' ? 'Hủy bản nháp?' : 'Bỏ thay đổi để tải lại?'}</h2>
-      <div className="actions"><Button variant="outline" disabled={busy} onClick={() => setConfirm(undefined)}>Quay lại</Button>
+      <div className="actions"><Button variant="outline" autoFocus onClick={()=>setShowConflict(false)}>Đóng để đối chiếu</Button>
+        <Button onClick={() => setConfirm('reload')}>Tải lại bản đã lưu</Button></div>
+    </Modal>}
+    {error && <Modal title="Chưa thể lưu thay đổi" onClose={() => setError('')}>
+      <p role="alert">{error}</p><p>Nội dung đang soạn vẫn được giữ. Đóng thông báo để kiểm tra hoặc thử lại.</p>
+      <div className="actions"><Button autoFocus onClick={() => setError('')}>Đóng</Button></div>
+    </Modal>}
+    {confirm && <Modal title={confirm === 'discard' ? 'Hủy bản nháp?' : 'Bỏ thay đổi để tải lại?'} busy={busy} onClose={() => setConfirm(undefined)}>
+      <p>{confirm === 'discard' ? 'Bản nháp và các thay đổi đang soạn sẽ bị bỏ. Bản đã xuất bản và lịch sử phiên bản vẫn được giữ.' : 'Nội dung đang soạn sẽ được thay bằng bản đã lưu trên hệ thống. Các thay đổi chưa lưu sẽ bị bỏ.'}</p>
+      <div className="actions"><Button variant="outline" autoFocus disabled={busy} onClick={() => setConfirm(undefined)}>Quay lại</Button>
         <Button disabled={busy} onClick={() => void act(confirm)}>{confirm === 'discard' ? 'Xác nhận hủy nháp' : 'Xác nhận tải lại nháp'}</Button></div>
-    </section>}
+    </Modal>}
     {initial && !article?.draft ? <section className="panel stack compact">
       {article?.currentPublicSummary && <strong>{article.currentPublicSummary.title}</strong>}
-      <Button disabled={busy || article?.state === 'archived'} onClick={() => void act('start')}>Tạo bản nháp</Button>
+      {article?.state === 'archived'
+        ? <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Chọn phiên bản để phục hồi</Link>
+        : <Button disabled={busy} onClick={() => void act('start')}>Tạo bản nháp</Button>}
     </section> : <fieldset className="stack editor-fields" disabled={busy}>
       {preview ? <article className="panel detail stack">
         <ArticleSummary catalog={remote.catalog} article={rendered} /><ArticleBody article={rendered} />
@@ -361,6 +376,6 @@ function Editor({initial}: {initial?:EditorArticle}) {
         {article?.draft && <Button variant="outline" disabled={conflict || !!confirm} onClick={() => setConfirm('discard')}>Hủy nháp</Button>}
       </section>
     </fieldset>}
-    {article && <PublicationActions article={article} preview={preview} previewContent={form} dirty={form !== baseline} attachmentIssues={attachmentUploads.items.map(item=>item.file.name)} onArchived={adopt} />}
+    {article && <PublicationActions article={article} preview={preview} previewContent={form} dirty={form !== baseline} saving={busy} attachmentIssues={attachmentUploads.items.map(item=>item.file.name)} onArchived={value=>{adopt(value);setSavedNotice('Đã lưu trữ bài '+value.code)}} />}
   </div>
 }

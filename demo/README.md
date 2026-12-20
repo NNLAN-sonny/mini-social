@@ -1,3 +1,12 @@
+# Cập nhật frontend sau nghiệm thu tài liệu
+
+- Lưu nháp từ Xem trước giữ nguyên màn xem trước, kể cả lần lưu đầu cấp mã. Không cần quay lại Xem trước mới xuất bản được. Khi lưu đang chạy, xuất bản bị khóa.
+- Bài công khai chưa có nháp không báo đang sửa nháp. Bài lưu trữ có nhãn trạng thái, lời giải thích và liên kết chọn phiên bản để phục hồi; lưu trữ thành công có popup xác nhận kết quả.
+- Rời trang chưa lưu, hủy nháp, tải lại sau xung đột, lưu trữ và phục hồi dùng popup modal. Esc hủy/ở lại, Tab giữ trong popup, trả focus khi đóng; lỗi lưu/xuất bản và kết quả tài khoản cũng dùng popup. Validate tại trường và trạng thái tệp vẫn nằm cạnh dữ liệu liên quan.
+- Cấp tài khoản kiểm tra email đã có trước khi gửi POST; lỗi `auth_account_update_failed` được diễn đạt dễ hiểu và không mặc định là trùng email. Đây chỉ là kiểm tra hỗ trợ UX; server vẫn chịu trách nhiệm tính duy nhất và xử lý đồng thời.
+
+Kiểm tra local bằng dữ liệu mô phỏng: chạy Vite tại `http://localhost:5173`, truyền disposable Playwright page vào hàm export của `frontend/tests/acceptance-ux.cjs` và `frontend/tests/authoring-upload.cjs`. Các fixture chặn mọi request tới Supabase; không ghi cloud. Kịch bản gồm lưu–xem trước–xuất bản (thành công/thất bại), hàng chờ tệp và upload đến muộn, popup tại 1280px/1440px, ở lại/rời trang, hủy nháp, xung đột và tải lại, lưu trữ lỗi/thử lại, phục hồi và bảo vệ nháp đã có, cấp trùng email/lỗi API/cấp thành công. Fixture tự đóng page khi hoàn tất. Ảnh và kết quả tại `evidence/ux-ui/README.md`. Chưa xác nhận các bản sửa này trên GitHub Pages.
+
 # Demo cẩm nang VACOM
 
 ## UX tra cứu và biên tập — cập nhật 20/12/2026

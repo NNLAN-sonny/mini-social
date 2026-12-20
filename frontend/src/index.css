@@ -251,6 +251,7 @@ dialog { margin: auto; max-width: min(420px, 90vw); color: var(--foreground); ba
 dialog p { margin: .5rem 0 1rem; }
 dialog .actions { justify-content: flex-end; }
 dialog::backdrop { background: rgb(15 23 42 / 45%); }
+.workflow-dialog { width: min(560px, 90vw); max-width: min(560px, 90vw); max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; }
 /* Metronic Demo 1 light layout patterns, adapted to VACOM's existing components. */
 .header-inner { max-width: none; padding-inline: calc(var(--space) * 8); }
 .layout { max-width: 1504px; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); gap: calc(var(--space) * 8); }

@@ -4,6 +4,8 @@
 **Bản nghiệm thu:** GitHub Pages, ngày 20/12/2026, trên trình duyệt desktop.  
 **Phạm vi:** thao tác người dùng; không hướng dẫn triển khai hay sửa hệ thống.
 
+**Cập nhật sau nghiệm thu:** đã sửa frontend cho UX-01 và NT-01/02/03, bổ sung popup xác nhận/thông báo. Các bước bên dưới đã cập nhật theo bản sửa local, kiểm tra bằng dữ liệu mô phỏng; chưa xác nhận bản sửa trên URL GitHub Pages. Bộ ảnh ngày 20/12/2026 giữ làm bằng chứng nghiệm thu ban đầu; ảnh mới sau sửa được ghi rõ là mô phỏng local.
+
 ## Thông tin truy cập và tài khoản test
 
 - **Trang web:** [Cẩm nang xử lý sự cố VACOM](https://nnlan-sonny.github.io/mini-social/#/).
@@ -227,7 +229,7 @@ Tệp lỗi hoặc đang xử lý **không chặn lưu nội dung nháp**, nhưn
 2. Bấm **Xem trước**.
 3. Đọc lại tiêu đề, điều kiện áp dụng, Mô tả lỗi, Phương án xử lý và vị trí ảnh/tệp.
 4. Nếu cần sửa, bấm **Quay lại soạn**, sửa và lưu lại.
-5. Nếu Xem trước báo nội dung/tệp mới chưa lưu, có thể bấm **Lưu nháp** ngay tại đó. **Sau khi lưu, bản web hiện tại trở về màn soạn; bấm Xem trước lần nữa.**
+5. Nếu Xem trước báo nội dung/tệp mới chưa lưu, bấm **Lưu nháp** ngay tại đó. **Sau khi lưu thành công, vẫn ở Xem trước** để kiểm tra và xuất bản; không cần mở lại. Khi lưu đang chạy, nút Xuất bản bị khóa.
 6. Ở **Kiểm tra trước khi xuất bản**, tích **Tôi đã kiểm tra nội dung.**
 7. Bấm **Xuất bản**, chờ chuyển sang trang bài công khai.
 8. Kiểm tra mã bài, người/thời điểm xuất bản, nội dung, ảnh và tệp. Có thể dùng **Sao chép liên kết** để gửi cho người cần tra cứu.
@@ -255,7 +257,9 @@ Nếu bấm về danh sách hoặc chuyển màn khi có thay đổi, web hiện
 
 Nếu tải lại/đóng tab, trình duyệt có thể hiện cảnh báo riêng. Không coi cảnh báo là thao tác lưu tự động.
 
-![Cảnh báo rời màn soạn khi chưa lưu](images/huong-dan/21-canh-bao-chua-luu.png)
+![Popup rời trang sau sửa, dữ liệu mô phỏng local](../evidence/ux-ui/acceptance-unsaved-modal.png)
+
+Popup xuất hiện ngay trong khung nhìn, không phải thông báo ở đầu trang. Nhấn **Esc** tương đương **Ở lại**; Tab di chuyển trong popup. [Ảnh nghiệm thu trước sửa](images/huong-dan/21-canh-bao-chua-luu.png).
 
 ## 4. Viewer: tìm kiếm và đọc bài viết
 
@@ -413,7 +417,7 @@ Chọn **Lưu trữ bài** khi hướng dẫn đã ngừng áp dụng. Khác v�
 2. Bấm **Lưu trữ bài**.
 3. Nếu có hướng dẫn thay thế phù hợp, nhập **Mã bài thay thế (tùy chọn)**. Nhập số mã, ví dụ `1004`, không nhập `#1004` hay URL.
 4. Chọn **Hủy** để dừng, hoặc **Xác nhận lưu trữ** để thực hiện.
-5. Về danh sách, lọc **Đã lưu trữ** để kiểm tra. Có thể mở liên kết công khai cũ bằng Viewer để xác nhận thông báo ngừng áp dụng.
+5. Khi thành công, popup **Đã lưu trữ bài [mã]** hiện ra; bấm **Đóng**. Màn bài giữ nhãn **Đã lưu trữ** và hướng dẫn phục hồi. Có thể về danh sách lọc Đã lưu trữ hoặc mở liên kết công khai cũ bằng Viewer để đối chiếu.
 
 ![Xác nhận lưu trữ và nhập mã bài thay thế](images/huong-dan/25-luu-tru-va-thay-the.png)
 
@@ -433,7 +437,7 @@ Bài thay thế là đường dẫn hướng người đọc sang hướng dẫn
 
 ![Xuất bản nháp của bài lưu trữ cần thêm xác nhận phục hồi](images/huong-dan/27-phuc-hoi-bai-luu-tru.png)
 
-Không dùng nút **Tạo bản nháp** đang bị khóa trên bài lưu trữ; đi qua lịch sử để phục hồi phiên bản.
+Trên bài lưu trữ, dùng liên kết **Chọn phiên bản để phục hồi** để vào lịch sử. Bản sửa đã thay nút Tạo bản nháp bị khóa bằng liên kết này.
 
 ## 6. Quản trị bổ trợ: tài khoản và danh mục
 
@@ -474,7 +478,7 @@ Bộ lọc hiện có Tất cả trạng thái/Hoạt động/Đã khóa/Tạm k
 
 Mật khẩu tạm chỉ được hiển thị trong lần này. Dùng **thời điểm hết hạn ghi trên hộp thoại**, không suy ra một mật khẩu mặc định dùng cho mọi tài khoản. Nếu không sao chép tự động được, chọn mật khẩu và nhấn `Ctrl+C` theo hướng dẫn. Không ghi mật khẩu tạm thật vào tài liệu hay ảnh gửi rộng rãi.
 
-Nếu chưa nhận được kết quả cấp, kiểm tra danh sách theo email trước khi cấp lại. Nếu báo `auth_account_update_failed`, xem [lỗi NT-01](#82-lỗi-và-vướng-mắc-quan-sát-được): bản web hiện chưa giải thích rõ trường hợp email trùng.
+Nếu email đã có, form báo **Email này đã có tài khoản. Kiểm tra danh sách hoặc dùng email khác.** và không gửi yêu cầu cấp mới. Nếu chưa nhận được kết quả cấp, popup nhắc kiểm tra danh sách trước khi cấp lại. Lỗi dịch vụ chung được diễn đạt dễ hiểu; không khẳng định mọi lỗi cấp tài khoản đều do email trùng. [NT-01](#82-lỗi-và-vướng-mắc-quan-sát-được) ghi lại lỗi trên bản nghiệm thu trước sửa.
 
 ### 6.3. Người được cấp đăng nhập lần đầu
 
@@ -569,14 +573,14 @@ Không dùng Ngừng sử dụng nhãn/sản phẩm để thay cho Lưu trữ b�
 | Tệp báo `database_unavailable` hoặc lỗi kho tệp | Lưu nội dung nháp, dùng Thử lại khi dịch vụ ổn định hoặc Bỏ tệp; gửi Admin mã lỗi, mã bài và thời điểm. Lỗi này không tái hiện trong phiên nghiệm thu tài liệu |
 | Tệp đã tải mà chưa xuất bản được | Kiểm tra trạng thái đã lưu vào nháp, không còn dòng lỗi/xử lý và đã lưu mọi thay đổi |
 | Có Phương án xử lý mà nút Xuất bản vẫn mờ | Kiểm tra chữ thực trong cả hai phần, trạng thái chưa lưu, hàng chờ tệp và ô xác minh; sửa đúng điều kiện đang thiếu |
-| Lưu ở Xem trước xong không thấy nút Xuất bản | Bản hiện tại trở về màn soạn sau lưu; bấm Xem trước lần nữa |
+| Lưu ở Xem trước | Bản sửa giữ nguyên Xem trước; chờ lưu hoàn tất rồi kiểm tra điều kiện xuất bản. Nếu vẫn bị đưa về màn soạn, có thể đang dùng bản web trước sửa |
 | Lưu bị xung đột do người khác sửa | Giữ phần đang soạn để đối chiếu **Xem bản đã lưu**; chỉ tải lại khi chấp nhận bỏ thay đổi. Đừng liên tục lưu đè |
 | Không tìm thấy bài | Bỏ bớt lọc, mô tả triệu chứng cụ thể hoặc dùng `#mã`; bài nháp không công khai cho Viewer |
 | Gợi ý chưa hiện hoặc gặp giới hạn yêu cầu | Chờ mạng hoàn tất, có thể dùng Tra cứu; nếu báo quá nhiều yêu cầu, chờ theo thông báo rồi thử lại |
 | Nhập ngày/mã bài sai | Sửa khoảng ngày hoặc số nguyên dương sau dấu `#` theo thông báo |
 | Tải tệp/ảnh không được | Kiểm tra đăng nhập, mạng và bài còn áp dụng; báo Admin nếu tiếp diễn |
 | Bỏ ghim mà bài vẫn tìm thấy | Đây là hành vi đúng; dùng Lưu trữ bài nếu hướng dẫn đã ngừng áp dụng |
-| Cấp tài khoản trùng email báo mã kỹ thuật | Kiểm tra danh sách theo email trước; không tiếp tục cấp lặp. Xem NT-01 bên dưới |
+| Cấp tài khoản báo email đã có | Kiểm tra đúng tài khoản trong danh sách hoặc dùng email khác; không tiếp tục cấp lặp. Bản trước sửa có thể hiện mã kỹ thuật như NT-01 bên dưới |
 
 ## 8. Ghi nhận nghiệm thu và giới hạn kiểm tra
 
@@ -622,7 +626,7 @@ Không sửa nội dung các bài có sẵn. Không tự xóa lịch sử hoặc
 
 ### 8.2. Lỗi và vướng mắc quan sát được
 
-Các mục dưới đây là ghi nhận, **chưa sửa trong công việc viết tài liệu**.
+Các mục dưới đây giữ kết quả quan sát trên web thật trước sửa. **Sau công việc viết tài liệu, frontend đã sửa NT-01/02/03 và UX-01**, kiểm tra local bằng dữ liệu mô phỏng; chưa xác nhận triển khai bản sửa trên GitHub Pages. Xem [kết quả kiểm tra sau sửa](../evidence/ux-ui/README.md) và [ảnh giữ màn xem trước](../evidence/ux-ui/acceptance-preview-saved.png).
 
 | ID | Vai trò / bước tái hiện | Kết quả thực tế | Kết quả mong đợi / ảnh hưởng | Ảnh |
 | --- | --- | --- | --- | --- |
@@ -633,7 +637,9 @@ Các mục dưới đây là ghi nhận, **chưa sửa trong công việc viết
 
 Lỗi loại tệp CSV, thiếu trường bắt buộc, kết quả rỗng, chặn quyền Viewer và thông báo do URL `expired=1` là **các trạng thái kiểm soát có chủ đích**, không được tính là lỗi sản phẩm.
 
-### 8.3. Những bước chưa xác nhận đầu cuối
+### 8.3. Những bước chưa xác nhận đầu cuối trên web thật
+
+Danh sách này thuộc lần nghiệm thu URL public ban đầu. Lượt kiểm tra frontend sau sửa đã bổ sung hủy nháp và các nhánh lỗi bằng dữ liệu mô phỏng, được ghi riêng trong báo cáo sau sửa; không coi đó là kiểm tra dữ liệu cloud.
 
 - **Đổi mật khẩu:** đã đến màn yêu cầu đổi lần đầu; chưa nhập/gửi mật khẩu mới. Hướng dẫn về độ dài và đối chiếu mật khẩu được đọc từ frontend hiện tại.
 - **Đặt lại mật khẩu bởi Admin và Hủy nháp:** đã mở, đọc và chụp bước xác nhận; chưa thực hiện hành động cuối.

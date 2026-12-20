@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Modal } from '@/components/shared/Modal'
 import { AccountRequestError, createAccount, listAccounts, renameAccount, resetAccountPassword, setAccountEnabled,
   type Account, type AccountPage, type AccountState } from './account-api'
 import { syncSession, validateViewer } from './identity'
@@ -78,6 +79,12 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
       switch (action.kind) {
         case 'create':
           if (!role) return
+          // This check improves feedback only; the server still enforces uniqueness.
+          const existing = await listAccounts(email.trim(), '', 1, AbortSignal.timeout(15000))
+          if (existing.items.some(account => account.loginName.trim().toLowerCase() === email.trim().toLowerCase())) {
+            setError('Email này đã có tài khoản. Kiểm tra danh sách hoặc dùng email khác.')
+            return
+          }
           setReveal(await createAccount(email.trim(), name.trim(), role))
           onRefresh()
           break
@@ -223,7 +230,9 @@ export function AccountsAdmin() {
           {Object.entries(stateLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && <Modal title="Thông báo tài khoản" onClose={()=>setMessage('')}>
+        <p role="status">{message}</p><div className="actions"><Button autoFocus onClick={()=>setMessage('')}>Đóng</Button></div>
+      </Modal>}
       {error ? <State title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
         : loading ? <State title="Đang tải tài khoản" />
         : !data?.items.length ? <State title="Không có tài khoản phù hợp" />

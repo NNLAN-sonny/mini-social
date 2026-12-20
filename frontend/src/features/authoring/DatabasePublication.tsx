@@ -2,6 +2,7 @@ import { ArticleCover } from '@/components/shared/ArticleCover'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
 import { DatabaseSearchPanel } from '@/features/viewer/DatabaseSearch'
 import { BackButton } from '@/components/shared/BackButton'
+import { Modal } from '@/components/shared/Modal'
 import { ChevronDown, Pin } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
@@ -44,11 +45,12 @@ function useRead<T>(path:string,archived=false) {
   return {data,error,reload:()=>setAttempt(value=>value+1)}
 }
 
-export function PublicationActions({article,preview,dirty,onArchived,attachmentIssues=[],previewContent}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void;attachmentIssues?:string[];previewContent?:Pick<DraftForm,'title'|'descriptionDoc'|'resolutionDoc'>}) {
+export function PublicationActions({article,preview,dirty,onArchived,attachmentIssues=[],previewContent,saving=false}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void;attachmentIssues?:string[];previewContent?:Pick<DraftForm,'title'|'descriptionDoc'|'resolutionDoc'>;saving?:boolean}) {
   const navigate=useNavigate()
   const [verified,setVerified]=useState(false)
   const [restore,setRestore]=useState(false)
   const [archiving,setArchiving]=useState(false)
+  const [archiveSuccess,setArchiveSuccess]=useState(false)
   const [replacement,setReplacement]=useState('')
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -61,7 +63,7 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
   useEffect(()=>{if(dirty||filesBlocked){setVerified(false);setRestore(false)}},[dirty,filesBlocked])
 
   async function publish() {
-    if(working.current || !article.draft || dirty || filesBlocked || !verified || missing.length>0) return
+    if(working.current || saving || !article.draft || dirty || filesBlocked || !verified || missing.length>0 || (article.state==='archived'&&!restore)) return
     const body={draftId:article.draft.id,draftVersion:article.draft.draftVersion,articleVersion:article.articleVersion,
       confirmVerified:true,confirmRestore:restore}
     const input=JSON.stringify(body)
@@ -74,7 +76,7 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
     finally {working.current=false;setBusy(false)}
   }
   async function archive() {
-    if(working.current || dirty) return
+    if(working.current || saving || dirty) return
     const code=replacement.trim()
     if(code && !/^\d+$/.test(code)) {setError('Nhập mã bài thay thế hợp lệ.');return}
     working.current=true;setBusy(true);setError('')
@@ -83,6 +85,7 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
         articleVersion:article.articleVersion,replacementCode:code?Number(code):null}))
       setArchiving(false)
       onArchived(archived)
+      setArchiveSuccess(true)
     } catch(reason) {setError((reason as Error).message)}
     finally {working.current=false;setBusy(false)}
   }
@@ -90,26 +93,33 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
   return <section className="panel stack compact">
     <div className="actions">
       <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Lịch sử phiên bản</Link>
-      {article.state!=='archived' && !archiving && <Button variant="outline" disabled={busy||dirty} onClick={()=>{setError('');setArchiving(true)}}>Lưu trữ bài</Button>}
+      {article.state!=='archived' && <Button variant="outline" disabled={busy||saving||dirty} onClick={()=>{setError('');setArchiving(true)}}>Lưu trữ bài</Button>}
     </div>
-    {archiving && <div className="stack compact">
-      <h2>Lưu trữ bài {article.code}?</h2>
+    {archiving && <Modal title={'Lưu trữ bài '+article.code+'?'} busy={busy} onClose={()=>setArchiving(false)}>
+      <p>Bài sẽ ngừng áp dụng, bị gỡ khỏi kết quả tra cứu thông thường và mục Sự cố. Liên kết cũ sẽ thông báo ngừng áp dụng.</p>
       <label className="field">Mã bài thay thế (tùy chọn)<input className="input" value={replacement} inputMode="numeric"
         onChange={e=>setReplacement(e.target.value)} /></label>
-      <div className="actions"><Button disabled={busy||dirty} onClick={()=>void archive()}>Xác nhận lưu trữ</Button>
-        <Button variant="outline" disabled={busy} onClick={()=>setArchiving(false)}>Hủy</Button></div>
-    </div>}
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <div className="actions"><Button variant="outline" autoFocus disabled={busy} onClick={()=>setArchiving(false)}>Hủy</Button>
+        <Button disabled={busy||saving||dirty} onClick={()=>void archive()}>{busy?'Đang lưu trữ…':'Xác nhận lưu trữ'}</Button></div>
+    </Modal>}
+    {archiveSuccess && <Modal title={'Đã lưu trữ bài '+article.code} onClose={()=>setArchiveSuccess(false)}>
+      <p>Bài đã ngừng áp dụng. Bạn có thể xem lịch sử và phục hồi thành nháp khi cần.</p>
+      <div className="actions"><Button autoFocus onClick={()=>setArchiveSuccess(false)}>Đóng</Button></div>
+    </Modal>}
     {preview && article.draft && <div className="stack compact">
       <h2>Kiểm tra trước khi xuất bản</h2>
       {filesBlocked&&<p className="field-error" role="alert">Chưa thể xuất bản: còn tệp lỗi, đang tải hoặc đang xử lý ({attachmentIssues.join(', ')}). Hoàn tất hoặc bỏ tệp trước khi tiếp tục.</p>}
       {missing.length>0 && <div className="field-error" role="alert">Chưa thể xuất bản. Bổ sung: {missing.join(', ')}. Quay lại soạn rồi lưu nháp.</div>}
       {dirty && <p role="status">Nội dung hoặc tệp mới chưa được lưu. Bấm Lưu nháp ngay trên màn hình này trước khi xuất bản.</p>}
-      <label className="checkbox"><input type="checkbox" checked={verified} disabled={busy||dirty||filesBlocked} onChange={e=>setVerified(e.target.checked)} /> Tôi đã kiểm tra nội dung.</label>
-      {article.state==='archived' && <label className="checkbox"><input type="checkbox" checked={restore} onChange={e=>setRestore(e.target.checked)} /> Tôi xác nhận phục hồi bài.</label>}
-      <div className="actions"><Button disabled={busy||dirty||filesBlocked||!verified||missing.length>0||(article.state==='archived'&&!restore)}
+      <label className="checkbox"><input type="checkbox" checked={verified} disabled={busy||saving||dirty||filesBlocked} onChange={e=>setVerified(e.target.checked)} /> Tôi đã kiểm tra nội dung.</label>
+      {article.state==='archived' && <label className="checkbox"><input type="checkbox" checked={restore} disabled={busy||saving||dirty||filesBlocked} onChange={e=>setRestore(e.target.checked)} /> Tôi xác nhận phục hồi bài.</label>}
+      <div className="actions"><Button disabled={busy||saving||dirty||filesBlocked||!verified||missing.length>0||(article.state==='archived'&&!restore)}
         onClick={()=>void publish()}>Xuất bản</Button></div>
     </div>}
-    {error && <p className="field-error" role="alert">{error}</p>}
+    {error && !archiving && <Modal title="Thao tác chưa thành công" onClose={()=>setError('')}>
+      <p role="alert">{error}</p><div className="actions"><Button autoFocus onClick={()=>setError('')}>Đóng</Button></div>
+    </Modal>}
   </section>
 }
 
@@ -269,9 +279,16 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải phiên bản" />
   return <><p className="eyebrow">Phiên bản {data.revisionNumber}</p><Content item={data} historical />
-    {confirm ? <div className="actions"><Button disabled={busy} onClick={()=>void restore()}>Xác nhận phục hồi thành nháp</Button>
-      <Button variant="outline" disabled={busy} onClick={()=>setConfirm(false)}>Hủy</Button></div>
-    : <div className="actions"><Button onClick={()=>setConfirm(true)}>Phục hồi thành nháp</Button></div>}
-    {failure && <p className="field-error" role="alert">{failure}</p>}
+    <div className="actions"><Button onClick={()=>{setFailure('');setConfirm(true)}}>Phục hồi thành nháp</Button></div>
+    {confirm && <Modal title="Phục hồi thành nháp?" busy={busy} onClose={()=>setConfirm(false)}>
+      <p>Phiên bản {data.revisionNumber} sẽ được đưa vào bản nháp để rà soát. Bản công khai chỉ thay đổi sau khi bạn xuất bản.</p>
+      {failure && <p className="field-error" role="alert">{failure}</p>}
+      <div className="actions"><Button variant="outline" autoFocus disabled={busy} onClick={()=>setConfirm(false)}>Hủy</Button>
+        <Button disabled={busy} onClick={()=>void restore()}>Xác nhận phục hồi thành nháp</Button></div>
+    </Modal>}
+    {failure && !confirm && <Modal title="Chưa thể phục hồi phiên bản" onClose={()=>setFailure('')}>
+      <p role="alert">{failure}</p>
+      <div className="actions"><Button autoFocus onClick={()=>setFailure('')}>Đóng</Button></div>
+    </Modal>}
     {existingDraft&&<Link className="button button-outline" to={'/admin/articles/'+code}>Mở bản nháp hiện tại</Link>}</>
 }

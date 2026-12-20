@@ -1,3 +1,15 @@
+# Sửa lỗi frontend sau nghiệm thu hướng dẫn
+
+Đã kiểm bằng trình duyệt local với API/Auth/Supabase mô phỏng qua `frontend/tests/acceptance-ux.cjs` và `frontend/tests/authoring-upload.cjs`; không thay backend và không ghi dữ liệu cloud. Build TypeScript/Vite đạt. Các ảnh dưới đây là **fixture local sau sửa**, khác với bộ ảnh nghiệm thu web thật trong `docs/images/huong-dan/`.
+
+- UX-01: giữ Xem trước khi lưu nháp, kể cả lần lưu đầu tiên và upload hoàn tất trong lúc lưu; vẫn khóa xuất bản khi còn thay đổi/tệp chưa hoàn tất hoặc đang lưu.
+- NT-01: kiểm tra trùng email không phân biệt hoa thường trước POST; lỗi API chung được dịch dễ hiểu, không đoán chắc là email trùng. Kết quả không xác định vẫn yêu cầu kiểm tra danh sách trước khi làm lại.
+- NT-02: nhắc đang sửa chỉ khi bài công khai thực sự có nháp.
+- NT-03: nhãn Đã lưu trữ và hướng dẫn phục hồi tồn tại trên màn bài; có popup báo thành công, không báo thành công khi API lỗi.
+- Popup native modal cho rời trang, hủy nháp, xung đột/tải lại, lưu trữ và phục hồi; đã kiểm focus, vòng Tab, Esc hủy, ở lại/rời trang ở 1280px. Hủy không gửi request ghi. Lỗi lưu/xuất bản giữ nguyên nội dung và màn xem trước. Phục hồi không ghi đè nháp đang có.
+
+Ảnh: [Lưu tại Xem trước](acceptance-preview-saved.png), [Popup rời trang](acceptance-unsaved-modal.png), [Trạng thái lưu trữ](acceptance-archived-state.png), [Email đã có](acceptance-duplicate-email.png), [Tệp lỗi](attachment-error-preview-current.png), [Tệp đang xử lý](attachment-processing-preview-current.png).
+
 # Kết quả triển khai UX và khung giao diện — 20/12/2026
 
 ## Sửa xác thực nội dung xem trước
