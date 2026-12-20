@@ -4,7 +4,7 @@
 **Bản nghiệm thu:** GitHub Pages, ngày 20/12/2026, trên trình duyệt desktop.  
 **Phạm vi:** thao tác người dùng; không hướng dẫn triển khai hay sửa hệ thống.
 
-**Cập nhật sau nghiệm thu:** đã sửa frontend cho UX-01 và NT-01/02/03, bổ sung popup xác nhận/thông báo; commit `0d1ace2` đã triển khai lên GitHub Pages và [kiểm tra các luồng chính trên web thật](../evidence/ux-ui/deployed-0d1ace2/README.md). Bộ ảnh nghiệm thu ban đầu, ảnh mô phỏng local và 10 ảnh web thật sau deploy được tách rõ. Các nhánh lỗi chưa tái hiện trên dịch vụ thật vẫn ghi giới hạn trong báo cáo.
+**Cập nhật sau nghiệm thu:** đã cập nhật luồng lưu tại Xem trước, trạng thái bài và popup xác nhận/thông báo; commit `0d1ace2` đã triển khai lên GitHub Pages và [kiểm tra các luồng chính trên web thật](../evidence/ux-ui/deployed-0d1ace2/README.md). Bộ ảnh nghiệm thu ban đầu, ảnh mô phỏng local và 10 ảnh web thật sau deploy được tách rõ. Các nhánh lỗi chưa tái hiện trên dịch vụ thật vẫn ghi giới hạn trong báo cáo.
 
 ## Thông tin truy cập và tài khoản test
 
@@ -478,7 +478,7 @@ Bộ lọc hiện có Tất cả trạng thái/Hoạt động/Đã khóa/Tạm k
 
 Mật khẩu tạm chỉ được hiển thị trong lần này. Dùng **thời điểm hết hạn ghi trên hộp thoại**, không suy ra một mật khẩu mặc định dùng cho mọi tài khoản. Nếu không sao chép tự động được, chọn mật khẩu và nhấn `Ctrl+C` theo hướng dẫn. Không ghi mật khẩu tạm thật vào tài liệu hay ảnh gửi rộng rãi.
 
-Nếu email đã có, form báo **Email này đã có tài khoản. Kiểm tra danh sách hoặc dùng email khác.** và không gửi yêu cầu cấp mới. Nếu chưa nhận được kết quả cấp, popup nhắc kiểm tra danh sách trước khi cấp lại. Lỗi dịch vụ chung được diễn đạt dễ hiểu; không khẳng định mọi lỗi cấp tài khoản đều do email trùng. [NT-01](#82-lỗi-và-vướng-mắc-quan-sát-được) ghi lại lỗi trên bản nghiệm thu trước sửa.
+Nếu email đã có, form báo **Email này đã có tài khoản. Kiểm tra danh sách hoặc dùng email khác.** và không gửi yêu cầu cấp mới. Nếu chưa nhận được kết quả cấp, popup nhắc kiểm tra danh sách trước khi cấp lại. Lỗi dịch vụ chung được diễn đạt dễ hiểu; không khẳng định mọi lỗi cấp tài khoản đều do email trùng.
 
 ### 6.3. Người được cấp đăng nhập lần đầu
 
@@ -580,7 +580,7 @@ Không dùng Ngừng sử dụng nhãn/sản phẩm để thay cho Lưu trữ b�
 | Nhập ngày/mã bài sai | Sửa khoảng ngày hoặc số nguyên dương sau dấu `#` theo thông báo |
 | Tải tệp/ảnh không được | Kiểm tra đăng nhập, mạng và bài còn áp dụng; báo Admin nếu tiếp diễn |
 | Bỏ ghim mà bài vẫn tìm thấy | Đây là hành vi đúng; dùng Lưu trữ bài nếu hướng dẫn đã ngừng áp dụng |
-| Cấp tài khoản báo email đã có | Kiểm tra đúng tài khoản trong danh sách hoặc dùng email khác; không tiếp tục cấp lặp. Bản trước sửa có thể hiện mã kỹ thuật như NT-01 bên dưới |
+| Cấp tài khoản báo email đã có | Kiểm tra đúng tài khoản trong danh sách hoặc dùng email khác; không tiếp tục cấp lặp. |
 
 ## 8. Ghi nhận nghiệm thu và giới hạn kiểm tra
 
@@ -624,22 +624,7 @@ Các bước được chạy **trực tiếp trên URL GitHub Pages với dữ l
 
 Không sửa nội dung các bài có sẵn. Không tự xóa lịch sử hoặc tài khoản nghiệm thu. Tệp TXT minh họa dùng trong nghiệm thu có tại [mẫu ghi nhận](images/huong-dan/mau-ghi-nhan-nghiem-thu.txt).
 
-### 8.2. Lỗi và vướng mắc quan sát được
-
-**Trạng thái hiện tại: cả 4 mục dưới đây đã được xử lý và kiểm tra lại trên web đã deploy, ngày 20/12/2026, commit frontend `0d1ace2`. Không còn mục nào đang chờ xử lý trong danh sách này.**
-
-| ID | Trạng thái | Hiện tượng trước sửa — lưu để đối chiếu | Kết quả hiện tại, đã kiểm tra sau deploy | Ảnh đối chiếu |
-| --- | --- | --- | --- | --- |
-| **NT-01** | **Đã xử lý · Đã kiểm tra trên web** | Cấp trùng email hiện mã kỹ thuật `auth_account_update_failed` | Email đã có được báo rõ bằng tiếng Việt; thử với `viewer@gmail.com` không phát sinh POST tạo tài khoản. Lỗi dịch vụ chung không bị mặc định là email trùng | [Trước sửa](images/huong-dan/35-email-trung.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/05-email-da-ton-tai.png) |
-| **NT-02** | **Đã xử lý · Đã kiểm tra trên web** | Bài công khai chưa có nháp vẫn báo đang sửa bản nháp | Bài 1017 sau xuất bản hiển thị Đã xuất bản và Tạo bản nháp; không còn câu đang sửa nháp khi chưa có nháp | [Trước sửa](images/huong-dan/20-tao-ban-sua.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/04-bai-cong-khai-chua-co-nhap.png) |
-| **NT-03** | **Đã xử lý · Đã kiểm tra trên web** | Sau lưu trữ thiếu phản hồi thành công và trạng thái rõ ràng | Có popup Đã lưu trữ bài 1017; sau đóng vẫn có nhãn Đã lưu trữ, giải thích và liên kết Chọn phiên bản để phục hồi | [Trước sửa](images/huong-dan/42-sau-luu-tru.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/07-popup-luu-tru-thanh-cong.png) |
-| **UX-01** | **Đã xử lý · Đã kiểm tra trên web** | Lưu nháp ở Xem trước đưa người dùng về màn soạn | Giữ nguyên Xem trước sau lưu lần đầu nhận mã và sau lưu kèm tệp; xác minh rồi xuất bản ngay tại đó | [Trước sửa](images/huong-dan/09-xem-truoc-xuat-ban.png) · [Sau sửa](../evidence/ux-ui/deployed-0d1ace2/02-luu-lan-dau-giu-xem-truoc.png) |
-
-Bảng giữ mô tả **trước sửa** để truy vết, không phải danh sách lỗi đang tồn tại. Chi tiết các bước thực hiện ở [báo cáo kiểm tra web sau deploy](../evidence/ux-ui/deployed-0d1ace2/README.md). Các nhánh lỗi mạng/xung đột chưa tái hiện trên dịch vụ thật được tách riêng trong [kết quả kiểm tra mô phỏng](../evidence/ux-ui/README.md) và giới hạn tại mục 8.3.
-
-Lỗi loại tệp CSV, thiếu trường bắt buộc, kết quả rỗng, chặn quyền Viewer và thông báo do URL `expired=1` là **các trạng thái kiểm soát có chủ đích**, không được tính là lỗi sản phẩm.
-
-### 8.3. Những bước chưa xác nhận đầu cuối trên web thật
+### 8.2. Những bước chưa xác nhận đầu cuối trên web thật
 
 Danh sách này thuộc lần nghiệm thu URL public ban đầu. Lượt kiểm tra frontend sau sửa đã bổ sung hủy nháp và các nhánh lỗi bằng dữ liệu mô phỏng, được ghi riêng trong báo cáo sau sửa; không coi đó là kiểm tra dữ liệu cloud.
 
