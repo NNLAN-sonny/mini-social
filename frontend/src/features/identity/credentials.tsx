@@ -34,7 +34,7 @@ export function LoginPage() {
       setPassword('')
       if (result === 'ready') navigate(next, { replace: true })
       else if (result === 'change-password') navigate(authPath('/change-password', next), { replace: true })
-      else setError(result === 'throttled' ? 'Quá nhiều lần thử. Vui lòng thử lại sau.' : 'Email hoặc mật khẩu không hợp lệ.')
+      else setError(result === 'throttled' ? 'Quá nhiều lần thử. Vui lòng thử lại sau.' : result === 'profile-unavailable' ? 'Đã xác thực email và mật khẩu, nhưng chưa truy cập được hồ sơ ứng dụng. Kiểm tra phản hồi auth/me và cấu hình tài khoản.' : 'Email hoặc mật khẩu không hợp lệ.')
     } catch {
       setError('Chưa thể đăng nhập. Vui lòng thử lại.')
     } finally {
@@ -44,7 +44,7 @@ export function LoginPage() {
   }
 
   return <section className="panel auth-panel stack">
-    <img src="/logo.png" alt="VACOM" />
+    <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
     <div className="stack compact"><h1>Đăng nhập</h1>
       {demo && <p className="muted">Dùng tài khoản đã được cấp hoặc tài khoản ghi trong hướng dẫn demo.</p>}
     </div>
@@ -106,7 +106,7 @@ export function ChangePasswordPage() {
   }
 
   return <section className="panel auth-panel stack">
-    <img src="/logo.png" alt="VACOM" />
+    <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
     <div className="stack compact"><h1>{temporary ? 'Đổi mật khẩu lần đầu' : 'Đổi mật khẩu'}</h1>
       {temporary && <p className="muted">{account?.email} cần đổi mật khẩu tạm trước khi truy cập cẩm nang.</p>}</div>
     <form className="stack compact" onSubmit={(event) => void submit(event)}>

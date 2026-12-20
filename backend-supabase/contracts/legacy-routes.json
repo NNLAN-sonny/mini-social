@@ -1,0 +1,163 @@
+{
+  "status": "inventory-not-openapi",
+  "note": "Paths are source fragments; resolve MapGroup prefixes in the source. The read-only source contract is docs/specs/api-contract.md.",
+  "sources": [
+    {
+      "source": "backend/Articles/ArticleSearch.cs",
+      "routes": [
+        {
+          "method": "GET",
+          "path_fragment": "/api/v1/catalog"
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/api/v1/search"
+        }
+      ]
+    },
+    {
+      "source": "backend/Articles/AttachmentEndpoints.cs",
+      "routes": [
+        {
+          "method": "POST",
+          "path_fragment": ""
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/{id:guid}"
+        },
+        {
+          "method": "DELETE",
+          "path_fragment": "/{id:guid}"
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/api/v1/files/{id:guid}/{kind}"
+        }
+      ]
+    },
+    {
+      "source": "backend/Articles/DraftEndpoints.cs",
+      "routes": [
+        {
+          "method": "GET",
+          "path_fragment": ""
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/{code:int:min(1)}"
+        },
+        {
+          "method": "POST",
+          "path_fragment": ""
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{code:int:min(1)}/draft/from-current"
+        },
+        {
+          "method": "PUT",
+          "path_fragment": "/{code:int:min(1)}/draft"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{code:int:min(1)}/publish"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{code:int:min(1)}/pin"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{code:int:min(1)}/unpin"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{code:int:min(1)}/archive"
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/{code:int:min(1)}/revisions"
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/{code:int:min(1)}/revisions/{revision:guid}"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{code:int:min(1)}/draft/from-revision/{revision:guid}"
+        },
+        {
+          "method": "GET",
+          "path_fragment": ""
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/{code:int:min(1)}"
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/by-code/{code:int:min(1)}"
+        },
+        {
+          "method": "DELETE",
+          "path_fragment": "/{code:int:min(1)}/draft"
+        }
+      ]
+    },
+    {
+      "source": "backend/Identity/AdminAccountsEndpoints.cs",
+      "routes": [
+        {
+          "method": "GET",
+          "path_fragment": ""
+        },
+        {
+          "method": "POST",
+          "path_fragment": ""
+        },
+        {
+          "method": "PATCH",
+          "path_fragment": "/{id:guid}"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{id:guid}/disable"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{id:guid}/enable"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/{id:guid}/reset-password"
+        }
+      ]
+    },
+    {
+      "source": "backend/Identity/AuthEndpoints.cs",
+      "routes": [
+        {
+          "method": "GET",
+          "path_fragment": "/csrf"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/login"
+        },
+        {
+          "method": "GET",
+          "path_fragment": "/me"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/change-password"
+        },
+        {
+          "method": "POST",
+          "path_fragment": "/logout"
+        }
+      ]
+    }
+  ]
+}

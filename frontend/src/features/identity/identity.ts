@@ -207,6 +207,7 @@ export async function login(address: string, password: string) {
     const revision = remoteRevision
     const response = await postAuth('login', { loginName: address, password })
     if (response.status === 429) return 'throttled'
+    if (response.status === 403) return 'profile-unavailable'
     if (response.status === 401) return 'invalid'
     if (!response.ok) throw new Error('Login failed')
     const result = await response.json() as { user: ApiUser; mustChangePassword: boolean }
