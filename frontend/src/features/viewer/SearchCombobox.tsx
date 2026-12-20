@@ -22,6 +22,7 @@ export type SearchResponse = {
   directArticle: SearchArticle | null
   codeLookupStatus: string | null
   nextCursor: string | null
+  totalCandidates?: number
 }
 
 const RECENT_LIMIT = 5
