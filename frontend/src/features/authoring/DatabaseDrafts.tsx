@@ -1,4 +1,5 @@
 import { PrivateUpload } from './PrivateUpload'
+import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { MetadataFields } from '@/features/catalog/MetadataFields'
 import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { PublicationActions } from './DatabasePublication'
@@ -298,9 +299,15 @@ function Editor({initial}: {initial?:EditorArticle}) {
               return {...old,attachmentRefs:[...old.attachmentRefs,{attachmentId:id,section,position,name,mime,caption:null}]}
             })}>
           <RichEditor label={label} value={form[key]} disabled={busy} onChange={value => change(key,value)} />
-          </PrivateUpload> : <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />}
+          {/* Code cũ: </PrivateUpload> : <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />} */}
+          </PrivateUpload> : <>
+            <RichEditor label={label} value={form[key]} disabled={busy} onChange={value=>change(key,value)} />
+            <p className="muted">Lưu nháp lần đầu để cấp mã bài trước khi thêm ảnh hoặc tệp.</p>
+            <div className="actions"><Button type="button" variant="outline" disabled={busy} onClick={() => void act('save')}>Lưu nháp để thêm ảnh/tệp</Button></div>
+          </>}
           {form.attachmentRefs.filter(r=>r.section===(key==="descriptionDoc"?"description":"resolution")).map(r=><div key={r.attachmentId}>
-            <a href={"/api/v1/files/"+r.attachmentId+"/content"} target="_blank" rel="noreferrer">{r.name || r.caption || "Mở tệp"}</a>
+            {/* Code cũ: <a href={"/api/v1/files/"+r.attachmentId+"/content"} target="_blank" rel="noreferrer">{r.name || r.caption || "Mở tệp"}</a> */}
+            <PrivateAttachment file={{ src: '/api/v1/files/'+r.attachmentId+'/content', name: r.name || 'Tệp đính kèm', caption: r.caption || '', kind: r.mime?.startsWith('image/') ? 'image' : 'file' }} />
             <button type="button" onClick={()=>setForm(old=>({...old,attachmentRefs:old.attachmentRefs.filter(x=>x!==r)}))}>Bỏ tệp</button></div>)}
         </section>)}
       </>}

@@ -1,3 +1,4 @@
+import { PrivateAttachment } from './PrivateAttachment'
 import { Download } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Article, Attachment } from '@/mocks/articles'
@@ -6,6 +7,7 @@ import { authPath, sessionStatus, touchSession, useIdentity } from '@/features/i
 import { createElement, Fragment, type ReactNode } from 'react'
 import { safeLink, type RichDocument } from './richText'
 
+/* Code cũ: tải tệp trực tiếp bằng cookie.
 function AttachmentList({ files }: { files?: Attachment[] }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -25,6 +27,11 @@ function AttachmentList({ files }: { files?: Attachment[] }) {
     : <a className="attachment" key={index} href={file.src} download={file.name} onClick={authorizeFile}>
       <Download size={20} /><div><strong>{file.name}</strong>{file.caption && <p>{file.caption}</p>}</div>
     </a>)
+}
+
+*/
+function AttachmentList({ files }: { files?: Attachment[] }) {
+  return files?.map((file, index) => <PrivateAttachment key={index} file={file} />)
 }
 
 export function ArticleSummary({ article, catalog }: { article: Article; catalog?: Record<'products'|'modules'|'tags',Category[]> }) {
