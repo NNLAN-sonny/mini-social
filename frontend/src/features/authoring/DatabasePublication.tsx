@@ -1,4 +1,5 @@
 import { ArticleCover } from '@/components/shared/ArticleCover'
+import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
 import { DatabaseSearchFilters } from '@/features/viewer/DatabaseSearch'
 import { SearchForm } from '@/features/viewer/Viewer'
 import { BackButton } from '@/components/shared/BackButton'
@@ -13,7 +14,7 @@ import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
 import { syncSession } from '@/features/identity/identity'
 import { getDraftArticle, type EditorArticle } from './draft-api'
 
-type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string}
+type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null}
 type Label = {id:string;name:string}
 type Revision = Card & {attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
@@ -105,13 +106,21 @@ export function PublicationActions({article,preview,dirty,onArchived}:{article:E
   </section>
 }
 
-function Content({item}:{item:Revision}) {
+function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
+  const verifiedAt = item.verifiedAt ? Date.parse(item.verifiedAt) : NaN
+  const needsReview = Number.isFinite(verifiedAt) && Date.now() - verifiedAt >= 90 * 24 * 60 * 60 * 1000
   const files=(section:string)=>item.attachments.filter(f=>f.section===section).map(f=>({
     src:f.contentUrl,thumbnailUrl:f.thumbnailUrl,name:f.name,caption:f.caption??"",kind:f.mime.startsWith("image/")?"image" as const:"file" as const
   }))
   return <article className="panel detail stack">
     <header className="stack compact"><p className="eyebrow">Mã bài {item.code}</p><h1>{item.title}</h1>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} · {date(item.publishedAt)}</p></header>
+    {historical ? <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code}>Mở bài hiện hành</Link></p> : <>
+      <ArticleCopyActions key={item.code} code={item.code} />
+      {item.pinnedAt && <Link className="notice notice-heading" to="/incidents"><Pin size={18} aria-hidden="true" />Bài đang được ghim trong mục Sự cố · Xem trạng thái</Link>}
+    </>}
+    <p className="muted">{Number.isFinite(verifiedAt) ? 'Đã xác minh nội dung: '+date(item.verifiedAt!) : 'Chưa có thông tin xác minh nội dung.'}</p>
+    {needsReview && <p className="notice" role="status">{historical ? 'Phiên bản này' : 'Hướng dẫn này'} đã quá 90 ngày kể từ lần xác minh. Cần rà soát lại điều kiện áp dụng trước khi sử dụng.</p>}
     <div className="metadata"><span>{item.product?.name || 'Chưa phân loại'}</span>
       {item.module && <span>{item.module.name}</span>}
       {item.tags.map(tag=><span key={tag.id}>{tag.name}</span>)}
@@ -259,7 +268,7 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
   }
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải phiên bản" />
-  return <><p className="eyebrow">Phiên bản {data.revisionNumber}</p><Content item={data} />
+  return <><p className="eyebrow">Phiên bản {data.revisionNumber}</p><Content item={data} historical />
     {confirm ? <div className="actions"><Button disabled={busy} onClick={()=>void restore()}>Xác nhận phục hồi thành nháp</Button>
       <Button variant="outline" disabled={busy} onClick={()=>setConfirm(false)}>Hủy</Button></div>
     : <div className="actions"><Button onClick={()=>setConfirm(true)}>Phục hồi thành nháp</Button></div>}

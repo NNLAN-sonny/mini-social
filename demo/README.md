@@ -8,6 +8,14 @@ Frontend hiện dùng Supabase; dùng tài khoản Auth đã được cấp và 
 
 ## Chạy ứng dụng
 
+### Kiểm tra ba cải tiến UI/UX trên Supabase
+
+1. Quản lý tài khoản → Cấp tài khoản → nhập tên/email, chọn quyền và xác nhận. Hộp thoại giữ mật khẩu tạm cùng thời hạn; sao chép hoặc chọn ô và nhấn Ctrl+C nếu clipboard bị chặn. Đóng hộp thoại sẽ bỏ mật khẩu khỏi giao diện.
+2. Mở màn soạn bài → Thông tin bổ sung → Gắn nhãn → Mở quản lý nhãn ở tab mới. Link giữ base path và hash routing của GitHub Pages, mở đúng tab Nhãn. Tab mới cần đăng nhập lại vì phiên Supabase hiện chỉ lưu trong bộ nhớ của mỗi tab.
+3. Mở bài công khai → Sao chép mã / Sao chép liên kết. Link có dạng `/mini-social/#/articles/<mã>`; clipboard lỗi có ô chọn để sao chép thủ công. Trang hiển thị ngày xác minh hoặc trạng thái chưa có thông tin, nhắc rà soát từ 90 ngày và liên kết mục Sự cố khi bài đang ghim. Trang lịch sử có thông báo riêng và liên kết mở bài hiện hành.
+
+Đã build với `VITE_BASE_PATH=/mini-social/`, chạy bằng Vite preview ở `http://127.0.0.1:5175/mini-social/` và kiểm bằng trình duyệt qua fixture `backend-supabase/tests/ui-priorities.cjs` (hàm export nhận Playwright page). Đã xem ảnh ở 1440px/1280px. Phản hồi Supabase được mô phỏng; không tạo tài khoản hay đổi dữ liệu cloud khi kiểm tra.
+
 ### Giao diện được khôi phục từ worktree demo
 
 Quản lý bài viết hiển thị bảng Ảnh / Mã bài / Tiêu đề / Trạng thái / Thao tác. Thẻ bài trên cẩm nang, bài ghim và kết quả tra cứu có ảnh đại diện. Ảnh lấy từ ảnh đính kèm đầu tiên; nếu không có hoặc tải lỗi thì hiện biểu tượng tài liệu. Trên Supabase, ảnh được tải bằng bearer session qua gateway và hiển thị bằng blob URL; Admin xem ảnh bài lưu trữ qua API revision có sẵn.

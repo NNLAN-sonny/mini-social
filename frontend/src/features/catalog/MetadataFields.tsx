@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { Plus, X } from 'lucide-react'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { categoryLabel, metadataLines, normalizeSearch, useCatalog } from './catalog'
@@ -88,7 +89,7 @@ export function MetadataFields({ draft, change, changeProduct, catalog }: Props)
               </label>)}
             </div> : <p className="muted">Không có nhãn phù hợp.</p>}
             <p className="muted">Đã gắn {draft.tagIds.length}/10 nhãn</p>
-            <a className="text-link" href="/admin/catalog?tab=tags" target="_blank" rel="noreferrer">Mở quản lý nhãn ở tab mới</a>
+            <Link className="text-link" to="/admin/catalog?tab=tags" target="_blank" rel="noreferrer">Mở quản lý nhãn ở tab mới</Link>
           </>}
         </div>
       </div>

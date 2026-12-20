@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { useDatabaseCatalog, writeCatalog } from './catalog-api'
 import { Plus } from 'lucide-react'
 import { useDemo } from '@/mocks/demo'
@@ -122,7 +123,14 @@ export function CatalogAdmin() {
   const local = useCatalog()
   const remote = useDatabaseCatalog(!demo)
   const catalog = demo ? local : remote.catalog
-  const [tab, setTab] = useState<Tab>(() => new URLSearchParams(window.location.search).get('tab') === 'tags' ? 'tags' : 'products')
+  const [params, setParams] = useSearchParams()
+  const requestedTab = params.get('tab') ?? ''
+  const tab: Tab = Object.hasOwn(catalogTitles, requestedTab) ? requestedTab as Tab : 'products'
+  const setTab = (value: Tab) => setParams(previous => {
+    const next = new URLSearchParams(previous)
+    next.set('tab', value)
+    return next
+  }, { replace: true })
   const [editor, setEditor] = useState<Editor>()
   const [change, setChange] = useState<StatusChange>()
   const [message, setMessage] = useState('')

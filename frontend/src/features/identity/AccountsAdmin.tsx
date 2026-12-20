@@ -47,6 +47,7 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
   const [error, setError] = useState('')
   const [reveal, setReveal] = useState<Reveal>()
   const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState(false)
   const title = actionTitle(action)
 
   useEffect(() => {
@@ -77,8 +78,8 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
       switch (action.kind) {
         case 'create':
           if (!role) return
-          await createAccount(email.trim(), name.trim(), role)
-          onFinish('Đã cấp tài khoản. Người dùng cần đổi mật khẩu khi đăng nhập lần đầu.')
+          setReveal(await createAccount(email.trim(), name.trim(), role))
+          onRefresh()
           break
         case 'rename':
           await renameAccount(action.account, name.trim())
@@ -118,19 +119,21 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
     onCancel={(event) => { event.preventDefault(); if (!locked.current) onClose() }}>
     <h2 id="account-dialog-title">{reveal ? 'Mật khẩu tạm' : title}</h2>
     {reveal ? <div className="stack compact">
+      <p role="status">{action.kind === 'create' ? 'Đã cấp tài khoản thành công.' : 'Đã đặt lại mật khẩu.'}</p>
       <p>{reveal.account.loginName} · {reveal.account.role}</p>
-      <p>Mật khẩu chỉ hiển thị ở đây. Người dùng phải đổi mật khẩu khi đăng nhập lần đầu.</p>
+      <p>Gửi mật khẩu qua kênh công ty trước khi đóng. Mật khẩu chỉ hiển thị trong lần này; người dùng phải đổi khi đăng nhập lần đầu.</p>
       <p>Hết hạn {new Date(reveal.expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}.</p>
       <label className="field">Mật khẩu tạm
-        <Input readOnly value={reveal.temporaryPassword} onFocus={(event) => event.target.select()} />
+        <Input autoFocus readOnly value={reveal.temporaryPassword} onFocus={(event) => event.target.select()} />
       </label>
       <div className="actions">
         <Button variant="outline" onClick={async () => {
-          try { await navigator.clipboard.writeText(reveal.temporaryPassword); setCopied(true) }
-          catch { element.current?.querySelector('input')?.select() }
+          try { await navigator.clipboard.writeText(reveal.temporaryPassword); setCopied(true); setCopyError(false) }
+          catch { setCopied(false); setCopyError(true); element.current?.querySelector('input')?.select() }
         }}>{copied ? 'Đã sao chép' : 'Sao chép mật khẩu'}</Button>
         <Button onClick={onClose}>Đóng</Button>
       </div>
+      {copyError && <p role="status">Không thể sao chép tự động. Mật khẩu đã được chọn, nhấn Ctrl+C để sao chép.</p>}
     </div> : <form className="stack compact" onSubmit={(event) => void submit(event)}>
       {action.kind !== 'create' && <p>{action.account.loginName} · {action.account.role}</p>}
       {action.kind === 'create' && (confirmed ? <dl>
