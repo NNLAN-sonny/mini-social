@@ -1,5 +1,12 @@
 # Kết quả triển khai UX và khung giao diện — 20/12/2026
 
+## Sửa debounce và khoảng trắng — yêu cầu mới nhất
+
+- Debounce **200 ms**, thay cho 220/350 ms ở các phiên trước.
+- Effect gợi ý theo giá trị nhập thô `value`, đồng bộ với thao tác vô hiệu hóa request cũ. Vì vậy thêm khoảng trắng không còn làm mất lượt mới chỉ vì `trim()` cho cùng query.
+- `frontend/tests/search-suggestions.cjs` đạt trên trình duyệt với request Supabase mô phỏng: chưa gọi ở 199 ms, gọi ở 200 ms; khoảng trắng trong debounce, sau kết quả cache, trong request đang chạy; kết quả rỗng kết thúc loading.
+- Không sửa implementation backend, không gọi dữ liệu cloud trong kiểm tra này. Các phần dưới là lịch sử kiểm tra các đợt trước.
+
 ## Sửa trạng thái tìm kiếm khi gõ tiếng Việt
 
 Cập nhật focus: viền focus bao quanh toàn bộ `.search-form`, input bên trong không vẽ viền thứ hai. Bấm biểu tượng/khoảng trống của thanh đưa focus vào input; các nút vẫn giữ thao tác riêng và focus bàn phím. Build và fixture UX đạt, gồm assertion focus toàn thanh. Kiểm tra với Supabase thật vẫn cần phiên đăng nhập thật, không dùng các assertion fixture này để kết luận live.

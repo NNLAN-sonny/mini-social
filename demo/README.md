@@ -20,6 +20,8 @@ Các nhánh lỗi mạng, xung đột lưu, giới hạn gợi ý và clipboard 
 
 Khi nhập tiếng Việt qua bộ gõ IME, gợi ý tạm ẩn trong lúc ghép dấu và có chú thích dưới ô nhập. Enter để chốt dấu không tự submit; nút Tra cứu vẫn bấm được để tìm theo nội dung hiện tại. Khi ngừng nhập, vùng gợi ý hiển thị trạng thái chờ hoặc kết quả, không có hộp trống chỉ chứa nút Xem kết quả tra cứu.
 
+Theo yêu cầu mới nhất, debounce gợi ý là **200 ms**. Thêm/xóa khoảng trắng đầu hoặc cuối vẫn khởi động lại lượt gợi ý, dù từ khóa gửi API đã được trim. Test `frontend/tests/search-suggestions.cjs` nhận Playwright page, chặn toàn bộ request Supabase bằng dữ liệu mô phỏng và dùng đồng hồ kiểm thử để xác nhận mốc 199/200 ms, khoảng trắng khi chờ/khi tải, cache và kết quả rỗng. Không thay đổi backend.
+
 ## Dữ liệu Supabase hiện tại
 
 Frontend hiện dùng Supabase; dùng tài khoản Auth đã được cấp và liên kết profile. Các tài khoản mô phỏng trong phần hướng dẫn cũ bên dưới không dùng cho Supabase. Cách chạy hiện tại xem [RUN-LOCAL.md](../RUN-LOCAL.md).

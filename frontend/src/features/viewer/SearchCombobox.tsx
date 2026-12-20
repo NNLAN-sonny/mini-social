@@ -302,13 +302,14 @@ export function SearchCombobox({
       } finally {
         if (valid()) setLoading(false)
       }
-    }, 220)
+    }, 200)
 
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [query, filterKey, open, composing, userId])
+    // A whitespace-only edit still invalidates the previous generation and must restart it.
+  }, [value, filterKey, open, composing, userId])
 
   return (
     <div
