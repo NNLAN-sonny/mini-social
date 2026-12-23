@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { type SearchArticle, type SearchResponse } from './SearchCombobox'
 import { apiRequest } from '@/features/identity/auth-api'
-import { syncSession } from '@/features/identity/identity'
+import { syncSession, useIdentity } from '@/features/identity/identity'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/shared/SelectField'
@@ -16,6 +16,11 @@ type Catalog = Record<'products' | 'modules' | 'tags' | 'publishers', Option[]>
 type Card = SearchArticle
 type Result = SearchResponse
 type ArticlePage = { items: Card[]; total: number; page: number; pageSize: number }
+const searchCache = new Map<string, { at: number; value: Result }>()
+
+useIdentity.subscribe((next, previous) => {
+  if (next.remoteUser?.id !== previous.remoteUser?.id || next.remoteStatus !== previous.remoteStatus) searchCache.clear()
+})
 
 const selectors = [
   ['productId', 'Sản phẩm', 'products'],
@@ -41,6 +46,19 @@ async function load<T>(path: string, signal: AbortSignal): Promise<T> {
     throw Object.assign(new Error(problem.title || 'Tra cứu đang tạm gián đoạn.'), { status: response.status })
   }
   return response.json()
+}
+
+async function loadSearch(path: string, signal: AbortSignal): Promise<Result> {
+  const userId = useIdentity.getState().remoteUser?.id
+  const key = userId ? userId + ':' + path : ''
+  const cached = key && searchCache.get(key)
+  if (cached && Date.now() - cached.at < 60000) return cached.value
+  const value = await load<Result>(path, signal)
+  if (key && !signal.aborted) {
+    if (searchCache.size >= 30) searchCache.delete(searchCache.keys().next().value!)
+    searchCache.set(key, { at: Date.now(), value })
+  }
+  return value
 }
 
 function SearchCard({ card }: { card: Card }) {
@@ -331,7 +349,9 @@ function SearchResults({ params }: { params: URLSearchParams }) {
     setPending(true)
     setError(undefined)
     void (async () => {
-      let value = await load<Result>('search?' + search, controller.signal)
+      let value = cursor
+        ? await load<Result>('search?' + search, controller.signal)
+        : await loadSearch('search?' + search, controller.signal)
       let pages = 1
       if (!cursor) {
         while (pages < restore.current.pages && value.nextCursor && !controller.signal.aborted) {

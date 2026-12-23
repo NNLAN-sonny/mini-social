@@ -143,7 +143,6 @@ export function SearchCombobox({
   const location = useLocation()
   const userId = useIdentity((s) => s.remoteUser?.id)
   const [open, setOpen] = useState(false)
-  const [composing, setComposing] = useState(false)
   const [items, setItems] = useState<SearchArticle[]>([])
   const [recent, setRecent] = useState<string[]>(() => loadRecent(userId))
   const [loading, setLoading] = useState(false)
@@ -155,8 +154,8 @@ export function SearchCombobox({
   const filterKey = filters.toString()
   const query = value.trim()
 
-  const showRecent = open && !composing && query.length === 0 && recent.length > 0
-  const showLive = open && !composing && query.length > 0
+  const showRecent = open && query.length === 0 && recent.length > 0
+  const showLive = open && query.length > 0
   const showSuggestions = showRecent || showLive
   const optionCount = showRecent ? recent.length : items.length
 
@@ -262,7 +261,7 @@ export function SearchCombobox({
     setMessage('')
     setLoading(false)
     const current = ++generation.current
-    if (!open || composing || !userId || query.length < 2 || query.length > 300 || (query.startsWith('#') && !/^#[1-9][0-9]*$/.test(query))) {
+    if (!open || !userId || query.length < 2 || query.length > 300 || (query.startsWith('#') && !/^#[1-9][0-9]*$/.test(query))) {
       return
     }
     const controller = new AbortController()
@@ -275,7 +274,7 @@ export function SearchCombobox({
     const valid = () => !controller.signal.aborted && current === generation.current
 
     const saved = cache.get(key)
-    if (saved && Date.now() - saved.at < 15000) {
+    if (saved && Date.now() - saved.at < 60000) {
       setItems(saved.items)
       setMessage(saved.items.length ? '' : 'Chưa có gợi ý phù hợp. Nhấn Tra cứu để tìm đầy đủ.')
       return
@@ -288,7 +287,7 @@ export function SearchCombobox({
 
     setLoading(true)
     setMessage('')
-    const timer = window.setTimeout(async () => {
+    void (async () => {
       if (!valid()) return
       try {
         const response = await apiRequest('search?' + params, { signal: controller.signal })
@@ -316,14 +315,13 @@ export function SearchCombobox({
       } finally {
         if (valid()) setLoading(false)
       }
-    }, 200)
+    })()
 
     return () => {
-      clearTimeout(timer)
       controller.abort()
     }
     // A whitespace-only edit still invalidates the previous generation and must restart it.
-  }, [value, filterKey, open, composing, userId])
+  }, [value, filterKey, open, userId])
 
   return (
     <div
@@ -364,20 +362,17 @@ export function SearchCombobox({
             onClick={() => setOpen(true)}
             onCompositionStart={() => {
               composition.current = true
-              generation.current++
-              setItems([])
-              setSelected(-1)
-              setLoading(false)
-              setComposing(true)
+            }}
+            onCompositionUpdate={(event) => {
+              onChange(event.currentTarget.value)
+              setOpen(true)
             }}
             onCompositionEnd={(event) => {
               composition.current = false
               onChange(event.currentTarget.value)
-              setComposing(false)
             }}
             onBlur={() => {
               composition.current = false
-              setComposing(false)
             }}
             onChange={(e) => {
               generation.current++
