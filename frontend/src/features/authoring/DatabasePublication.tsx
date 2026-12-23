@@ -163,9 +163,9 @@ function Pagination({page,total,size,onPage}:{page:number;total:number;size:numb
   </nav>
 }
 
-function PublicCards({items,embedded=false,illustrated=false}:{items:Card[];embedded?:boolean;illustrated?:boolean}) {
+function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
   return <ul className={embedded ? 'public-article-list' : 'public-article-list public-article-list-standalone'}>{items.map(item =>
-    <li key={item.code}><ArticleNewsCard article={item} illustrated={illustrated} /></li>)}</ul>
+    <li key={item.code}><ArticleNewsCard article={item} /></li>)}</ul>
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
@@ -197,7 +197,7 @@ export function DatabasePublicCatalog() {
     <PinnedArticles home/>
     <section id="recent-articles" className="panel stack compact" aria-label="Bài viết">
       <h2>Bài cập nhật gần đây</h2>
-      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded illustrated />}
+      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
       {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={changePage} />}
     </section>
   </div>

@@ -406,7 +406,10 @@ dialog::backdrop { background: rgb(15 23 42 / 45%); }
 .pinned-carousel { position: relative; height: clamp(270px, 30vw, 390px); overflow: hidden; border-radius: 16px; background: #18181b; color: white; box-shadow: 0 2px 8px rgb(24 24 27 / 10%); }
 .pinned-slide { position: absolute; inset: 0; display: block; color: white; }
 .pinned-slide .article-cover { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: linear-gradient(135deg, #7f1d1d, #27272a 55%, #09090b); color: rgb(255 255 255 / 25%); }
-.pinned-slide .article-cover img { width: 100%; height: 100%; object-fit: cover; }
+.pinned-slide .article-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pinned-slide:hover .article-cover img { transform: scale(1.06); }
+}
 .pinned-slide .article-cover svg { width: 72px; height: 72px; }
 .pinned-slide-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / 90%), rgb(0 0 0 / 30%) 65%, rgb(0 0 0 / 25%)); }
 .pinned-slide-content { position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.55rem; display: grid; justify-items: start; gap: .5rem; max-width: 780px; }

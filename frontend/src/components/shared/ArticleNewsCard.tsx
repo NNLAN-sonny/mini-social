@@ -28,9 +28,8 @@ function publishedTime(value?: string) {
   return new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
 }
 
-export function ArticleNewsCard({ article, illustrated = false, state, onClick }: {
+export function ArticleNewsCard({ article, state, onClick }: {
   article: ArticleNewsCardData
-  illustrated?: boolean
   state?: LinkProps['state']
   onClick?: LinkProps['onClick']
 }) {
@@ -42,7 +41,7 @@ export function ArticleNewsCard({ article, illustrated = false, state, onClick }
 
   return <article className="panel news-card">
     <Link className="news-card-link" to={article.url} state={state} onClick={onClick}>
-      <ArticleCover code={article.code} fallbackSrc={illustrated ? demoCoverFor(article.code) : undefined} />
+      <ArticleCover code={article.code} fallbackSrc={demoCoverFor(article.code)} />
       <div className="news-card-content">
         <div className="news-card-topline">
           <span className="news-card-badges">

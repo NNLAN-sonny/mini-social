@@ -198,6 +198,10 @@ export function PageLayout({ showNavigation, isAdmin, sidebarOpen, onToggleSideb
         <NavLink to="/" end><House size={19} /> Cẩm nang xử lý sự cố</NavLink>
         <NavLink to="/search"><Search size={19} /> Tra cứu hướng dẫn</NavLink>
         <NavLink to="/incidents"><Pin size={19}/> Sự cố đang diễn ra</NavLink>
+        {isAdmin && <p className="nav-group-label">QUẢN TRỊ</p>}
+        {isAdmin && <NavLink to="/admin/articles"><Shield size={19} /> Quản lý bài viết</NavLink>}
+        {isAdmin && <NavLink to="/admin/users"><Users size={19} /> Quản lý tài khoản</NavLink>}
+        {isAdmin && <NavLink to="/admin/catalog"><Compass size={19} /> Danh mục</NavLink>}
         <p className="nav-group-label">KHÁM PHÁ</p>
         <ProductNavigation userId={userId} />
         <TagNavigation userId={userId} />
@@ -206,10 +210,6 @@ export function PageLayout({ showNavigation, isAdmin, sidebarOpen, onToggleSideb
           <Link className="recent-link" to={'/search?q='+encodeURIComponent(term)} title={term}><Search size={16} /><span>{term}</span></Link>
           <button type="button" className="recent-remove" aria-label={'Xóa "' + term + '" khỏi tìm kiếm gần đây'} title="Xóa khỏi lịch sử" onClick={() => removeRecent(userId, term)}><X size={16} aria-hidden="true" /></button>
         </div>) : <p className="recent-empty">Các từ khóa bạn tra cứu sẽ xuất hiện ở đây.</p>}
-        {isAdmin && <p className="nav-group-label">QUẢN TRỊ</p>}
-        {isAdmin && <NavLink to="/admin/articles"><Shield size={19} /> Quản lý bài viết</NavLink>}
-        {isAdmin && <NavLink to="/admin/users"><Users size={19} /> Quản lý tài khoản</NavLink>}
-        {isAdmin && <NavLink to="/admin/catalog"><Compass size={19} /> Danh mục</NavLink>}
       </nav>
       </div>
       <button type="button" className="sidebar-toggle" aria-label={sidebarOpen ? 'Đóng thanh điều hướng' : 'Mở thanh điều hướng'} title={sidebarOpen ? 'Thu gọn sidebar' : 'Mở sidebar'} aria-expanded={sidebarOpen} aria-controls="sidebar-content" onClick={onToggleSidebar}>{sidebarOpen ? <PanelLeftClose size={19} /> : <PanelLeftOpen size={19} />}</button>
