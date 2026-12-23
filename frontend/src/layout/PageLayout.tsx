@@ -10,9 +10,10 @@ type Module = { id: string; productId: string; name?: string; displayName?: stri
 type CategoryTag = { id: string; name?: string; displayName?: string }
 
 function ProductNavigation({ userId }: { userId?: string }) {
-  const { pathname, search } = useLocation()
-  const selected = pathname === '/search' ? new URLSearchParams(search).get('productId') : null
-  const selectedModule = pathname === '/search' ? new URLSearchParams(search).get('moduleId') : null
+  const { pathname, search, state } = useLocation()
+  const fromSidebar = pathname === '/search' && state?.sidebarSelection === 'product'
+  const selected = fromSidebar ? new URLSearchParams(search).get('productId') : null
+  const selectedModule = fromSidebar ? new URLSearchParams(search).get('moduleId') : null
   const [open, setOpen] = useState(Boolean(selected))
   const [products, setProducts] = useState<Product[]>([])
   const [modules, setModules] = useState<Module[]>([])
@@ -97,11 +98,11 @@ function ProductNavigation({ userId }: { userId?: string }) {
       {loading && <p className="recent-empty">Đang tải sản phẩm…</p>}
       {error && <div className="product-error"><p role="alert">{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Thử lại</button></div>}
       {!loading && !error && (products.length ? products.map(product => <div key={product.id} className="product-group">
-        <Link className={'product-chip' + (selected === product.id ? ' active' : '')} aria-current={selected === product.id && !selectedModule ? 'page' : undefined} to={'/search?productId=' + encodeURIComponent(product.id)}>#{product.name ?? product.displayName ?? product.id}{counts[product.id] !== undefined ? ` (${counts[product.id]})` : ''}</Link>
+        <Link className={'product-chip' + (selected === product.id ? ' active' : '')} aria-current={selected === product.id && !selectedModule ? 'page' : undefined} state={{ sidebarSelection: 'product' }} to={'/search?productId=' + encodeURIComponent(product.id)}>#{product.name ?? product.displayName ?? product.id}{counts[product.id] !== undefined ? ` (${counts[product.id]})` : ''}</Link>
         {selected === product.id && <div className="module-list">
           <span className="module-list-label">Phân hệ</span>
           {modules.filter(module => module.productId === product.id).length ? modules.filter(module => module.productId === product.id).map(module =>
-            <Link key={module.id} className={'module-chip' + (selectedModule === module.id ? ' active' : '')} aria-current={selectedModule === module.id ? 'page' : undefined} to={'/search?productId=' + encodeURIComponent(product.id) + '&moduleId=' + encodeURIComponent(module.id)}>#{module.name ?? module.displayName ?? module.id}{moduleCounts[module.id] !== undefined ? ` (${moduleCounts[module.id]})` : ''}</Link>
+            <Link key={module.id} className={'module-chip' + (selectedModule === module.id ? ' active' : '')} aria-current={selectedModule === module.id ? 'page' : undefined} state={{ sidebarSelection: 'product' }} to={'/search?productId=' + encodeURIComponent(product.id) + '&moduleId=' + encodeURIComponent(module.id)}>#{module.name ?? module.displayName ?? module.id}{moduleCounts[module.id] !== undefined ? ` (${moduleCounts[module.id]})` : ''}</Link>
           ) : <span className="recent-empty">Chưa có phân hệ.</span>}
         </div>}
       </div>) : <p className="recent-empty">Chưa có sản phẩm.</p>)}
@@ -110,8 +111,8 @@ function ProductNavigation({ userId }: { userId?: string }) {
 }
 
 function TagNavigation({ userId }: { userId?: string }) {
-  const { pathname, search } = useLocation()
-  const selected = pathname === '/search' ? new URLSearchParams(search).get('tagId') : null
+  const { pathname, search, state } = useLocation()
+  const selected = pathname === '/search' && state?.sidebarSelection === 'tag' ? new URLSearchParams(search).get('tagId') : null
   const [open, setOpen] = useState(Boolean(selected))
   const [tags, setTags] = useState<CategoryTag[]>([])
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -165,7 +166,7 @@ function TagNavigation({ userId }: { userId?: string }) {
       {loading && <p className="recent-empty">Đang tải thẻ phân loại…</p>}
       {error && <div className="product-error"><p role="alert">{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Thử lại</button></div>}
       {!loading && !error && (tags.length ? tags.map(tag =>
-        <Link key={tag.id} className={'product-chip' + (selected === tag.id ? ' active' : '')} aria-current={selected === tag.id ? 'page' : undefined} to={'/search?tagId=' + encodeURIComponent(tag.id)}>#{tag.name ?? tag.displayName ?? tag.id}{counts[tag.id] !== undefined ? ` (${counts[tag.id]})` : ''}</Link>
+        <Link key={tag.id} className={'product-chip' + (selected === tag.id ? ' active' : '')} aria-current={selected === tag.id ? 'page' : undefined} state={{ sidebarSelection: 'tag' }} to={'/search?tagId=' + encodeURIComponent(tag.id)}>#{tag.name ?? tag.displayName ?? tag.id}{counts[tag.id] !== undefined ? ` (${counts[tag.id]})` : ''}</Link>
       ) : <p className="recent-empty">Chưa có thẻ phân loại.</p>)}
     </div>}
   </div>

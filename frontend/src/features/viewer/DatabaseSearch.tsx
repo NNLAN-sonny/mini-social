@@ -15,6 +15,7 @@ type Option = { id: string; name?: string; displayName?: string; productId?: str
 type Catalog = Record<'products' | 'modules' | 'tags' | 'publishers', Option[]>
 type Card = SearchArticle
 type Result = SearchResponse
+type ArticlePage = { items: Card[]; total: number; page: number; pageSize: number }
 
 const selectors = [
   ['productId', 'Sản phẩm', 'products'],
@@ -260,9 +261,51 @@ export function DatabaseSearch() {
     <div className="stack">
       <h1 className="page-title">Tra cứu hướng dẫn</h1>
       <DatabaseSearchPanel />
-      <SearchResults key={params.toString()} params={params} />
+      {hasSearchCriteria(params.get('q') ?? '', params)
+        ? <SearchResults key={params.toString()} params={params} />
+        : <AllArticlesResults />}
     </div>
   )
+}
+
+function AllArticlesResults() {
+  const [page, setPage] = useState(1)
+  const [result, setResult] = useState<ArticlePage>()
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+  const [retry, setRetry] = useState(0)
+
+  function changePage(next: number) {
+    setResult(undefined)
+    setPage(next)
+  }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setPending(true)
+    setError('')
+    void load<ArticlePage>(`articles?page=${page}&pageSize=6`, controller.signal)
+      .then(setResult)
+      .catch((cause: Error) => { if (!controller.signal.aborted) setError(cause.message) })
+      .finally(() => { if (!controller.signal.aborted) setPending(false) })
+    return () => controller.abort()
+  }, [page, retry])
+
+  return <div className="stack" aria-label="Danh sách bài viết">
+    {result && <p className="muted">Tất cả bài viết — {result.total} bài</p>}
+    {pending && !result && <SearchCardSkeleton />}
+    {error && <State title={error} error><Button onClick={() => setRetry(value => value + 1)}>Thử lại</Button></State>}
+    {result?.items.map(card => <SearchCard key={card.code} card={card} />)}
+    {result && result.items.length === 0 && <State title="Chưa có bài viết đã xuất bản" />}
+    {result && result.total > result.pageSize && <nav className="article-pagination" aria-label="Phân trang bài viết">
+      <button type="button" disabled={pending || page === 1} onClick={() => changePage(page - 1)}>Trước</button>
+      {Array.from({ length: Math.ceil(result.total / result.pageSize) }, (_, index) => index + 1).map(number =>
+        <button key={number} type="button" className={number === page ? 'active' : undefined}
+          aria-current={number === page ? 'page' : undefined} aria-label={`Trang ${number}`}
+          disabled={pending} onClick={() => changePage(number)}>{number}</button>)}
+      <button type="button" disabled={pending || page >= Math.ceil(result.total / result.pageSize)} onClick={() => changePage(page + 1)}>Sau</button>
+    </nav>}
+  </div>
 }
 
 function SearchResults({ params }: { params: URLSearchParams }) {
@@ -301,7 +344,7 @@ function SearchResults({ params }: { params: URLSearchParams }) {
       if (controller.signal.aborted) return
       loadedPages.current = cursor ? loadedPages.current + 1 : pages
       setResult((previous) => (cursor && previous ? { ...value, results: [...previous.results, ...value.results] } : value))
-      navigate(location.pathname + location.search, { replace: true, state: { searchPages: loadedPages.current } })
+      navigate(location.pathname + location.search, { replace: true, state: { ...location.state, searchPages: loadedPages.current } })
       if (!cursor && restore.current.scroll > 0) {
         const y = restore.current.scroll
         restore.current.scroll = 0
