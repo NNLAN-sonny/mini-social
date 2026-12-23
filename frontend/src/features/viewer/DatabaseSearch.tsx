@@ -9,6 +9,7 @@ import { syncSession, useIdentity } from '@/features/identity/identity'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/shared/SelectField'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 
 type Option = { id: string; name?: string; displayName?: string; productId?: string }
@@ -113,12 +114,26 @@ export function DatabaseSearchFilters({
   disabled?: boolean
   children?: ReactNode
 }) {
-  const count = [...selectors.map(([key]) => key), 'publishedFrom', 'publishedTo', 'includeUnclassified'].filter((key) =>
-    Boolean(params.get(key)),
-  ).length
   const [catalog, setCatalog] = useState<Catalog>()
   const [catalogError, setCatalogError] = useState('')
   const [retry, setRetry] = useState(0)
+  const filterMenu = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (filterMenu.current?.open && !filterMenu.current.contains(event.target as Node)) {
+        filterMenu.current.open = false
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape' && filterMenu.current?.open) filterMenu.current.open = false
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
   useEffect(() => {
     const controller = new AbortController()
     setCatalogError('')
@@ -132,95 +147,67 @@ export function DatabaseSearchFilters({
 
   const publishedFrom = params.get('publishedFrom') ?? ''
   const publishedTo = params.get('publishedTo') ?? ''
+  const optionsFor = (list: (typeof selectors)[number][2]) => catalog?.[list]
+    .filter((item) => list !== 'modules' || !params.get('productId') || params.get('productId') === item.productId)
+    .map((item) => ({ value: item.id, label: item.name ?? item.displayName ?? item.id })) ?? []
 
   const selectField = (key: (typeof selectors)[number][0], label: string, list: (typeof selectors)[number][2]) => (
     <label key={key}>
       {label}
       <SelectField aria-label={label} value={params.get(key) ?? ''} onValueChange={value => change(key, value)}
-        options={[{ value: '', label: 'Tất cả' }, ...(catalog?.[list]
-          .filter((x) => list !== 'modules' || !params.get('productId') || params.get('productId') === x.productId)
-          .map((x) => ({ value: x.id, label: x.name ?? x.displayName ?? x.id })) ?? [])]} />
+        options={[{ value: '', label: 'Tất cả' }, ...optionsFor(list)]} />
     </label>
   )
 
   return (
-    <div className="stack compact">
-      {catalogError && (
-        <p role="alert">
-          {catalogError} <Button onClick={() => setRetry((n) => n + 1)}>Tải lại bộ lọc</Button>
-        </p>
-      )}
-      <fieldset className="filters" disabled={disabled}>
-        <legend className="sr-only">Điều kiện lọc</legend>
-        {selectors.slice(0, 2).map(([key, label, list]) => selectField(key, label, list))}
-      </fieldset>
-      <details className="search-filter-disclosure">
+    <div className="search-filter-bar">
+      {selectors.slice(0, 3).map(([key, label, list]) => {
+        const selected = params.get(key) ?? ''
+        const options = optionsFor(list)
+        const selectedLabel = options.find((option) => option.value === selected)?.label ?? (selected ? 'Đã chọn' : 'Tất cả')
+        return <Select key={key} value={selected || '__all__'} disabled={disabled}
+          onValueChange={(value) => change(key, value === '__all__' ? '' : value)}>
+          <SelectTrigger size="sm" className={'search-filter-chip' + (selected ? ' is-active' : '')} aria-label={`Lọc ${label}`}>
+            <span>{label}: <strong>{selectedLabel}</strong></span>
+          </SelectTrigger>
+          <SelectContent className="app-select-content search-filter-options">
+            <SelectItem value="__all__">Tất cả</SelectItem>
+            {options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      })}
+      <details ref={filterMenu} className="search-filter-menu">
         <summary>
-          Bộ lọc nâng cao{count > 0 ? ' (' + count + ' điều kiện đang chọn)' : ''}
-          <ChevronDown size={18} aria-hidden="true" />
+          Bộ lọc khác <ChevronDown size={16} aria-hidden="true" />
         </summary>
-        <fieldset className="filters" disabled={disabled}>
-          <legend className="sr-only">Điều kiện lọc nâng cao</legend>
-          {selectors.slice(2).map(([key, label, list]) => selectField(key, label, list))}
-          <label>
-            Từ ngày
-            <Input
-              type="date"
-              value={publishedFrom}
-              max={publishedTo || undefined}
-              onChange={(e) => change('publishedFrom', e.target.value)}
-            />
-          </label>
-          <label>
-            Đến ngày
-            <Input
-              type="date"
-              value={publishedTo}
-              min={publishedFrom || undefined}
-              onChange={(e) => change('publishedTo', e.target.value)}
-            />
-          </label>
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={params.get('includeUnclassified') === 'true'}
-              onChange={(e) => change('includeUnclassified', e.target.checked ? 'true' : '')}
-            />{' '}
-            Gồm bài chưa phân loại
-          </label>
-        </fieldset>
-      </details>
-      {count > 0 && !disabled && (
-        <div className="actions filter-chips" aria-label="Bộ lọc đang chọn">
-          {[
-            ...selectors.map(([key, label, list]) => ({
-              key,
-              label,
-              value:
-                catalog?.[list].find((x) => x.id === params.get(key))?.name ??
-                catalog?.[list].find((x) => x.id === params.get(key))?.displayName ??
-                'Đã chọn',
-            })),
-            { key: 'publishedFrom', label: 'Từ ngày', value: publishedFrom },
-            { key: 'publishedTo', label: 'Đến ngày', value: publishedTo },
-            { key: 'includeUnclassified', label: 'Gồm bài chưa phân loại', value: '' },
-          ]
-            .filter((item) => params.get(item.key))
-            .map((item) => (
-              <Button
-                type="button"
-                variant="outline"
-                key={item.key}
-                onClick={() => change(item.key, '')}
-                aria-label={'Bỏ lọc ' + item.label}
-              >
-                {item.label}
-                {item.value ? ': ' + item.value : ''} ×
-              </Button>
-            ))}
+        <div className="search-filter-menu-content stack compact">
+          {catalogError && (
+            <p role="alert">
+              {catalogError} <Button onClick={() => setRetry((n) => n + 1)}>Tải lại bộ lọc</Button>
+            </p>
+          )}
+          <fieldset className="filters" disabled={disabled}>
+            <legend className="sr-only">Điều kiện lọc</legend>
+            {selectors.slice(3).map(([key, label, list]) => selectField(key, label, list))}
+            <label>
+              Từ ngày
+              <Input type="date" value={publishedFrom} max={publishedTo || undefined}
+                onChange={(e) => change('publishedFrom', e.target.value)} />
+            </label>
+            <label>
+              Đến ngày
+              <Input type="date" value={publishedTo} min={publishedFrom || undefined}
+                onChange={(e) => change('publishedTo', e.target.value)} />
+            </label>
+            <label className="checkbox">
+              <input type="checkbox" checked={params.get('includeUnclassified') === 'true'}
+                onChange={(e) => change('includeUnclassified', e.target.checked ? 'true' : '')} />{' '}
+              Gồm bài chưa phân loại
+            </label>
+          </fieldset>
         </div>
-      )}
-      {children && <div className="mt-4">{children}</div>}
+      </details>
+      {children}
     </div>
   )
 }
@@ -256,14 +243,13 @@ export function DatabaseSearchPanel() {
   }
 
   return (
-    <section className="panel stack" aria-label="Bộ lọc tra cứu">
-      <DatabaseSearchFilters params={filters} change={changeFilter} disabled={exact} />
+    <section className="search-filter-section" aria-label="Bộ lọc tra cứu">
+      <DatabaseSearchFilters params={filters} change={changeFilter} disabled={exact}>
+        {filters.size > 0 && !exact && (
+          <Button variant="ghost" type="button" onClick={clearAllFilters}>Xóa lọc</Button>
+        )}
+      </DatabaseSearchFilters>
       {exact && <p className="muted search-hint">Tra mã bài chính xác bỏ qua bộ lọc nội dung.</p>}
-      {filters.size > 0 && !exact && (
-        <Button variant="ghost" type="button" onClick={clearAllFilters}>
-          Xóa tất cả bộ lọc
-        </Button>
-      )}
       {error && (
         <p role="alert" className="field-error">
           {error}
@@ -394,14 +380,9 @@ function SearchResults({ params }: { params: URLSearchParams }) {
       )}
       {active && (
         <p className="muted">
-          Kết quả{params.get('q') ? ' cho “' + params.get('q') + '”' : ''}
-          {result && otherResults.length > 0
-            ? ` — Hiển thị ${otherResults.length}${
-                typeof result.totalCandidates === 'number' && result.totalCandidates > otherResults.length
-                  ? ` / ${result.totalCandidates}`
-                  : ''
-              } bài phù hợp`
-            : ''}
+          {result
+            ? `${result.totalCandidates ?? otherResults.length} bài phù hợp`
+            : 'Đang tra cứu…'}
         </p>
       )}
       {pending && !result && <SearchCardSkeleton />}
