@@ -274,6 +274,8 @@ export function DatabaseSearch() {
   const [params] = useSearchParams()
   return (
     <div className="stack">
+      <h1 className="page-title">Tra cứu hướng dẫn</h1>
+      <DatabaseSearchPanel />
       <SearchResults key={params.toString()} params={params} />
     </div>
   )
@@ -338,8 +340,6 @@ function SearchResults({ params }: { params: URLSearchParams }) {
 
   return (
     <div className="stack">
-      <h1 className="page-title">Tra cứu hướng dẫn</h1>
-      <DatabaseSearchPanel />
       {!active && (
         <State title="Nhập từ khóa hoặc chọn bộ lọc để tra cứu">
           <p>Bạn có thể tìm theo triệu chứng, mã lỗi hoặc mã bài dạng #123.</p>
