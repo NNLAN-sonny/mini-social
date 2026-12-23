@@ -254,8 +254,16 @@ export function DatabaseSearchPanel({ initial = new URLSearchParams() }: { initi
   const navigate = useNavigate()
   const location = useLocation()
   const [current] = useSearchParams()
+  const currentKey = current.toString()
   const onSearchPage = location.pathname === '/search'
   const exact = query.trim().startsWith('#')
+
+  useEffect(() => {
+    const next = new URLSearchParams(currentKey)
+    setQuery(next.get('q') ?? '')
+    ;['q', 'cursor', 'attempt', 'pageSize'].forEach(key => next.delete(key))
+    setFilters(next)
+  }, [currentKey])
 
   function applyNavigation(nextQuery: string, nextFilters: URLSearchParams, forceRefresh = false) {
     const next = new URLSearchParams(nextFilters)

@@ -10,7 +10,7 @@ type Editor = {
   draft?: { attachmentRefs?: { mime?: string; attachmentId: string }[] } | null
 }
 
-export function ArticleCover({ code, src, admin = false }: { code?: number; src?: string; admin?: boolean }) {
+export function ArticleCover({ code, src, fallbackSrc, admin = false }: { code?: number; src?: string; fallbackSrc?: string; admin?: boolean }) {
   const account = useIdentity(state => state.remoteUser?.id)
   const status = useIdentity(state => state.remoteStatus)
   const epoch = useIdentity(state => state.epoch)
@@ -18,7 +18,7 @@ export function ArticleCover({ code, src, admin = false }: { code?: number; src?
   const [preview, setPreview] = useState<{ identity: string; url: string }>()
   const [failed, setFailed] = useState('')
   const publicSource = src && !privateFilePath(src) ? src : undefined
-  const image = failed === identity ? undefined : publicSource ?? (preview?.identity === identity ? preview.url : undefined)
+  const image = failed === identity ? undefined : publicSource ?? (preview?.identity === identity ? preview.url : undefined) ?? fallbackSrc
 
   useEffect(() => {
     if (publicSource || status !== 'ready' || (!src && code === undefined)) return

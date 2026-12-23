@@ -1,6 +1,7 @@
 import { ArticleCover } from '@/components/shared/ArticleCover'
+import { demoCoverFor } from '@/components/shared/demoCover'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
-import { DatabaseSearchPanel } from '@/features/viewer/DatabaseSearch'
+import { PinnedCarousel } from './PinnedCarousel'
 import { BackButton } from '@/components/shared/BackButton'
 import { Modal } from '@/components/shared/Modal'
 import { ChevronDown, Pin } from 'lucide-react'
@@ -152,16 +153,23 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
 }
 
 function Pagination({page,total,size,onPage}:{page:number;total:number;size:number;onPage:(page:number)=>void}) {
-  if(total<=size)return null
-  return <div className="actions"><Button variant="outline" disabled={page<=1} onClick={()=>onPage(page-1)}>Trang trước</Button>
-    <span>Trang {page}/{Math.ceil(total/size)}</span>
-    <Button variant="outline" disabled={page*size>=total} onClick={()=>onPage(page+1)}>Trang sau</Button></div>
+  const pageCount=Math.ceil(total/size)
+  if(pageCount<=1)return null
+  const pages=[...new Set([1,page-1,page,page+1,pageCount])].filter(value=>value>=1&&value<=pageCount).sort((a,b)=>a-b)
+  return <nav className="article-pagination" aria-label="Chọn trang bài viết">
+    <button type="button" disabled={page<=1} onClick={()=>onPage(page-1)}>Trước</button>
+    {pages.map((value,index)=><span key={value} className="pagination-slot">
+      {index>0&&value-pages[index-1]>1&&<span className="pagination-ellipsis" aria-hidden="true">…</span>}
+      <button type="button" className={value===page?'active':''} aria-label={'Trang '+value} aria-current={value===page?'page':undefined} onClick={()=>onPage(value)}>{value}</button>
+    </span>)}
+    <button type="button" disabled={page>=pageCount} onClick={()=>onPage(page+1)}>Sau</button>
+  </nav>
 }
 
-function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
+function PublicCards({items,embedded=false,illustrated=false}:{items:Card[];embedded?:boolean;illustrated?:boolean}) {
   return <ul className={embedded ? 'admin-list public-article-list' : 'panel admin-list public-article-list'}>{items.map(item => <li key={item.code}>
     <Link className="public-article-link article-card-with-cover" to={item.url}>
-      <ArticleCover code={item.code} />
+      <ArticleCover code={item.code} fallbackSrc={illustrated ? demoCoverFor(item.code) : undefined} />
       <div><p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
         <p className="metadata"><span>{item.product?.name||'Chưa phân loại'}</span>{item.module&&<span>{item.module.name}</span>}{item.appliedVersions&&<span>Phiên bản {item.appliedVersions}</span>}</p>
         <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></div>
@@ -173,8 +181,12 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
   const [expanded,setExpanded]=useState(true)
   const contentId=useId()
   const [page,setPage]=useState(1)
-  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
+  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?5:20)+'&page='+page)
   if(home && data && !data.items.length) return null
+  if(home) return <div className="stack compact">
+    {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài ghim</Button></State> : !data ? <State title="Đang tải bài ghim"/> : <PinnedCarousel items={data.items} />}
+    {data && data.total > 0 && <Link className="text-link pinned-view-all" to="/incidents">Xem tất cả sự cố đang diễn ra →</Link>}
+  </div>
   return <div className="stack">
     {!home && <BackButton/>}
     <section className="panel stack compact" aria-label="Sự cố đang diễn ra">
@@ -199,15 +211,17 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
 
 export function DatabasePublicCatalog() {
   const [page,setPage]=useState(1)
-  const {data,error,reload}=useRead<Page<Card>>('articles?page='+page)
+  const {data,error,reload}=useRead<Page<Card>>('articles?page='+page+'&pageSize=6')
+  function changePage(nextPage:number) {
+    setPage(nextPage)
+    document.getElementById('recent-articles')?.scrollIntoView({behavior:'smooth',block:'start'})
+  }
   return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
-    <p className="muted">Tìm hướng dẫn theo triệu chứng, mã lỗi hoặc mã bài, rồi đối chiếu điều kiện trước khi xử lý.</p>
-    <DatabaseSearchPanel/>
     <PinnedArticles home/>
-    <section className="panel stack compact" aria-label="Bài viết">
+    <section id="recent-articles" className="panel stack compact" aria-label="Bài viết">
       <h2>Bài cập nhật gần đây</h2>
-      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
-      {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />}
+      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded illustrated />}
+      {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={changePage} />}
     </section>
   </div>
 }

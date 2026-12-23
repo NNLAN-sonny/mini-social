@@ -40,7 +40,7 @@ function recentKey(userId?: string) {
   return userId ? `vacom.search.recent.${userId}` : ''
 }
 
-function loadRecent(userId?: string): string[] {
+export function loadRecent(userId?: string): string[] {
   const key = recentKey(userId)
   if (!key) return []
   try {
@@ -61,6 +61,7 @@ function persistRecent(userId: string | undefined, items: string[]) {
   } catch {
     // Ignore storage quota / privacy mode errors
   }
+  window.dispatchEvent(new Event('vacom:recent-searches'))
 }
 
 function foldVietnamese(text: string): { folded: string; map: number[] } {
@@ -122,11 +123,13 @@ export function SearchCombobox({
   onChange,
   filters,
   onSubmit,
+  variant = 'default',
 }: {
   value: string
   onChange: (value: string) => void
   filters: URLSearchParams
   onSubmit: () => void
+  variant?: 'default' | 'header'
 }) {
   const id = useId()
   const navigate = useNavigate()
@@ -155,6 +158,7 @@ export function SearchCombobox({
   }, [userId])
 
   useEffect(() => {
+    if (variant === 'header' && location.pathname === '/search') return
     function onGlobalKeyDown(event: KeyboardEvent) {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target as HTMLElement | null
@@ -173,7 +177,7 @@ export function SearchCombobox({
     }
     window.addEventListener('keydown', onGlobalKeyDown)
     return () => window.removeEventListener('keydown', onGlobalKeyDown)
-  }, [])
+  }, [variant, location.pathname])
 
   function close() {
     generation.current++
@@ -313,7 +317,7 @@ export function SearchCombobox({
 
   return (
     <div
-      className="search-combobox"
+      className={'search-combobox' + (variant === 'header' ? ' header-search' : '')}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) close()
       }}
@@ -341,11 +345,10 @@ export function SearchCombobox({
             autoComplete="off"
             maxLength={300}
             value={value}
-            placeholder="Nhập mã bài, triệu chứng hoặc mã lỗi"
+            placeholder={variant === 'header' ? 'Tra cứu mã bài, triệu chứng, mã lỗi' : 'Nhập mã bài, triệu chứng hoặc mã lỗi'}
             aria-autocomplete="list"
             aria-expanded={showSuggestions}
             aria-controls={showSuggestions ? id + '-list' : undefined}
-            aria-describedby={id + '-hint'}
             aria-activedescendant={showSuggestions && selected >= 0 ? id + '-option-' + selected : undefined}
             onFocus={() => setOpen(true)}
             onClick={() => setOpen(true)}
@@ -407,7 +410,7 @@ export function SearchCombobox({
               <X size={16} aria-hidden="true" />
             </Button>
           )}
-          <Button type="submit">Tra cứu</Button>
+          {variant !== 'header' && <Button type="submit">Tra cứu</Button>}
         </form>
 
         {showRecent && (
@@ -505,11 +508,6 @@ export function SearchCombobox({
         )}
       </div>
 
-      <p id={id + '-hint'} className="muted search-hint">
-        {composing
-          ? 'Đang nhập tiếng Việt. Gợi ý sẽ xuất hiện sau khi bạn nhập xong.'
-          : 'Nhấn / để tìm nhanh — Ví dụ: #123, E101, không lưu được đơn'}
-      </p>
     </div>
   )
 }
