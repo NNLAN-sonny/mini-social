@@ -1,5 +1,4 @@
-import { ArticleCover } from '@/components/shared/ArticleCover'
-import { demoCoverFor } from '@/components/shared/demoCover'
+import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
 import { PinnedCarousel } from './PinnedCarousel'
 import { Modal } from '@/components/shared/Modal'
@@ -14,7 +13,7 @@ import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
 import { safeReturnTo, syncSession } from '@/features/identity/identity'
 import { getDraftArticle, type DraftForm, type EditorArticle } from './draft-api'
 
-type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;appliedVersions?:string|null}
+type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;tags?:{id:string;name:string}[];appliedVersions?:string|null}
 type Label = {id:string;name:string}
 type Revision = Card & {attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
@@ -165,14 +164,8 @@ function Pagination({page,total,size,onPage}:{page:number;total:number;size:numb
 }
 
 function PublicCards({items,embedded=false,illustrated=false}:{items:Card[];embedded?:boolean;illustrated?:boolean}) {
-  return <ul className={embedded ? 'admin-list public-article-list' : 'panel admin-list public-article-list'}>{items.map(item => <li key={item.code}>
-    <Link className="public-article-link article-card-with-cover" to={item.url}>
-      <ArticleCover code={item.code} fallbackSrc={illustrated ? demoCoverFor(item.code) : undefined} />
-      <div><p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
-        <p className="metadata"><span>{item.product?.name||'Chưa phân loại'}</span>{item.module&&<span>{item.module.name}</span>}{item.appliedVersions&&<span>Phiên bản {item.appliedVersions}</span>}</p>
-        <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></div>
-    </Link>
-  </li>)}</ul>
+  return <ul className={embedded ? 'public-article-list' : 'public-article-list public-article-list-standalone'}>{items.map(item =>
+    <li key={item.code}><ArticleNewsCard article={item} illustrated={illustrated} /></li>)}</ul>
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {

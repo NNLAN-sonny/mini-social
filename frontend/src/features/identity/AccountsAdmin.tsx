@@ -224,7 +224,7 @@ export function AccountsAdmin() {
       <Button onClick={() => open({ kind: 'create' })}><Plus size={17} /> Cấp tài khoản</Button>
     </header>
     <section className="panel stack compact" aria-busy={loading}>
-      <div className="admin-filters">
+      <div className="admin-filters account-filters">
         <label>Tìm email hoặc tên<Input maxLength={254} value={query}
           onChange={(event) => { setQuery(event.target.value); setPage(1) }} /></label>
         <label>Trạng thái<SelectField aria-label="Trạng thái" value={filter} onValueChange={value => { setFilter(value as AccountState); setPage(1) }}

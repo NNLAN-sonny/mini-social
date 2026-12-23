@@ -13,8 +13,11 @@ export type SearchArticle = {
   title: string
   descriptionSnippet: string
   publishedByDisplayName: string
+  publishedAt?: string
+  pinnedAt?: string | null
   product?: { id: string; name: string } | null
   module?: { id: string; name: string } | null
+  tags?: { id: string; name: string }[]
   appliedVersions?: string | null
 }
 export type SearchResponse = {

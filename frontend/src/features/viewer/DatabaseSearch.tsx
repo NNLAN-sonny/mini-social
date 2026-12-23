@@ -1,4 +1,4 @@
-import { ArticleCover } from '@/components/shared/ArticleCover'
+import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { State } from '@/components/shared/State'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
@@ -46,10 +46,8 @@ function SearchCard({ card }: { card: Card }) {
   const location = useLocation()
   const navigate = useNavigate()
   return (
-    <article>
-      <Link
-        className="panel public-article-link article-card-with-cover"
-        to={card.url}
+    <ArticleNewsCard
+        article={card}
         state={{ from: location.pathname + location.search }}
         onClick={(event) => {
           if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -63,21 +61,7 @@ function SearchCard({ card }: { card: Card }) {
             })
           }
         }}
-      >
-        <ArticleCover code={card.code} />
-        <div className="stack compact">
-          <p className="eyebrow">Mã bài {card.code}</p>
-          <h3>{card.title}</h3>
-          <p>{card.descriptionSnippet}</p>
-          <p className="metadata">
-            <span>{card.product?.name || 'Chưa phân loại'}</span>
-            {card.module && <span>{card.module.name}</span>}
-            {card.appliedVersions && <span>Phiên bản {card.appliedVersions}</span>}
-          </p>
-          <p className="muted">{card.publishedByDisplayName}</p>
-        </div>
-      </Link>
-    </article>
+      />
   )
 }
 
