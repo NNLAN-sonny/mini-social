@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/shared/SelectField'
 import { Modal } from '@/components/shared/Modal'
 import { AccountRequestError, createAccount, listAccounts, renameAccount, resetAccountPassword, setAccountEnabled,
   type Account, type AccountPage, type AccountState } from './account-api'
@@ -226,9 +227,8 @@ export function AccountsAdmin() {
       <div className="admin-filters">
         <label>Tìm email hoặc tên<Input maxLength={254} value={query}
           onChange={(event) => { setQuery(event.target.value); setPage(1) }} /></label>
-        <label>Trạng thái<select value={filter} onChange={(event) => { setFilter(event.target.value as AccountState); setPage(1) }}>
-          {Object.entries(stateLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select></label>
+        <label>Trạng thái<SelectField aria-label="Trạng thái" value={filter} onValueChange={value => { setFilter(value as AccountState); setPage(1) }}
+          options={Object.entries(stateLabels).map(([value, label]) => ({ value, label }))} /></label>
       </div>
       {message && <Modal title="Thông báo tài khoản" onClose={()=>setMessage('')}>
         <p role="status">{message}</p><div className="actions"><Button autoFocus onClick={()=>setMessage('')}>Đóng</Button></div>

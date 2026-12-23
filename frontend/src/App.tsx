@@ -86,7 +86,7 @@ export function App() {
   const denied = accessRedirect ?? <State title="Bạn không có quyền truy cập">
     <Link className="text-link" to="/">Về cẩm nang</Link>
   </State>
-  return <div data-mode="interface" data-sidebar-open={sidebarOpen} className="mode-shell">
+  return <div data-mode="interface" data-sidebar-open={sidebarOpen} data-ready={status === 'ready'} className="mode-shell">
     <a className="skip-link" href="#content" onClick={event=>{event.preventDefault();document.getElementById('content')?.focus()}}>Đến nội dung chính</a>
     <header className="site-header"><div className="header-inner">
       <div className="brand-area"><Link className="brand" to="/"><img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" /><span>Cẩm nang xử lý sự cố</span></Link></div>

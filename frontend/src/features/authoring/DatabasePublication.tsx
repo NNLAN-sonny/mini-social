@@ -2,10 +2,9 @@ import { ArticleCover } from '@/components/shared/ArticleCover'
 import { demoCoverFor } from '@/components/shared/demoCover'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
 import { PinnedCarousel } from './PinnedCarousel'
-import { BackButton } from '@/components/shared/BackButton'
 import { Modal } from '@/components/shared/Modal'
-import { ChevronDown, Pin } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { PinnedBadge } from '@/components/shared/PinnedBadge'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
 import { documentText, type RichDocument } from '@/components/shared/richText'
@@ -131,11 +130,10 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
     src:f.contentUrl,thumbnailUrl:f.thumbnailUrl,name:f.name,caption:f.caption??"",kind:f.mime.startsWith("image/")?"image" as const:"file" as const
   }))
   return <article className="panel detail stack">
-    <header className="stack compact"><p className="eyebrow">Mã bài {item.code}</p><h1>{item.title}</h1>
+    <header className="stack compact"><div className="article-detail-topline"><p className="eyebrow">Mã bài {item.code}</p>{!historical && item.pinnedAt && <PinnedBadge linked />}</div><h1>{item.title}</h1>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></header>
     {historical ? <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code}>Mở bài hiện hành</Link></p> : <>
       <ArticleCopyActions key={item.code} code={item.code} />
-      {item.pinnedAt && <Link className="notice notice-heading" to="/incidents"><Pin size={18} aria-hidden="true" />Bài đang được ghim trong mục Sự cố — Xem trạng thái</Link>}
     </>}
     <p className="muted">{Number.isFinite(verifiedAt) ? 'Đã xác minh nội dung: '+date(item.verifiedAt!) : 'Chưa có thông tin xác minh nội dung.'}</p>
     {needsReview && <p className="notice" role="status">{historical ? 'Phiên bản này' : 'Hướng dẫn này'} đã quá 90 ngày kể từ lần xác minh. Cần rà soát lại điều kiện áp dụng trước khi sử dụng.</p>}
@@ -178,8 +176,6 @@ function PublicCards({items,embedded=false,illustrated=false}:{items:Card[];embe
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
-  const [expanded,setExpanded]=useState(true)
-  const contentId=useId()
   const [page,setPage]=useState(1)
   const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?5:20)+'&page='+page)
   if(home && data && !data.items.length) return null
@@ -188,24 +184,12 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
     {data && data.total > 0 && <Link className="text-link pinned-view-all" to="/incidents">Xem tất cả sự cố đang diễn ra →</Link>}
   </div>
   return <div className="stack">
-    {!home && <BackButton/>}
+    <h1 className="page-title">Sự cố đang diễn ra</h1>
     <section className="panel stack compact" aria-label="Sự cố đang diễn ra">
-    <header>{home?<h2><button type="button" className="pinned-toggle" aria-expanded={expanded} aria-controls={contentId} onClick={()=>setExpanded(value=>!value)}>
-      <span className="flex items-center gap-2">Sự cố đang diễn ra <Pin size={18} aria-hidden="true" /></span>
-      <ChevronDown size={18} aria-hidden="true" className={expanded?'rotate-180':''}/>
-    </button></h2>:<h1>Sự cố đang diễn ra</h1>}
-    </header>
-    <div id={contentId} hidden={home && !expanded}>
-    <div className="stack compact">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại sự cố</Button></State> : !data ? <State title="Đang tải bài ghim"/> :
       data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
-    {home && data && data.items.length > 0 && <footer className="actions justify-end">
-      <Link className="button button-outline" to="/incidents">Xem tất cả</Link>
-    </footer>}
-    {!home && data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
-    </div>
-    </div>
-  </section>
+    {data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
+    </section>
   </div>
 }
 
@@ -216,7 +200,7 @@ export function DatabasePublicCatalog() {
     setPage(nextPage)
     document.getElementById('recent-articles')?.scrollIntoView({behavior:'smooth',block:'start'})
   }
-  return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
+  return <div className="stack"><h1 className="page-title">Cẩm nang xử lý sự cố</h1>
     <PinnedArticles home/>
     <section id="recent-articles" className="panel stack compact" aria-label="Bài viết">
       <h2>Bài cập nhật gần đây</h2>

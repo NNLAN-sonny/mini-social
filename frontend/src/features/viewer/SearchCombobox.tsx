@@ -64,6 +64,10 @@ function persistRecent(userId: string | undefined, items: string[]) {
   window.dispatchEvent(new Event('vacom:recent-searches'))
 }
 
+export function removeRecent(userId: string | undefined, term: string) {
+  persistRecent(userId, loadRecent(userId).filter(item => item !== term))
+}
+
 function foldVietnamese(text: string): { folded: string; map: number[] } {
   const nfc = text.normalize('NFC')
   let folded = ''
@@ -154,7 +158,14 @@ export function SearchCombobox({
   const optionCount = showRecent ? recent.length : items.length
 
   useEffect(() => {
-    setRecent(loadRecent(userId))
+    const update = () => setRecent(loadRecent(userId))
+    update()
+    window.addEventListener('vacom:recent-searches', update)
+    window.addEventListener('storage', update)
+    return () => {
+      window.removeEventListener('vacom:recent-searches', update)
+      window.removeEventListener('storage', update)
+    }
   }, [userId])
 
   useEffect(() => {
@@ -220,11 +231,7 @@ export function SearchCombobox({
   }
 
   function removeRecentItem(term: string) {
-    setRecent((prev) => {
-      const next = prev.filter((item) => item !== term)
-      persistRecent(userId, next)
-      return next
-    })
+    removeRecent(userId, term)
     setSelected(-1)
     input.current?.focus()
   }
@@ -407,7 +414,7 @@ export function SearchCombobox({
           />
           {value && (
             <Button type="button" variant="ghost" className="search-clear" aria-label="Xóa từ khóa" onClick={clearInput}>
-              <X size={16} aria-hidden="true" />
+              <X size={20} strokeWidth={2.25} aria-hidden="true" />
             </Button>
           )}
           {variant !== 'header' && <Button type="submit">Tra cứu</Button>}

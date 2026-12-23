@@ -3,11 +3,12 @@ import { State } from '@/components/shared/State'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { SearchCombobox, type SearchArticle, type SearchResponse } from './SearchCombobox'
+import { type SearchArticle, type SearchResponse } from './SearchCombobox'
 import { apiRequest } from '@/features/identity/auth-api'
 import { syncSession } from '@/features/identity/identity'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/shared/SelectField'
 import { Skeleton } from '@/components/ui/skeleton'
 
 type Option = { id: string; name?: string; displayName?: string; productId?: string }
@@ -29,22 +30,6 @@ function hasSearchCriteria(query: string, params: URLSearchParams) {
       params.get('publishedFrom') ||
       params.get('publishedTo'),
   )
-}
-
-function validateSearchInput(query: string, params: URLSearchParams) {
-  const trimmed = query.trim()
-  if (trimmed.startsWith('#') && (!/^#[1-9][0-9]*$/.test(trimmed) || Number(trimmed.slice(1)) > 2147483647)) {
-    return 'Nhập mã bài là số nguyên dương sau dấu #.'
-  }
-  const from = params.get('publishedFrom') ?? ''
-  const to = params.get('publishedTo') ?? ''
-  if (from && to && from > to) {
-    return 'Ngày bắt đầu không được lớn hơn ngày kết thúc.'
-  }
-  if (!hasSearchCriteria(trimmed, params)) {
-    return 'Nhập mã bài, triệu chứng hoặc chọn ít nhất một bộ lọc.'
-  }
-  return ''
 }
 
 async function load<T>(path: string, signal: AbortSignal): Promise<T> {
@@ -148,16 +133,10 @@ export function DatabaseSearchFilters({
   const selectField = (key: (typeof selectors)[number][0], label: string, list: (typeof selectors)[number][2]) => (
     <label key={key}>
       {label}
-      <select aria-label={label} value={params.get(key) ?? ''} onChange={(e) => change(key, e.target.value)}>
-        <option value="">Tất cả</option>
-        {catalog?.[list]
+      <SelectField aria-label={label} value={params.get(key) ?? ''} onValueChange={value => change(key, value)}
+        options={[{ value: '', label: 'Tất cả' }, ...(catalog?.[list]
           .filter((x) => list !== 'modules' || !params.get('productId') || params.get('productId') === x.productId)
-          .map((x) => (
-            <option value={x.id} key={x.id}>
-              {x.name ?? x.displayName}
-            </option>
-          ))}
-      </select>
+          .map((x) => ({ value: x.id, label: x.name ?? x.displayName ?? x.id })) ?? [])]} />
     </label>
   )
 
@@ -243,78 +222,38 @@ export function DatabaseSearchFilters({
   )
 }
 
-export function DatabaseSearchPanel({ initial = new URLSearchParams() }: { initial?: URLSearchParams }) {
-  const [query, setQuery] = useState(initial.get('q') ?? '')
-  const [filters, setFilters] = useState(() => {
-    const value = new URLSearchParams(initial)
-    ;['q', 'cursor', 'attempt', 'pageSize'].forEach((key) => value.delete(key))
-    return value
-  })
+export function DatabaseSearchPanel() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
-  const location = useLocation()
   const [current] = useSearchParams()
-  const currentKey = current.toString()
-  const onSearchPage = location.pathname === '/search'
+  const query = current.get('q') ?? ''
+  const filters = new URLSearchParams(current)
+  ;['q', 'cursor', 'attempt', 'pageSize'].forEach(key => filters.delete(key))
   const exact = query.trim().startsWith('#')
 
-  useEffect(() => {
-    const next = new URLSearchParams(currentKey)
-    setQuery(next.get('q') ?? '')
-    ;['q', 'cursor', 'attempt', 'pageSize'].forEach(key => next.delete(key))
-    setFilters(next)
-  }, [currentKey])
-
-  function applyNavigation(nextQuery: string, nextFilters: URLSearchParams, forceRefresh = false) {
-    const next = new URLSearchParams(nextFilters)
-    if (nextQuery.trim()) next.set('q', nextQuery.trim())
-    const validationError = validateSearchInput(nextQuery, next)
-    if (validationError) {
-      setError(validationError)
-      return false
-    }
-    setError('')
-    if (forceRefresh && next.toString() === current.toString()) next.set('attempt', String(Date.now()))
-    navigate('/search?' + next)
-    return true
-  }
-
-  function submit() {
-    applyNavigation(query, filters, true)
-  }
-
   function changeFilter(name: string, value: string) {
-    const next = new URLSearchParams(filters)
+    const next = new URLSearchParams(current)
+    ;['cursor', 'attempt', 'pageSize'].forEach(key => next.delete(key))
     if (value) next.set(name, value)
     else next.delete(name)
     if (name === 'productId') next.delete('moduleId')
-    setFilters(next)
+    const from = next.get('publishedFrom') ?? ''
+    const to = next.get('publishedTo') ?? ''
+    if (from && to && from > to) {
+      setError('Ngày bắt đầu không được lớn hơn ngày kết thúc.')
+      return
+    }
     setError('')
-    if (hasSearchCriteria(query, next)) applyNavigation(query, next)
-    else if (onSearchPage) navigate('/search')
+    navigate(next.size ? '/search?' + next : '/search')
   }
 
   function clearAllFilters() {
-    const empty = new URLSearchParams()
-    setFilters(empty)
     setError('')
-    if (onSearchPage) {
-      if (query.trim()) applyNavigation(query, empty)
-      else navigate('/search')
-    }
+    navigate(query.trim() ? '/search?q=' + encodeURIComponent(query.trim()) : '/search')
   }
 
   return (
-    <section className="panel stack" aria-label="Tra cứu hướng dẫn">
-      <SearchCombobox
-        value={query}
-        onChange={(value) => {
-          setQuery(value)
-          setError('')
-        }}
-        filters={filters}
-        onSubmit={submit}
-      />
+    <section className="panel stack" aria-label="Bộ lọc tra cứu">
       <DatabaseSearchFilters params={filters} change={changeFilter} disabled={exact} />
       {exact && <p className="muted search-hint">Tra mã bài chính xác bỏ qua bộ lọc nội dung.</p>}
       {filters.size > 0 && !exact && (
@@ -327,11 +266,6 @@ export function DatabaseSearchPanel({ initial = new URLSearchParams() }: { initi
           {error}
         </p>
       )}
-      <p className="muted search-hint">
-        {onSearchPage
-          ? 'Bộ lọc áp dụng ngay; nhập hoặc sửa từ khóa rồi nhấn Tra cứu.'
-          : 'Nhấn Tra cứu để áp dụng từ khóa và bộ lọc.'}
-      </p>
     </section>
   )
 }
@@ -340,9 +274,6 @@ export function DatabaseSearch() {
   const [params] = useSearchParams()
   return (
     <div className="stack">
-      <Link className="back-link" to="/">
-        ← Về cẩm nang
-      </Link>
       <SearchResults key={params.toString()} params={params} />
     </div>
   )
@@ -407,8 +338,8 @@ function SearchResults({ params }: { params: URLSearchParams }) {
 
   return (
     <div className="stack">
-      <h1>Kết quả tra cứu</h1>
-      <DatabaseSearchPanel initial={params} />
+      <h1 className="page-title">Tra cứu hướng dẫn</h1>
+      <DatabaseSearchPanel />
       {!active && (
         <State title="Nhập từ khóa hoặc chọn bộ lọc để tra cứu">
           <p>Bạn có thể tìm theo triệu chứng, mã lỗi hoặc mã bài dạng #123.</p>

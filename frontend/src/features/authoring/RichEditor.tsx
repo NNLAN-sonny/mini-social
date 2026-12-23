@@ -4,6 +4,7 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Bold, Italic, Underline, List, ListOrdered, Undo2, Redo2, Link as LinkIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SelectField } from '@/components/shared/SelectField'
 import { safeLink, type RichDocument } from '@/components/shared/richText'
 
 const TextSize = Mark.create({
@@ -58,17 +59,15 @@ export function RichEditor({ label, value, onChange, disabled, error }: {
       {tool('In đậm', state.bold, () => { editor.chain().focus().toggleBold().run() }, <Bold size={17} />)}
       {tool('In nghiêng', state.italic, () => { editor.chain().focus().toggleItalic().run() }, <Italic size={17} />)}
       {tool('Gạch chân', state.underline, () => { editor.chain().focus().toggleUnderline().run() }, <Underline size={17} />)}
-      <select aria-label={'Kiểu đoạn - ' + label} value={state.heading} disabled={disabled} onChange={(event) => {
-        const level = event.target.value
+      <SelectField aria-label={'Kiểu đoạn - ' + label} className="rich-select-trigger" value={state.heading} disabled={disabled} onValueChange={level => {
         if (level === 'p') editor.chain().focus().setParagraph().run()
         else editor.chain().focus().toggleHeading({ level: level === '2' ? 2 : 3 }).run()
-      }}><option value="p">Đoạn thường</option><option value="2">Tiêu đề mục</option><option value="3">Tiêu đề phụ</option></select>
-      <select aria-label={'Kích cỡ chữ - ' + label} value={state.size} disabled={disabled} onChange={(event) => {
-        const size = event.target.value
+      }} options={[{ value: 'p', label: 'Đoạn thường' }, { value: '2', label: 'Tiêu đề mục' }, { value: '3', label: 'Tiêu đề phụ' }]} />
+      <SelectField aria-label={'Kích cỡ chữ - ' + label} className="rich-select-trigger" value={state.size} disabled={disabled} onValueChange={size => {
         const chain = editor.chain().focus()
         if (size === 'normal') chain.unsetMark('textSize').run()
         else chain.setMark('textSize', { size }).run()
-      }}><option value="small">Nhỏ</option><option value="normal">Bình thường</option><option value="large">Lớn</option></select>
+      }} options={[{ value: 'small', label: 'Nhỏ' }, { value: 'normal', label: 'Bình thường' }, { value: 'large', label: 'Lớn' }]} />
       {tool('Danh sách dấu đầu dòng', state.bullet, () => { editor.chain().focus().toggleBulletList().run() }, <List size={17} />)}
       {tool('Danh sách bước', state.ordered, () => { editor.chain().focus().toggleOrderedList().run() }, <ListOrdered size={17} />)}
       {tool('Chèn liên kết', linkOpen, () => { setLinkOpen(!linkOpen); setLinkError('') }, <LinkIcon size={17} />)}

@@ -6,6 +6,7 @@ import { useDemo } from '@/mocks/demo'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/shared/SelectField'
 import { categoryLabel, saveAlias, saveCategory, toggleAlias, toggleCategory, useCatalog, type Alias, type Category, type CategoryKind } from './catalog'
 
 const catalogTitles = { products: 'Sản phẩm', modules: 'Phân hệ', tags: 'Nhãn', aliases: 'Cách gọi khác' } as const
@@ -43,6 +44,10 @@ function CatalogDialog({ editor, products, onClose, onSaved }: {
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
+    if (editor.kind === 'modules' && !category && !productId) {
+      setError('Chọn sản phẩm cho phân hệ.')
+      return
+    }
     setBusy(true)
     const result = !demo ? await writeCatalog(editor.kind,alias ?? category,editor.kind === 'aliases'
       ? {sourcePhrase:source,expansionPhrase:target,productId:productId||null}
@@ -91,10 +96,9 @@ function CatalogDialog({ editor, products, onClose, onSaved }: {
           value={source} onChange={(event) => setSource(event.target.value)} placeholder={demo ? "Ví dụ: kẹt phiếu" : undefined} /></label>
         <label className="field">Cụm dùng để tìm<Input required maxLength={200}
           value={target} onChange={(event) => setTarget(event.target.value)} placeholder={demo ? "Ví dụ: không lưu được đơn hàng" : undefined} /></label>
-        <label className="field">Phạm vi<select disabled={!!alias} value={productId} onChange={(event) => setProductId(event.target.value)}>
-          <option value="">Toàn kho</option>
-          {products.filter((item) => item.active || item.id === alias?.productId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select></label>
+        <label className="field">Phạm vi<SelectField aria-label="Phạm vi" disabled={!!alias} value={productId} onValueChange={setProductId}
+          options={[{ value: '', label: 'Toàn kho' }, ...products.filter(item => item.active || item.id === alias?.productId)
+            .map(item => ({ value: item.id, label: item.name }))]} /></label>
         <p className="catalog-preview"><strong>Khi người dùng tìm cụm từ này</strong><br />
           {source.trim() || 'Cụm người dùng nhập'} → {target.trim() || 'Cụm dùng để tìm'}<br />
           <span className="muted">{scopeLabel}</span>
@@ -102,10 +106,9 @@ function CatalogDialog({ editor, products, onClose, onSaved }: {
       </> : <>
         {editor.kind === 'modules' && (category
           ? <p className="muted">Sản phẩm: {scopeLabel}</p>
-          : <label className="field">Sản phẩm<select required value={productId} onChange={(event) => setProductId(event.target.value)}>
-            <option value="">Chọn sản phẩm</option>
-            {products.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select></label>)}
+          : <label className="field">Sản phẩm<SelectField aria-label="Sản phẩm" required value={productId} onValueChange={setProductId}
+            options={[{ value: '', label: 'Chọn sản phẩm' }, ...products.filter(item => item.active)
+              .map(item => ({ value: item.id, label: item.name }))]} /></label>)}
         <label className="field">Tên {catalogTitles[editor.kind].toLocaleLowerCase('vi')}<Input autoFocus required maxLength={100}
           value={name} onChange={(event) => setName(event.target.value)} /></label>
       </>}

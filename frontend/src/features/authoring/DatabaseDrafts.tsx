@@ -14,6 +14,7 @@ import { documentText, fromLines } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/shared/SelectField'
 import { safeReturnTo, syncSession } from '@/features/identity/identity'
 import { RichEditor } from './RichEditor'
 import { articleFromDraft, draftFromArticle, useWorkspace } from './workspace'
@@ -95,12 +96,9 @@ export function DatabaseArticleList() {
             <Button type="submit">Tìm kiếm</Button>
           </div>
         </form>
-        <label>Trạng thái<select value={filter} onChange={event => { updateFilters('state',event.target.value) }}>
-          <option value="">Tất cả</option>
-          {Object.entries(statusText).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
-        </select></label>
-        <label>Ghim<select value={pinFilter} onChange={event => {
-          const value = event.target.value
+        <label>Trạng thái<SelectField aria-label="Trạng thái" value={filter} onValueChange={value => { updateFilters('state',value) }}
+          options={[{ value: '', label: 'Tất cả' }, ...Object.entries(statusText).map(([value,label]) => ({ value, label }))]} /></label>
+        <label>Ghim<SelectField aria-label="Ghim" value={pinFilter} onValueChange={value => {
           setPage(1)
           setParams(previous => {
             const next = new URLSearchParams(previous)
@@ -108,11 +106,7 @@ export function DatabaseArticleList() {
             else next.delete('pinnedOnly')
             return next
           })
-        }}>
-          <option value="">Tất cả</option>
-          <option value="true">Đã ghim</option>
-          <option value="false">Chưa ghim</option>
-        </select></label>
+        }} options={[{ value: '', label: 'Tất cả' }, { value: 'true', label: 'Đã ghim' }, { value: 'false', label: 'Chưa ghim' }]} /></label>
       </div>
       {error ? <State title={error}><Button onClick={() => setRetry(value => value+1)}>Thử lại</Button></State>
         : !result ? <State title="Đang tải danh sách bài" />

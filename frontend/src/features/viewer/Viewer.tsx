@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { ArrowLeft, ChevronRight, Clipboard, FileText, Search as SearchIcon, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/shared/SelectField'
 import { Skeleton } from '@/components/ui/skeleton'
 import { State } from '@/components/shared/State'
 import { formatDate, formatPublication, getPublishedArticles, type Article } from '@/mocks/articles'
@@ -166,15 +167,12 @@ export function SearchPage() {
       <SearchForm key={query} initial={query} filters={params} />
       <fieldset className="filters" disabled={exact}>
         <legend>Bộ lọc</legend>
-        <label>Sản phẩm<select value={product} onChange={(event) => change('product', event.target.value)}>
-          <option value="">Tất cả</option>{products.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select></label>
-        <label>Phân hệ<select value={module} onChange={(event) => change('module', event.target.value)}>
-          <option value="">Tất cả</option>{modules.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select></label>
-        <label>Nhãn<select value={tag} onChange={(event) => change('tag', event.target.value)}>
-          <option value="">Tất cả</option>{tags.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select></label>
+        <label>Sản phẩm<SelectField aria-label="Sản phẩm" value={product} onValueChange={value => change('product', value)}
+          options={[{ value: '', label: 'Tất cả' }, ...products.map(item => ({ value: item.id, label: item.name }))]} /></label>
+        <label>Phân hệ<SelectField aria-label="Phân hệ" value={module} onValueChange={value => change('module', value)}
+          options={[{ value: '', label: 'Tất cả' }, ...modules.map(item => ({ value: item.id, label: item.name }))]} /></label>
+        <label>Nhãn<SelectField aria-label="Nhãn" value={tag} onValueChange={value => change('tag', value)}
+          options={[{ value: '', label: 'Tất cả' }, ...tags.map(item => ({ value: item.id, label: item.name }))]} /></label>
         <label className="checkbox"><input type="checkbox" checked={params.get('unclassified') === '1'}
           onChange={(event) => change('unclassified', event.target.checked ? '1' : '')} /> Thêm bài chưa phân loại</label>
         <Button variant="ghost" onClick={() => setParams({ q: query })}>Xóa bộ lọc</Button>

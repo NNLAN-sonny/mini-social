@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronLeft, ChevronRight, Pin } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { demoCoverFor } from '@/components/shared/demoCover'
+import { PinnedBadge } from '@/components/shared/PinnedBadge'
 
 type PinnedCard = {
   code: number
@@ -40,7 +41,7 @@ export function PinnedCarousel({ items }: { items: PinnedCard[] }) {
         <span className="pinned-slide-tags">{article.product?.name && <span>{article.product.name}</span>}{article.module?.name && <span>{article.module.name}</span>}</span>
       </span>
     </Link>
-    <span className="pinned-carousel-label"><Pin size={14} aria-hidden="true" /> Sự cố đang diễn ra</span>
+    <PinnedBadge className="pinned-carousel-label" />
     {items.length > 1 && <>
       <div className="pinned-carousel-arrows">
         <button type="button" aria-label="Bài ghim trước" onClick={() => setActiveIndex(current => (current - 1 + items.length) % items.length)}><ChevronLeft size={18} /></button>

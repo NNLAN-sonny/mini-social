@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { Compass, House, Shield, Pin, Users, Search, Layers, Tag, Clock, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Compass, House, Shield, Pin, Users, Search, Layers, Tag, Clock, ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useIdentity } from '@/features/identity/identity'
-import { loadRecent } from '@/features/viewer/SearchCombobox'
+import { loadRecent, removeRecent } from '@/features/viewer/SearchCombobox'
 import { apiRequest } from '@/features/identity/auth-api'
 
 type Product = { id: string; name?: string; displayName?: string }
@@ -190,7 +190,6 @@ export function PageLayout({ showNavigation, isAdmin, sidebarOpen, onToggleSideb
     window.addEventListener('storage',update)
     return ()=>{window.removeEventListener('vacom:recent-searches',update);window.removeEventListener('storage',update)}
   },[userId,pathname])
-  const section=pathname.startsWith('/admin/articles')?'Quản lý bài viết':pathname.startsWith('/admin/users')?'Quản lý tài khoản':pathname.startsWith('/admin/catalog')?'Danh mục':pathname.startsWith('/incidents')?'Sự cố đang diễn ra':pathname.startsWith('/search')?'Tra cứu':pathname.startsWith('/articles/')?'Hướng dẫn':''
   return <div className={showNavigation ? 'layout' : 'layout layout-auth'}>
     {showNavigation && <aside id="main-sidebar" className="sidebar">
       <div id="sidebar-content" className="sidebar-content" hidden={!sidebarOpen}>
@@ -203,7 +202,10 @@ export function PageLayout({ showNavigation, isAdmin, sidebarOpen, onToggleSideb
         <ProductNavigation userId={userId} />
         <TagNavigation userId={userId} />
         <p className="nav-group-label recent-heading"><Clock size={15} /> TÌM KIẾM GẦN ĐÂY</p>
-        {recent.length ? recent.map(term=><Link className="recent-link" key={term} to={'/search?q='+encodeURIComponent(term)} title={term}><Search size={16} /><span>{term}</span></Link>) : <p className="recent-empty">Các từ khóa bạn tra cứu sẽ xuất hiện ở đây.</p>}
+        {recent.length ? recent.map(term=><div className="recent-item" key={term}>
+          <Link className="recent-link" to={'/search?q='+encodeURIComponent(term)} title={term}><Search size={16} /><span>{term}</span></Link>
+          <button type="button" className="recent-remove" aria-label={'Xóa "' + term + '" khỏi tìm kiếm gần đây'} title="Xóa khỏi lịch sử" onClick={() => removeRecent(userId, term)}><X size={16} aria-hidden="true" /></button>
+        </div>) : <p className="recent-empty">Các từ khóa bạn tra cứu sẽ xuất hiện ở đây.</p>}
         {isAdmin && <p className="nav-group-label">QUẢN TRỊ</p>}
         {isAdmin && <NavLink to="/admin/articles"><Shield size={19} /> Quản lý bài viết</NavLink>}
         {isAdmin && <NavLink to="/admin/users"><Users size={19} /> Quản lý tài khoản</NavLink>}
@@ -213,7 +215,6 @@ export function PageLayout({ showNavigation, isAdmin, sidebarOpen, onToggleSideb
       <button type="button" className="sidebar-toggle" aria-label={sidebarOpen ? 'Đóng thanh điều hướng' : 'Mở thanh điều hướng'} title={sidebarOpen ? 'Thu gọn sidebar' : 'Mở sidebar'} aria-expanded={sidebarOpen} aria-controls="sidebar-content" onClick={onToggleSidebar}>{sidebarOpen ? <PanelLeftClose size={19} /> : <PanelLeftOpen size={19} />}</button>
     </aside>}
     <main id="content" tabIndex={-1}>
-      {showNavigation&&section&&<nav className="breadcrumbs" aria-label="Đường dẫn trang"><Link to="/">Cẩm nang</Link><span aria-hidden="true">/</span><span>{section}</span></nav>}
       {children}
     </main>
   </div>
