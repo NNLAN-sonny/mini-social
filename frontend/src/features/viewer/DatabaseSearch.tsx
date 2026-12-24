@@ -186,9 +186,14 @@ export function DatabaseSearchFilters({
               {catalogError} <Button onClick={() => setRetry((n) => n + 1)}>Tải lại bộ lọc</Button>
             </p>
           )}
-          <fieldset className="filters" disabled={disabled}>
+          <fieldset className="filters search-filter-fields" disabled={disabled}>
             <legend className="sr-only">Điều kiện lọc</legend>
             {selectors.slice(3).map(([key, label, list]) => selectField(key, label, list))}
+            <label className="checkbox">
+              <input type="checkbox" checked={params.get('includeUnclassified') === 'true'}
+                onChange={(e) => change('includeUnclassified', e.target.checked ? 'true' : '')} />{' '}
+              Gồm bài chưa phân loại
+            </label>
             <label>
               Từ ngày
               <Input type="date" value={publishedFrom} max={publishedTo || undefined}
@@ -198,11 +203,6 @@ export function DatabaseSearchFilters({
               Đến ngày
               <Input type="date" value={publishedTo} min={publishedFrom || undefined}
                 onChange={(e) => change('publishedTo', e.target.value)} />
-            </label>
-            <label className="checkbox">
-              <input type="checkbox" checked={params.get('includeUnclassified') === 'true'}
-                onChange={(e) => change('includeUnclassified', e.target.checked ? 'true' : '')} />{' '}
-              Gồm bài chưa phân loại
             </label>
           </fieldset>
         </div>
