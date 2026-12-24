@@ -2,6 +2,8 @@ import { DatabaseSearch } from '@/features/viewer/DatabaseSearch'
 import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicCatalog } from '@/features/authoring/DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { Plus } from 'lucide-react'
+import { HeaderSearch } from '@/features/viewer/HeaderSearch'
 import { Button } from '@/components/ui/button'
 import { PageLayout } from '@/layout/PageLayout'
 import { State } from '@/components/shared/State'
@@ -14,6 +16,9 @@ import { resetCatalog } from '@/features/catalog/catalog'
 import { authPath, expireSession, logout, readyRole, sessionDeadline, sessionStatus, syncSession, touchSession, useIdentity } from '@/features/identity/identity'
 
 export function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    try { return window.localStorage.getItem('vacom.sidebar.open') !== 'false' } catch { return true }
+  })
   const role = useIdentity(readyRole)
   const remoteExpired = useIdentity((state) => state.remoteExpired)
   const [logoutError, setLogoutError] = useState('')
@@ -25,6 +30,9 @@ export function App() {
   const navigate = useNavigate()
   const { pathname, search, hash } = useLocation()
   const locationPath = pathname + search + hash
+  useEffect(() => {
+    try { window.localStorage.setItem('vacom.sidebar.open', String(sidebarOpen)) } catch { /* Storage may be unavailable. */ }
+  }, [sidebarOpen])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   useEffect(() => {
     if (pathname === '/login') leavingSession.current = false
@@ -78,11 +86,13 @@ export function App() {
   const denied = accessRedirect ?? <State title="Bạn không có quyền truy cập">
     <Link className="text-link" to="/">Về cẩm nang</Link>
   </State>
-  return <div data-mode="interface" className="mode-shell">
+  return <div data-mode="interface" data-sidebar-open={sidebarOpen} data-ready={status === 'ready'} className="mode-shell">
     <a className="skip-link" href="#content" onClick={event=>{event.preventDefault();document.getElementById('content')?.focus()}}>Đến nội dung chính</a>
     <header className="site-header"><div className="header-inner">
-      <Link className="brand" to="/"><img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" /><span>Cẩm nang xử lý sự cố</span></Link>
-      <div className="actions">
+      <div className="brand-area"><Link className="brand" to="/"><img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" /><span>Cẩm nang xử lý sự cố</span></Link></div>
+      {status === 'ready' && <HeaderSearch />}
+      <div className="actions header-actions">
+        {role === 'Admin' && status === 'ready' && <Link className="header-create" to="/admin/articles/new"><Plus size={17} aria-hidden="true" /> Tạo bài</Link>}
         {status === 'ready' && <Link className="header-link" to={authPath('/change-password', locationPath)}>Đổi mật khẩu</Link>}
         {(status === 'ready' || status === 'change-password') && <Button variant="outline" disabled={loggingOut} onClick={() => {
           if (useWorkspace.getState().dirty) logoutDialog.current?.showModal()
@@ -99,7 +109,7 @@ export function App() {
         <Button onClick={signOut}>Xác nhận đăng xuất</Button>
       </div>
     </dialog>
-    <PageLayout showNavigation={status === 'ready'} isAdmin={role === 'Admin'}>
+    <PageLayout showNavigation={status === 'ready'} isAdmin={role === 'Admin'} sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen(open => !open)}>
       {status === 'loading' ? <State title="Đang kiểm tra phiên đăng nhập" />
         : status === 'offline' ? <State title="Chưa thể kiểm tra phiên đăng nhập">
           <Button onClick={() => void syncSession(true)}>Thử lại</Button>

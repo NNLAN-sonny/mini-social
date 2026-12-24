@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { State } from '@/components/shared/State'
+import { SelectField } from '@/components/shared/SelectField'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { noticeLimits, noticeText, noticeTime, pinNotice, updateNotice, type Incident, type NoticeText } from './notices'
 
@@ -66,12 +67,10 @@ export function AdminNoticesPage() {
     </header>
     <section className="panel stack compact" aria-label="Danh sách sự cố">
       <div className="admin-filters">
-        <label>Trạng thái sự cố<select value={status} onChange={(event) => setStatus(event.target.value)}>
-          <option value="">Tất cả</option><option value="active">Đang diễn ra</option><option value="resolved">Đã xử lý</option>
-        </select></label>
-        <label>Tình trạng ghim<select value={pinFilter} onChange={(event) => setPinFilter(event.target.value)}>
-          <option value="">Tất cả</option><option value="pinned">Đang ghim</option><option value="hidden">Không ghim</option>
-        </select></label>
+        <label>Trạng thái sự cố<SelectField aria-label="Trạng thái sự cố" value={status} onValueChange={setStatus}
+          options={[{ value: '', label: 'Tất cả' }, { value: 'active', label: 'Đang diễn ra' }, { value: 'resolved', label: 'Đã xử lý' }]} /></label>
+        <label>Tình trạng ghim<SelectField aria-label="Tình trạng ghim" value={pinFilter} onValueChange={setPinFilter}
+          options={[{ value: '', label: 'Tất cả' }, { value: 'pinned', label: 'Đang ghim' }, { value: 'hidden', label: 'Không ghim' }]} /></label>
       </div>
       {message && <p role="status">{message}</p>}
       {!list.length && <State title="Không có sự cố phù hợp"><Button variant="outline" onClick={() => { setStatus(''); setPinFilter('') }}>Xóa bộ lọc</Button></State>}

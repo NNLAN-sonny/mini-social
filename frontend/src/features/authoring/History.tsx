@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
+import { SelectField } from '@/components/shared/SelectField'
 import { formatPublication, getPublishedArticles, type Article } from '@/mocks/articles'
 import { useWorkspace } from './workspace'
 
@@ -37,10 +38,8 @@ export function ArchiveDialog({ article, onClose, onDone }: {
         ? 'Bài sẽ rời kết quả tìm và vùng ghim. Liên kết cũ sẽ báo ngừng áp dụng. Quản trị viên vẫn xem được lịch sử.'
         : 'Bản nháp sẽ chuyển sang trạng thái lưu trữ và giữ mã bài.'}</p>
       {article.published && <label className="field">Bài thay thế (tùy chọn)
-        <select value={replacement} onChange={(event) => { setReplacement(event.target.value); setError('') }}>
-          <option value="">Không chọn bài thay thế</option>
-          {choices.map((item) => <option value={item.code} key={item.code}>#{item.code} - {item.title}</option>)}
-        </select>
+        <SelectField aria-label="Bài thay thế" value={replacement} onValueChange={value => { setReplacement(value); setError('') }}
+          options={[{ value: '', label: 'Không chọn bài thay thế' }, ...choices.map(item => ({ value: String(item.code), label: `#${item.code} - ${item.title}` }))]} />
       </label>}
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="actions"><Button type="button" variant="outline" autoFocus onClick={onClose}>Hủy</Button>

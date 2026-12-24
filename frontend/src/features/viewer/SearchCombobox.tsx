@@ -13,8 +13,11 @@ export type SearchArticle = {
   title: string
   descriptionSnippet: string
   publishedByDisplayName: string
+  publishedAt?: string
+  pinnedAt?: string | null
   product?: { id: string; name: string } | null
   module?: { id: string; name: string } | null
+  tags?: { id: string; name: string }[]
   appliedVersions?: string | null
 }
 export type SearchResponse = {
@@ -40,7 +43,7 @@ function recentKey(userId?: string) {
   return userId ? `vacom.search.recent.${userId}` : ''
 }
 
-function loadRecent(userId?: string): string[] {
+export function loadRecent(userId?: string): string[] {
   const key = recentKey(userId)
   if (!key) return []
   try {
@@ -61,6 +64,11 @@ function persistRecent(userId: string | undefined, items: string[]) {
   } catch {
     // Ignore storage quota / privacy mode errors
   }
+  window.dispatchEvent(new Event('vacom:recent-searches'))
+}
+
+export function removeRecent(userId: string | undefined, term: string) {
+  persistRecent(userId, loadRecent(userId).filter(item => item !== term))
 }
 
 function foldVietnamese(text: string): { folded: string; map: number[] } {
@@ -122,18 +130,19 @@ export function SearchCombobox({
   onChange,
   filters,
   onSubmit,
+  variant = 'default',
 }: {
   value: string
   onChange: (value: string) => void
   filters: URLSearchParams
   onSubmit: () => void
+  variant?: 'default' | 'header'
 }) {
   const id = useId()
   const navigate = useNavigate()
   const location = useLocation()
   const userId = useIdentity((s) => s.remoteUser?.id)
   const [open, setOpen] = useState(false)
-  const [composing, setComposing] = useState(false)
   const [items, setItems] = useState<SearchArticle[]>([])
   const [recent, setRecent] = useState<string[]>(() => loadRecent(userId))
   const [loading, setLoading] = useState(false)
@@ -145,16 +154,24 @@ export function SearchCombobox({
   const filterKey = filters.toString()
   const query = value.trim()
 
-  const showRecent = open && !composing && query.length === 0 && recent.length > 0
-  const showLive = open && !composing && query.length > 0
+  const showRecent = open && query.length === 0 && recent.length > 0
+  const showLive = open && query.length > 0
   const showSuggestions = showRecent || showLive
   const optionCount = showRecent ? recent.length : items.length
 
   useEffect(() => {
-    setRecent(loadRecent(userId))
+    const update = () => setRecent(loadRecent(userId))
+    update()
+    window.addEventListener('vacom:recent-searches', update)
+    window.addEventListener('storage', update)
+    return () => {
+      window.removeEventListener('vacom:recent-searches', update)
+      window.removeEventListener('storage', update)
+    }
   }, [userId])
 
   useEffect(() => {
+    if (variant === 'header' && location.pathname === '/search') return
     function onGlobalKeyDown(event: KeyboardEvent) {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target as HTMLElement | null
@@ -173,7 +190,7 @@ export function SearchCombobox({
     }
     window.addEventListener('keydown', onGlobalKeyDown)
     return () => window.removeEventListener('keydown', onGlobalKeyDown)
-  }, [])
+  }, [variant, location.pathname])
 
   function close() {
     generation.current++
@@ -216,11 +233,7 @@ export function SearchCombobox({
   }
 
   function removeRecentItem(term: string) {
-    setRecent((prev) => {
-      const next = prev.filter((item) => item !== term)
-      persistRecent(userId, next)
-      return next
-    })
+    removeRecent(userId, term)
     setSelected(-1)
     input.current?.focus()
   }
@@ -248,7 +261,7 @@ export function SearchCombobox({
     setMessage('')
     setLoading(false)
     const current = ++generation.current
-    if (!open || composing || !userId || query.length < 2 || query.length > 300 || (query.startsWith('#') && !/^#[1-9][0-9]*$/.test(query))) {
+    if (!open || !userId || query.length < 2 || query.length > 300 || (query.startsWith('#') && !/^#[1-9][0-9]*$/.test(query))) {
       return
     }
     const controller = new AbortController()
@@ -261,7 +274,7 @@ export function SearchCombobox({
     const valid = () => !controller.signal.aborted && current === generation.current
 
     const saved = cache.get(key)
-    if (saved && Date.now() - saved.at < 15000) {
+    if (saved && Date.now() - saved.at < 60000) {
       setItems(saved.items)
       setMessage(saved.items.length ? '' : 'Chưa có gợi ý phù hợp. Nhấn Tra cứu để tìm đầy đủ.')
       return
@@ -274,7 +287,7 @@ export function SearchCombobox({
 
     setLoading(true)
     setMessage('')
-    const timer = window.setTimeout(async () => {
+    void (async () => {
       if (!valid()) return
       try {
         const response = await apiRequest('search?' + params, { signal: controller.signal })
@@ -302,18 +315,17 @@ export function SearchCombobox({
       } finally {
         if (valid()) setLoading(false)
       }
-    }, 200)
+    })()
 
     return () => {
-      clearTimeout(timer)
       controller.abort()
     }
     // A whitespace-only edit still invalidates the previous generation and must restart it.
-  }, [value, filterKey, open, composing, userId])
+  }, [value, filterKey, open, userId])
 
   return (
     <div
-      className="search-combobox"
+      className={'search-combobox' + (variant === 'header' ? ' header-search' : '')}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) close()
       }}
@@ -341,30 +353,26 @@ export function SearchCombobox({
             autoComplete="off"
             maxLength={300}
             value={value}
-            placeholder="Nhập mã bài, triệu chứng hoặc mã lỗi"
+            placeholder={variant === 'header' ? 'Tra cứu mã bài, triệu chứng, mã lỗi' : 'Nhập mã bài, triệu chứng hoặc mã lỗi'}
             aria-autocomplete="list"
             aria-expanded={showSuggestions}
             aria-controls={showSuggestions ? id + '-list' : undefined}
-            aria-describedby={id + '-hint'}
             aria-activedescendant={showSuggestions && selected >= 0 ? id + '-option-' + selected : undefined}
             onFocus={() => setOpen(true)}
             onClick={() => setOpen(true)}
             onCompositionStart={() => {
               composition.current = true
-              generation.current++
-              setItems([])
-              setSelected(-1)
-              setLoading(false)
-              setComposing(true)
+            }}
+            onCompositionUpdate={(event) => {
+              onChange(event.currentTarget.value)
+              setOpen(true)
             }}
             onCompositionEnd={(event) => {
               composition.current = false
               onChange(event.currentTarget.value)
-              setComposing(false)
             }}
             onBlur={() => {
               composition.current = false
-              setComposing(false)
             }}
             onChange={(e) => {
               generation.current++
@@ -404,10 +412,10 @@ export function SearchCombobox({
           />
           {value && (
             <Button type="button" variant="ghost" className="search-clear" aria-label="Xóa từ khóa" onClick={clearInput}>
-              <X size={16} aria-hidden="true" />
+              <X size={20} strokeWidth={2.25} aria-hidden="true" />
             </Button>
           )}
-          <Button type="submit">Tra cứu</Button>
+          {variant !== 'header' && <Button type="submit">Tra cứu</Button>}
         </form>
 
         {showRecent && (
@@ -505,11 +513,6 @@ export function SearchCombobox({
         )}
       </div>
 
-      <p id={id + '-hint'} className="muted search-hint">
-        {composing
-          ? 'Đang nhập tiếng Việt. Gợi ý sẽ xuất hiện sau khi bạn nhập xong.'
-          : 'Nhấn / để tìm nhanh — Ví dụ: #123, E101, không lưu được đơn'}
-      </p>
     </div>
   )
 }

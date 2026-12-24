@@ -1,10 +1,9 @@
-import { ArticleCover } from '@/components/shared/ArticleCover'
+import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
-import { DatabaseSearchPanel } from '@/features/viewer/DatabaseSearch'
-import { BackButton } from '@/components/shared/BackButton'
+import { PinnedCarousel } from './PinnedCarousel'
 import { Modal } from '@/components/shared/Modal'
-import { ChevronDown, Pin } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { PinnedBadge } from '@/components/shared/PinnedBadge'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
 import { documentText, type RichDocument } from '@/components/shared/richText'
@@ -14,7 +13,7 @@ import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
 import { safeReturnTo, syncSession } from '@/features/identity/identity'
 import { getDraftArticle, type DraftForm, type EditorArticle } from './draft-api'
 
-type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;appliedVersions?:string|null}
+type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;tags?:{id:string;name:string}[];appliedVersions?:string|null}
 type Label = {id:string;name:string}
 type Revision = Card & {attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
@@ -130,11 +129,10 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
     src:f.contentUrl,thumbnailUrl:f.thumbnailUrl,name:f.name,caption:f.caption??"",kind:f.mime.startsWith("image/")?"image" as const:"file" as const
   }))
   return <article className="panel detail stack">
-    <header className="stack compact"><p className="eyebrow">Mã bài {item.code}</p><h1>{item.title}</h1>
+    <header className="stack compact"><div className="article-detail-topline"><p className="eyebrow">Mã bài {item.code}</p>{!historical && item.pinnedAt && <PinnedBadge linked />}</div><h1>{item.title}</h1>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></header>
     {historical ? <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code}>Mở bài hiện hành</Link></p> : <>
       <ArticleCopyActions key={item.code} code={item.code} />
-      {item.pinnedAt && <Link className="notice notice-heading" to="/incidents"><Pin size={18} aria-hidden="true" />Bài đang được ghim trong mục Sự cố — Xem trạng thái</Link>}
     </>}
     <p className="muted">{Number.isFinite(verifiedAt) ? 'Đã xác minh nội dung: '+date(item.verifiedAt!) : 'Chưa có thông tin xác minh nội dung.'}</p>
     {needsReview && <p className="notice" role="status">{historical ? 'Phiên bản này' : 'Hướng dẫn này'} đã quá 90 ngày kể từ lần xác minh. Cần rà soát lại điều kiện áp dụng trước khi sử dụng.</p>}
@@ -152,62 +150,55 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
 }
 
 function Pagination({page,total,size,onPage}:{page:number;total:number;size:number;onPage:(page:number)=>void}) {
-  if(total<=size)return null
-  return <div className="actions"><Button variant="outline" disabled={page<=1} onClick={()=>onPage(page-1)}>Trang trước</Button>
-    <span>Trang {page}/{Math.ceil(total/size)}</span>
-    <Button variant="outline" disabled={page*size>=total} onClick={()=>onPage(page+1)}>Trang sau</Button></div>
+  const pageCount=Math.ceil(total/size)
+  if(pageCount<=1)return null
+  const pages=[...new Set([1,page-1,page,page+1,pageCount])].filter(value=>value>=1&&value<=pageCount).sort((a,b)=>a-b)
+  return <nav className="article-pagination" aria-label="Chọn trang bài viết">
+    <button type="button" disabled={page<=1} onClick={()=>onPage(page-1)}>Trước</button>
+    {pages.map((value,index)=><span key={value} className="pagination-slot">
+      {index>0&&value-pages[index-1]>1&&<span className="pagination-ellipsis" aria-hidden="true">…</span>}
+      <button type="button" className={value===page?'active':''} aria-label={'Trang '+value} aria-current={value===page?'page':undefined} onClick={()=>onPage(value)}>{value}</button>
+    </span>)}
+    <button type="button" disabled={page>=pageCount} onClick={()=>onPage(page+1)}>Sau</button>
+  </nav>
 }
 
 function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
-  return <ul className={embedded ? 'admin-list public-article-list' : 'panel admin-list public-article-list'}>{items.map(item => <li key={item.code}>
-    <Link className="public-article-link article-card-with-cover" to={item.url}>
-      <ArticleCover code={item.code} />
-      <div><p className="eyebrow">Mã bài {item.code}</p><h3>{item.title}</h3><p>{item.descriptionSnippet}</p>
-        <p className="metadata"><span>{item.product?.name||'Chưa phân loại'}</span>{item.module&&<span>{item.module.name}</span>}{item.appliedVersions&&<span>Phiên bản {item.appliedVersions}</span>}</p>
-        <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></div>
-    </Link>
-  </li>)}</ul>
+  return <ul className={embedded ? 'public-article-list' : 'public-article-list public-article-list-standalone'}>{items.map(item =>
+    <li key={item.code}><ArticleNewsCard article={item} /></li>)}</ul>
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
-  const [expanded,setExpanded]=useState(true)
-  const contentId=useId()
   const [page,setPage]=useState(1)
-  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?3:20)+'&page='+page)
+  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?5:20)+'&page='+page)
   if(home && data && !data.items.length) return null
+  if(home) return <div className="stack compact">
+    {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài ghim</Button></State> : !data ? <State title="Đang tải bài ghim"/> : <PinnedCarousel items={data.items} />}
+    {data && data.total > 0 && <Link className="text-link pinned-view-all" to="/incidents">Xem tất cả sự cố đang diễn ra →</Link>}
+  </div>
   return <div className="stack">
-    {!home && <BackButton/>}
+    <h1 className="page-title">Sự cố đang diễn ra</h1>
     <section className="panel stack compact" aria-label="Sự cố đang diễn ra">
-    <header>{home?<h2><button type="button" className="pinned-toggle" aria-expanded={expanded} aria-controls={contentId} onClick={()=>setExpanded(value=>!value)}>
-      <span className="flex items-center gap-2">Sự cố đang diễn ra <Pin size={18} aria-hidden="true" /></span>
-      <ChevronDown size={18} aria-hidden="true" className={expanded?'rotate-180':''}/>
-    </button></h2>:<h1>Sự cố đang diễn ra</h1>}
-    </header>
-    <div id={contentId} hidden={home && !expanded}>
-    <div className="stack compact">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại sự cố</Button></State> : !data ? <State title="Đang tải bài ghim"/> :
       data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
-    {home && data && data.items.length > 0 && <footer className="actions justify-end">
-      <Link className="button button-outline" to="/incidents">Xem tất cả</Link>
-    </footer>}
-    {!home && data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
-    </div>
-    </div>
-  </section>
+    {data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
+    </section>
   </div>
 }
 
 export function DatabasePublicCatalog() {
   const [page,setPage]=useState(1)
-  const {data,error,reload}=useRead<Page<Card>>('articles?page='+page)
-  return <div className="stack"><h1>Cẩm nang xử lý sự cố</h1>
-    <p className="muted">Tìm hướng dẫn theo triệu chứng, mã lỗi hoặc mã bài, rồi đối chiếu điều kiện trước khi xử lý.</p>
-    <DatabaseSearchPanel/>
+  const {data,error,reload}=useRead<Page<Card>>('articles?page='+page+'&pageSize=6')
+  function changePage(nextPage:number) {
+    setPage(nextPage)
+    document.getElementById('recent-articles')?.scrollIntoView({behavior:'smooth',block:'start'})
+  }
+  return <div className="stack"><h1 className="page-title">Cẩm nang xử lý sự cố</h1>
     <PinnedArticles home/>
-    <section className="panel stack compact" aria-label="Bài viết">
+    <section id="recent-articles" className="panel stack compact" aria-label="Bài viết">
       <h2>Bài cập nhật gần đây</h2>
       {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
-      {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />}
+      {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={changePage} />}
     </section>
   </div>
 }

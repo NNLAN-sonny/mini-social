@@ -6,6 +6,7 @@ import { ArticleBody, ArticleSummary } from '@/components/shared/ArticleContent'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/shared/SelectField'
 import type { Article } from '@/mocks/articles'
 import { MetadataFields, validateMetadata } from '@/features/catalog/MetadataFields'
 import { useDemo } from '@/mocks/demo'
@@ -42,9 +43,8 @@ export function ArticleAdminList() {
     <section className="panel stack compact" aria-label="Danh sách bài">
       <div className="admin-filters">
         <label>Tìm mã hoặc tiêu đề<Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={demo ? "Ví dụ #123" : undefined} /></label>
-        <label>Trạng thái<select value={filter} onChange={(event) => setFilter(event.target.value)}>
-          <option value="">Tất cả</option>{Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-        </select></label>
+        <label>Trạng thái<SelectField aria-label="Trạng thái" value={filter} onValueChange={setFilter}
+          options={[{ value: '', label: 'Tất cả' }, ...Object.entries(statusLabels).map(([value, label]) => ({ value, label }))]} /></label>
       </div>
       {noticeMessage && <p role="status">{noticeMessage}</p>}
       {!list.length && <State title="Không có bài phù hợp"><Button variant="outline" onClick={() => { setQuery(''); setFilter('') }}>Xóa bộ lọc</Button></State>}
@@ -283,7 +283,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
   }
 
   if (view === 'done') return <section className="panel stack" aria-live="polite">
-    <span className="icon-tile"><Check size={22} /></span>
+    <span className="icon-tile"><Check size={27} strokeWidth={2.5} /></span>
     <h1>Đã xuất bản bài {initialCode}</h1>
     <p>{draft.title}</p>
     {demo && indexing && <p className="notice">Chỉ mục tìm kiếm đang cập nhật. Bài có thể mở ngay bằng mã.</p>}
@@ -308,9 +308,9 @@ function Editor({ initialCode }: { initialCode?: number }) {
       {archived && <p className="notice">Bài đang lưu trữ. Người xem chỉ đọc được sau khi bạn xác nhận phục hồi và xuất bản.</p>}
       {existing?.restoredFrom && <p className="muted">Nháp phục hồi từ phiên bản {existing.restoredFrom}.</p>}
       {initialCode && <Link className="text-link" to={`/admin/articles/${initialCode}/history`}>Xem lịch sử phiên bản</Link>}
-      {demo && <label className="operation-switch">Kịch bản thao tác<select value={mode} onChange={(event) => setMode(event.target.value as EditorMode)} disabled={!!busy}>
-        {Object.entries(modes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select></label>}
+      {demo && <label className="operation-switch">Kịch bản thao tác<SelectField aria-label="Kịch bản thao tác" value={mode}
+        onValueChange={value => setMode(value as EditorMode)} disabled={!!busy}
+        options={Object.entries(modes).map(([value, label]) => ({ value, label }))} /></label>}
     </section>
     {conflict && <section className="panel stack compact" role="alert">
       <h2>Bản nháp đã thay đổi</h2>

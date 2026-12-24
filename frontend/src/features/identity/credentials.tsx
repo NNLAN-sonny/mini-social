@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Eye, EyeOff } from 'lucide-react'
 import { useDemo } from '@/mocks/demo'
 import { authPath, changePassword, demoPause, login, safeReturnTo, sessionAccount, sessionStatus, useIdentity } from './identity'
 
@@ -13,6 +14,7 @@ export function LoginPage() {
   const status = useIdentity(sessionStatus)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
@@ -57,8 +59,14 @@ export function LoginPage() {
     <form className="stack compact" onSubmit={(event) => void submit(event)}>
       <label className="field">Email<Input type="email" required maxLength={254} autoComplete="username"
         value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label className="field">Mật khẩu<Input type="password" required maxLength={128} autoComplete="current-password"
-        value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+      <div className="field"><label htmlFor="login-password">Mật khẩu</label>
+        <div className="password-field"><Input id="login-password" type={showPassword ? 'text' : 'password'} required maxLength={128} autoComplete="current-password"
+          value={password} onChange={(event) => setPassword(event.target.value)} />
+          <button type="button" className="password-toggle" aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>
+            {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="actions"><Button type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
         {demo && <Link className="button button-outline" to="/demo">Danh mục luồng</Link>}</div>

@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/shared/SelectField'
 import { categoryLabel, metadataLines, normalizeSearch, useCatalog } from './catalog'
 import type { Category } from './catalog'
 import type { Draft } from '@/features/authoring/workspace'
@@ -47,18 +48,12 @@ export function MetadataFields({ draft, change, changeProduct, catalog }: Props)
   return <details className="panel">
     <summary>Thông tin bổ sung</summary>
     <div className="editor-meta">
-      <label className="field">Sản phẩm<select aria-label="Sản phẩm" value={draft.productId} onChange={(event) => changeProduct(event.target.value)}>
-        <option value="">Chưa chọn</option>
-        {products.filter((item) => item.active || item.id === draft.productId).map((item) => <option key={item.id} value={item.id}>
-          {item.name}{!item.active && ' (Đã ngừng sử dụng)'}
-        </option>)}
-      </select></label>
-      <label className="field">Phân hệ<select value={draft.moduleId} disabled={!product} onChange={(event) => change('moduleId', event.target.value)}>
-        <option value="">Chưa chọn</option>
-        {moduleOptions.map((item) => <option key={item.id} value={item.id}>
-          {item.name}{(!item.active || !product?.active) && ' (Đã ngừng sử dụng)'}
-        </option>)}
-      </select></label>
+      <label className="field">Sản phẩm<SelectField aria-label="Sản phẩm" value={draft.productId} onValueChange={changeProduct}
+        options={[{ value: '', label: 'Chưa chọn' }, ...products.filter(item => item.active || item.id === draft.productId)
+          .map(item => ({ value: item.id, label: item.name + (!item.active ? ' (Đã ngừng sử dụng)' : '') }))]} /></label>
+      <label className="field">Phân hệ<SelectField aria-label="Phân hệ" value={draft.moduleId} disabled={!product} onValueChange={value => change('moduleId', value)}
+        options={[{ value: '', label: 'Chưa chọn' }, ...moduleOptions.map(item => ({ value: item.id,
+          label: item.name + ((!item.active || !product?.active) ? ' (Đã ngừng sử dụng)' : '') }))]} /></label>
       <label className="field">Phiên bản áp dụng<Input maxLength={300} value={draft.version} onChange={(event) => change('version', event.target.value)} /></label>
       <label className="field">Mã lỗi <textarea className="input metadata-text" rows={2} value={draft.error} placeholder="Mỗi dòng một mã"
         onChange={(event) => change('error', event.target.value)} /></label>
