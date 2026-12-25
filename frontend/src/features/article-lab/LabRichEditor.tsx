@@ -5,7 +5,7 @@ import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Popover as PopoverPrimitive } from 'radix-ui'
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code2, Heading1, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListChecks, ListOrdered, Palette, Quote, Redo2, Strikethrough, Underline, Undo2 } from 'lucide-react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code2, Heading1, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListChecks, ListOrdered, Palette, Quote, Redo2, Strikethrough, Underline, Undo2, Wrench, AlertCircle, Type } from 'lucide-react'
 import { safeLink, type RichDocument } from '@/components/shared/richText'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -82,6 +82,22 @@ const LabAlignment = Extension.create({
 })
 
 const maxInlineImageSize = 20 * 1024 * 1024
+type SlashCommand = { label: string; keywords: string; icon: ReactNode; run: (editor: Editor) => void }
+type SlashMenu = { from: number; to: number; query: string; x: number; y: number }
+const slashCommands: SlashCommand[] = [
+  { label: 'Mô tả lỗi', keywords: 'mo ta loi error symptom', icon: <AlertCircle size={17} />, run: editor => editor.chain().focus().insertContent([{ type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Mô tả lỗi' }] }, { type: 'paragraph' }]).run() },
+  { label: 'Phương án xử lý', keywords: 'phuong an xu ly solution fix', icon: <Wrench size={17} />, run: editor => editor.chain().focus().insertContent([{ type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Phương án xử lý' }] }, { type: 'paragraph' }]).run() },
+  { label: 'Văn bản', keywords: 'van ban text paragraph', icon: <Type size={17} />, run: editor => editor.chain().focus().setParagraph().run() },
+  ...([1, 2, 3] as const).map(level => ({ label: `Tiêu đề H${level}`, keywords: `tieu de h${level} heading ${level}`, icon: <span className="lab-slash-heading">H{level}</span>, run: (editor: Editor) => editor.chain().focus().setHeading({ level }).run() })),
+  { label: 'Danh sách dấu đầu dòng', keywords: 'danh sach bullet list', icon: <List size={17} />, run: editor => editor.chain().focus().toggleBulletList().run() },
+  { label: 'Danh sách đánh số', keywords: 'danh sach numbered list', icon: <ListOrdered size={17} />, run: editor => editor.chain().focus().toggleOrderedList().run() },
+  { label: 'Checklist', keywords: 'checklist todo task', icon: <ListChecks size={17} />, run: editor => editor.chain().focus().toggleTaskList().run() },
+  { label: 'Trích dẫn', keywords: 'trich dan quote', icon: <Quote size={17} />, run: editor => editor.chain().focus().toggleBlockquote().run() },
+  { label: 'Khối mã', keywords: 'khoi ma code', icon: <Code2 size={17} />, run: editor => editor.chain().focus().toggleCodeBlock().run() },
+  { label: 'Ảnh', keywords: 'anh image picture', icon: <ImagePlus size={17} />, run: () => {} },
+]
+const normalizeCommand = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase()
+const matchingCommands = (query: string) => slashCommands.filter(command => normalizeCommand(`${command.label} ${command.keywords}`).includes(normalizeCommand(query)))
 function readImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -117,6 +133,37 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
   const sizeSelection = useRef<{ from: number; to: number } | null>(null)
   const imageInput = useRef<HTMLInputElement>(null)
   const editorRef = useRef<Editor | null>(null)
+  const [slashMenu, setSlashMenu] = useState<SlashMenu | null>(null)
+  const slashMenuRef = useRef<SlashMenu | null>(null)
+  const slashListRef = useRef<HTMLDivElement>(null)
+  const [slashIndex, setSlashIndex] = useState(0)
+  const slashIndexRef = useRef(0)
+  const dismissedSlash = useRef('')
+  const closeSlash = () => { slashMenuRef.current = null; setSlashMenu(null); setSlashIndex(0); slashIndexRef.current = 0 }
+  const updateSlash = (current: Editor) => {
+    const { selection } = current.state
+    if (!selection.empty || selection.$from.parent.type.name !== 'paragraph') { closeSlash(); return }
+    const before = selection.$from.parent.textBetween(0, selection.$from.parentOffset)
+    const match = before.match(/^\/([^\s/]*)$/)
+    if (!match) { dismissedSlash.current = ''; closeSlash(); return }
+    const from = selection.from - before.length
+    if (dismissedSlash.current === `${from}:${before}`) { closeSlash(); return }
+    const coords = current.view.coordsAtPos(selection.from)
+    const menu = { from, to: selection.from, query: match[1], x: Math.max(8, Math.min(coords.left, window.innerWidth - 280)), y: coords.bottom + 6 }
+    slashMenuRef.current = menu
+    setSlashMenu(menu)
+    setSlashIndex(0); slashIndexRef.current = 0
+  }
+  const runSlash = (index: number) => {
+    const current = editorRef.current
+    const menu = slashMenuRef.current
+    const command = menu && matchingCommands(menu.query)[index]
+    if (!current || !menu || !command) return
+    closeSlash()
+    current.chain().focus().deleteRange({ from: menu.from, to: menu.to }).run()
+    if (command.label === 'Ảnh') imageInput.current?.click()
+    else command.run(current)
+  }
   const insertImages = async (files: File[], position?: number) => {
     if (!files.length) return
     if (files.some(file => !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > maxInlineImageSize)) {
@@ -138,6 +185,19 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
     immediatelyRender: true,
     editorProps: {
       attributes: { role: 'textbox', 'aria-label': 'Nội dung', 'aria-multiline': 'true' },
+      handleKeyDown: (_view, event) => {
+        const menu = slashMenuRef.current
+        if (!menu) return false
+        const count = matchingCommands(menu.query).length
+        if (event.key === 'Escape') { dismissedSlash.current = `${menu.from}:/${menu.query}`; closeSlash(); return true }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          if (!count) return false
+          const next = (slashIndexRef.current + (event.key === 'ArrowDown' ? 1 : -1) + count) % count
+          slashIndexRef.current = next; setSlashIndex(next); return true
+        }
+        if (event.key === 'Enter' && count) { runSlash(slashIndexRef.current); return true }
+        return false
+      },
       handlePaste: (view, event) => {
         const images = Array.from(event.clipboardData?.files ?? []).filter(file => file.type.startsWith('image/'))
         if (!images.length) return false
@@ -152,9 +212,19 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
       },
     },
     onUpdate: ({ editor: current }) => onChange(current.getJSON()),
-    onTransaction: () => refresh(count => count + 1),
+    onTransaction: ({ editor: current }) => { refresh(count => count + 1); updateSlash(current) },
   })
   editorRef.current = editor
+
+  useEffect(() => {
+    const list = slashListRef.current
+    const selected = list?.querySelector<HTMLElement>('.lab-slash-option.is-selected')
+    if (!list || !selected) return
+    const listBounds = list.getBoundingClientRect()
+    const selectedBounds = selected.getBoundingClientRect()
+    if (selectedBounds.bottom > listBounds.bottom) list.scrollTop += selectedBounds.bottom - listBounds.bottom
+    else if (selectedBounds.top < listBounds.top) list.scrollTop -= listBounds.top - selectedBounds.top
+  }, [slashIndex, slashMenu?.query])
 
   useEffect(() => {
     if (editor && JSON.stringify(editor.getJSON()) !== JSON.stringify(value)) editor.commands.setContent(value, { emitUpdate: false })
@@ -326,6 +396,13 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
     }} />
     {imageError && <p role="alert" className="field-error lab-rich-image-error">{imageError}</p>}
     <LabDocument editor={editor} />
+    {slashMenu && <div ref={slashListRef} className="lab-slash-menu" role="listbox" aria-label="Lệnh chèn khối" style={{ left: slashMenu.x, top: Math.max(8, Math.min(slashMenu.y, window.innerHeight - 340)) }} onMouseDown={event => event.preventDefault()}>
+      <div className="lab-slash-hint">Gõ để tìm lệnh · ↑↓ chọn · Enter chèn</div>
+      {matchingCommands(slashMenu.query).length ? matchingCommands(slashMenu.query).map((command, index) =>
+        <button type="button" role="option" aria-selected={index === slashIndex} className={'lab-slash-option' + (index === slashIndex ? ' is-selected' : '')} key={command.label} onClick={() => runSlash(index)}>
+          <span className="lab-slash-icon" aria-hidden="true">{command.icon}</span><span>{command.label}</span>
+        </button>) : <p className="lab-slash-empty">Không tìm thấy lệnh</p>}
+    </div>}
   </div>
 }
 
