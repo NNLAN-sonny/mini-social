@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Mark, Node, mergeAttributes, type Editor } from '@tiptap/core'
+import { Extension, Mark, Node, mergeAttributes, type Editor } from '@tiptap/core'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { Bold, Code2, Heading2, ImagePlus, Italic, Link2, List, ListChecks, ListOrdered, Palette, Quote, Redo2, Strikethrough, Underline, Undo2 } from 'lucide-react'
+import { Popover as PopoverPrimitive } from 'radix-ui'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code2, Heading1, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListChecks, ListOrdered, Palette, Quote, Redo2, Strikethrough, Underline, Undo2 } from 'lucide-react'
 import { safeLink, type RichDocument } from '@/components/shared/richText'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { SelectField } from '@/components/shared/SelectField'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 
 const sizes = ['normal', 'small', 'large', 'extra-large'] as const
+type Size = typeof sizes[number]
+const sizeLabels = ['Nhỏ', 'Thường', 'Lớn', 'Rất lớn'] as const
+const sizeSteps = ['small', 'normal', 'large', 'extra-large'] as const
 const families = ['sans', 'serif', 'mono'] as const
 const colors = ['default', 'red', 'green', 'amber', 'purple'] as const
 type StyleKey = 'size' | 'family' | 'color'
@@ -57,6 +60,27 @@ const LabImage = Node.create({
   renderHTML({ HTMLAttributes }) { return ['img', mergeAttributes(HTMLAttributes, { 'data-lab-image': '' })] },
 })
 
+const alignments = ['left', 'center', 'right', 'justify'] as const
+type Alignment = typeof alignments[number]
+const LabAlignment = Extension.create({
+  name: 'labAlignment',
+  addGlobalAttributes() {
+    return [{
+      types: ['paragraph', 'heading'],
+      attributes: {
+        textAlign: {
+          default: 'left',
+          parseHTML: element => {
+            const value = element.getAttribute('data-lab-align') ?? element.style.textAlign
+            return alignments.includes(value as Alignment) ? value : 'left'
+          },
+          renderHTML: attributes => ({ 'data-lab-align': alignments.includes(attributes.textAlign as Alignment) ? attributes.textAlign : 'left' }),
+        },
+      },
+    }]
+  },
+})
+
 const maxInlineImageSize = 20 * 1024 * 1024
 function readImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -68,13 +92,18 @@ function readImage(file: File): Promise<string> {
 }
 
 const extensions = [
-  StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: false, linkOnPaste: false, isAllowedUri: url => Boolean(safeLink(url)) } }),
+  StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: false, linkOnPaste: false, isAllowedUri: url => Boolean(safeLink(url)) } }),
   TaskList,
   TaskItem.configure({ nested: true }),
   Placeholder.configure({ placeholder: 'Bắt đầu viết nội dung...', includeChildren: true }),
   LabStyleMark,
   LabImage,
+  LabAlignment,
 ]
+
+function LabDocument({ editor, preview = false }: { editor: Editor | null; preview?: boolean }) {
+  return <EditorContent editor={editor} className={'lab-rich-document ' + (preview ? 'lab-rich-preview' : 'lab-rich-page')} />
+}
 
 export function LabRichEditor({ value, onChange }: { value: RichDocument; onChange: (value: RichDocument) => void }) {
   const selection = useRef<{ from: number; to: number } | null>(null)
@@ -83,6 +112,9 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
   const [link, setLink] = useState('')
   const [linkError, setLinkError] = useState('')
   const [imageError, setImageError] = useState('')
+  const [sizeOpen, setSizeOpen] = useState(false)
+  const [selectedSize, setSelectedSize] = useState<Size>('normal')
+  const sizeSelection = useRef<{ from: number; to: number } | null>(null)
   const imageInput = useRef<HTMLInputElement>(null)
   const editorRef = useRef<Editor | null>(null)
   const insertImages = async (files: File[], position?: number) => {
@@ -128,6 +160,21 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
     if (editor && JSON.stringify(editor.getJSON()) !== JSON.stringify(value)) editor.commands.setContent(value, { emitUpdate: false })
   }, [editor, value])
 
+  useEffect(() => {
+    if (!editor) return
+    const syncSize = () => {
+      const { from, to } = editor.state.selection
+      const previous = sizeSelection.current
+      if (previous && previous.from === from && previous.to === to) return
+      sizeSelection.current = { from, to }
+      const size = editor.getAttributes('labStyle').size as Size
+      setSelectedSize(sizes.includes(size) ? size : 'normal')
+    }
+    syncSize()
+    editor.on('selectionUpdate', syncSize)
+    return () => { editor.off('selectionUpdate', syncSize) }
+  }, [editor])
+
   function tool(label: string, active: boolean, action: () => void, icon: ReactNode, disabled = false, shortcut?: string) {
     return <Button type="button" variant="ghost" title={shortcut ? `${label} (${shortcut})` : label} aria-label={label} aria-keyshortcuts={shortcut} aria-pressed={active} disabled={!editor || disabled}
       onPointerDown={event => {
@@ -137,22 +184,71 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
   }
 
   const currentStyle = { ...defaults, ...editor?.getAttributes('labStyle') } as LabStyle
-  function setStyle(key: StyleKey, value: string) {
+  function setAlignment(alignment: Alignment) {
+    editor?.chain().focus().command(({ tr }) => {
+      const { from, to } = tr.selection
+      const positions: number[] = []
+      tr.doc.nodesBetween(from, to, (node, position) => {
+        if (node.type.name === 'paragraph' || node.type.name === 'heading') positions.push(position)
+      })
+      if (!positions.length) {
+        const cursor = tr.doc.resolve(from)
+        for (let depth = cursor.depth; depth > 0; depth--) {
+          const node = cursor.node(depth)
+          if (node.type.name === 'paragraph' || node.type.name === 'heading') {
+            positions.push(cursor.before(depth))
+            break
+          }
+        }
+      }
+      for (const position of positions) {
+        const node = tr.doc.nodeAt(position)
+        if (node) tr.setNodeMarkup(position, undefined, { ...node.attrs, textAlign: alignment })
+      }
+      return positions.length > 0
+    }).run()
+  }
+  function aligned(alignment: Alignment) {
+    return !!editor && (editor.isActive('paragraph', { textAlign: alignment }) || editor.isActive('heading', { textAlign: alignment }))
+  }
+  function setStyle(key: StyleKey, value: string, keepSelection = false) {
     if (!editor || !allowed[key].includes(value)) return
-    const next = { ...defaults, ...editor.getAttributes('labStyle'), [key]: value } as LabStyle
-    const chain = editor.chain().focus(undefined, { scrollIntoView: false })
+    const next = { ...defaults, ...editor.getAttributes('labStyle'), size: selectedSize, [key]: value } as LabStyle
+    if (key === 'size') {
+      const { from, to } = editor.state.selection
+      sizeSelection.current = { from, to }
+      setSelectedSize(value as Size)
+    }
+    const chain = keepSelection ? editor.chain() : editor.chain().focus(undefined, { scrollIntoView: false })
     if (selection.current) chain.setTextSelection(selection.current)
     if (Object.keys(defaults).every(item => next[item as StyleKey] === defaults[item as StyleKey])) chain.unsetMark('labStyle').run()
     else chain.setMark('labStyle', next).run()
-    selection.current = null
+    if (!keepSelection) selection.current = null
   }
 
-  function styleSelect(key: StyleKey, label: string, options: { value: string; label: string }[]) {
-    return <div className="lab-rich-style-select" onPointerDownCapture={() => {
-      if (editor) selection.current = { from: editor.state.selection.from, to: editor.state.selection.to }
+  function sizeSlider() {
+    const step = Math.max(0, sizeSteps.indexOf(selectedSize))
+    return <PopoverPrimitive.Root open={sizeOpen} onOpenChange={open => {
+      if (open && editor) selection.current = { from: editor.state.selection.from, to: editor.state.selection.to }
+      if (!open) selection.current = null
+      setSizeOpen(open)
     }}>
-      <SelectField aria-label={label} value={currentStyle[key]} options={options} onValueChange={value => setStyle(key, value)} />
-    </div>
+      <PopoverPrimitive.Trigger asChild>
+        <Button type="button" variant="ghost" className="lab-rich-size-trigger" disabled={!editor}
+          aria-label={`Cỡ chữ ${step + 1}: ${sizeLabels[step]}`} title={`Cỡ chữ: ${step + 1} - ${sizeLabels[step]}`}>
+          <span aria-hidden="true">S<sub>{step + 1}</sub></span>
+        </Button>
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content sideOffset={6} align="start" className="lab-rich-size-popover">
+          <label htmlFor="lab-rich-size-range">Cỡ chữ: {step + 1} - {sizeLabels[step]}</label>
+          <input id="lab-rich-size-range" type="range" min="1" max="4" step="1" value={step + 1}
+            aria-valuetext={sizeLabels[step]}
+            onChange={event => setStyle('size', sizeSteps[Number(event.currentTarget.value) - 1], true)} />
+          <span className="lab-rich-size-ticks" aria-hidden="true">{sizeSteps.map((size, index) => <span key={size}>{index + 1}</span>)}</span>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   }
 
   function colorSelect(options: { value: string; label: string }[]) {
@@ -179,16 +275,20 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
       {tool('Gạch chân', !!editor?.isActive('underline'), () => editor?.chain().focus().toggleUnderline().run(), <Underline size={17} />, false, 'Control+U')}
       {tool('Gạch ngang', !!editor?.isActive('strike'), () => editor?.chain().focus().toggleStrike().run(), <Strikethrough size={17} />)}
       <span className="lab-rich-divider" aria-hidden="true" />
-      {styleSelect('size', 'Cỡ chữ', [
-        { value: 'normal', label: 'Cỡ thường' }, { value: 'small', label: 'Nhỏ' },
-        { value: 'large', label: 'Lớn' }, { value: 'extra-large', label: 'Rất lớn' },
-      ])}
+      {sizeSlider()}
       {colorSelect([
         { value: 'default', label: 'Mặc định' }, { value: 'red', label: 'Đỏ' },
         { value: 'green', label: 'Xanh lá' }, { value: 'amber', label: 'Vàng đậm' }, { value: 'purple', label: 'Tím' },
       ])}
       <span className="lab-rich-divider" aria-hidden="true" />
+      {tool('Căn trái', aligned('left'), () => setAlignment('left'), <AlignLeft size={17} />)}
+      {tool('Căn giữa', aligned('center'), () => setAlignment('center'), <AlignCenter size={17} />)}
+      {tool('Căn phải', aligned('right'), () => setAlignment('right'), <AlignRight size={17} />)}
+      {tool('Căn đều', aligned('justify'), () => setAlignment('justify'), <AlignJustify size={17} />)}
+      <span className="lab-rich-divider" aria-hidden="true" />
+      {tool('Tiêu đề cấp 1', !!editor?.isActive('heading', { level: 1 }), () => editor?.chain().focus().toggleHeading({ level: 1 }).run(), <Heading1 size={17} />)}
       {tool('Tiêu đề cấp 2', !!editor?.isActive('heading', { level: 2 }), () => editor?.chain().focus().toggleHeading({ level: 2 }).run(), <Heading2 size={17} />)}
+      {tool('Tiêu đề cấp 3', !!editor?.isActive('heading', { level: 3 }), () => editor?.chain().focus().toggleHeading({ level: 3 }).run(), <Heading3 size={17} />)}
       {tool('Danh sách dấu đầu dòng', !!editor?.isActive('bulletList'), () => editor?.chain().focus().toggleBulletList().run(), <List size={17} />)}
       {tool('Danh sách đánh số', !!editor?.isActive('orderedList'), () => editor?.chain().focus().toggleOrderedList().run(), <ListOrdered size={17} />)}
       {tool('Danh sách checklist', !!editor?.isActive('taskList'), () => editor?.chain().focus().toggleTaskList().run(), <ListChecks size={17} />)}
@@ -225,11 +325,11 @@ export function LabRichEditor({ value, onChange }: { value: RichDocument; onChan
       event.currentTarget.value = ''
     }} />
     {imageError && <p role="alert" className="field-error lab-rich-image-error">{imageError}</p>}
-    <EditorContent editor={editor} className="lab-rich-page" />
+    <LabDocument editor={editor} />
   </div>
 }
 
 export function LabRichPreview({ value }: { value: RichDocument }) {
   const editor = useEditor({ extensions, content: value, editable: false, immediatelyRender: true })
-  return <EditorContent editor={editor} className="lab-rich-preview" />
+  return <LabDocument editor={editor} preview />
 }

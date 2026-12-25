@@ -209,8 +209,13 @@ export function ArticleLab() {
         <Button type="button" variant="outline" onClick={() => setView('preview')}><Eye size={17} /> Xem trước</Button></div>
     </section>}
 
-    {draft && view === 'preview' && <article className="panel detail stack" aria-label="Xem trước bài thử">
-      <div className="article-lab-heading"><p className="eyebrow">XEM TRƯỚC · {dirty ? 'CHƯA LƯU' : 'ĐÃ LƯU'}</p><Button variant="outline" onClick={() => setView('edit')}>Quay lại soạn</Button></div>
+    {draft && view === 'preview' && <article className="panel detail stack article-lab-preview-panel" aria-label="Xem trước bài thử">
+      <div className="article-lab-heading"><div className="article-lab-preview-tags" role="status">
+        <span className="article-lab-preview-tag">Xem trước</span>
+        <span className={'article-lab-preview-tag ' + (dirty || !items.some(item => item.id === draft.id) ? 'is-unsaved' : 'is-saved')}>
+          {dirty || !items.some(item => item.id === draft.id) ? 'Chưa lưu' : 'Đã lưu'}
+        </span>
+      </div><Button variant="outline" onClick={() => setView('edit')}>Quay lại soạn</Button></div>
       <h1>{draft.title.trim() || 'Bài chưa có tiêu đề'}</h1>
       <LabRichPreview value={draft.contentDoc} />
       {draft.files.length > 0 && <section className="stack compact"><h2>Ảnh và tệp đính kèm</h2>{draft.files.map(file => <LocalFile key={file.id} file={file} />)}</section>}
