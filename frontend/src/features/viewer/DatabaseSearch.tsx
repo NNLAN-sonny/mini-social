@@ -1,6 +1,7 @@
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { State } from '@/components/shared/State'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { type SearchArticle, type SearchResponse } from './SearchCombobox'
@@ -17,12 +18,6 @@ type Catalog = Record<'products' | 'modules' | 'tags' | 'publishers', Option[]>
 type Card = SearchArticle
 type Result = SearchResponse
 type ArticlePage = { items: Card[]; total: number; page: number; pageSize: number }
-const searchCache = new Map<string, { at: number; value: Result }>()
-
-useIdentity.subscribe((next, previous) => {
-  if (next.remoteUser?.id !== previous.remoteUser?.id || next.remoteStatus !== previous.remoteStatus) searchCache.clear()
-})
-
 const selectors = [
   ['productId', 'Sản phẩm', 'products'],
   ['moduleId', 'Phân hệ', 'modules'],
@@ -47,19 +42,6 @@ async function load<T>(path: string, signal: AbortSignal): Promise<T> {
     throw Object.assign(new Error(problem.title || 'Tra cứu đang tạm gián đoạn.'), { status: response.status })
   }
   return response.json()
-}
-
-async function loadSearch(path: string, signal: AbortSignal): Promise<Result> {
-  const userId = useIdentity.getState().remoteUser?.id
-  const key = userId ? userId + ':' + path : ''
-  const cached = key && searchCache.get(key)
-  if (cached && Date.now() - cached.at < 60000) return cached.value
-  const value = await load<Result>(path, signal)
-  if (key && !signal.aborted) {
-    if (searchCache.size >= 30) searchCache.delete(searchCache.keys().next().value!)
-    searchCache.set(key, { at: Date.now(), value })
-  }
-  return value
 }
 
 function SearchCard({ card }: { card: Card }) {
@@ -114,9 +96,15 @@ export function DatabaseSearchFilters({
   disabled?: boolean
   children?: ReactNode
 }) {
-  const [catalog, setCatalog] = useState<Catalog>()
-  const [catalogError, setCatalogError] = useState('')
-  const [retry, setRetry] = useState(0)
+  const userId = useIdentity(state => state.remoteUser?.id)
+  const catalogQuery = useQuery({
+    queryKey: ['search-catalog', userId],
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+    queryFn: ({ signal }) => load<Catalog>('catalog', signal),
+  })
+  const catalog = catalogQuery.data
+  const catalogError = catalogQuery.error instanceof Error ? catalogQuery.error.message : ''
   const filterMenu = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     function closeOnOutsideClick(event: PointerEvent) {
@@ -134,17 +122,6 @@ export function DatabaseSearchFilters({
       document.removeEventListener('keydown', closeOnEscape)
     }
   }, [])
-  useEffect(() => {
-    const controller = new AbortController()
-    setCatalogError('')
-    void load<Catalog>('catalog', controller.signal)
-      .then(setCatalog)
-      .catch((e) => {
-        if (!controller.signal.aborted) setCatalogError(e.message)
-      })
-    return () => controller.abort()
-  }, [retry])
-
   const publishedFrom = params.get('publishedFrom') ?? ''
   const publishedTo = params.get('publishedTo') ?? ''
   const optionsFor = (list: (typeof selectors)[number][2]) => catalog?.[list]
@@ -183,7 +160,7 @@ export function DatabaseSearchFilters({
         <div className="search-filter-menu-content stack compact">
           {catalogError && (
             <p role="alert">
-              {catalogError} <Button onClick={() => setRetry((n) => n + 1)}>Tải lại bộ lọc</Button>
+              {catalogError} <Button onClick={() => void catalogQuery.refetch()}>Tải lại bộ lọc</Button>
             </p>
           )}
           <fieldset className="filters search-filter-fields" disabled={disabled}>
@@ -274,31 +251,22 @@ export function DatabaseSearch() {
 
 function AllArticlesResults() {
   const [page, setPage] = useState(1)
-  const [result, setResult] = useState<ArticlePage>()
-  const [error, setError] = useState('')
-  const [pending, setPending] = useState(false)
-  const [retry, setRetry] = useState(0)
-
-  function changePage(next: number) {
-    setResult(undefined)
-    setPage(next)
-  }
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setPending(true)
-    setError('')
-    void load<ArticlePage>(`articles?page=${page}&pageSize=6`, controller.signal)
-      .then(setResult)
-      .catch((cause: Error) => { if (!controller.signal.aborted) setError(cause.message) })
-      .finally(() => { if (!controller.signal.aborted) setPending(false) })
-    return () => controller.abort()
-  }, [page, retry])
+  const userId = useIdentity(state => state.remoteUser?.id)
+  const articles = useQuery({
+    queryKey: ['all-articles', userId, page],
+    enabled: Boolean(userId),
+    staleTime: 30_000,
+    queryFn: ({ signal }) => load<ArticlePage>(`articles?page=${page}&pageSize=6`, signal),
+  })
+  const result = articles.data
+  const error = articles.error instanceof Error ? articles.error.message : ''
+  const pending = articles.isFetching
+  function changePage(next: number) { setPage(next) }
 
   return <div className="stack" aria-label="Danh sách bài viết">
     {result && <p className="muted">Tất cả bài viết — {result.total} bài</p>}
     {pending && !result && <SearchCardSkeleton />}
-    {error && <State title={error} error><Button onClick={() => setRetry(value => value + 1)}>Thử lại</Button></State>}
+    {error && <State title={error} error><Button onClick={() => void articles.refetch()}>Thử lại</Button></State>}
     {result?.items.map(card => <SearchCard key={card.code} card={card} />)}
     {result && result.items.length === 0 && <State title="Chưa có bài viết đã xuất bản" />}
     {result && result.total > result.pageSize && <nav className="article-pagination" aria-label="Phân trang bài viết">
@@ -319,55 +287,50 @@ function SearchResults({ params }: { params: URLSearchParams }) {
     pages: Math.min(10, Math.max(1, Number(location.state?.searchPages) || 1)),
     scroll: Number(location.state?.searchScroll) || 0,
   })
-  const loadedPages = useRef(0)
-  const [result, setResult] = useState<Result>()
-  const [cursor, setCursor] = useState<string | null>(null)
-  const [error, setError] = useState<{ message: string; status?: number }>()
-  const [retry, setRetry] = useState(0)
-  const [pending, setPending] = useState(false)
+  const userId = useIdentity(state => state.remoteUser?.id)
+  const client = useQueryClient()
+  const searchKey = params.toString()
+  const searchQuery = useInfiniteQuery({
+    queryKey: ['search-results', userId, searchKey],
+    enabled: Boolean(userId),
+    initialPageParam: null as string | null,
+    staleTime: 60_000,
+    retry: (failureCount, error) => (error as { status?: number }).status !== 409 && failureCount < 1,
+    queryFn: ({ pageParam, signal }) => {
+      const search = new URLSearchParams(searchKey)
+      if (pageParam) search.set('cursor', pageParam)
+      return load<Result>('search?' + search, signal)
+    },
+    getNextPageParam: lastPage => lastPage.nextCursor || undefined,
+  })
+  const pages = searchQuery.data?.pages ?? []
+  const result: Result | undefined = pages.length ? {
+    ...pages[pages.length - 1],
+    directArticle: pages[0].directArticle,
+    codeLookupStatus: pages[0].codeLookupStatus,
+    totalCandidates: pages[0].totalCandidates,
+    results: pages.flatMap(page => page.results),
+  } : undefined
+  const error = searchQuery.error as { message: string; status?: number } | null
+  const pending = searchQuery.isFetching
   const active = hasSearchCriteria(params.get('q') ?? '', params)
 
   useEffect(() => {
-    if (!active) return
-    const controller = new AbortController()
-    const search = new URLSearchParams(params)
-    if (cursor) search.set('cursor', cursor)
-    setPending(true)
-    setError(undefined)
-    void (async () => {
-      let value = cursor
-        ? await load<Result>('search?' + search, controller.signal)
-        : await loadSearch('search?' + search, controller.signal)
-      let pages = 1
-      if (!cursor) {
-        while (pages < restore.current.pages && value.nextCursor && !controller.signal.aborted) {
-          search.set('cursor', value.nextCursor)
-          const next = await load<Result>('search?' + search, controller.signal)
-          value = { ...next, results: [...value.results, ...next.results] }
-          pages++
-        }
-      }
-      if (controller.signal.aborted) return
-      loadedPages.current = cursor ? loadedPages.current + 1 : pages
-      setResult((previous) => (cursor && previous ? { ...value, results: [...previous.results, ...value.results] } : value))
-      navigate(location.pathname + location.search, { replace: true, state: { ...location.state, searchPages: loadedPages.current } })
-      if (!cursor && restore.current.scroll > 0) {
+    if (!result) return
+    navigate(location.pathname + location.search, {
+      replace: true, state: { ...location.state, searchPages: pages.length },
+    })
+    if (pages.length >= restore.current.pages) {
+      if (restore.current.scroll > 0) {
         const y = restore.current.scroll
         restore.current.scroll = 0
-        requestAnimationFrame(() => {
-          if (!controller.signal.aborted) window.scrollTo(0, y)
-        })
+        requestAnimationFrame(() => window.scrollTo(0, y))
       }
       restore.current.pages = 1
-    })()
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(e)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setPending(false)
-      })
-    return () => controller.abort()
-  }, [params, cursor, retry, active])
+    } else if (searchQuery.hasNextPage && !searchQuery.isFetchingNextPage) {
+      void searchQuery.fetchNextPage()
+    }
+  }, [pages.length, result?.nextCursor])
 
   const otherResults = result?.results.filter((card) => card.code !== result.directArticle?.code) ?? []
 
@@ -393,10 +356,10 @@ function SearchResults({ params }: { params: URLSearchParams }) {
               onClick={() => {
                 if (error.status === 409) {
                   restore.current.pages = 1
-                  setResult(undefined)
-                  setCursor(null)
+                  void client.resetQueries({ queryKey: ['search-results', userId, searchKey] })
+                } else {
+                  void searchQuery.refetch()
                 }
-                setRetry((n) => n + 1)
               }}
             >
               Thử lại
@@ -432,7 +395,7 @@ function SearchResults({ params }: { params: URLSearchParams }) {
         </State>
       )}
       {result?.nextCursor && (
-        <Button disabled={pending || !!error} onClick={() => setCursor(result.nextCursor)}>
+        <Button disabled={pending || !!error} onClick={() => void searchQuery.fetchNextPage()}>
           {pending ? 'Đang tải thêm…' : 'Tải thêm'}
         </Button>
       )}

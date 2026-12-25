@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { Compass, House, Shield, Pin, Users, Search, Layers, Tag, Clock, ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { Compass, FileText, House, Shield, Pin, Users, Search, Layers, Tag, Clock, ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useIdentity } from '@/features/identity/identity'
 import { loadRecent, removeRecent } from '@/features/viewer/SearchCombobox'
 import { apiRequest } from '@/features/identity/auth-api'
@@ -201,6 +201,7 @@ export function PageLayout({ showNavigation, isAdmin, sidebarOpen, onToggleSideb
         <NavLink to="/incidents"><Pin size={19}/> Sự cố đang diễn ra</NavLink>
         {isAdmin && <p className="nav-group-label">QUẢN TRỊ</p>}
         {isAdmin && <NavLink to="/admin/articles"><Shield size={19} /> Quản lý bài viết</NavLink>}
+        {isAdmin && <NavLink to="/admin/article-lab"><FileText size={19} /> Bài viết tự do <span className="article-lab-nav-badge">Thử nghiệm</span></NavLink>}
         {isAdmin && <NavLink to="/admin/users"><Users size={19} /> Quản lý tài khoản</NavLink>}
         {isAdmin && <NavLink to="/admin/catalog"><Compass size={19} /> Danh mục</NavLink>}
         <p className="nav-group-label">KHÁM PHÁ</p>

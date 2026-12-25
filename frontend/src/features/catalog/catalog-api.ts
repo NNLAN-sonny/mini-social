@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useIdentity } from '@/features/identity/identity'
 import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
 import type { Alias, Category, CategoryKind } from './catalog'
 
@@ -19,22 +20,31 @@ async function list(kind: Kind, signal: AbortSignal) {
 }
 
 export function useDatabaseCatalog(enabled: boolean) {
-  const [catalog,setCatalog] = useState<{products:Category[];modules:Category[];tags:Category[];aliases:Alias[]}>()
-  const [error,setError] = useState('')
-  const [revision,setRevision] = useState(0)
-  useEffect(() => {
-    if (!enabled) return
-    const controller = new AbortController()
-    const read = (kind: Kind) => list(kind,controller.signal)
-    const categories = (items: Item[]) => items.map(item=>({...item,productId:item.productId??undefined,active:item.isActive}))
-    setError('')
-    Promise.all([read('products'),read('modules'),read('tags'),read('aliases')]).then(([products,modules,tags,aliases])=>{
-      if (!controller.signal.aborted) setCatalog({products:categories(products),modules:categories(modules),tags:categories(tags),
-        aliases:aliases.map(row=>({...row,source:row.sourcePhrase,target:row.expansionPhrase,active:row.isActive,productId:row.productId??''}))})
-    }).catch(()=>{if (!controller.signal.aborted) setError('Chưa thể tải danh mục.')})
-    return () => controller.abort()
-  },[enabled,revision])
-  return {catalog,error,reload:()=>setRevision(value=>value+1)}
+  const userId = useIdentity(state => state.remoteUser?.id)
+  const client = useQueryClient()
+  const queryKey = ['admin-catalog', userId] as const
+  const query = useQuery({
+    queryKey,
+    enabled: enabled && Boolean(userId),
+    staleTime: 30_000,
+    queryFn: async ({ signal }) => {
+      const read = (kind: Kind) => list(kind, signal)
+      const categories = (items: Item[]) => items.map(item => ({...item, productId: item.productId ?? undefined, active: item.isActive}))
+      const [products, modules, tags, aliases] = await Promise.all([
+        read('products'), read('modules'), read('tags'), read('aliases'),
+      ])
+      return {
+        products: categories(products), modules: categories(modules), tags: categories(tags),
+        aliases: aliases.map(row => ({...row, source: row.sourcePhrase, target: row.expansionPhrase,
+          active: row.isActive, productId: row.productId ?? ''})),
+      }
+    },
+  })
+  return {
+    catalog: query.data,
+    error: query.isError ? 'Chưa thể tải danh mục.' : '',
+    reload: () => client.invalidateQueries({ queryKey }),
+  }
 }
 
 export async function writeCatalog(kind: Kind, item: Category | Alias | undefined, body: object) {

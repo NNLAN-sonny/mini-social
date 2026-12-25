@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { PageLayout } from '@/layout/PageLayout'
 import { State } from '@/components/shared/State'
 import { DatabaseArticleEditor, DatabaseArticleList } from '@/features/authoring/DatabaseDrafts'
+import { ArticleLab } from '@/features/article-lab/ArticleLab'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { LoginPage, ChangePasswordPage } from '@/features/identity/credentials'
 import { AccountsAdmin } from '@/features/identity/AccountsAdmin'
@@ -128,6 +129,7 @@ export function App() {
         <Route path="/admin/articles/:code" element={role === 'Admin' ? <DatabaseArticleEditor /> : denied} />
         <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <DatabaseHistory /> : denied} />
         <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <DatabaseHistory /> : denied} />
+        <Route path="/admin/article-lab" element={role === 'Admin' ? <ArticleLab /> : denied} />
         <Route path="/admin/notices" element={role === 'Admin' ? <Navigate to="/admin/articles?pinnedOnly=true" replace /> : denied} />
         <Route path="/admin/users" element={role === 'Admin' ? <AccountsAdmin /> : denied} />
         <Route path="/admin/viewers" element={role === 'Admin' ? <Navigate to="/admin/users" replace /> : denied} />

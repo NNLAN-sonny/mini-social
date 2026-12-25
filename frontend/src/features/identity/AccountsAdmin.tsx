@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
@@ -7,7 +8,7 @@ import { SelectField } from '@/components/shared/SelectField'
 import { Modal } from '@/components/shared/Modal'
 import { AccountRequestError, createAccount, listAccounts, renameAccount, resetAccountPassword, setAccountEnabled,
   type Account, type AccountPage, type AccountState } from './account-api'
-import { syncSession, validateViewer } from './identity'
+import { syncSession, useIdentity, validateViewer } from './identity'
 
 type Action = { kind: 'create' } | { kind: 'rename' | 'toggle' | 'reset'; account: Account }
 type Reveal = Awaited<ReturnType<typeof resetAccountPassword>>
@@ -184,34 +185,37 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
 
 export function AccountsAdmin() {
   const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const [filter, setFilter] = useState<AccountState>('')
   const [page, setPage] = useState(1)
-  const [data, setData] = useState<AccountPage>()
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const userId = useIdentity(state => state.remoteUser?.id)
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 180)
+    return () => window.clearTimeout(timer)
+  }, [query])
+  const accounts = useQuery({
+    queryKey: ['admin-accounts', userId, debouncedQuery, filter, page],
+    enabled: Boolean(userId) && query.trim() === debouncedQuery,
+    staleTime: 15_000,
+    queryFn: ({ signal }) => listAccounts(debouncedQuery, filter, page, signal),
+  })
+  const data: AccountPage | undefined = accounts.data
+  const loading = accounts.isPending || accounts.isFetching || query.trim() !== debouncedQuery
+  const error = accounts.error instanceof AccountRequestError ? accounts.error.message
+    : accounts.isError ? 'Chưa thể tải danh sách tài khoản.' : ''
   const [message, setMessage] = useState('')
   const [action, setAction] = useState<Action>()
-  const [revision, setRevision] = useState(0)
-  const refresh = () => setRevision(value => value + 1)
+  const refresh = () => { void queryClient.invalidateQueries({ queryKey: ['admin-accounts', userId] }) }
 
   useEffect(() => {
-    const controller = new AbortController()
-    setLoading(true)
-    setError('')
-    const timer = window.setTimeout(() => {
-      void listAccounts(query.trim(), filter, page, controller.signal).then((result) => {
-        if (controller.signal.aborted) return
-        const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize))
-        if (page > lastPage) setPage(lastPage)
-        else setData(result)
-      }).catch((reason: unknown) => {
-        if (controller.signal.aborted) return
-        if (reason instanceof AccountRequestError && reason.status === 401) void syncSession()
-        setError(reason instanceof AccountRequestError ? reason.message : 'Chưa thể tải danh sách tài khoản.')
-      }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
-    }, 180)
-    return () => { controller.abort(); window.clearTimeout(timer) }
-  }, [query, filter, page, revision])
+    if (accounts.error instanceof AccountRequestError && accounts.error.status === 401) void syncSession()
+  }, [accounts.error])
+  useEffect(() => {
+    if (!data) return
+    const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize))
+    if (page > lastPage) setPage(lastPage)
+  }, [data, page])
 
   function open(next: Action) {
     setMessage('')
