@@ -1,5 +1,11 @@
 # Kết quả kiểm tra — 19/12/2026
 
+## Hợp nhất editor
+
+- Frontend build đạt. Đã bỏ nhánh editor hai trường khỏi DatabaseDrafts, route tạo mới luôn mở editor tự do; các bản lịch sử vẫn đọc được.
+- Toàn bộ migrations và các suite SQL đạt trong database tạm `mini_social_check_93d03c5d7e5d4a76a280dcfb3aebd064` (PostgreSQL 18). Suite `unified-editor.sql` kiểm chuyển nháp, giữ textSize qua labStyle, chặn stale version, clone/restore revision structured thành freeform, giữ nguyên snapshot published. Instance đã dừng.
+- Migration `20261226000400_unified_article_editor.sql` đã dry-run và áp cloud. Không chạy fixture tests lên cloud; chưa thử UI trực quan hoặc deploy frontend.
+
 ## Cloud migration — 26/12/2026
 
 - Đã áp lên project `ywzpqkofcznicwgnvjuv` (NNLAN-sonny's Project, CLI environment production), PostgreSQL 17.12.

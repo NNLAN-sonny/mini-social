@@ -1,5 +1,11 @@
 # Bài viết tự do (thử nghiệm)
 
+## Luồng soạn chung — cập nhật
+
+Tạo bài mở trực tiếp editor tự do, không chọn kiểu bài. Với nháp cũ, chọn Mở để chỉnh sửa để chuyển nội dung và tệp. Với bài đã xuất bản, chọn Soạn bản sửa; với lịch sử, chọn Phục hồi thành nháp. Các trường hợp đều mở nháp tự do, bản công khai cũ giữ nguyên cho đến lần xuất bản mới. Tag phân biệt báo lỗi/bài viết/đào tạo chưa áp đặt. Cần migration `20261226000400_unified_article_editor.sql` (đã áp cloud).
+
+Các hướng dẫn chọn Hai phần riêng bên dưới là mô tả lịch sử, đã được thay thế bởi luồng chung trên. Chưa kiểm tra UI bằng mắt trong đợt hợp nhất.
+
 Chạy frontend theo hướng dẫn tại `RUN-LOCAL.md` ở gốc repo, đăng nhập bằng tài khoản Admin và chọn **Bài viết tự do · Thử nghiệm** trong điều hướng. Có thể mở trực tiếp `/#/admin/article-lab` khi dùng hash router.
 
 ## Nháp và tệp trên máy chủ (bước 4)

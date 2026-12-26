@@ -82,3 +82,7 @@ export function saveDraft(article: EditorArticle, form: DraftForm) {
 export async function discardDraft(article: EditorArticle) {
   await checked(await writeWithCsrf(articlePath(article.code)+'/draft','DELETE',versions(article)))
 }
+
+export function convertLegacyDraft(article:EditorArticle) {
+ return read<EditorArticle>(writeWithCsrf(articlePath(article.code)+'/draft/convert','POST',versions(article)))
+}

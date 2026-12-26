@@ -1,5 +1,9 @@
 # Bài viết tự do trên server
 
+## Hợp nhất luồng soạn
+
+Tạo bài mới luôn mở editor chung. DatabaseDrafts không còn nhánh Editor hai trường. Bản ghi structured vẫn được đọc cho lịch sử; các client/API cũ có lớp tương thích. Khi bấm sửa nháp cũ, endpoint POST draft/convert kiểm cả articleVersion và draftVersion rồi chuyển bản working; clone/from-current và restore/from-revision chuyển working revision tự động. Không sửa published revision. Migration `20261226000400_unified_article_editor.sql` đã áp cloud; build và SQL cục bộ đạt, chưa kiểm UI trực quan. Bộ browser fixture cũ dùng hai textbox cần được cập nhật cho editor chung trước khi chạy lại.
+
 ## Tiến độ
 
 - [x] Bước 1: định danh hai phần qua `heading.attrs.sectionKind`; H1 là nhãn hiển thị; kiểm tra phần thiếu, trùng và thiếu chữ.

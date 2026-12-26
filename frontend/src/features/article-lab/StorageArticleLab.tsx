@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/shared/Modal'
 import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { documentText, fromLines, type RichDocument } from '@/components/shared/richText'
-import { createDraftArticle, discardDraft, startDraft, DraftApiError, getDraftArticle, saveFreeformDraft, type AttachmentRef, type EditorArticle, type FreeformMetadata } from '@/features/authoring/draft-api'
+import { createDraftArticle, discardDraft, startDraft, convertLegacyDraft, DraftApiError, getDraftArticle, saveFreeformDraft, type AttachmentRef, type EditorArticle, type FreeformMetadata } from '@/features/authoring/draft-api'
 import { useAttachmentUploads } from '@/features/authoring/attachment-uploads'
 import { LabRichEditor } from './LabRichEditor'
 import { FreeformContent } from '@/components/shared/FreeformContent'
@@ -57,7 +57,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   const refresh=()=>refreshArticleQueries(client)
   const navigate = useNavigate()
   const [article,setArticle] = useState<EditorArticle|undefined>(initial)
-  const [form,setForm] = useState<Form>(()=>initial?.draft ? formFrom(initial) : empty())
+  const [form,setForm] = useState<Form>(()=>initial?.draft?.articleFormat==='freeform' ? formFrom(initial) : empty())
   const [busy,setBusy] = useState(false)
   const [dirty,setDirty] = useState(false)
   const [preview,setPreview] = useState(Boolean(location.state?.preview))
@@ -118,7 +118,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
     setBusy(true); setError('')
     void getDraftArticle(Number(code),controller.signal).then(value => {
       if (controller.signal.aborted) return
-      const next = value.draft ? formFrom(value) : empty()
+      const next = value.draft?.articleFormat==='freeform' ? formFrom(value) : empty()
       articleRef.current=value; setArticle(value); setForm(next); setDirty(false); setNotice('')
     }).catch(reason => {if (!controller.signal.aborted) setError(message(reason))})
       .finally(() => {if (!controller.signal.aborted) setBusy(false)})
@@ -229,7 +229,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   async function beginRevision() {
     if (!article || working.current) return
     working.current=true;setBusy(true);setError('')
-    try {const value=await startDraft(article);articleRef.current=value;setArticle(value);setForm(formFrom(value));setDirty(false);await refresh()}
+    try {const value=await (article.draft ? convertLegacyDraft(article) : startDraft(article));articleRef.current=value;setArticle(value);setForm(formFrom(value));setDirty(false);await refresh()}
     catch(reason){setError(message(reason))}finally{working.current=false;setBusy(false)}
   }
   async function discard() {
@@ -241,7 +241,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   return <div className="stack article-lab">
     <Link className="back-link" to={listPath}>Về quản lý bài</Link>
     <section className="panel stack compact">
-      <h1>Bài viết tự do{article ? ` · ${article.code}` : ''}</h1>
+      <h1>Bài viết{article ? ` · ${article.code}` : ''}</h1>
       <p className="muted">Ảnh và tệp được tải lên kho riêng tư. Lưu nháp để giữ nội dung và gắn các tệp đã tải vào bài.</p>
       {error && <p role="alert" className="field-error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
@@ -251,9 +251,9 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       {article && <p className="status-badge">{article.state==='published'?'Đã xuất bản':article.state==='archived'?'Đã lưu trữ':'Bản nháp'}{article.state==='published'&&article.draft?' · Có bản nháp':''}</p>}
       {article?.state==='published'&&article.draft && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
     </section>
-    {article && !article.draft ? <section className="panel stack compact">
+    {article && (!article.draft || article.draft.articleFormat!=='freeform') ? <section className="panel stack compact">
       <h2>{article.currentPublicSummary?.title}</h2>
-      {article.state==='archived' ? <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Chọn phiên bản để phục hồi</Link>
+      {article.draft ? <><p>Chuyển nháp cũ sang vùng soạn chung, giữ nội dung và tệp hiện có.</p><Button disabled={mutationBusy} onClick={()=>void beginRevision()}>Mở để chỉnh sửa</Button></> : article.state==='archived' ? <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Chọn phiên bản để phục hồi</Link>
         : <Button disabled={mutationBusy} onClick={()=>void beginRevision()}>Soạn bản sửa</Button>}
     </section> : <fieldset className="panel stack editor-fields" disabled={mutationBusy}>
       <p role="status" className="muted">{dirty ? 'Có thay đổi chưa lưu' : article ? 'Đã lưu nháp' : 'Bắt đầu viết hoặc chọn tệp để tạo bản nháp'}</p>
@@ -301,7 +301,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
         {article && <Button variant="ghost" onClick={()=>setReloadConfirm(true)}>Tải lại bản đã lưu</Button>}
       </div>
     </fieldset>}
-    {article && <PublicationActions article={article} preview={preview} dirty={dirty} saving={busy||creating}
+    {article && (!article.draft || article.draft.articleFormat==='freeform') && <PublicationActions article={article} preview={preview} dirty={dirty} saving={busy||creating}
       attachmentIssues={[...waiting.map(item=>item.file.name),...uploads.items.map(item=>item.file.name),...(hasInlineUpload(form.doc)?['Ảnh chưa hoàn tất']:[])]}
       previewContent={{title:form.title,articleFormat:'freeform',contentDoc:form.doc,descriptionDoc:fromLines([]),resolutionDoc:fromLines([])}}
       onBusyChange={setPublicationBusy} onArchived={value=>{articleRef.current=value;setArticle(value);setDirty(false);if(value.draft)setForm(formFrom(value));void refresh()}} />}

@@ -468,7 +468,6 @@ a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-h
   .pinned-slide-tags { display: none; }
 }
 .mode-shell[data-sidebar-open="false"] .layout { grid-template-columns: 48px minmax(0, 1fr); }
-.article-lab-nav-badge { margin-left: auto; padding: .1rem .35rem; border-radius: calc(var(--radius) / 2); background: var(--accent); color: var(--primary); font-size: .68rem; font-weight: 700; }
 .article-lab-heading, .article-lab-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .article-lab-preview-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .article-lab-preview-tag { display: inline-flex; align-items: center; min-height: 26px; padding: .2rem .65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--muted-foreground); font-size: .75rem; font-weight: 700; }

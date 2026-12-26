@@ -21,7 +21,7 @@ foreach ($migration in $migrations) {
     $files += $migration.FullName
   }
 }
-$files += @('api.sql','migration-flows.sql','file-access.sql','freeform-api.sql','lazy-freeform-drafts.sql','freeform-search-access.sql') | ForEach-Object { Join-Path $backendRoot "supabase/tests/$_" }
+$files += @('api.sql','migration-flows.sql','file-access.sql','freeform-api.sql','lazy-freeform-drafts.sql','freeform-search-access.sql','unified-editor.sql') | ForEach-Object { Join-Path $backendRoot "supabase/tests/$_" }
 $arguments = @('-h',$HostName,'-p',"$Port",'-U',$UserName,'-d',$databaseName,'-v','ON_ERROR_STOP=1','-q')
 foreach ($file in $files) { $arguments += @('-f',$file) }
 & (Join-Path $PostgresBin 'psql.exe') @arguments

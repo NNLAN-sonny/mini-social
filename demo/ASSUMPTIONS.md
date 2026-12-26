@@ -2,6 +2,8 @@
 
 ## Bài viết tự do — hợp đồng nội dung
 
+- Theo yêu cầu hợp nhất: Tạo bài mở thẳng editor tự do, bỏ lựa chọn hai trường. Nháp structured cũ được chuyển khi người dùng bấm Mở để chỉnh sửa; bản published structured chỉ chuyển ở nháp mới khi Soạn bản sửa hoặc phục hồi lịch sử. Nội dung hai phần giữ dưới tiêu đề H1 có thể sửa/xóa, textSize chuyển thành labStyle, refs/tệp và caption giữ nguyên. Không tự thay đổi revision published; chưa thêm hoặc bắt buộc tag loại bài.
+
 - Điều chỉnh theo yêu cầu mới: freeform không bắt buộc hai phần description/resolution hoặc giới hạn số lần lặp. Hai mục slash chỉ là mẫu tùy chọn; xuất bản yêu cầu tiêu đề và văn bản không rỗng. Structured vẫn kiểm đủ hai trường. Migration bổ sung: `20261226000100_optional_freeform_sections.sql`.
 
 - Bước 6 tìm cả văn bản ngoài hai section bắt buộc từ content_text do server trích, chỉ trên bản đang công khai. Giữ thứ tự ưu tiên tiêu đề/mô tả/xử lý hiện có và thêm toàn bài ở mức ưu tiên thấp hơn. Lưu nháp không thay cache search; publish/archive làm mới gợi ý và bắt đầu lại phân trang. Không thay chính sách quyền: Admin có thể cùng biên tập, version cũ bị từ chối; Viewer chỉ đọc nội dung/tệp hiện hành được công khai.
