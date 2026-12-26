@@ -3,11 +3,14 @@ import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicC
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Plus } from 'lucide-react'
+import { ThemeSwitcher } from '@/theme/ThemeSwitcher'
 import { HeaderSearch } from '@/features/viewer/HeaderSearch'
 import { Button } from '@/components/ui/button'
 import { PageLayout } from '@/layout/PageLayout'
 import { State } from '@/components/shared/State'
 import { DatabaseArticleEditor, DatabaseArticleList } from '@/features/authoring/DatabaseDrafts'
+import { ArticleLab } from '@/features/article-lab/ArticleLab'
+import { StorageArticleLab } from '@/features/article-lab/StorageArticleLab'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { LoginPage, ChangePasswordPage } from '@/features/identity/credentials'
 import { AccountsAdmin } from '@/features/identity/AccountsAdmin'
@@ -92,6 +95,7 @@ export function App() {
       <div className="brand-area"><Link className="brand" to="/"><img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" /><span>Cẩm nang xử lý sự cố</span></Link></div>
       {status === 'ready' && <HeaderSearch />}
       <div className="actions header-actions">
+        <ThemeSwitcher />
         {role === 'Admin' && status === 'ready' && <Link className="header-create" to="/admin/articles/new"><Plus size={17} aria-hidden="true" /> Tạo bài</Link>}
         {status === 'ready' && <Link className="header-link" to={authPath('/change-password', locationPath)}>Đổi mật khẩu</Link>}
         {(status === 'ready' || status === 'change-password') && <Button variant="outline" disabled={loggingOut} onClick={() => {
@@ -128,6 +132,8 @@ export function App() {
         <Route path="/admin/articles/:code" element={role === 'Admin' ? <DatabaseArticleEditor /> : denied} />
         <Route path="/admin/articles/:code/history" element={role === 'Admin' ? <DatabaseHistory /> : denied} />
         <Route path="/admin/articles/:code/history/:number" element={role === 'Admin' ? <DatabaseHistory /> : denied} />
+        <Route path="/admin/article-lab" element={role === 'Admin' ? <ArticleLab /> : denied} />
+        <Route path="/admin/article-lab/storage/:code?" element={role === 'Admin' ? <StorageArticleLab /> : denied} />
         <Route path="/admin/notices" element={role === 'Admin' ? <Navigate to="/admin/articles?pinnedOnly=true" replace /> : denied} />
         <Route path="/admin/users" element={role === 'Admin' ? <AccountsAdmin /> : denied} />
         <Route path="/admin/viewers" element={role === 'Admin' ? <Navigate to="/admin/users" replace /> : denied} />

@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '@/features/identity/auth-api'
 
 export type AttachmentSection = 'description' | 'resolution'
-export type UploadItem = { key:string; file:File; section:AttachmentSection; state:'uploading'|'processing'|'checking'|'error'; attachmentId?:string; message?:string }
+export type UploadItem = { key:string; file:File; section:AttachmentSection; articleCode?:number; state:'uploading'|'processing'|'checking'|'error'; attachmentId?:string; message?:string }
 type Status = { id?:string; status?:string; mime?:string; code?:string; title?:string }
-type Ready = { id:string; name:string; mime:string; section:AttachmentSection }
+type Ready = { id:string; name:string; mime:string; section:AttachmentSection; key:string; size:number }
 
 async function readStatus(response:Response):Promise<Status> {
   const data:Status=await response.json().catch(()=>({}))
@@ -28,7 +28,8 @@ export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=
   function update(change:(items:UploadItem[])=>UploadItem[]) {current.current=change(current.current);setItems(current.current)}
   useEffect(()=>()=>{active.current.forEach(controller=>controller.abort());active.current.clear()},[])
   async function run(item:UploadItem,checkOnly=false) {
-    if(code===undefined||active.current.has(item.key))return
+    const targetCode=item.articleCode??code
+    if(targetCode===undefined||active.current.has(item.key))return
     const controller=new AbortController()
     active.current.set(item.key,controller)
     update(rows=>rows.map(row=>row.key===item.key?{...row,state:checkOnly?'checking':'uploading',message:undefined}:row))
@@ -39,7 +40,7 @@ export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=
       update(rows=>rows.map(row=>row.key===item.key?{...row,state:'error',message:'Kết nối quá lâu. Kiểm tra lại trạng thái tệp hoặc thử tải lại.'}:row))
     },120000)
     try {
-      const path='admin/articles/'+code+'/attachments'
+      const path='admin/articles/'+targetCode+'/attachments'
       let response:Response
       if(checkOnly&&item.attachmentId)response=await apiRequest(path+'/'+item.attachmentId,{signal:controller.signal})
       else {const body=new FormData();body.append('file',item.file);response=await apiRequest(path,{method:'POST',body,signal:controller.signal})}
@@ -47,7 +48,7 @@ export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=
       if(!valid())return
       if(status.status==='ready') {
         if(!status.mime)throw new Error('Chưa nhận được loại tệp hợp lệ.')
-        ready.current({id:status.id!,name:item.file.name,mime:status.mime,section:item.section})
+        ready.current({id:status.id!,name:item.file.name,mime:status.mime,section:item.section,key:item.key,size:item.file.size})
         update(rows=>rows.filter(row=>row.key!==item.key))
       } else if(['pending','uploading'].includes(status.status!)) {
         update(rows=>rows.map(row=>row.key===item.key?{...row,state:'processing',attachmentId:status.id,message:'Tệp đang xử lý, chưa được gắn vào bản nháp.'}:row))
@@ -56,15 +57,18 @@ export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=
       if(valid())update(rows=>rows.map(row=>row.key===item.key?{...row,state:'error',message:error instanceof Error?error.message:'Chưa tải được tệp. Hãy thử lại.'}:row))
     } finally {clearTimeout(timeout);if(active.current.get(item.key)===controller)active.current.delete(item.key)}
   }
-  function add(files:File[],section:AttachmentSection) {
-    if(code===undefined)return
+  function add(files:File[],section:AttachmentSection,targetCode=code) {
+    if(targetCode===undefined)return []
+    const keys:string[]=[]
     for(const file of files) {
-      const item:UploadItem={key:crypto.randomUUID(),file,section,state:'uploading'}
+      const item:UploadItem={key:crypto.randomUUID(),file,section,articleCode:targetCode,state:'uploading'}
+      keys.push(item.key)
       const extension=file.name.split('.').pop()?.toLowerCase()
       const invalid=!file.size?'Tệp rỗng, hãy chọn tệp khác.':file.size>20*1024*1024?'Tệp vượt quá 20 MiB.':!['pdf','docx','txt','jpg','jpeg','png','webp'].includes(extension??'')?'Loại tệp không được hỗ trợ.':''
       update(rows=>[...rows,invalid?{...item,state:'error',message:invalid}:item])
       if(!invalid)void run(item)
     }
+    return keys
   }
   function retry(key:string) {const item=current.current.find(row=>row.key===key);if(item)void run(item,Boolean(item.attachmentId))}
   function remove(key:string) {active.current.get(key)?.abort();active.current.delete(key);update(rows=>rows.filter(row=>row.key!==key))}

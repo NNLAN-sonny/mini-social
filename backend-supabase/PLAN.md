@@ -13,7 +13,7 @@
 
 ## Cần khi đưa bản mới lên cloud
 
-- [ ] Xem dry-run và áp bốn migration mới `20261219000100` đến `20261219000400`.
+- [x] Cloud đã có đủ 14 migration đến `20261225000600`; xác nhận migration list và dry-run 26/12/2026.
 - [ ] Đẩy secrets và deploy lại `api`; kiểm Auth Admin và Storage thật với tài khoản thử.
 - [ ] Đi lại các kịch bản README trên cloud, kiểm Viewer/Admin và lỗi đồng thời.
 - [ ] Build frontend với base path thật để đưa `frontend/dist` lên GitHub Pages.

@@ -1,6 +1,7 @@
 import type { RichDocument } from '@/components/shared/richText'
 export type Attachment = { thumbnailUrl?:string; name: string; src: string; caption: string; kind: 'image' | 'file'; size?: number }
 export type Article = {
+  articleType?:string|null
   code: number
   state: 'published' | 'draft' | 'archived'
   title: string
@@ -9,6 +10,8 @@ export type Article = {
   descriptionList?: boolean
   resolutionList?: boolean
   richTextVersion?: number
+  articleFormat?: 'structured'|'freeform'
+  contentDoc?: RichDocument
   descriptionDoc?: RichDocument
   resolutionDoc?: RichDocument
   alternativePhrases?: string
