@@ -34,7 +34,7 @@ function formFrom(article: EditorArticle): Form {
   return {title:article.draft.title,doc:article.draft.contentDoc,refs:article.draft.attachmentRefs,meta:{articleType:article.draft.metadata.articleType??'',productId:article.draft.metadata.productId??'',moduleId:article.draft.metadata.moduleId??'',tagIds:article.draft.metadata.tagIds,error:article.draft.metadata.errorCodes.join('\n'),alternativePhrases:article.draft.metadata.alternativePhrases.join('\n'),version:article.draft.metadata.appliedVersions??''}}
 }
 function message(error: unknown) {
-  if (error instanceof DraftApiError && error.code === 'invalid_article_type') return 'Loại bài viết không hợp lệ. Hãy chọn lại Tin tức, Báo lỗi hoặc Đào tạo (HDSD).'
+  if (error instanceof DraftApiError && error.code === 'invalid_article_type') return 'Loại bài viết không hợp lệ hoặc đã ngừng sử dụng. Hãy chọn một loại đang sử dụng trong danh mục.'
   if (error instanceof DraftApiError && error.code === 'concurrency_conflict') return 'Bản nháp đã được sửa ở nơi khác. Nội dung ở đây vẫn được giữ; tải lại bản đã lưu để tiếp tục.'
   if (error instanceof DraftApiError && error.code === 'attachment_quota') return 'Bài đã vượt giới hạn 20 tệp hoặc tổng 100 MiB. Bỏ bớt tệp rồi lưu lại.'
   if (error instanceof DraftApiError && error.code === 'invalid_image_reference') return 'Ảnh chưa có tham chiếu hợp lệ. Bỏ ảnh đó và chọn hoặc dán lại để tải lên.'

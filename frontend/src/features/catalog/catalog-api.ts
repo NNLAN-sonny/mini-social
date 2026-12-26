@@ -6,7 +6,7 @@ import type { Alias, Category, CategoryKind } from './catalog'
 type Kind = CategoryKind | 'aliases'
 type Item = { id: string; name: string; productId: string | null; isActive: boolean; rowVersion: string
   sourcePhrase: string; expansionPhrase: string }
-const endpoint = (kind: Kind) => kind === 'aliases' ? 'admin/search-aliases' : 'admin/catalog/'+kind
+const endpoint = (kind: Kind) => kind === 'aliases' ? 'admin/search-aliases' : 'admin/catalog/'+(kind === 'articleTypes' ? 'article-types' : kind)
 
 async function list(kind: Kind, signal: AbortSignal) {
   const items: Item[] = []
@@ -30,11 +30,11 @@ export function useDatabaseCatalog(enabled: boolean) {
     queryFn: async ({ signal }) => {
       const read = (kind: Kind) => list(kind, signal)
       const categories = (items: Item[]) => items.map(item => ({...item, productId: item.productId ?? undefined, active: item.isActive}))
-      const [products, modules, tags, aliases] = await Promise.all([
-        read('products'), read('modules'), read('tags'), read('aliases'),
+      const [products, modules, tags, articleTypes, aliases] = await Promise.all([
+        read('products'), read('modules'), read('tags'), read('articleTypes'), read('aliases'),
       ])
       return {
-        products: categories(products), modules: categories(modules), tags: categories(tags),
+        articleTypes: categories(articleTypes), products: categories(products), modules: categories(modules), tags: categories(tags),
         aliases: aliases.map(row => ({...row, source: row.sourcePhrase, target: row.expansionPhrase,
           active: row.isActive, productId: row.productId ?? ''})),
       }
@@ -43,7 +43,7 @@ export function useDatabaseCatalog(enabled: boolean) {
   return {
     catalog: query.data,
     error: query.isError ? 'Chưa thể tải danh mục.' : '',
-    reload: () => client.invalidateQueries({ queryKey }),
+    reload: () => Promise.all([client.invalidateQueries({ queryKey }),client.invalidateQueries({queryKey:['article-types']})]),
   }
 }
 
@@ -55,6 +55,6 @@ export async function writeCatalog(kind: Kind, item: Category | Alias | undefine
     })
     if (response.ok) return ''
     const problem = await response.json()
-    return String(problem.title || 'Chưa thể lưu danh mục.')
+    return ({already_exists:'Tên này đã có trong danh mục.',concurrency_conflict:'Danh mục đã được thay đổi ở nơi khác. Tải lại và thử lại.',invalid_name:'Nhập tên từ 1 đến 100 ký tự.'} as Record<string,string>)[problem.code ?? problem.title] ?? String(problem.title || 'Chưa thể lưu danh mục.')
   } catch { return 'Chưa thể kết nối để lưu danh mục.' }
 }

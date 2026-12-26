@@ -202,3 +202,16 @@ Chi tiết cấu trúc dữ liệu và lưu ý cho hệ thống thật nằm tro
 4. Lọc Loại bài viết ở quản lý bài và tra cứu (có thể chỉ lọc loại, không nhập từ khóa).
 5. Soạn bản sửa, đổi loại và lưu nháp: bài công khai vẫn giữ loại cũ. Xuất bản mới cập nhật loại.
 6. Phục hồi lịch sử: nháp nhận loại của phiên bản nguồn. Bài cũ hiển thị Chưa phân loại cho đến khi bản sửa được phân loại và xuất bản.
+
+### Danh mục và khám phá theo loại bài
+
+- Danh mục → Loại bài viết: bấm Thêm loại bài viết, nhập tên và lưu; dùng Sửa để đổi tên. Ngừng sử dụng có bước xác nhận, sau đó có thể Dùng lại. Tên tối đa 100 ký tự và không được trùng trong danh mục.
+- Khám phá → Loại bài viết: mở nhóm rồi chọn Tin tức, Báo lỗi hoặc Đào tạo (HDSD) để tra cứu bài đã xuất bản. Mục đang chọn được đánh dấu; có thể kết hợp các bộ lọc trên trang tra cứu.
+
+### Kiểm tra vòng đời loại bài viết
+
+1. Mở `/#/admin/catalog?tab=articleTypes`, thêm loại mới rồi kiểm tra ở dropdown khi soạn bài, bộ lọc và Khám phá.
+2. Đổi tên loại: các nơi hiển thị dùng tên mới, liên kết bài giữ nguyên.
+3. Tạo/lưu bài với loại đó, sau đó ngừng sử dụng loại trong Danh mục và xác nhận.
+4. Bài cũ vẫn giữ loại; khi soạn bài mới dropdown chỉ cho chọn loại đang sử dụng. Bản sửa của bài đang gắn loại đã ngừng dùng vẫn giữ lựa chọn cũ.
+5. Bộ lọc cho tìm lại bài theo loại ngừng dùng; dùng Dùng lại trong Danh mục để chọn loại đó cho bài mới.

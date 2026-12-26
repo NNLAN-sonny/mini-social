@@ -84,3 +84,10 @@ Lệnh kiểm SQL tạo database mới theo GUID; không xóa hoặc chạm data
 - Disposable PostgreSQL: all migrations, historical contract suites before classification migration, and `article-types.sql`: PASS. Tests cover all 3 values, empty draft classification, invalid type rejection, stale save rejection, public snapshot isolation, search/admin filters, historical serialization, clone/restore preservation, required type on publication, Viewer write denial, private function access denial.
 - Supabase linked project `ywzpqkofcznicwgnvjuv`: migration `20261226000500_article_types.sql` applied. Follow-up dry run reports up to date. No existing revision types backfilled.
 - Browser visual verification not completed: Computer Use cannot access the Chrome window (reports minimized).
+
+## Managed article types — 2026-12-26
+
+- Build: PASS, existing bundle-size warning only.
+- Disposable PostgreSQL: all historical suites and classification suites pass. Added `article-type-catalog.sql` for catalog creation, normalization/duplicate/empty-name checks, rename with stable IDs, stale-version conflict, deactivate/reactivate, public label availability, retired-type search, retaining an existing assignment, rejecting a new retired assignment, Viewer write denial and direct-table access denial.
+- Migration `20261226000600_manage_article_types.sql` applied to linked Supabase project `ywzpqkofcznicwgnvjuv`. Seeds preserve the three existing IDs; no article content rewritten.
+- No browser visual check completed: Chrome access remains blocked by the Computer Use window-state error. No cloud test articles were created.

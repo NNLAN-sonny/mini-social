@@ -24,7 +24,7 @@ foreach ($migration in $migrations) {
     $files += $migration.FullName
   }
 }
-$files += Join-Path $backendRoot 'supabase/tests/article-types.sql'
+$files += @('article-types.sql','article-type-catalog.sql') | ForEach-Object { Join-Path $backendRoot "supabase/tests/$_" }
 $arguments = @('-h',$HostName,'-p',"$Port",'-U',$UserName,'-d',$databaseName,'-v','ON_ERROR_STOP=1','-q')
 foreach ($file in $files) { $arguments += @('-f',$file) }
 & (Join-Path $PostgresBin 'psql.exe') @arguments
