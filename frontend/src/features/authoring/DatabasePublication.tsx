@@ -10,12 +10,16 @@ import { documentText, type RichDocument } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
-import { safeReturnTo, syncSession } from '@/features/identity/identity'
+import { safeReturnTo, syncSession, useIdentity } from '@/features/identity/identity'
 import { getDraftArticle, type DraftForm, type EditorArticle } from './draft-api'
+import { publicationIssues } from '../article-lab/document'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { refreshArticleQueries } from './article-cache'
+import { invalidateSearchSuggestions } from '../viewer/search-suggestion-cache'
 
 type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;tags?:{id:string;name:string}[];appliedVersions?:string|null}
 type Label = {id:string;name:string}
-type Revision = Card & {attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
+type Revision = Card & {articleFormat?:'structured'|'freeform';contentDoc?:RichDocument;attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
 type Archived = {state:'archived';message:string;replacement?:Pick<Card,'title'|'url'|'code'>}
 const date = (input:string) => new Date(input).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
@@ -25,27 +29,22 @@ async function read<T>(response:Promise<Response>,archived=false):Promise<T> {
   if(result.ok || archived && result.status===410) return result.json() as Promise<T>
   if(result.status===401) void syncSession()
   const data=await result.json().catch(()=>({})) as {title?:string}
-  throw new Error(data.title ?? 'Không thể mở dữ liệu bài viết.')
+  throw new Error(result.status===409 ? 'Bài viết đã thay đổi ở nơi khác. Nội dung đang soạn vẫn được giữ; tải lại bản đã lưu trước khi tiếp tục.' : data.title ?? 'Không thể mở dữ liệu bài viết.')
 }
 const articlePath = (code:number) => 'admin/articles/'+code
 
 function useRead<T>(path:string,archived=false) {
-  const [data,setData]=useState<T>()
-  const [error,setError]=useState('')
-  const [attempt,setAttempt]=useState(0)
-  useEffect(()=>{
-    const request = new AbortController()
-    setError('');setData(undefined)
-    void read<T>(apiRequest(path,{signal:request.signal}),archived)
-      .then(item=>{if(!request.signal.aborted)setData(item)})
-      .catch(reason=>{if(!request.signal.aborted)setError(reason.message)})
-    return ()=>request.abort()
-  },[path,archived,attempt])
-  return {data,error,reload:()=>setAttempt(value=>value+1)}
+  const userId=useIdentity(state=>state.remoteUser?.id)
+  const epoch=useIdentity(state=>state.epoch)
+  const query=useQuery({queryKey:['article-read',userId,epoch,path,archived],
+    queryFn:({signal})=>read<T>(apiRequest(path,{signal}),archived),staleTime:30000})
+  return {data:query.data,error:query.error?.message??'',reload:()=>void query.refetch()}
 }
 
-export function PublicationActions({article,preview,dirty,onArchived,attachmentIssues=[],previewContent,saving=false}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void;attachmentIssues?:string[];previewContent?:Pick<DraftForm,'title'|'descriptionDoc'|'resolutionDoc'>;saving?:boolean}) {
+export function PublicationActions({article,preview,dirty,onArchived,attachmentIssues=[],previewContent,saving=false,onBusyChange}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void;attachmentIssues?:string[];previewContent?:Pick<DraftForm,'title'|'descriptionDoc'|'resolutionDoc'|'articleFormat'|'contentDoc'>;saving?:boolean;onBusyChange?:(busy:boolean)=>void}) {
   const navigate=useNavigate()
+  const client=useQueryClient()
+  const invalidate=()=>refreshArticleQueries(client,true,invalidateSearchSuggestions)
   const [verified,setVerified]=useState(false)
   const [restore,setRestore]=useState(false)
   const [archiving,setArchiving]=useState(false)
@@ -57,9 +56,9 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
   const working=useRef(false)
   const path=articlePath(article.code)
   const content=previewContent??article.draft
-  const missing=content ? [!content.title.trim()?'Tiêu đề':'',!documentText(content.descriptionDoc).trim()?'Mô tả lỗi':'',!documentText(content.resolutionDoc).trim()?'Phương án xử lý':''].filter(Boolean) : []
+  const missing=publicationIssues(content)
   const filesBlocked=attachmentIssues.length>0
-  useEffect(()=>{if(dirty||filesBlocked){setVerified(false);setRestore(false)}},[dirty,filesBlocked])
+  useEffect(()=>{setVerified(false);setRestore(false)},[dirty,filesBlocked,article.draft?.draftVersion])
 
   async function publish() {
     if(working.current || saving || !article.draft || dirty || filesBlocked || !verified || missing.length>0 || (article.state==='archived'&&!restore)) return
@@ -67,26 +66,28 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
       confirmVerified:true,confirmRestore:restore}
     const input=JSON.stringify(body)
     if(receipt.current?.input!==input) receipt.current={input,key:crypto.randomUUID()}
-    working.current=true;setBusy(true);setError('')
+    working.current=true;setBusy(true);onBusyChange?.(true);setError('')
     try {
       await read(writeWithCsrf(path+'/publish','POST',body,{'Idempotency-Key':receipt.current.key}))
+      await invalidate()
       navigate('/articles/'+article.code)
     } catch(reason) { setError((reason as Error).message) }
-    finally {working.current=false;setBusy(false)}
+    finally {working.current=false;setBusy(false);onBusyChange?.(false)}
   }
   async function archive() {
     if(working.current || saving || dirty) return
     const code=replacement.trim()
     if(code && !/^\d+$/.test(code)) {setError('Nhập mã bài thay thế hợp lệ.');return}
-    working.current=true;setBusy(true);setError('')
+    working.current=true;setBusy(true);onBusyChange?.(true);setError('')
     try {
       const archived=await read<EditorArticle>(writeWithCsrf(path+'/archive','POST',{
         articleVersion:article.articleVersion,replacementCode:code?Number(code):null}))
+      await invalidate()
       setArchiving(false)
       onArchived(archived)
       setArchiveSuccess(true)
     } catch(reason) {setError((reason as Error).message)}
-    finally {working.current=false;setBusy(false)}
+    finally {working.current=false;setBusy(false);onBusyChange?.(false)}
   }
 
   return <section className="panel stack compact">
@@ -142,10 +143,10 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
       <span>Phiên bản {item.appliedVersions || 'chưa xác định'}</span>
       {item.errorCodes?.map(code=><span key={code}>Mã lỗi {code}</span>)}
     </div>
-    {documentText(item.descriptionDoc).length+documentText(item.resolutionDoc).length>1500 && <nav aria-label="Mục lục bài viết" className="article-toc"><a href="#error-description" onClick={event=>{event.preventDefault();document.getElementById('error-description')?.scrollIntoView({behavior:'smooth'})}}>Mô tả lỗi</a><a href="#resolution" onClick={event=>{event.preventDefault();document.getElementById('resolution')?.scrollIntoView({behavior:'smooth'})}}>Phương án xử lý</a></nav>}
+    {(item.articleFormat==='freeform'&&item.contentDoc ? documentText(item.contentDoc).length : documentText(item.descriptionDoc).length+documentText(item.resolutionDoc).length)>1500 && <nav aria-label="Mục lục bài viết" className="article-toc"><a href="#error-description" onClick={event=>{event.preventDefault();document.getElementById('error-description')?.scrollIntoView({behavior:'smooth'})}}>Mô tả lỗi</a><a href="#resolution" onClick={event=>{event.preventDefault();document.getElementById('resolution')?.scrollIntoView({behavior:'smooth'})}}>Phương án xử lý</a></nav>}
     <ArticleBody article={{code:item.code,title:item.title,state:'published',published:item.publishedAt,
       description:documentText(item.descriptionDoc),steps:documentText(item.resolutionDoc).split('\n'),
-      descriptionFiles:files("description"),resolutionFiles:files("resolution"),descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc}} />
+      descriptionFiles:files("description"),resolutionFiles:files("resolution"),descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc,articleFormat:item.articleFormat,contentDoc:item.contentDoc}} />
   </article>
 }
 
@@ -257,12 +258,14 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
   const [busy,setBusy]=useState(false)
   const [existingDraft,setExistingDraft]=useState(false)
   const navigate=useNavigate()
+  const client=useQueryClient()
   async function restore() {
     setBusy(true);setFailure('')
     try {
       const current=await getDraftArticle(code)
       if(current.draft) {setExistingDraft(true);setFailure('Bài này đã có bản nháp. Mở nháp hiện tại để xử lý trước khi phục hồi phiên bản.');setConfirm(false);return}
       await read(writeWithCsrf(articlePath(code)+'/draft/from-revision/'+revision,'POST',{articleVersion:current.articleVersion}))
+      await refreshArticleQueries(client)
       navigate('/admin/articles/'+code)
     } catch(reason) {setFailure((reason as Error).message)}
     finally{setBusy(false)}

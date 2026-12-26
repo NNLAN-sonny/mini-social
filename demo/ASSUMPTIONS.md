@@ -1,5 +1,21 @@
 # Giả định cho bản mẫu VACOM
 
+## Bài viết tự do — hợp đồng nội dung
+
+- Điều chỉnh theo yêu cầu mới: freeform không bắt buộc hai phần description/resolution hoặc giới hạn số lần lặp. Hai mục slash chỉ là mẫu tùy chọn; xuất bản yêu cầu tiêu đề và văn bản không rỗng. Structured vẫn kiểm đủ hai trường. Migration bổ sung: `20261226000100_optional_freeform_sections.sql`.
+
+- Bước 6 tìm cả văn bản ngoài hai section bắt buộc từ content_text do server trích, chỉ trên bản đang công khai. Giữ thứ tự ưu tiên tiêu đề/mô tả/xử lý hiện có và thêm toàn bài ở mức ưu tiên thấp hơn. Lưu nháp không thay cache search; publish/archive làm mới gợi ý và bắt đầu lại phân trang. Không thay chính sách quyền: Admin có thể cùng biên tập, version cũ bị từ chối; Viewer chỉ đọc nội dung/tệp hiện hành được công khai.
+
+- Bước 5 đưa lựa chọn tự do/hai phần riêng vào Tạo bài, chọn editor theo format của revision; preview/public/history dùng chung tài liệu tự do. Chuyển bài cục bộ là thao tác chủ động sao chép sang nháp mới, không xóa bản gốc; ảnh data URL chuyển thành tệp upload. Nhãn H1 cũ không tự gắn định danh khi nhập; cần chèn lại từ menu `/` nếu chưa có sectionKind.
+
+- Bước Storage cung cấp màn nháp riêng từ link trong Bài viết tự do. Theo yêu cầu người dùng, mở editor chỉ sinh UUID client; ensureDraft tạo nền khi nhập chữ/chọn tệp đầu tiên, upload chờ có mã. Không có nút tạo nháp trước; rời editor chưa thao tác không có bản ghi. Danh sách/xuất bản chính thức nối ở bước tiếp theo. Các upload phải hoàn tất hoặc được bỏ trước khi lưu nháp; phần nội dung chữ vẫn được phép chưa hoàn chỉnh.
+- Upload server giữ allowlist gateway hiện có, không GIF; bài thử local cũ giữ nguyên. Bỏ tệp khỏi bài gỡ tham chiếu sau khi lưu, không xóa blob thuộc lịch sử. Chưa có worker dọn staged blob khi upload bị ngắt/rời trang trước khi lưu.
+
+- Hai phần bắt buộc khi xuất bản được nhận diện bằng `heading.attrs.sectionKind` (`description`/`resolution`), hiển thị H1. Đổi chữ tiêu đề không đổi loại phần.
+- Nội dung phần kết thúc ở H1 kế tiếp; H2/H3 nằm trong phần hiện tại. Chỉ cho phép một phần mỗi loại và mỗi phần có chữ khi xuất bản; nháp được phép chưa hoàn chỉnh.
+- Bài thử cũ có H1 chỉ mang nhãn chưa có định danh không được tự chuyển theo tên; người dùng cần chèn lại tiêu đề từ menu `/` khi chuyển sang luồng mới.
+- Đây là quy ước triển khai từ kế hoạch người dùng đã đồng ý; ảnh hưởng editor tự do, xem trước và validator xuất bản sắp triển khai. Spec trong docs/ giữ nguyên.
+
 ## Bổ sung UX02-S — 20/12/2026
 
 Người dùng đã đồng ý bổ sung gợi ý khi đang gõ vào kế hoạch. Các lựa chọn chi tiết sau là giả định thiết kế để thử, không phải cấu hình backend đã duyệt.

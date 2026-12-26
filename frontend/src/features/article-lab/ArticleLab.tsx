@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBeforeUnload, useBlocker } from 'react-router'
+import { Link, useBeforeUnload, useBlocker } from 'react-router'
 import { Eye, Paperclip, Plus, Save, Trash2 } from 'lucide-react'
 import { Modal } from '@/components/shared/Modal'
 import { State } from '@/components/shared/State'
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useIdentity } from '@/features/identity/identity'
 import { LabRichEditor, LabRichPreview } from './LabRichEditor'
+import { freeformPublicationIssues } from './document'
 import { deleteLabArticle, listLabArticles, resetLabArticles, saveLabArticle, type LabArticle, type LabFile } from './storage'
 
 type View = 'list' | 'edit' | 'preview'
@@ -155,6 +156,7 @@ export function ArticleLab() {
             else { setView('list'); setDraft(undefined) }
           }}>Danh sách bài thử</Button>}</div>
       <p className="muted">Dữ liệu chỉ lưu trên trình duyệt này, tách khỏi bài viết và tìm kiếm đang dùng. Không gửi tệp lên máy chủ.</p>
+      <Link className="text-link" to="/admin/articles/new?format=freeform">Soạn bài viết tự do trên máy chủ</Link>
       {notice && <p role="status" className="notice">{notice}</p>}
       {error && view !== 'list' && <p role="alert" className="field-error">{error} Nội dung đang soạn vẫn được giữ; bạn có thể thử lưu lại.</p>}
     </header>
@@ -168,6 +170,7 @@ export function ArticleLab() {
       {items.map(item => <div className="article-lab-row" key={item.id}>
         <div><strong>{item.title || 'Bài chưa có tiêu đề'}</strong><p className="muted">Lưu lúc {new Date(item.updatedAt).toLocaleString('vi-VN')} · {item.files.length} tệp</p></div>
         <div className="actions"><Button variant="outline" onClick={() => begin(item)}>Mở để sửa</Button>
+          <Link className="button button-outline" to={'/admin/articles/new?format=freeform&import='+encodeURIComponent(item.id)}>Chuyển thành nháp trên máy chủ</Link>
           <Button variant="ghost" aria-label={'Xóa ' + (item.title || 'bài chưa có tiêu đề')} onClick={() => setConfirmation({ kind: 'delete', id: item.id })}><Trash2 size={17} /></Button></div>
       </div>)}
     </section>)}
@@ -218,6 +221,11 @@ export function ArticleLab() {
       </div><Button variant="outline" onClick={() => setView('edit')}>Quay lại soạn</Button></div>
       <h1>{draft.title.trim() || 'Bài chưa có tiêu đề'}</h1>
       <LabRichPreview value={draft.contentDoc} />
+      {freeformPublicationIssues(draft.contentDoc).length > 0 && <aside className="notice" aria-label="Nội dung cần bổ sung">
+        <strong>Nội dung cần bổ sung trước khi xuất bản</strong>
+        <ul>{freeformPublicationIssues(draft.contentDoc).map(issue => <li key={issue}>{issue}</li>)}</ul>
+        <p>Bạn có thể viết theo bố cục bất kỳ và lưu bài thử chưa hoàn chỉnh.</p>
+      </aside>}
       {draft.files.length > 0 && <section className="stack compact"><h2>Ảnh và tệp đính kèm</h2>{draft.files.map(file => <LocalFile key={file.id} file={file} />)}</section>}
     </article>}
 

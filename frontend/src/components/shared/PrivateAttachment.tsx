@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react'
-import { Download } from 'lucide-react'
+import { Download, FileText } from 'lucide-react'
 import { apiRequest } from '@/features/identity/auth-api'
 import { useIdentity } from '@/features/identity/identity'
 import type { Attachment } from '@/mocks/articles'
@@ -8,10 +8,11 @@ export function privateFilePath(url: string) {
   return /^\/api\/v1\/files\/[0-9a-f-]+\/(content|thumbnail)$/.test(url) ? url.slice('/api/v1/'.length) : undefined
 }
 
-export function PrivateAttachment({ file }: { file: Attachment }) {
+export function PrivateAttachment({ file, imageOnly = false, compact = false }: { file: Attachment; imageOnly?: boolean; compact?:boolean }) {
   const [preview, setPreview] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const account = useIdentity(state => state.remoteUser?.id)
   const status = useIdentity(state => state.remoteStatus)
   const epoch = useIdentity(state => state.epoch)
@@ -29,7 +30,7 @@ export function PrivateAttachment({ file }: { file: Attachment }) {
       setPreview(objectUrl)
     }).catch(() => { if (!controller.signal.aborted) setError('Không tải được ảnh.') })
     return () => { controller.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl) }
-  }, [path, file.kind, account, status, epoch])
+  }, [path, file.kind, account, status, epoch, attempt])
   async function download(event: MouseEvent<HTMLAnchorElement>) {
     if (!path) return
     event.preventDefault()
@@ -52,9 +53,11 @@ export function PrivateAttachment({ file }: { file: Attachment }) {
       <img src={path ? preview : file.thumbnailUrl ?? file.src} alt={file.name} />
       {file.caption && <figcaption>{file.caption}</figcaption>}
     </figure>}
-    <a className="attachment" href={file.src} download={file.name} onClick={event => void download(event)} aria-busy={busy}>
-      <Download size={20} /><span>{busy ? 'Đang tải…' : file.name}{file.kind !== 'image' && file.caption && <span> — {file.caption}</span>}</span>
-    </a>
+    {imageOnly && file.kind === 'image' && path && !preview && !error && <p className="muted" role="status">{status === 'ready' ? 'Đang tải ảnh…' : 'Đăng nhập để xem ảnh.'}</p>}
+    {!imageOnly && <a className={compact?'lab-inline-file-link':'attachment'} title={file.name} aria-label={'Tải '+file.name} href={file.src} download={file.name} onClick={event => void download(event)} aria-busy={busy}>
+      {compact?<FileText size={20}/>:<Download size={20} />}<span>{busy ? 'Đang tải…' : compact&&Array.from(file.name).length>15?Array.from(file.name).slice(0,14).join('')+'…':file.name}{!compact&&file.kind !== 'image' && file.caption && <span> — {file.caption}</span>}</span>
+    </a>}
     {error && <p className="field-error" role="alert">{error}</p>}
+    {imageOnly && error && <button type="button" className="text-link" onClick={() => setAttempt(value => value + 1)}>Thử tải lại ảnh</button>}
   </div>
 }

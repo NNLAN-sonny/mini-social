@@ -9,6 +9,8 @@ export type Article = {
   descriptionList?: boolean
   resolutionList?: boolean
   richTextVersion?: number
+  articleFormat?: 'structured'|'freeform'
+  contentDoc?: RichDocument
   descriptionDoc?: RichDocument
   resolutionDoc?: RichDocument
   alternativePhrases?: string

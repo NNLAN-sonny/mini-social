@@ -56,6 +56,7 @@ module.exports = async function run(page) {
     }
     await page.getByRole('link',{name:'Quản lý bài viết',exact:true}).click()
     await page.getByRole('link',{name:'Tạo bài',exact:true}).click()
+    await page.getByRole('link',{name:'Hai phần riêng',exact:true}).click()
     await page.getByLabel('Tiêu đề',{exact:true}).fill('Bài thử đính kèm tệp')
     await page.getByRole('textbox',{name:'Mô tả lỗi',exact:true}).fill('Mô tả cần giữ khi upload lỗi.')
     await page.getByRole('textbox',{name:'Phương án xử lý',exact:true}).fill('Phương án cần giữ khi upload lỗi.')

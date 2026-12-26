@@ -1,5 +1,13 @@
 # Cập nhật frontend sau nghiệm thu tài liệu
 
+## Bài viết tự do — bước 5
+
+Từ **Tạo bài**, chọn **Bài viết tự do** hoặc **Hai phần riêng**. Luồng tự do giữ ensureDraft theo thao tác đầu tiên; sau khi lưu có thể xem trước, kiểm tra hai phần, xuất bản, soạn bản sửa, xem lịch sử và phục hồi bằng các thao tác chung. Bài thử cục bộ có nút chuyển chủ động thành nháp mới, giữ nguyên bản gốc.
+
+Cách chạy vẫn theo [RUN-LOCAL.md](../RUN-LOCAL.md); các bước demo đầy đủ ở [README bài viết tự do](../frontend/src/features/article-lab/README.md). Cần áp các migration freeform đến `20261225000500` trước khi dùng cloud. Build/test logic và SQL đã chạy cục bộ; UI bước 5 chưa được kiểm tra bằng mắt vì giữ yêu cầu không tự khởi chạy ứng dụng.
+
+Bước 6 bổ sung migration `20261225000600`: tra cứu cả nội dung tự do ngoài hai phần bắt buộc, làm mới gợi ý/cursor sau publish/archive. Các kịch bản kiểm quyền, hai phiên sửa nháp, bản công khai/lịch sử và bài cũ được ghi trong README trên; bằng chứng tự động ở `backend-supabase/TEST-RESULTS.md`. Chưa kiểm UI/cloud hoặc đo tải.
+
 - Lưu nháp từ Xem trước giữ nguyên màn xem trước, kể cả lần lưu đầu cấp mã. Không cần quay lại Xem trước mới xuất bản được. Khi lưu đang chạy, xuất bản bị khóa.
 - Bài công khai chưa có nháp không báo đang sửa nháp. Bài lưu trữ có nhãn trạng thái, lời giải thích và liên kết chọn phiên bản để phục hồi; lưu trữ thành công có popup xác nhận kết quả.
 - Rời trang chưa lưu, hủy nháp, tải lại sau xung đột, lưu trữ và phục hồi dùng popup modal. Esc hủy/ở lại, Tab giữ trong popup, trả focus khi đóng; lỗi lưu/xuất bản và kết quả tài khoản cũng dùng popup. Validate tại trường và trạng thái tệp vẫn nằm cạnh dữ liệu liên quan.

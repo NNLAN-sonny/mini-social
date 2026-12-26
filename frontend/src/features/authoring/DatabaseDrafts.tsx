@@ -1,3 +1,6 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
+import { articleEditorFormat } from '@/features/article-lab/document'
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { PrivateUpload } from './PrivateUpload'
 import { useAttachmentUploads } from './attachment-uploads'
@@ -15,11 +18,11 @@ import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/shared/SelectField'
-import { safeReturnTo, syncSession } from '@/features/identity/identity'
+import { safeReturnTo, syncSession, useIdentity } from '@/features/identity/identity'
 import { RichEditor } from './RichEditor'
 import { articleFromDraft, draftFromArticle, useWorkspace } from './workspace'
 import { createDraftArticle, discardDraft, DraftApiError, getDraftArticle, listDraftArticles, saveDraft, startDraft,
-  toggleArticlePin, type ListItem, type ArticlePage, type DraftForm, type EditorArticle } from './draft-api'
+  toggleArticlePin, type ListItem, type DraftForm, type EditorArticle } from './draft-api'
 
 const statusText = { draft: 'Bản nháp', published: 'Đã xuất bản', archived: 'Đã lưu trữ' }
 const sections = [
@@ -61,20 +64,15 @@ export function DatabaseArticleList() {
   }
   const setPage=(value:number|((value:number)=>number))=>updateFilters('page',String(typeof value==='function'?value(page):value))
   const from='/admin/articles'+(params.size?'?'+params:'')
-  const [result,setResult] = useState<ArticlePage>()
-  const [error,setError] = useState('')
-  const [retry,setRetry] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    setError('')
-    setResult(undefined)
-    const timer = window.setTimeout(() => {
-      void listDraftArticles(query.trim(),filter,page,controller.signal,pinFilter)
-        .then(value => { if (!controller.signal.aborted) setResult(value) })
-        .catch(reason => { if (!controller.signal.aborted) setError(showError(reason,'Chưa thể tải danh sách bài.')) })
-    },160)
-    return () => { window.clearTimeout(timer); controller.abort() }
-  },[query,filter,page,retry,pinFilter])
+  const userId=useIdentity(state=>state.remoteUser?.id)
+  const [debounced,setDebounced]=useState(query)
+  useEffect(()=>{const timer=window.setTimeout(()=>setDebounced(query),160);return()=>clearTimeout(timer)},[query])
+  const list=useQuery({queryKey:['admin-articles',userId,debounced.trim(),filter,page,pinFilter],
+    queryFn:({signal})=>listDraftArticles(debounced.trim(),filter,page,signal,pinFilter)})
+  const result=list.data
+  useEffect(()=>{if(list.error instanceof DraftApiError&&list.error.status===401)void syncSession()},[list.error])
+  const error=list.error?.message??''
+  const setRetry=(_value:unknown)=>void list.refetch()
 
   return <div className="stack">
     <header className="panel admin-heading">
@@ -86,7 +84,7 @@ export function DatabaseArticleList() {
         <form role="search" aria-label="Tìm bài viết" onSubmit={event => {
           event.preventDefault()
           setPage(1)
-          setRetry(value => value+1)
+          setRetry(0)
         }}>
           <label className="article-search-label" htmlFor="article-search">Tìm kiếm</label>
           <div className="search-form">
@@ -108,7 +106,7 @@ export function DatabaseArticleList() {
           })
         }} options={[{ value: '', label: 'Tất cả' }, { value: 'true', label: 'Đã ghim' }, { value: 'false', label: 'Chưa ghim' }]} /></label>
       </div>
-      {error ? <State title={error}><Button onClick={() => setRetry(value => value+1)}>Thử lại</Button></State>
+      {error ? <State title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
         : !result ? <State title="Đang tải danh sách bài" />
         : !result.items.length ? <State title="Không có bài phù hợp" />
         : <div className="article-table-scroll"><table className="article-admin-table">
@@ -127,7 +125,7 @@ export function DatabaseArticleList() {
                 : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
               <details className="row-menu"><summary className="button button-outline" aria-label={'Thao tác khác bài '+article.code}>Thao tác khác</summary><div className="row-menu-content">
                 <Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from}}>Lịch sử</Link>
-                {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(n=>n+1)}/>}
+                {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(0)}/>}
               </div></details>
             </div></td>
           </tr>)}</tbody>
@@ -147,26 +145,25 @@ export function DatabaseArticleEditor() {
 }
 
 function LoadEditor({code}: {code?:number}) {
-  const [article,setArticle] = useState<EditorArticle>()
-  const [error,setError] = useState('')
-  const [retry,setRetry] = useState(0)
-  useEffect(() => {
-    if (code === undefined) return
-    const controller = new AbortController()
-    setError('')
-    void getDraftArticle(code,controller.signal).then(data => {
-      if (!controller.signal.aborted) setArticle(data)
-    }).catch(reason => {
-      if (!controller.signal.aborted) setError(showError(reason,'Chưa thể tải bản nháp.'))
-    })
-    return () => controller.abort()
-  },[code,retry])
-
-  if (error) return <State title={error}>
-    <Button variant="outline" onClick={() => setRetry(value => value+1)}>Thử lại</Button>
-    <Link className="text-link" to="/admin/articles">Về quản lý bài</Link>
-  </State>
-  if (code !== undefined && !article) return <State title="Đang tải bản nháp" />
+  const [params]=useSearchParams()
+  const location=useLocation()
+  const userId=useIdentity(state=>state.remoteUser?.id)
+  const articleQuery=useQuery({queryKey:['article-detail',userId,code],enabled:code!==undefined,
+    queryFn:({signal})=>getDraftArticle(code!,signal)})
+  useEffect(()=>{if(articleQuery.error instanceof DraftApiError&&articleQuery.error.status===401)void syncSession()},[articleQuery.error])
+  const article=articleQuery.data
+  if(code===undefined){
+    if(params.get('format')==='freeform')return <FreeformArticleEditor key={params.get('import')??'new'} />
+    if(params.get('format')==='structured')return <Editor />
+    return <section className="panel stack"><h1>Tạo bài viết</h1><p>Chọn cách soạn phù hợp với nội dung hướng dẫn.</p>
+      <div className="actions"><Link className="button button-primary" to="/admin/articles/new?format=freeform" state={location.state}>Bài viết tự do</Link>
+        <Link className="button button-outline" to="/admin/articles/new?format=structured" state={location.state}>Hai phần riêng</Link></div>
+      <Link className="text-link" to="/admin/articles">Về quản lý bài</Link></section>
+  }
+  if(articleQuery.error)return <State title={articleQuery.error.message||'Chưa thể tải bản nháp.'}>
+    <Button variant="outline" onClick={()=>void articleQuery.refetch()}>Thử lại</Button><Link to="/admin/articles">Về quản lý bài</Link></State>
+  if(!article)return <State title="Đang tải bản nháp" />
+  if(articleEditorFormat(article)==='freeform') return <FreeformArticleEditor initial={article} />
   return <Editor initial={article} />
 }
 
@@ -190,6 +187,7 @@ function previewArticle(form:DraftForm,code:number) {
 
 function Editor({initial}: {initial?:EditorArticle}) {
   const remote = useDatabaseCatalog(true)
+  const queryClient=useQueryClient()
   const location=useLocation()
   const returnTo=safeReturnTo(location.state?.from)
   const listPath=returnTo.startsWith('/admin/articles')?returnTo:'/admin/articles'
@@ -266,6 +264,7 @@ function Editor({initial}: {initial?:EditorArticle}) {
         setArticle(target)
       }
       const saved = await saveDraft(target,form)
+      void queryClient.invalidateQueries({predicate:query=>['admin-articles','article-detail','article-cover'].includes(String(query.queryKey[0]))})
       adopt(saved,form)
       setSavedNotice('Đã lưu nháp')
       if (!initial) {

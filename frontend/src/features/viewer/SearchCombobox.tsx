@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Clock, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { apiRequest } from '@/features/identity/auth-api'
 import { useIdentity, syncSession } from '@/features/identity/identity'
+import { invalidateSearchSuggestions, searchSuggestionCache as cache, searchSuggestionRevision, subscribeSearchSuggestions } from './search-suggestion-cache'
 
 export type SearchArticle = {
   code: number
@@ -30,12 +31,11 @@ export type SearchResponse = {
 
 const RECENT_LIMIT = 5
 let pauseUntil = 0
-const cache = new Map<string, { at: number; items: SearchArticle[] }>()
 
 useIdentity.subscribe((next, previous) => {
-  if (next.remoteUser?.id !== previous.remoteUser?.id || next.remoteStatus !== previous.remoteStatus) {
+  if (next.remoteUser?.id !== previous.remoteUser?.id || next.remoteStatus !== previous.remoteStatus || next.epoch !== previous.epoch) {
     pauseUntil = 0
-    cache.clear()
+    invalidateSearchSuggestions()
   }
 })
 
@@ -142,6 +142,7 @@ export function SearchCombobox({
   const navigate = useNavigate()
   const location = useLocation()
   const userId = useIdentity((s) => s.remoteUser?.id)
+  const cacheRevision = useSyncExternalStore(subscribeSearchSuggestions,searchSuggestionRevision,searchSuggestionRevision)
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<SearchArticle[]>([])
   const [recent, setRecent] = useState<string[]>(() => loadRecent(userId))
@@ -271,7 +272,7 @@ export function SearchCombobox({
     params.set('q', query)
     params.set('pageSize', '5')
     const key = userId + ':' + params
-    const valid = () => !controller.signal.aborted && current === generation.current
+    const valid = () => !controller.signal.aborted && current === generation.current && cacheRevision===searchSuggestionRevision()
 
     const saved = cache.get(key)
     if (saved && Date.now() - saved.at < 60000) {
@@ -321,7 +322,7 @@ export function SearchCombobox({
       controller.abort()
     }
     // A whitespace-only edit still invalidates the previous generation and must restart it.
-  }, [value, filterKey, open, userId])
+  }, [value, filterKey, open, userId, cacheRevision])
 
   return (
     <div
