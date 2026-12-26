@@ -77,3 +77,10 @@
 PostgreSQL kiểm thử riêng ở loopback port 55439, phiên bản 18.3; project config dùng 17. Fixture platform mô tả tối thiểu auth.users/auth.sessions/auth.uid và storage.buckets, không thay thế GoTrue/Storage thật. Không dùng hash/session .NET hay dữ liệu người dùng làm fixture.
 
 Lệnh kiểm SQL tạo database mới theo GUID; không xóa hoặc chạm database/project hiện có. Không chạy local-platform.sql trên Supabase cloud.
+
+## Article types — 2026-12-26
+
+- `npm run build --prefix frontend`: PASS (existing bundle-size warning).
+- Disposable PostgreSQL: all migrations, historical contract suites before classification migration, and `article-types.sql`: PASS. Tests cover all 3 values, empty draft classification, invalid type rejection, stale save rejection, public snapshot isolation, search/admin filters, historical serialization, clone/restore preservation, required type on publication, Viewer write denial, private function access denial.
+- Supabase linked project `ywzpqkofcznicwgnvjuv`: migration `20261226000500_article_types.sql` applied. Follow-up dry run reports up to date. No existing revision types backfilled.
+- Browser visual verification not completed: Computer Use cannot access the Chrome window (reports minimized).

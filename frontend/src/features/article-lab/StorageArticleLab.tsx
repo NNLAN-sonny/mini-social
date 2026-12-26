@@ -21,18 +21,20 @@ import { listLabArticles } from './storage'
 import { prepareLocalImport } from './import-local'
 import { createDraftGate } from './ensure-draft'
 import { hasInlineUpload, inlineImageIds, resolveInlineUpload, type InlineUpload } from './storage-document'
+import { ArticleTypeField } from '@/features/authoring/article-types'
 import { X } from 'lucide-react'
 
 type WaitingFile = { key:string; file:File; inlineKey?:string; failed?:boolean }
 type Form = { title: string; doc: RichDocument; refs: AttachmentRef[]; meta:FreeformMetadata }
-const empty = (): Form => ({title:'',doc:fromLines([]),refs:[],meta:{productId:'',moduleId:'',tagIds:[],error:'',alternativePhrases:'',version:''}})
+const empty = (): Form => ({title:'',doc:fromLines([]),refs:[],meta:{articleType:'',productId:'',moduleId:'',tagIds:[],error:'',alternativePhrases:'',version:''}})
 function formFrom(article: EditorArticle): Form {
   if (article.draft?.articleFormat !== 'freeform' || article.draft.richTextVersion !== 2 || !article.draft.contentDoc) {
     throw new Error('Mã bài này chưa có bản nháp tự do. Hãy mở một bài tự do đang có bản nháp.')
   }
-  return {title:article.draft.title,doc:article.draft.contentDoc,refs:article.draft.attachmentRefs,meta:{productId:article.draft.metadata.productId??'',moduleId:article.draft.metadata.moduleId??'',tagIds:article.draft.metadata.tagIds,error:article.draft.metadata.errorCodes.join('\n'),alternativePhrases:article.draft.metadata.alternativePhrases.join('\n'),version:article.draft.metadata.appliedVersions??''}}
+  return {title:article.draft.title,doc:article.draft.contentDoc,refs:article.draft.attachmentRefs,meta:{articleType:article.draft.metadata.articleType??'',productId:article.draft.metadata.productId??'',moduleId:article.draft.metadata.moduleId??'',tagIds:article.draft.metadata.tagIds,error:article.draft.metadata.errorCodes.join('\n'),alternativePhrases:article.draft.metadata.alternativePhrases.join('\n'),version:article.draft.metadata.appliedVersions??''}}
 }
 function message(error: unknown) {
+  if (error instanceof DraftApiError && error.code === 'invalid_article_type') return 'Loại bài viết không hợp lệ. Hãy chọn lại Tin tức, Báo lỗi hoặc Đào tạo (HDSD).'
   if (error instanceof DraftApiError && error.code === 'concurrency_conflict') return 'Bản nháp đã được sửa ở nơi khác. Nội dung ở đây vẫn được giữ; tải lại bản đã lưu để tiếp tục.'
   if (error instanceof DraftApiError && error.code === 'attachment_quota') return 'Bài đã vượt giới hạn 20 tệp hoặc tổng 100 MiB. Bỏ bớt tệp rồi lưu lại.'
   if (error instanceof DraftApiError && error.code === 'invalid_image_reference') return 'Ảnh chưa có tham chiếu hợp lệ. Bỏ ảnh đó và chọn hoặc dán lại để tải lên.'
@@ -258,6 +260,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
     </section> : <fieldset className="panel stack editor-fields" disabled={mutationBusy}>
       <p role="status" className="muted">{dirty ? 'Có thay đổi chưa lưu' : article ? 'Đã lưu nháp' : 'Bắt đầu viết hoặc chọn tệp để tạo bản nháp'}</p>
       <label className="field">Tiêu đề<Input maxLength={200} value={form.title} onChange={event=>{const title=event.target.value;setForm(current=>({...current,title}));if(title.trim())edited();else setDirty(true)}} /></label>
+      {!preview && <ArticleTypeField value={form.meta.articleType??''} onChange={articleType=>{setForm(current=>({...current,meta:{...current.meta,articleType}}));setDirty(true);started.current=true}} />}
       <div hidden={preview}>
         <LabRichEditor insertFilesRef={insertFilesRef} disabled={mutationBusy} value={form.doc} onChange={doc=>{setForm(current=>({...current,doc}));if(documentText(doc).trim())edited();else setDirty(true)}} onUploadImages={items=>add(items.map(item=>item.file),items)} />
       </div>

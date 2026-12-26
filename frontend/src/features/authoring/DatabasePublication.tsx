@@ -1,3 +1,4 @@
+import { ArticleTypeBadge } from './article-types'
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
 import { PinnedCarousel } from './PinnedCarousel'
@@ -17,7 +18,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { refreshArticleQueries } from './article-cache'
 import { invalidateSearchSuggestions } from '../viewer/search-suggestion-cache'
 
-type Card = {code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;tags?:{id:string;name:string}[];appliedVersions?:string|null}
+type Card = {articleType?:string|null;code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;tags?:{id:string;name:string}[];appliedVersions?:string|null}
 type Label = {id:string;name:string}
 type Revision = Card & {articleFormat?:'structured'|'freeform';contentDoc?:RichDocument;attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
@@ -29,7 +30,7 @@ async function read<T>(response:Promise<Response>,archived=false):Promise<T> {
   if(result.ok || archived && result.status===410) return result.json() as Promise<T>
   if(result.status===401) void syncSession()
   const data=await result.json().catch(()=>({})) as {title?:string}
-  throw new Error(result.status===409 ? 'Bài viết đã thay đổi ở nơi khác. Nội dung đang soạn vẫn được giữ; tải lại bản đã lưu trước khi tiếp tục.' : data.title ?? 'Không thể mở dữ liệu bài viết.')
+  throw new Error(result.status===409 ? 'Bài viết đã thay đổi ở nơi khác. Nội dung đang soạn vẫn được giữ; tải lại bản đã lưu trước khi tiếp tục.' : data.title === 'article_type_required' ? 'Chọn loại bài viết và lưu nháp trước khi xuất bản.' : data.title ?? 'Không thể mở dữ liệu bài viết.')
 }
 const articlePath = (code:number) => 'admin/articles/'+code
 
@@ -56,7 +57,7 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
   const working=useRef(false)
   const path=articlePath(article.code)
   const content=previewContent??article.draft
-  const missing=publicationIssues(content)
+  const missing=[...publicationIssues(content),...(!article.draft?.metadata.articleType ? ['Chưa chọn loại bài viết'] : [])]
   const filesBlocked=attachmentIssues.length>0
   useEffect(()=>{setVerified(false);setRestore(false)},[dirty,filesBlocked,article.draft?.draftVersion])
 
@@ -137,7 +138,7 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
     </>}
     <p className="muted">{Number.isFinite(verifiedAt) ? 'Đã xác minh nội dung: '+date(item.verifiedAt!) : 'Chưa có thông tin xác minh nội dung.'}</p>
     {needsReview && <p className="notice" role="status">{historical ? 'Phiên bản này' : 'Hướng dẫn này'} đã quá 90 ngày kể từ lần xác minh. Cần rà soát lại điều kiện áp dụng trước khi sử dụng.</p>}
-    <div className="metadata"><span>{item.product?.name || 'Chưa phân loại'}</span>
+    <div className="metadata"><ArticleTypeBadge value={item.articleType}/><span>{item.product?.name || 'Chưa phân loại'}</span>
       {item.module && <span>{item.module.name}</span>}
       {item.tags.map(tag=><span key={tag.id}>{tag.name}</span>)}
       <span>Phiên bản {item.appliedVersions || 'chưa xác định'}</span>

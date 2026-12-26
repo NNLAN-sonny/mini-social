@@ -269,7 +269,7 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .password-field .input { width: 100%; padding-right: 2.75rem; }
 .password-toggle { position: absolute; top: 50%; right: .4rem; display: grid; place-items: center; width: 32px; height: 32px; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
 .password-toggle:hover, .password-toggle:focus-visible { background: var(--accent); color: var(--foreground); }
-.article-list-filters { grid-template-columns: minmax(0, 6fr) minmax(0, 2fr) minmax(0, 2fr); align-items: center; }
+.article-list-filters { grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2fr)); align-items: center; }
 .article-list-filters form, .article-list-filters > label { display: flex; align-items: center; gap: .65rem; min-width: 0; white-space: nowrap; }
 .article-list-filters form { grid-column: auto; }
 .article-list-filters form .search-form, .article-list-filters > label > .app-select-trigger { flex: 1; min-width: 0; }
@@ -606,3 +606,6 @@ a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-h
   .mode-shell[data-sidebar-open="false"] .sidebar { display: flex; min-height: 50px; padding: .35rem 1rem; }
   .mode-shell[data-sidebar-open="false"] .sidebar-toggle { width: 32px; }
 }
+
+.search-filter-bar > .field { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
+.search-filter-bar > .field .app-select-trigger { min-height: 38px; width: auto; min-width: 150px; }

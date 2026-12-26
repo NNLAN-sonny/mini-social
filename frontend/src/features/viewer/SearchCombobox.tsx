@@ -9,6 +9,7 @@ import { useIdentity, syncSession } from '@/features/identity/identity'
 import { invalidateSearchSuggestions, searchSuggestionCache as cache, searchSuggestionRevision, subscribeSearchSuggestions } from './search-suggestion-cache'
 
 export type SearchArticle = {
+  articleType?:string|null
   code: number
   url: string
   title: string

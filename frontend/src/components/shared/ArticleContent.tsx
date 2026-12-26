@@ -1,3 +1,4 @@
+import { ArticleTypeBadge } from '@/features/authoring/article-types'
 import { PrivateAttachment } from './PrivateAttachment'
 import { FreeformContent } from './FreeformContent'
 import { Download } from 'lucide-react'
@@ -43,7 +44,7 @@ export function ArticleSummary({ article, catalog }: { article: Article; catalog
   return <>
     <div className="eyebrow">{article.code ? `Mã bài ${article.code}` : 'Chưa cấp mã bài'}</div>
     <h1>{article.title || 'Bài chưa có tiêu đề'}</h1>
-    <div className="metadata"><span>{product || 'Chưa phân loại'}</span>{module && <span>{module}</span>}
+    <div className="metadata"><ArticleTypeBadge value={article.articleType}/><span>{product || 'Chưa phân loại'}</span>{module && <span>{module}</span>}
       <span>Phiên bản {article.version || 'chưa xác định'}</span>
       {article.error && <span>Mã lỗi {article.error}</span>}
       {article.tagIds?.map((id) => <span key={id}>{categoryLabel(tags, id)}</span>)}

@@ -1,3 +1,4 @@
+import { ArticleTypeBadge, ArticleTypeField } from './article-types'
 import { useQuery } from '@tanstack/react-query'
 import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
 import { ArticleCover } from '@/components/shared/ArticleCover'
@@ -44,6 +45,7 @@ export function DatabaseArticleList() {
   const [params,setParams] = useSearchParams()
   const pinFilter = params.get('pinnedOnly') === 'true' ? 'true' : params.get('pinnedOnly') === 'false' ? 'false' : ''
   const query=params.get('q')??''
+  const articleType=params.get('articleType')??''
   const filter=params.get('state')??''
   const page=Math.max(1,Number(params.get('page'))||1)
   function updateFilters(name:string,value:string) {
@@ -54,8 +56,8 @@ export function DatabaseArticleList() {
   const userId=useIdentity(state=>state.remoteUser?.id)
   const [debounced,setDebounced]=useState(query)
   useEffect(()=>{const timer=window.setTimeout(()=>setDebounced(query),160);return()=>clearTimeout(timer)},[query])
-  const list=useQuery({queryKey:['admin-articles',userId,debounced.trim(),filter,page,pinFilter],
-    queryFn:({signal})=>listDraftArticles(debounced.trim(),filter,page,signal,pinFilter)})
+  const list=useQuery({queryKey:['admin-articles',userId,debounced.trim(),filter,page,pinFilter,articleType],
+    queryFn:({signal})=>listDraftArticles(debounced.trim(),filter,page,signal,pinFilter,articleType)})
   const result=list.data
   useEffect(()=>{if(list.error instanceof DraftApiError&&list.error.status===401)void syncSession()},[list.error])
   const error=list.error?.message??''
@@ -81,6 +83,7 @@ export function DatabaseArticleList() {
             <Button type="submit">Tìm kiếm</Button>
           </div>
         </form>
+        <ArticleTypeField filter value={articleType} onChange={value=>updateFilters('articleType',value)}/>
         <label>Trạng thái<SelectField aria-label="Trạng thái" value={filter} onValueChange={value => { updateFilters('state',value) }}
           options={[{ value: '', label: 'Tất cả' }, ...Object.entries(statusText).map(([value,label]) => ({ value, label }))]} /></label>
         <label>Ghim<SelectField aria-label="Ghim" value={pinFilter} onValueChange={value => {
@@ -102,7 +105,7 @@ export function DatabaseArticleList() {
           <tbody>{result.items.map(article => <tr key={article.code}>
             <td><ArticleCover code={article.code} admin /></td>
             <td><span className="eyebrow">#{article.code}</span></td>
-            <td><strong>{article.title || 'Bài chưa có tiêu đề'}</strong></td>
+            <td><strong>{article.title || 'Bài chưa có tiêu đề'}</strong><div><ArticleTypeBadge value={article.articleType}/></div></td>
             <td><p className="status-badge">{statusText[article.state]}</p>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted">Có bản nháp</p>}</td>
             <td><div className="article-table-actions">
 

@@ -193,3 +193,12 @@ Giữ cùng tab khi đổi vai để giữ các danh mục, bài và cách gọi
 4. Trong **Lịch sử**, xem phiên bản và thử **Khôi phục thành nháp**. Kiểm tra định dạng vẫn còn.
 
 Chi tiết cấu trúc dữ liệu và lưu ý cho hệ thống thật nằm trong [Lưu trữ định dạng bài viết](RICH-TEXT-STORAGE.md).
+
+### Phân loại bài viết
+
+1. Mở Quản lý bài viết → Tạo bài, nhập tiêu đề và nội dung.
+2. Chọn Loại bài viết: Tin tức, Báo lỗi hoặc Đào tạo (HDSD), rồi Lưu nháp. Có thể lưu nháp chưa phân loại.
+3. Xem trước, xác minh nội dung và xuất bản. Nếu chưa chọn loại, quay lại soạn và chọn loại trước khi xuất bản.
+4. Lọc Loại bài viết ở quản lý bài và tra cứu (có thể chỉ lọc loại, không nhập từ khóa).
+5. Soạn bản sửa, đổi loại và lưu nháp: bài công khai vẫn giữ loại cũ. Xuất bản mới cập nhật loại.
+6. Phục hồi lịch sử: nháp nhận loại của phiên bản nguồn. Bài cũ hiển thị Chưa phân loại cho đến khi bản sửa được phân loại và xuất bản.

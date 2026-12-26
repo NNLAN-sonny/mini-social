@@ -1,3 +1,4 @@
+import { ArticleTypeField } from '@/features/authoring/article-types'
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { State } from '@/components/shared/State'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -28,7 +29,7 @@ const selectors = [
 function hasSearchCriteria(query: string, params: URLSearchParams) {
   return Boolean(
     query.trim() ||
-      selectors.some(([key]) => Boolean(params.get(key))) ||
+      Boolean(params.get('articleType')) || selectors.some(([key]) => Boolean(params.get(key))) ||
       params.get('publishedFrom') ||
       params.get('publishedTo'),
   )
@@ -138,6 +139,7 @@ export function DatabaseSearchFilters({
 
   return (
     <div className="search-filter-bar">
+      <ArticleTypeField filter hideLabel disabled={disabled} value={params.get('articleType')??''} onChange={value=>change('articleType',value)}/>
       {selectors.slice(0, 3).map(([key, label, list]) => {
         const selected = params.get(key) ?? ''
         const options = optionsFor(list)
