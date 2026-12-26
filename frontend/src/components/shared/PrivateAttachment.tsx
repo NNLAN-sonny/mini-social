@@ -8,7 +8,7 @@ export function privateFilePath(url: string) {
   return /^\/api\/v1\/files\/[0-9a-f-]+\/(content|thumbnail)$/.test(url) ? url.slice('/api/v1/'.length) : undefined
 }
 
-export function PrivateAttachment({ file, imageOnly = false, compact = false }: { file: Attachment; imageOnly?: boolean; compact?:boolean }) {
+export function PrivateAttachment({ file, imageOnly = file.kind === 'image', compact = false }: { file: Attachment; imageOnly?: boolean; compact?:boolean }) {
   const [preview, setPreview] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
