@@ -1,2 +1,11 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" href="%BASE_URL%logo.png"><title>Cẩm nang xử lý sự cố VACOM</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><script>
+  (() => {
+    let mode = 'light';
+    try { const saved = localStorage.getItem('vacom.theme'); if (saved === 'light' || saved === 'dark') mode = saved; } catch {}
+    const resolved = mode;
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.classList.toggle('dark', resolved === 'dark');
+    document.documentElement.style.colorScheme = resolved;
+  })();
+</script><link rel="icon" href="%BASE_URL%logo.png"><title>Cẩm nang xử lý sự cố VACOM</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

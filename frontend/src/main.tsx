@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { App } from './App'
 import { useIdentity } from './features/identity/identity'
 import './index.css'
+import { startTheme } from './theme/theme'
+
+const stopTheme = startTheme()
+if (import.meta.hot) import.meta.hot.dispose(stopTheme)
 
 const routes = [{ path: '*', element: <App /> }]
 // Code cũ: const router = import.meta.env.VITE_ROUTER_MODE === 'hash'

@@ -3,6 +3,7 @@ import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicC
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Plus } from 'lucide-react'
+import { ThemeSwitcher } from '@/theme/ThemeSwitcher'
 import { HeaderSearch } from '@/features/viewer/HeaderSearch'
 import { Button } from '@/components/ui/button'
 import { PageLayout } from '@/layout/PageLayout'
@@ -94,6 +95,7 @@ export function App() {
       <div className="brand-area"><Link className="brand" to="/"><img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" /><span>Cẩm nang xử lý sự cố</span></Link></div>
       {status === 'ready' && <HeaderSearch />}
       <div className="actions header-actions">
+        <ThemeSwitcher />
         {role === 'Admin' && status === 'ready' && <Link className="header-create" to="/admin/articles/new"><Plus size={17} aria-hidden="true" /> Tạo bài</Link>}
         {status === 'ready' && <Link className="header-link" to={authPath('/change-password', locationPath)}>Đổi mật khẩu</Link>}
         {(status === 'ready' || status === 'change-password') && <Button variant="outline" disabled={loggingOut} onClick={() => {

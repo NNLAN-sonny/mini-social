@@ -215,3 +215,11 @@ Chi tiết cấu trúc dữ liệu và lưu ý cho hệ thống thật nằm tro
 3. Tạo/lưu bài với loại đó, sau đó ngừng sử dụng loại trong Danh mục và xác nhận.
 4. Bài cũ vẫn giữ loại; khi soạn bài mới dropdown chỉ cho chọn loại đang sử dụng. Bản sửa của bài đang gắn loại đã ngừng dùng vẫn giữ lựa chọn cũ.
 5. Bộ lọc cho tìm lại bài theo loại ngừng dùng; dùng Dùng lại trong Danh mục để chọn loại đó cho bài mới.
+
+### Giao diện sáng/tối
+
+- Bấm icon mặt trăng trên header để chuyển sang Tối; bấm icon mặt trời để quay về Sáng. Không dùng dropdown hay chế độ theo hệ thống.
+- Mặc định Sáng; lựa chọn được giữ khi tải lại và đồng bộ giữa các tab. Lựa chọn Theo hệ thống của bản trước được coi là Sáng.
+- Dark mode dùng màu nhấn xanh lam dịu cho nút, link và mục đang chọn. Màu logo và màu nội dung do tác giả chọn được giữ.
+- Kiểm tra tra cứu, Danh mục, màn soạn, dropdown, menu `/` và xem trước ở cả hai theme.
+- Kiểm thử logic: `node --experimental-strip-types --test frontend/src/theme/theme.test.mjs`. Chưa kiểm tra trực quan Chrome do lỗi truy cập Computer Use trong phiên hiện tại.
