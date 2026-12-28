@@ -465,7 +465,6 @@ export function SearchCombobox({
 
         {showLive && (
           <div className="search-suggestions">
-            <p className="muted search-hint">Gợi ý theo nội dung và bộ lọc đang chọn</p>
             <div id={id + '-list'} role="listbox" aria-label="Bài hướng dẫn gợi ý">
               {loading && (
                 <div className="search-skeletons" role="status" aria-label="Đang tìm gợi ý">

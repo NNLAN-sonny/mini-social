@@ -241,3 +241,5 @@ Chi tiết cấu trúc dữ liệu và lưu ý cho hệ thống thật nằm tro
 - Dark mode dùng màu nhấn xanh lam dịu cho nút, link và mục đang chọn. Màu logo và màu nội dung do tác giả chọn được giữ.
 - Kiểm tra tra cứu, Danh mục, màn soạn, dropdown, menu `/` và xem trước ở cả hai theme.
 - Kiểm thử logic: `node --experimental-strip-types --test frontend/src/theme/theme.test.mjs`. Chưa kiểm tra trực quan Chrome do lỗi truy cập Computer Use trong phiên hiện tại.
+
+Thanh tiến trình chuyển trang: mở local, chuyển giữa Cẩm nang, Sự cố và Quản lý bài viết. Thanh 2px ở mép dưới header chạy khi đổi trang, chờ kiểm tra phiên và lần tải đầu của dữ liệu đang hiển thị, rồi ẩn; ảnh bìa và tải nền không giữ thanh. Có hỗ trợ giảm chuyển động theo cài đặt hệ điều hành.

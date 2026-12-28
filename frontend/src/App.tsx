@@ -8,6 +8,7 @@ import { HeaderSearch } from '@/features/viewer/HeaderSearch'
 import { Button } from '@/components/ui/button'
 import { PageLayout } from '@/layout/PageLayout'
 import { State } from '@/components/shared/State'
+import { RouteProgress } from '@/components/shared/RouteProgress'
 import { DatabaseArticleEditor, DatabaseArticleList } from '@/features/authoring/DatabaseDrafts'
 import { ArticleLab } from '@/features/article-lab/ArticleLab'
 import { StorageArticleLab } from '@/features/article-lab/StorageArticleLab'
@@ -103,7 +104,7 @@ export function App() {
           else signOut()
         }}>Đăng xuất</Button>}
       </div>
-    </div></header>
+    </div><RouteProgress checkingSession={status === 'loading'} /></header>
     {logoutError && <p className="field-error" role="alert">{logoutError}</p>}
     <dialog ref={logoutDialog} aria-labelledby="logout-title">
       <h2 id="logout-title">Đăng xuất khi nội dung chưa lưu?</h2>

@@ -60,6 +60,23 @@
 }
 *:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 body { margin: 0; }
+.route-progress { position: absolute; inset: auto 0 -1px; height: 2px; z-index: 1; pointer-events: none; opacity: 1; transition: opacity 200ms ease 200ms; }
+.route-progress-line { height: 100%; background: var(--primary); transform-origin: left; animation: route-progress-advance 8s cubic-bezier(.1,.6,.2,1) forwards; }
+.mode-shell[data-ready="true"] .route-progress { left: var(--sidebar-width); }
+.mode-shell[data-ready="true"][data-sidebar-open="false"] .route-progress { left: 48px; }
+@media (min-width: 681px) and (max-width: 900px) {
+  .mode-shell[data-ready="true"][data-sidebar-open="true"] .route-progress { left: 200px; }
+}
+@media (max-width: 680px) {
+  .mode-shell[data-ready="true"][data-sidebar-open] .route-progress { left: 0; }
+}
+.route-progress-complete { opacity: 0; }
+.route-progress-complete .route-progress-line { animation: none; transform: scaleX(1); transition: transform 200ms ease; }
+@keyframes route-progress-advance { from { transform: scaleX(.08); } to { transform: scaleX(.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .route-progress, .route-progress-line { animation: none; transition: none; }
+  .route-progress-line { transform: scaleX(.65); }
+}
 button, select { cursor: pointer; }
 h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 750; line-height: 1.15; letter-spacing: -.035em; }
 h2 { font-size: 18px; font-weight: 700; line-height: 1.35; }
