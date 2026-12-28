@@ -1,5 +1,13 @@
 # Cập nhật frontend sau nghiệm thu tài liệu
 
+## Bài viết tự do — bước 5
+
+Từ **Tạo bài**, chọn **Bài viết tự do** hoặc **Hai phần riêng**. Luồng tự do giữ ensureDraft theo thao tác đầu tiên; sau khi lưu có thể xem trước, kiểm tra hai phần, xuất bản, soạn bản sửa, xem lịch sử và phục hồi bằng các thao tác chung. Bài thử cục bộ có nút chuyển chủ động thành nháp mới, giữ nguyên bản gốc.
+
+Cách chạy vẫn theo [RUN-LOCAL.md](../RUN-LOCAL.md); các bước demo đầy đủ ở [README bài viết tự do](../frontend/src/features/article-lab/README.md). Cần áp các migration freeform đến `20261225000500` trước khi dùng cloud. Build/test logic và SQL đã chạy cục bộ; UI bước 5 chưa được kiểm tra bằng mắt vì giữ yêu cầu không tự khởi chạy ứng dụng.
+
+Bước 6 bổ sung migration `20261225000600`: tra cứu cả nội dung tự do ngoài hai phần bắt buộc, làm mới gợi ý/cursor sau publish/archive. Các kịch bản kiểm quyền, hai phiên sửa nháp, bản công khai/lịch sử và bài cũ được ghi trong README trên; bằng chứng tự động ở `backend-supabase/TEST-RESULTS.md`. Chưa kiểm UI/cloud hoặc đo tải.
+
 - Lưu nháp từ Xem trước giữ nguyên màn xem trước, kể cả lần lưu đầu cấp mã. Không cần quay lại Xem trước mới xuất bản được. Khi lưu đang chạy, xuất bản bị khóa.
 - Bài công khai chưa có nháp không báo đang sửa nháp. Bài lưu trữ có nhãn trạng thái, lời giải thích và liên kết chọn phiên bản để phục hồi; lưu trữ thành công có popup xác nhận kết quả.
 - Rời trang chưa lưu, hủy nháp, tải lại sau xung đột, lưu trữ và phục hồi dùng popup modal. Esc hủy/ở lại, Tab giữ trong popup, trả focus khi đóng; lỗi lưu/xuất bản và kết quả tài khoản cũng dùng popup. Validate tại trường và trạng thái tệp vẫn nằm cạnh dữ liệu liên quan.
@@ -185,3 +193,33 @@ Giữ cùng tab khi đổi vai để giữ các danh mục, bài và cách gọi
 4. Trong **Lịch sử**, xem phiên bản và thử **Khôi phục thành nháp**. Kiểm tra định dạng vẫn còn.
 
 Chi tiết cấu trúc dữ liệu và lưu ý cho hệ thống thật nằm trong [Lưu trữ định dạng bài viết](RICH-TEXT-STORAGE.md).
+
+### Phân loại bài viết
+
+1. Mở Quản lý bài viết → Tạo bài, nhập tiêu đề và nội dung.
+2. Chọn Loại bài viết: Tin tức, Báo lỗi hoặc Đào tạo (HDSD), rồi Lưu nháp. Có thể lưu nháp chưa phân loại.
+3. Xem trước, xác minh nội dung và xuất bản. Nếu chưa chọn loại, quay lại soạn và chọn loại trước khi xuất bản.
+4. Lọc Loại bài viết ở quản lý bài và tra cứu (có thể chỉ lọc loại, không nhập từ khóa).
+5. Soạn bản sửa, đổi loại và lưu nháp: bài công khai vẫn giữ loại cũ. Xuất bản mới cập nhật loại.
+6. Phục hồi lịch sử: nháp nhận loại của phiên bản nguồn. Bài cũ hiển thị Chưa phân loại cho đến khi bản sửa được phân loại và xuất bản.
+
+### Danh mục và khám phá theo loại bài
+
+- Danh mục → Loại bài viết: bấm Thêm loại bài viết, nhập tên và lưu; dùng Sửa để đổi tên. Ngừng sử dụng có bước xác nhận, sau đó có thể Dùng lại. Tên tối đa 100 ký tự và không được trùng trong danh mục.
+- Khám phá → Loại bài viết: mở nhóm rồi chọn Tin tức, Báo lỗi hoặc Đào tạo (HDSD) để tra cứu bài đã xuất bản. Mục đang chọn được đánh dấu; có thể kết hợp các bộ lọc trên trang tra cứu.
+
+### Kiểm tra vòng đời loại bài viết
+
+1. Mở `/#/admin/catalog?tab=articleTypes`, thêm loại mới rồi kiểm tra ở dropdown khi soạn bài, bộ lọc và Khám phá.
+2. Đổi tên loại: các nơi hiển thị dùng tên mới, liên kết bài giữ nguyên.
+3. Tạo/lưu bài với loại đó, sau đó ngừng sử dụng loại trong Danh mục và xác nhận.
+4. Bài cũ vẫn giữ loại; khi soạn bài mới dropdown chỉ cho chọn loại đang sử dụng. Bản sửa của bài đang gắn loại đã ngừng dùng vẫn giữ lựa chọn cũ.
+5. Bộ lọc cho tìm lại bài theo loại ngừng dùng; dùng Dùng lại trong Danh mục để chọn loại đó cho bài mới.
+
+### Giao diện sáng/tối
+
+- Bấm icon mặt trăng trên header để chuyển sang Tối; bấm icon mặt trời để quay về Sáng. Không dùng dropdown hay chế độ theo hệ thống.
+- Mặc định Sáng; lựa chọn được giữ khi tải lại và đồng bộ giữa các tab. Lựa chọn Theo hệ thống của bản trước được coi là Sáng.
+- Dark mode dùng màu nhấn xanh lam dịu cho nút, link và mục đang chọn. Màu logo và màu nội dung do tác giả chọn được giữ.
+- Kiểm tra tra cứu, Danh mục, màn soạn, dropdown, menu `/` và xem trước ở cả hai theme.
+- Kiểm thử logic: `node --experimental-strip-types --test frontend/src/theme/theme.test.mjs`. Chưa kiểm tra trực quan Chrome do lỗi truy cập Computer Use trong phiên hiện tại.

@@ -1,4 +1,6 @@
+import { ArticleTypeBadge } from '@/features/authoring/article-types'
 import { PrivateAttachment } from './PrivateAttachment'
+import { FreeformContent } from './FreeformContent'
 import { Download } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Article, Attachment } from '@/mocks/articles'
@@ -42,7 +44,7 @@ export function ArticleSummary({ article, catalog }: { article: Article; catalog
   return <>
     <div className="eyebrow">{article.code ? `Mã bài ${article.code}` : 'Chưa cấp mã bài'}</div>
     <h1>{article.title || 'Bài chưa có tiêu đề'}</h1>
-    <div className="metadata"><span>{product || 'Chưa phân loại'}</span>{module && <span>{module}</span>}
+    <div className="metadata"><ArticleTypeBadge value={article.articleType}/><span>{product || 'Chưa phân loại'}</span>{module && <span>{module}</span>}
       <span>Phiên bản {article.version || 'chưa xác định'}</span>
       {article.error && <span>Mã lỗi {article.error}</span>}
       {article.tagIds?.map((id) => <span key={id}>{categoryLabel(tags, id)}</span>)}
@@ -85,6 +87,7 @@ function renderDocument(node: RichDocument, key: string): ReactNode {
 }
 
 export function ArticleBody({ article }: { article: Article }) {
+  if (article.articleFormat==='freeform' && article.contentDoc) return <FreeformContent document={article.contentDoc} files={[...(article.descriptionFiles??[]),...(article.resolutionFiles??[])]} />
   return <>
     <section id="error-description" className="stack compact"><h2>Mô tả lỗi</h2>
       <p>Đối chiếu triệu chứng và phiên bản áp dụng trước khi làm theo hướng dẫn.</p>

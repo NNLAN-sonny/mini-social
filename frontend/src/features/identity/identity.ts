@@ -46,7 +46,7 @@ export const useIdentity = create<Identity>()(persist((): Identity => ({
 }))
 
 export function safeReturnTo(path: string | null | undefined) {
-  if (!path || /[\\\u0000-\u001F\u007F]/.test(path) || !/^\/(?:search|incidents|admin(?:\/articles(?:\/new|\/\d+(?:\/history(?:\/\d+)?)?)?|\/(?:viewers|users)|\/notices|\/catalog)?|articles\/\d+)?(?:\?[^#]*)?(?:#.*)?$/.test(path)) return '/'
+  if (!path || /[\\\u0000-\u001F\u007F]/.test(path) || !/^\/(?:search|incidents|admin(?:\/articles(?:\/new|\/\d+(?:\/history(?:\/\d+)?)?)?|\/(?:viewers|users|article-lab)|\/notices|\/catalog)?|articles\/\d+)?(?:\?[^#]*)?(?:#.*)?$/.test(path)) return '/'
   return path
 }
 

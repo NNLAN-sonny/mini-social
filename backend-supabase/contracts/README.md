@@ -2,6 +2,8 @@
 
 Các route nghiệp vụ frontend trong docs/specs/api-contract.md đã có implementation qua public.mini_social_api và gateway api: tài khoản, danh mục/alias, authoring/publication/history, browse/search/pin và file.
 
+Bổ sung bài viết tự do v2 (migration riêng, chưa deploy cloud): xem [hợp đồng freeform](freeform-articles.md) để tạo/lưu/đọc/xuất bản và phục hồi revision v2.
+
 - Login/refresh trực tiếp Auth REST. Change-password và quản trị credential dùng Edge Function → Auth API; service key không ra browser.
 - Create/publish/pin giữ Idempotency-Key. Ghi draft/catalog/account kiểm rowVersion. API trả envelope nội bộ {status,body}, gateway trả HTTP status/body cũ cho frontend.
 - Upload là multipart; nội dung/ảnh tải bằng GET kèm bearer. Storage key chỉ ở privileged RPC cấp riêng service_role; response browser không có key.

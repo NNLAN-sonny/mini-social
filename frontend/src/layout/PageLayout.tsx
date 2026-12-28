@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { Compass, House, Shield, Pin, Users, Search, Layers, Tag, Clock, ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useIdentity } from '@/features/identity/identity'
 import { loadRecent, removeRecent } from '@/features/viewer/SearchCombobox'
+import { useArticleTypes } from '@/features/authoring/article-types'
+import { FileText } from 'lucide-react'
 import { apiRequest } from '@/features/identity/auth-api'
 
 type Product = { id: string; name?: string; displayName?: string }
@@ -172,6 +174,28 @@ function TagNavigation({ userId }: { userId?: string }) {
   </div>
 }
 
+function ArticleTypeNavigation() {
+  const {pathname,search} = useLocation()
+  const selected=pathname==='/search' ? new URLSearchParams(search).get('articleType') : null
+  const [open,setOpen]=useState(Boolean(selected))
+  const {items,loading,error,reload}=useArticleTypes(open)
+  const types=items.filter(item=>item.active||item.id===selected)
+  useEffect(()=>{if(selected)setOpen(true)},[selected])
+  return <div className="product-navigation">
+    <button type="button" className="product-toggle" aria-expanded={open} aria-controls="sidebar-article-types" onClick={()=>setOpen(value=>!value)}>
+      <FileText size={19} aria-hidden="true"/><span>Loại bài viết</span><ChevronDown size={16} className={open?'expanded':''} aria-hidden="true"/>
+    </button>
+    {open && <div id="sidebar-article-types" className="product-list">
+      {loading && <p className="recent-empty">Đang tải loại bài viết…</p>}
+      {error && <div className="product-error"><p role="alert">{error}</p><button type="button" onClick={reload}>Thử lại</button></div>}
+      {!loading&&!error&&!types.length && <p className="recent-empty">Chưa có loại bài đang sử dụng.</p>}
+      {types.map(type=><Link key={type.id} className={'product-chip'+(selected===type.id?' active':'')}
+        aria-current={selected===type.id?'page':undefined} state={{sidebarSelection:'articleType'}}
+        to={'/search?articleType='+encodeURIComponent(type.id)}>#{type.name}{!type.active&&' (Đã ngừng sử dụng)'}</Link>)}
+    </div>}
+  </div>
+}
+
 type PageLayoutProps = {
   showNavigation: boolean
   isAdmin: boolean
@@ -204,6 +228,7 @@ export function PageLayout({ showNavigation, isAdmin, sidebarOpen, onToggleSideb
         {isAdmin && <NavLink to="/admin/users"><Users size={19} /> Quản lý tài khoản</NavLink>}
         {isAdmin && <NavLink to="/admin/catalog"><Compass size={19} /> Danh mục</NavLink>}
         <p className="nav-group-label">KHÁM PHÁ</p>
+        <ArticleTypeNavigation />
         <ProductNavigation userId={userId} />
         <TagNavigation userId={userId} />
         <p className="nav-group-label recent-heading"><Clock size={15} /> TÌM KIẾM GẦN ĐÂY</p>

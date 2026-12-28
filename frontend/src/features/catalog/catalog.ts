@@ -5,7 +5,7 @@ export const productIds = { sales: 'sales', invoices: 'invoices' } as const
 export const moduleIds = { orders: 'orders', issuance: 'issuance' } as const
 export const tagIds = { saving: 'saving', display: 'display' } as const
 
-export type CategoryKind = 'products' | 'modules' | 'tags'
+export type CategoryKind = 'products' | 'modules' | 'tags' | 'articleTypes'
 export type Category = { id: string; name: string; active: boolean; rowVersion?: string; productId?: string }
 export type Alias = { id: string; source: string; target: string; productId: string; active: boolean; rowVersion?: string }
 type Catalog = Record<CategoryKind, Category[]> & { aliases: Alias[] }
@@ -22,6 +22,11 @@ const defaults: Catalog = {
   tags: [
     { id: tagIds.saving, name: 'Lưu dữ liệu', active: true },
     { id: tagIds.display, name: 'Hiển thị', active: true },
+  ],
+  articleTypes: [
+    {id:'news',name:'Tin tức',active:true},
+    {id:'issue',name:'Báo lỗi',active:true},
+    {id:'training',name:'Đào tạo (HDSD)',active:true},
   ],
   aliases: [],
 }

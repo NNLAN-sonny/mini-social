@@ -1,9 +1,11 @@
+import { ArticleTypeBadge } from '@/features/authoring/article-types'
 import { Globe, Pin } from 'lucide-react'
 import { Link, type LinkProps } from 'react-router'
 import { ArticleCover } from './ArticleCover'
 import { demoCoverFor } from './demoCover'
 
 export type ArticleNewsCardData = {
+  articleType?:string|null
   code: number
   url: string
   title: string
@@ -44,7 +46,7 @@ export function ArticleNewsCard({ article, state, onClick }: {
       <ArticleCover code={article.code} fallbackSrc={demoCoverFor(article.code)} />
       <div className="news-card-content">
         <div className="news-card-topline">
-          <span className="news-card-badges">
+          <span className="news-card-badges"><ArticleTypeBadge value={article.articleType}/>
             {article.pinnedAt && <span className="news-card-badge news-card-badge-pinned"><Pin size={13} aria-hidden="true" />Đã ghim</span>}
             <span className="news-card-badge news-card-badge-public"><Globe size={13} aria-hidden="true" />Công khai</span>
           </span>

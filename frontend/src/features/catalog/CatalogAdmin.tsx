@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/shared/SelectField'
 import { categoryLabel, saveAlias, saveCategory, toggleAlias, toggleCategory, useCatalog, type Alias, type Category, type CategoryKind } from './catalog'
 
-const catalogTitles = { products: 'Sản phẩm', modules: 'Phân hệ', tags: 'Nhãn', aliases: 'Cách gọi khác' } as const
+const catalogTitles = { products: 'Sản phẩm', modules: 'Phân hệ', tags: 'Nhãn', articleTypes: 'Loại bài viết', aliases: 'Cách gọi khác' } as const
 type Tab = keyof typeof catalogTitles
 type Editor = { kind: CategoryKind; category?: Category } | { kind: 'aliases'; alias?: Alias }
 type StatusChange = { kind: Tab; id: string; label: string; active: boolean }

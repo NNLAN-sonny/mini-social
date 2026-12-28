@@ -36,6 +36,7 @@ module.exports = async function run(page) {
   await page.getByRole('button',{name:'Đăng nhập',exact:true}).click()
   await page.getByRole('link',{name:'Quản lý bài viết',exact:true}).click()
   await page.getByRole('link',{name:'Tạo bài',exact:true}).click()
+  await page.getByRole('link',{name:'Hai phần riêng',exact:true}).click()
   await page.getByLabel('Tiêu đề',{exact:true}).fill('Kiểm thử bài có tệp')
   await page.getByRole('textbox',{name:'Mô tả lỗi',exact:true}).fill('Nội dung mô tả lỗi')
   await page.getByRole('textbox',{name:'Phương án xử lý',exact:true}).fill('Nội dung hướng dẫn xử lý')

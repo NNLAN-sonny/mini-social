@@ -16,6 +16,8 @@ Bản dùng thử dùng `FILE_VALIDATION_MODE=demo`: kiểm định dạng/kích
 
 ## Cập nhật project cloud đã liên kết
 
+Ngày 26/12/2026 đã đồng bộ đủ 14 migration đến `20261225000600` trên project `ywzpqkofcznicwgnvjuv`, PostgreSQL 17.12. Dry-run cuối không còn migration chờ. Chi tiết xử lý history index đã tồn tại và kiểm tra schema nằm ở `TEST-RESULTS.md`. Chưa kiểm luồng bài tự do bằng UI/cloud trong đợt này.
+
 Không chạy lại baseline bằng cách dán SQL. Bốn migration mới bắt đầu bằng `20261219`; migration cũ giữ nguyên.
 
 Tại `backend-supabase/`:
@@ -81,7 +83,7 @@ npm.cmd --prefix backend-supabase test
 npm.cmd --prefix frontend run build
 ```
 
-SQL kiểm tra riêng: `scripts/test-local-sql.ps1` tạo database mới trên PostgreSQL cục bộ đã chạy tại port 55439; không dùng project cloud. Ba suite đều rollback fixture. Browser smoke `tests/browser-flow.cjs` nhận Playwright page; chỉ chặn và giả lập response Supabase, không ghi cloud. Chi tiết tại `TEST-RESULTS.md`.
+SQL kiểm tra riêng: `scripts/test-local-sql.ps1` tạo database mới trên PostgreSQL cục bộ đã chạy tại port 55439; không dùng project cloud. Harness chạy migration, fixture kiểm trước/sau schema freeform và sáu suite API rollback: API cũ, authoring, tệp, freeform, lazy draft, tìm kiếm/quyền/xung đột. Browser smoke `tests/browser-flow.cjs` nhận Playwright page; chỉ chặn và giả lập response Supabase, không ghi cloud. Chi tiết tại `TEST-RESULTS.md`.
 
 ## Giới hạn còn lại
 

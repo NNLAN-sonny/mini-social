@@ -4,15 +4,16 @@ import type { Draft as WorkspaceDraft } from './workspace'
 import type { RichDocument } from '@/components/shared/richText'
 
 export type ArticleStatus = 'draft' | 'published' | 'archived'
-type Metadata = { productId: string | null; moduleId: string | null; tagIds: string[]; appliedVersions: string | null
+export type FreeformMetadata = {articleType?:string|null} & Pick<WorkspaceDraft,'productId'|'moduleId'|'tagIds'|'error'|'alternativePhrases'|'version'>
+type Metadata = { articleType?: string | null; productId: string | null; moduleId: string | null; tagIds: string[]; appliedVersions: string | null
   errorCodes: string[]; alternativePhrases: string[] }
-type AttachmentRef = { name?: string; mime?: string; attachmentId: string; section: 'description' | 'resolution'; position: number; caption: string | null }
-type Content = { title: string; descriptionDoc: RichDocument; resolutionDoc: RichDocument }
+export type AttachmentRef = { name?: string; mime?: string; byteSize?:number; attachmentId: string; section: 'description' | 'resolution'; position: number; caption: string | null }
+type Content = { articleFormat?:'structured'|'freeform'; contentDoc?:RichDocument; title: string; descriptionDoc: RichDocument; resolutionDoc: RichDocument }
 export type DraftForm = Content & {attachmentRefs:AttachmentRef[]} & Pick<WorkspaceDraft,'productId'|'moduleId'|'tagIds'|'error'|'alternativePhrases'|'version'>
-type Draft = Content & { id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
-export type EditorArticle = { code: number; state: ArticleStatus; articleVersion: string; draft: Draft | null
-  currentPublicSummary: { title: string } | null }
-export type ListItem = { pinnedAt:string|null; articleVersion:string; code: number; state: ArticleStatus; title: string; hasDraft: boolean }
+type Draft = Content & { articleFormat?: 'structured'|'freeform'; contentDoc?: RichDocument; id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
+export type EditorArticle = { articleId?:string; code: number; state: ArticleStatus; articleVersion: string; draft: Draft | null
+  currentPublicSummary: { title: string; articleFormat?:'structured'|'freeform' } | null }
+export type ListItem = { articleType?:string|null; pinnedAt:string|null; articleVersion:string; code: number; state: ArticleStatus; title: string; hasDraft: boolean }
 export type ArticlePage = { items: ListItem[]; page: number; pageSize: number; total: number }
 
 export class DraftApiError extends Error {
@@ -32,8 +33,9 @@ async function read<T>(response: Promise<Response>): Promise<T> {
   return (await checked(await response)).json() as Promise<T>
 }
 
-export function listDraftArticles(q: string, state: string, page: number, signal: AbortSignal, pinFilter = '') {
+export function listDraftArticles(q: string, state: string, page: number, signal: AbortSignal, pinFilter = '', articleType = '') {
   const query = new URLSearchParams({ q, page: String(page) })
+  if (articleType) query.set('articleType',articleType)
   if (state) query.set('state',state)
   if (pinFilter === 'true') query.set('pinnedOnly','true')
   if (pinFilter === 'false') query.set('unpinnedOnly','true')
@@ -49,8 +51,15 @@ export function getDraftArticle(code: number, signal?: AbortSignal) {
   return read<EditorArticle>(apiRequest(articlePath(code),{signal}))
 }
 
-export function createDraftArticle(title: string, key: string) {
-  return read<EditorArticle>(writeWithCsrf(endpoint,'POST',{title},{'Idempotency-Key':key}))
+export function createDraftArticle(title: string, key: string, articleFormat?: 'freeform', clientDraftId?:string) {
+  return read<EditorArticle>(writeWithCsrf(endpoint,'POST',{title,...(articleFormat ? {articleFormat} : {}),...(clientDraftId ? {clientDraftId} : {})},{'Idempotency-Key':key}))
+}
+
+export function saveFreeformDraft(article:EditorArticle, title:string, contentDoc:RichDocument, attachmentRefs:AttachmentRef[], metadata?:FreeformMetadata) {
+  return read<EditorArticle>(writeWithCsrf(articlePath(article.code)+'/draft','PUT',{
+    ...versions(article),articleFormat:'freeform',richTextVersion:2,title,contentDoc,
+    metadata:metadata ? {articleType:metadata.articleType||null,productId:metadata.productId||null,moduleId:metadata.moduleId||null,tagIds:metadata.tagIds,appliedVersions:metadata.version||null,errorCodes:metadataLines(metadata.error),alternativePhrases:metadataLines(metadata.alternativePhrases)} : article.draft!.metadata,attachmentRefs,
+  }))
 }
 
 export function startDraft(article: EditorArticle) {
@@ -73,4 +82,8 @@ export function saveDraft(article: EditorArticle, form: DraftForm) {
 
 export async function discardDraft(article: EditorArticle) {
   await checked(await writeWithCsrf(articlePath(article.code)+'/draft','DELETE',versions(article)))
+}
+
+export function convertLegacyDraft(article:EditorArticle) {
+ return read<EditorArticle>(writeWithCsrf(articlePath(article.code)+'/draft/convert','POST',versions(article)))
 }
