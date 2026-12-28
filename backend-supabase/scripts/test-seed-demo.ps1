@@ -12,6 +12,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Cannot create isolated test database' }
 $files = @((Join-Path $backendRoot 'supabase/tests/local-platform.sql'))
 $files += Get-ChildItem (Join-Path $backendRoot 'supabase/migrations/*.sql') | Sort-Object Name | ForEach-Object FullName
 $files += Join-Path $backendRoot 'supabase/tests/seed-demo.sql'
+$files += Join-Path $backendRoot 'supabase/tests/incident-article-filter.sql'
 $arguments = @('-h','127.0.0.1','-p',"$Port",'-U',$UserName,'-d',$databaseName,'-v','ON_ERROR_STOP=1','-q')
 foreach ($file in $files) { $arguments += @('-f',$file) }
 & (Join-Path $PostgresBin 'psql.exe') @arguments

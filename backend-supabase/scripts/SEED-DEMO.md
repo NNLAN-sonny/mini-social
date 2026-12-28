@@ -1,5 +1,11 @@
 # Seed dữ liệu demo trên Supabase
 
+## Phân loại ngẫu nhiên các bài viết cũ
+
+Sau khi áp dụng toàn bộ migrations hiện có, chạy toàn bộ [reseed-article-types.sql](reseed-article-types.sql) trong SQL Editor với role `postgres`. Script cập nhật tất cả bài hiện có, bao gồm nháp và bài lưu trữ, chọn ngẫu nhiên `news` (bài báo) hoặc `issue` (báo cáo sự cố) với xác suất 50/50 cho mỗi bài. Danh mục mặc định đang gọi hai mã này là “Tin tức” và “Báo lỗi”; script giữ tên danh mục đang dùng.
+
+Các phiên bản của cùng một bài nhận cùng loại. Nội dung, tác giả, ngày xuất bản, ghim và tệp được giữ nguyên. Mỗi lần chạy sẽ chọn lại ngẫu nhiên; số lượng hai loại không nhất thiết bằng nhau. Script hiển thị số bài mỗi loại sau khi chạy. Tải lại bảng tin/quản trị để xem kết quả và thử bộ lọc loại bài. Nếu vừa seed thêm bài bằng `seed-demo.sql`, chạy script phân loại sau đó.
+
 File để dán vào SQL Editor: **[seed-demo.sql](seed-demo.sql)**. Đây là script dữ liệu chạy chủ động, không phải migration schema và không tự chạy khi deploy.
 
 ## Cách chạy

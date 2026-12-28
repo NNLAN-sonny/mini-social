@@ -172,7 +172,7 @@ function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
   const [page,setPage]=useState(1)
-  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true&pageSize='+(home?5:20)+'&page='+page)
+  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true'+(home?'&articleType=issue':'')+'&pageSize='+(home?5:20)+'&page='+page)
   if(home && data && !data.items.length) return null
   if(home) return <div className="stack compact">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài ghim</Button></State> : !data ? <State title="Đang tải bài ghim"/> : <PinnedCarousel items={data.items} />}

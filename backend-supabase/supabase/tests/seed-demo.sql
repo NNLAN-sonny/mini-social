@@ -19,6 +19,7 @@ INSERT INTO mini_social.modules(id,product_id,name,normalized_name) VALUES
  ('c0000000-0000-4000-8000-000000000022','c0000000-0000-4000-8000-000000000021','Đơn hàng',mini_social.normalized('Đơn hàng'));
 
 \ir ../../scripts/seed-demo.sql
+\ir reseed-article-types.sql
 
 DO $$
 BEGIN

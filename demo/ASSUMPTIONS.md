@@ -62,3 +62,7 @@ Chi tiết API, hành vi và ca kiểm tra tại [UX02-S trong kế hoạch](UX-
 - Theo yêu cầu quản lý Loại bài viết: danh mục cho phép thêm, sửa tên, ngừng sử dụng và dùng lại giống Sản phẩm/Phân hệ. Ba loại ban đầu giữ nguyên ID và liên kết bài. Loại đã ngừng dùng không được gán mới, nhưng bài/nháp đang gắn vẫn giữ và được lưu lại. Bộ lọc vẫn cho tra cứu loại đã ngừng dùng; Khám phá hiển thị loại đang dùng và loại ngừng dùng đang được chọn. Tên hiển thị lấy theo danh mục hiện tại giống các danh mục khác.
 
 - Theo yêu cầu cập nhật theme mới nhất, ứng dụng chỉ hỗ trợ Sáng/Tối bằng nút icon chuyển trực tiếp trên header, bỏ dropdown và chế độ theo hệ thống. Mặc định Sáng; giá trị system cũ chuyển về Sáng. Lựa chọn lưu theo trình duyệt và đồng bộ giữa các tab. Dark mode dùng màu nhấn xanh lam dịu; logo và màu nội dung giữ nguyên, màu lỗi vẫn theo ngữ nghĩa cảnh báo.
+# Điều chỉnh mục Sự cố đang diễn ra (2026-12-28)
+
+- Theo yêu cầu người dùng mới nhất, mục trên trang chủ chỉ hiện bài đã xuất bản, đang ghim và có loại `issue` (Báo lỗi) ở phiên bản công khai. Riêng `/incidents` lấy tất cả bài đã xuất bản và đang ghim, không giới hạn loại bài.
+- Đây là điều chỉnh so với spec 007 vốn lấy mọi bài ghim. `issue` là mã loại bài, không phải hashtag; không dùng tên hiển thị để lọc vì danh mục có thể đổi tên. Bộ lọc được áp dụng tại API trước khi đếm và phân trang.

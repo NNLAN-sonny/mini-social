@@ -1,5 +1,13 @@
 # Cập nhật frontend sau nghiệm thu tài liệu
 
+## Sự cố đang diễn ra — lọc loại Báo lỗi
+
+Áp dụng migration `backend-supabase/supabase/migrations/20261228000100_public_article_type_filter.sql` trước khi dùng frontend mới. Chạy frontend theo `RUN-LOCAL.md`.
+
+Kịch bản: dùng dữ liệu đã phân loại trên SQL Editor, ghim các bài đã xuất bản thuộc hai loại `news` và `issue`. Trang chủ chỉ hiện bài `issue` đang ghim; bấm **Xem tất cả sự cố đang diễn ra** để mở `/incidents`, nơi hiển thị tất cả bài đã xuất bản và đang ghim, không giới hạn loại. Bỏ ghim thì bài rời mục này nhưng vẫn có trong cẩm nang. Đổi loại ở nháp chưa xuất bản không làm thay đổi danh sách công khai. Kiểm tra phân trang khi có nhiều bài phù hợp. Không cần chạy lại reseed.
+
+Kiểm thử SQL tại `backend-supabase/supabase/tests/incident-article-filter.sql`, được gọi trong harness `test-seed-demo.ps1`. Đã kiểm SQL và build cục bộ; chưa kiểm tra bằng mắt trên trình duyệt hoặc áp dụng lên Supabase thật.
+
 ## Bài viết tự do — bước 5
 
 Từ **Tạo bài**, chọn **Bài viết tự do** hoặc **Hai phần riêng**. Luồng tự do giữ ensureDraft theo thao tác đầu tiên; sau khi lưu có thể xem trước, kiểm tra hai phần, xuất bản, soạn bản sửa, xem lịch sử và phục hồi bằng các thao tác chung. Bài thử cục bộ có nút chuyển chủ động thành nháp mới, giữ nguyên bản gốc.
