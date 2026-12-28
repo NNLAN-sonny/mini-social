@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useDemo } from '@/mocks/demo'
 import { currentUser, postAuth, type ApiUser } from './auth-api'
+import { createSessionCheckGate } from './session-check'
 
 const minute = 60_000
 const tempLifetime = 24 * 60 * minute
@@ -147,22 +148,27 @@ export function expireSession() {
 }
 
 let remoteRevision = 0
-let remoteCheck = 0
 let remoteMutations = 0
+const sessionChecks = createSessionCheckGate()
 
 async function mutateRemote<T>(operation: () => Promise<T>) {
   remoteRevision++
+  sessionChecks.invalidate()
   remoteMutations++
   try { return await operation() }
   finally { remoteMutations-- }
 }
 
 export function setIdentityMode(mode: Identity['mode']) {
+  remoteRevision++
+  sessionChecks.invalidate()
   useIdentity.setState({ mode, ...(mode === 'interface' ? { remoteStatus: 'loading' as const } : {}) })
 }
 
 function setRemoteUser(user: ApiUser | null) {
   remoteRevision++
+  if (user) sessionChecks.verified()
+  else sessionChecks.invalidate()
   useIdentity.setState((state) => ({
     remoteUser: user ? { ...user, name: user.displayName, email: user.loginName } : undefined,
     remoteStatus: user ? user.mustChangePassword ? 'change-password' : 'ready' : 'signed-out',
@@ -172,19 +178,24 @@ function setRemoteUser(user: ApiUser | null) {
   }))
 }
 
-export async function syncSession(showLoading = false) {
-  if (remoteMutations > 0) return
-  const revision = remoteRevision
-  const check = ++remoteCheck
-  if (showLoading) useIdentity.setState({ remoteStatus: 'loading' })
-  try {
-    const user = await currentUser()
-    if (revision === remoteRevision && check === remoteCheck) setRemoteUser(user)
-  } catch {
-    if (revision === remoteRevision && check === remoteCheck) {
-      useIdentity.setState({ remoteStatus: 'offline', remoteDeadline: undefined })
+// Explicit callers (401/retry) bypass freshness. URL/focus callers opt into TTL.
+export function syncSession(showLoading = false, force = true): Promise<void> {
+  if (remoteMutations > 0 || useIdentity.getState().mode !== 'interface') return Promise.resolve()
+  return sessionChecks.run(force, async signal => {
+    if (signal.aborted || remoteMutations > 0) return
+    const revision = remoteRevision
+    if (showLoading) useIdentity.setState({ remoteStatus: 'loading' })
+    try {
+      const user = await currentUser(signal)
+      if (revision === remoteRevision && !signal.aborted) setRemoteUser(user)
+    } catch {
+      if (revision === remoteRevision && !signal.aborted) {
+        // Keep the existing deadline and account-isolated cache during a transient outage.
+        sessionChecks.invalidate()
+        useIdentity.setState({ remoteStatus: 'offline' })
+      }
     }
-  }
+  })
 }
 
 export async function logout() {

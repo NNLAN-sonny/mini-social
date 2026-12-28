@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/shared/SelectField'
 import { safeReturnTo, syncSession, useIdentity } from '@/features/identity/identity'
 import { DraftApiError, getDraftArticle, listDraftArticles, toggleArticlePin, type ListItem } from './draft-api'
+import { beginUiTiming, cancelUiTiming, finishUiTiming } from '@/lib/performance'
 
 const statusText = { draft: 'Bản nháp', published: 'Đã xuất bản', archived: 'Đã lưu trữ' }
 const sections = [
@@ -59,6 +60,8 @@ export function DatabaseArticleList() {
   const list=useQuery({queryKey:['admin-articles',userId,debounced.trim(),filter,page,pinFilter,articleType],
     queryFn:({signal})=>listDraftArticles(debounced.trim(),filter,page,signal,pinFilter,articleType)})
   const result=list.data
+  useEffect(()=>{beginUiTiming('admin-list');return()=>cancelUiTiming('admin-list')},[debounced,filter,page,pinFilter,articleType])
+  useEffect(()=>{if(result || list.error)finishUiTiming('admin-list')},[result,list.error])
   useEffect(()=>{if(list.error instanceof DraftApiError&&list.error.status===401)void syncSession()},[list.error])
   const error=list.error?.message??''
   const setRetry=(_value:unknown)=>void list.refetch()
@@ -103,7 +106,7 @@ export function DatabaseArticleList() {
           <caption className="sr-only">Danh sách quản lý bài viết</caption>
           <thead><tr><th scope="col">Ảnh</th><th scope="col">Mã bài</th><th scope="col">Tiêu đề</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
           <tbody>{result.items.map(article => <tr key={article.code}>
-            <td><ArticleCover code={article.code} admin /></td>
+            <td><ArticleCover src={article.coverUrl ?? undefined} /></td>
             <td><span className="eyebrow">#{article.code}</span></td>
             <td><strong>{article.title || 'Bài chưa có tiêu đề'}</strong><div><ArticleTypeBadge value={article.articleType}/></div></td>
             <td><p className="status-badge">{statusText[article.state]}</p>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted">Có bản nháp</p>}</td>

@@ -66,3 +66,9 @@ Chi tiết API, hành vi và ca kiểm tra tại [UX02-S trong kế hoạch](UX-
 
 - Theo yêu cầu người dùng mới nhất, mục trên trang chủ chỉ hiện bài đã xuất bản, đang ghim và có loại `issue` (Báo lỗi) ở phiên bản công khai. Riêng `/incidents` lấy tất cả bài đã xuất bản và đang ghim, không giới hạn loại bài.
 - Đây là điều chỉnh so với spec 007 vốn lấy mọi bài ghim. `issue` là mã loại bài, không phải hashtag; không dùng tên hiển thị để lọc vì danh mục có thể đổi tên. Bộ lọc được áp dụng tại API trước khi đếm và phân trang.
+
+## Tái kiểm tra phiên — 2026-12-28
+
+- Theo kế hoạch chuyển đổi người dùng đã duyệt: các nghiệp vụ thuần database gọi RPC trực tiếp bằng token người dùng; Edge giữ tác vụ Auth đặc quyền và file. Không đổi nghiệp vụ hay quyền truy cập bảng, không chuyển upload/download sang Storage trực tiếp ở đợt này. Route matrix và cấu hình rollback trong `backend-supabase/SUPABASE-TRANSPORT.md`.
+
+- Theo kế hoạch tối ưu người dùng đã duyệt: tái dùng kết quả xác minh trong bộ nhớ tối đa 30 giây cho chuyển URL/focus; không thay thời hạn token, idle hoặc phiên tuyệt đối ở server. Reload vẫn xác minh ngay, 401 và Thử lại bỏ qua TTL. Áp dụng cho shell/đăng nhập/màn hình bảo vệ; API luôn kiểm quyền hiện hành. Nếu Admin thu hồi quyền, request dữ liệu vẫn bị server từ chối; điều hướng shell có thể cập nhật quyền ở lần tái kiểm tra kế tiếp.

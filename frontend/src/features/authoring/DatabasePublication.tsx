@@ -17,8 +17,9 @@ import { publicationIssues } from '../article-lab/document'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { refreshArticleQueries } from './article-cache'
 import { invalidateSearchSuggestions } from '../viewer/search-suggestion-cache'
+import { beginUiTiming, cancelUiTiming, finishUiTiming } from '@/lib/performance'
 
-type Card = {articleType?:string|null;code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;tags?:{id:string;name:string}[];appliedVersions?:string|null}
+type Card = {coverUrl?:string|null;articleType?:string|null;code:number;title:string;publishedByDisplayName:string;publishedAt:string;descriptionSnippet:string;url:string;verifiedAt?:string|null;pinnedAt?:string|null;product?:{id:string;name:string}|null;module?:{id:string;name:string}|null;tags?:{id:string;name:string}[];appliedVersions?:string|null}
 type Label = {id:string;name:string}
 type Revision = Card & {articleFormat?:'structured'|'freeform';contentDoc?:RichDocument;attachments:{name:string;mime:string;contentUrl:string;thumbnailUrl?:string;caption:string|null;section:string}[];product:Label|null;module:Label|null;tags:Label[];appliedVersions:string|null;errorCodes:string[];revisionId:string;revisionNumber:number;descriptionDoc:RichDocument;resolutionDoc:RichDocument}
 type Page<T> = {items:T[];page:number;pageSize:number;total:number}
@@ -39,6 +40,9 @@ function useRead<T>(path:string,archived=false) {
   const epoch=useIdentity(state=>state.epoch)
   const query=useQuery({queryKey:['article-read',userId,epoch,path,archived],
     queryFn:({signal})=>read<T>(apiRequest(path,{signal}),archived),staleTime:30000})
+  const listTiming = path.startsWith('articles?') ? (path.includes('pinnedOnly') ? 'incidents-list' : 'catalog-list') : undefined
+  useEffect(()=>{if(listTiming)beginUiTiming(listTiming);return ()=>{if(listTiming)cancelUiTiming(listTiming)}},[path,listTiming])
+  useEffect(()=>{if(listTiming && (query.data || query.error))finishUiTiming(listTiming)},[path,listTiming,query.data,query.error])
   return {data:query.data,error:query.error?.message??'',reload:()=>void query.refetch()}
 }
 
@@ -68,11 +72,16 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
     const input=JSON.stringify(body)
     if(receipt.current?.input!==input) receipt.current={input,key:crypto.randomUUID()}
     working.current=true;setBusy(true);onBusyChange?.(true);setError('')
+    beginUiTiming('publish-to-article')
     try {
       await read(writeWithCsrf(path+'/publish','POST',body,{'Idempotency-Key':receipt.current.key}))
-      await invalidate()
+      client.removeQueries({predicate:query=>
+        (query.queryKey[0]==='article-read' && query.queryKey[3]==='articles/'+article.code) ||
+        (query.queryKey[0]==='article-detail' && query.queryKey[2]===article.code)})
+      // Mark stale immediately; refetch in the background while opening the public article.
+      void invalidate().catch(() => {})
       navigate('/articles/'+article.code)
-    } catch(reason) { setError((reason as Error).message) }
+    } catch(reason) { cancelUiTiming('publish-to-article'); setError((reason as Error).message) }
     finally {working.current=false;setBusy(false);onBusyChange?.(false)}
   }
   async function archive() {
@@ -216,6 +225,7 @@ export function DatabasePublicArticle() {
 function PublicArticleContent() {
   const {code}=useParams()
   const {data,error,reload}=useRead<Revision|Archived>('articles/'+code,true)
+  useEffect(()=>{if(data)finishUiTiming('publish-to-article');if(error)cancelUiTiming('publish-to-article')},[data,error])
   if(error)return <State title={error}><Button onClick={reload}>Thử lại</Button><Link to="/">Về cẩm nang</Link></State>
   if(!data)return <State title="Đang tải bài viết" />
   if('state' in data)return <State title={data.message}>{data.replacement && <Link to={data.replacement.url}>

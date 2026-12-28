@@ -10,6 +10,24 @@ function req(path = 'articles', init = {}) {
 }
 const unexpected = async () => { throw new Error('Upstream must not be called') }
 
+test('article list and publication expose Auth/RPC/Edge durations without private data', async () => {
+  for (const [path, method] of [['articles?pageSize=20', 'GET'], ['admin/articles/1000/publish', 'POST']]) {
+    const handler = createHandler(config, {fetch: async url => {
+      await new Promise(resolve => setTimeout(resolve, 5))
+      return url.endsWith('/auth/v1/user') ? Response.json({id:'private-user'})
+        : Response.json({status:200,body:{items:[]}})
+    }})
+    const response = await handler(req(path,{method}))
+    const header = response.headers.get('Server-Timing')
+    assert.match(header,/auth;dur=[0-9.]+/)
+    assert.match(header,/rpc;dur=[0-9.]+/)
+    assert.match(header,/edge;dur=[0-9.]+/)
+    assert.doesNotMatch(header,/private-user|user-token|articles/)
+    assert.match(response.headers.get('Access-Control-Expose-Headers'),/Server-Timing/)
+    assert.deepEqual(await response.json(),{items:[]})
+  }
+})
+
 test('auth/me reaches the same authenticated RPC for public and runtime URL prefixes', async () => {
   for (const prefix of ['/functions/v1/api/', '/api/']) {
     const calls = []

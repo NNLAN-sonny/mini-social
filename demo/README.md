@@ -1,5 +1,15 @@
 # Cập nhật frontend sau nghiệm thu tài liệu
 
+## Chuyển kết nối Supabase sang RPC/Edge theo chức năng
+
+Đã thực hiện các bước adapter → đọc → ghi thuần database trong workspace. Xem [SUPABASE-TRANSPORT.md](../backend-supabase/SUPABASE-TRANSPORT.md) để biết route nào đi RPC, route nào giữ Edge, cách test và rollback. Mặc định frontend là `rpc`; có thể đặt `VITE_DATA_TRANSPORT=rpc-read` hoặc `edge`, rồi khởi động lại Vite. Không cần reseed hay mở quyền bảng. Kịch bản: đăng nhập, xem danh sách/tra cứu, soạn và xuất bản bài thử, mở lại rồi lưu trữ; kiểm Network để thấy `/rest/v1/rpc/mini_social_api`. File và quản trị Auth tiếp tục `/functions/v1/api/...`. Bài thử #1023/#1024 đã được lưu trữ sau kiểm tra thật. Chưa deploy lên GitHub Pages.
+
+## Đo và cải thiện độ trễ
+
+Tối ưu xác thực: login không kiểm tra lại ngay khi vào trang chủ; chuyển trang/quay lại tab tái dùng kết quả trong 30 giây. Reload vẫn xác minh một lần. Kịch bản thử: login → chuyển trang → quay lại tab; thử mất mạng rồi Thử lại; kiểm tra logout/401 không giữ dữ liệu tài khoản cũ. Kiểm tra phiên timeout sau 10 giây. Harness `backend-supabase/tests/ui-session-check.cjs` đã qua kiểm thử trình duyệt với fixture; đã thử frontend mới cục bộ kết nối Supabase thật, không ghi dữ liệu. Chưa deploy bản tối ưu lên website thật.
+
+Xem [hướng dẫn đo hiệu năng](../backend-supabase/PERFORMANCE.md) để áp migration ảnh bìa, deploy header đo Auth/RPC và đọc mẫu trên trình duyệt. Không cần reseed. Kịch bản demo: mở danh sách có/không có ảnh, kiểm request không gọi chi tiết từng bài; xuất bản bài thử và xác nhận chuyển đến bản công khai mới mà không chờ refetch màn soạn cũ. Đã đi thử bằng Playwright với API giả lập có độ trễ; số đo production và chờ khóa phiên vẫn cần kiểm tra sau deploy/đăng nhập.
+
 ## Sự cố đang diễn ra — lọc loại Báo lỗi
 
 Áp dụng migration `backend-supabase/supabase/migrations/20261228000100_public_article_type_filter.sql` trước khi dùng frontend mới. Chạy frontend theo `RUN-LOCAL.md`.

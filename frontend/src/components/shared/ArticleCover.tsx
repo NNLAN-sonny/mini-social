@@ -5,48 +5,31 @@ import { apiRequest } from '@/features/identity/auth-api'
 import { useIdentity } from '@/features/identity/identity'
 import { privateFilePath } from './PrivateAttachment'
 
-type ImageRef = { mime?: string; contentUrl: string }
-type Editor = {
-  currentPublishedRevisionId?: string | null
-  draft?: { attachmentRefs?: { mime?: string; attachmentId: string }[] } | null
-}
-
-export function ArticleCover({ code, src, fallbackSrc, admin = false }: { code?: number; src?: string; fallbackSrc?: string; admin?: boolean }) {
+export function ArticleCover({ src, fallbackSrc }: { src?: string; fallbackSrc?: string }) {
   const account = useIdentity(state => state.remoteUser?.id)
   const status = useIdentity(state => state.remoteStatus)
   const epoch = useIdentity(state => state.epoch)
-  const identity = JSON.stringify([code, src, admin, account, status, epoch])
+  const identity = JSON.stringify([src, account, status, epoch])
+  const [visible, setVisible] = useState(false)
+  const [element, setElement] = useState<HTMLSpanElement | null>(null)
+  useEffect(() => {
+    if (!element) return
+    if (typeof IntersectionObserver === 'undefined') {setVisible(true);return}
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {setVisible(true);observer.disconnect()}
+    }, {rootMargin:'200px'})
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [element])
   const publicSource = src && !privateFilePath(src) ? src : undefined
   const cover = useQuery({
-    queryKey: ['article-cover', account, epoch, code, src, admin],
-    enabled: status === 'ready' && !publicSource && Boolean(src || code !== undefined),
-    staleTime: admin ? 15_000 : 60_000,
-    queryFn: async (): Promise<Blob | null> => {
-      let source = src
-      if (!source && code !== undefined) {
-        let detailPath = 'articles/' + code
-        if (admin) {
-          const response = await apiRequest('admin/articles/' + code)
-          if (!response.ok) return null
-          const editor = await response.json() as Editor
-          if (editor.draft) {
-            const first = editor.draft.attachmentRefs?.find(file => file.mime?.startsWith('image/'))
-            if (!first) return null
-            source = '/api/v1/files/' + first.attachmentId + '/content'
-          } else if (editor.currentPublishedRevisionId) {
-            detailPath = 'admin/articles/' + code + '/revisions/' + editor.currentPublishedRevisionId
-          } else return null
-        }
-        if (!source) {
-          const response = await apiRequest(detailPath)
-          if (!response.ok) return null
-          const detail = await response.json() as { attachments?: ImageRef[] }
-          source = detail.attachments?.find(file => file.mime?.startsWith('image/'))?.contentUrl
-        }
-      }
-      const path = source && privateFilePath(source)
+    queryKey: ['article-cover', account, epoch, src],
+    enabled: visible && status === 'ready' && !publicSource && Boolean(src),
+    staleTime: 60_000,
+    queryFn: async ({signal}): Promise<Blob | null> => {
+      const path = src && privateFilePath(src)
       if (!path) return null
-      const response = await apiRequest(path)
+      const response = await apiRequest(path, {signal})
       if (!response.ok) return null
       const blob = await response.blob()
       return blob.type.startsWith('image/') ? blob : null
@@ -62,7 +45,7 @@ export function ArticleCover({ code, src, fallbackSrc, admin = false }: { code?:
   }, [cover.data, identity])
   const image = failed === identity ? undefined : publicSource ?? (preview?.identity === identity ? preview.url : undefined) ?? fallbackSrc
 
-  return <span className="article-cover" aria-hidden="true">
+  return <span ref={setElement} className="article-cover" aria-hidden="true">
     {image ? <img src={image} alt="" loading="lazy" onError={() => setFailed(identity)} /> : <FileText size={28} />}
   </span>
 }

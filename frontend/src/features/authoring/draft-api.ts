@@ -13,7 +13,7 @@ export type DraftForm = Content & {attachmentRefs:AttachmentRef[]} & Pick<Worksp
 type Draft = Content & { articleFormat?: 'structured'|'freeform'; contentDoc?: RichDocument; id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
 export type EditorArticle = { articleId?:string; code: number; state: ArticleStatus; articleVersion: string; draft: Draft | null
   currentPublicSummary: { title: string; articleFormat?:'structured'|'freeform' } | null }
-export type ListItem = { articleType?:string|null; pinnedAt:string|null; articleVersion:string; code: number; state: ArticleStatus; title: string; hasDraft: boolean }
+export type ListItem = { coverUrl?:string|null; articleType?:string|null; pinnedAt:string|null; articleVersion:string; code: number; state: ArticleStatus; title: string; hasDraft: boolean }
 export type ArticlePage = { items: ListItem[]; page: number; pageSize: number; total: number }
 
 export class DraftApiError extends Error {

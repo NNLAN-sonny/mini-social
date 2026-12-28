@@ -1,6 +1,24 @@
-type Config = { url: string; key: string }
+type Config = { url: string; key: string; dataTransport?: string; timeoutMs?: number }
 type Token = { access_token: string; refresh_token: string; expires_in: number }
 type Session = Token & { expiresAt: number }
+
+// Only application RPC routes. Files and privileged Auth workflows always stay on Edge.
+export function supportsDirectRpc(path: string, method: string) {
+  if (method === 'GET') return /^(auth\/me|articles(?:\/(?:by-code\/)?[1-9][0-9]*)?|search|catalog|article-types|admin\/articles(?:\/[1-9][0-9]*(?:\/revisions(?:\/[0-9a-f-]+)?)?)?|admin\/(?:catalog\/(?:products|modules|tags|article-types)|search-aliases)|admin\/users)$/.test(path)
+  if (method === 'POST') return /^(auth\/logout|admin\/articles(?:\/[1-9][0-9]*\/(?:publish|archive|pin|unpin|draft\/(?:from-current|from-revision\/[0-9a-f-]+|convert)))?|admin\/(?:catalog\/(?:products|modules|tags|article-types)|search-aliases)|admin\/users\/[0-9a-f-]+\/(?:enable|disable))$/.test(path)
+  if (method === 'PUT' || method === 'DELETE') return /^admin\/articles\/[1-9][0-9]*\/draft$/.test(path)
+  if (method === 'PATCH') return /^admin\/(?:users\/[0-9a-f-]+|(?:catalog\/(?:products|modules|tags|article-types)|search-aliases)\/[A-Za-z0-9_-]+)$/.test(path)
+  return false
+}
+
+function waitForSignal<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const abort = () => {signal.removeEventListener('abort', abort);reject(signal.reason)}
+    if (signal.aborted) abort()
+    else signal.addEventListener('abort', abort, {once:true})
+    operation.then(value => {signal.removeEventListener('abort', abort);resolve(value)}, error => {signal.removeEventListener('abort', abort);reject(error)})
+  })
+}
 
 // Native fetch only: no new dependency. Persist session in localStorage so reloads and reopened tabs stay signed in.
 export function createSupabaseTransport(config: Config, request: typeof fetch = fetch) {
@@ -9,11 +27,15 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
   if (url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('Invalid Supabase project URL')
   if (!config.key.startsWith('sb_publishable_')) throw new Error('Use a Supabase publishable key; secret/service-role keys are forbidden')
   const base = url.origin
+  const transport = config.dataTransport ?? 'edge'
+  if (!['edge','rpc-read','rpc'].includes(transport)) throw new Error('Invalid data transport')
+  const timeoutMs = config.timeoutMs ?? 15_000
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Invalid request timeout')
   const storageKey = 'vacom.supabase.session.' + base
   let session: Session | undefined = loadStoredSession()
   let revision = 0
   let refreshing: Promise<void> | undefined
-  const problem = (status: number, code: string) => Response.json({ status, code, title: code }, { status })
+  const problem = (status: number, code: string) => Response.json({ status, code, title: code }, { status, headers:{'X-Vacom-Transport':'local'} })
 
   function loadStoredSession(): Session | undefined {
     try {
@@ -82,14 +104,64 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
   }
 
   async function api(path: string, init?: RequestInit) {
-    if (/^([a-z]+:|\/)/i.test(path) || path.includes('..')) throw new Error('Invalid API path')
+    if (/^([a-z]+:|\/)/i.test(path) || path.includes('..') || path.includes('#')) throw new Error('Invalid API path')
+    const method = (init?.method ?? 'GET').toUpperCase()
+    const route = path.split('?')[0]
+    const direct = transport !== 'edge' && (transport === 'rpc' || method === 'GET') && supportsDirectRpc(route, method)
+    const signal = init?.signal ? (direct ? AbortSignal.any([init.signal, AbortSignal.timeout(timeoutMs)]) : init.signal) : AbortSignal.timeout(timeoutMs)
+    signal.throwIfAborted()
     const generation = revision
-    const accessToken = await token()
+    const accessToken = await waitForSignal(token(), signal)
+    signal.throwIfAborted()
     if (!accessToken || generation !== revision) return problem(401, 'session_invalid')
     const headers = new Headers(init?.headers)
     headers.set('apikey', config.key)
     headers.set('Authorization', 'Bearer ' + accessToken)
-    return request(base + '/functions/v1/api/' + path, { ...init, headers, credentials: 'omit', cache: 'no-store' })
+    if (!direct) return request(base + '/functions/v1/api/' + path, { ...init, headers, signal, credentials: 'omit', cache: 'no-store' })
+    const query: Record<string, string> = Object.create(null)
+    for (const [key, value] of new URL(path, base + '/').searchParams) {
+      if (key in query) return problem(422, 'duplicate_filter')
+      query[key] = value
+    }
+    let body: unknown = null
+    if (init?.body != null) {
+      if (typeof init.body !== 'string' || (headers.has('Content-Type') && !headers.get('Content-Type')!.startsWith('application/json'))) return problem(415, 'unsupported_media_type')
+      try { body = JSON.parse(init.body) } catch { return problem(400, 'invalid_json') }
+      if (!body || Array.isArray(body) || typeof body !== 'object') return problem(400, 'invalid_json')
+    }
+    headers.set('Content-Type', 'application/json')
+    const response = await request(base + '/rest/v1/rpc/mini_social_api', {
+      method: 'POST', headers, credentials: 'omit', cache: 'no-store', signal,
+      body: JSON.stringify({p_method: method, p_path: route, p_query: query, p_body: body, p_key: headers.get('Idempotency-Key')}),
+    })
+    return waitForSignal(normalizeRpcResponse(response), signal)
+  }
+
+  async function normalizeRpcResponse(response: Response): Promise<Response> {
+    const metadata = new Headers({'Cache-Control':'private, no-store','X-Vacom-Transport':'rpc'})
+    const retryAfter = response.headers.get('Retry-After')
+    if (retryAfter) metadata.set('Retry-After', retryAfter)
+    const failure = (status: number, code: string) => Response.json({status,code,title:code},{status,headers:metadata})
+    let value: unknown
+    try {value = await response.json()} catch {
+      if (response.status===401) return failure(401,'session_invalid')
+      if (response.status===403) return failure(403,'access_denied')
+      if (response.status===429) return failure(429,'rate_limited')
+      return failure(503,'invalid_upstream_response')
+    }
+    if (!response.ok) {
+      const error = value as {code?:string;message?:string} | null
+      const statuses: Record<string,number> = {PT400:400,PT401:401,PT403:403,PT404:404,PT409:409,PT410:410,PT422:422,PT429:429,PT501:501}
+      const status = statuses[error?.code ?? '']
+      if (status) return failure(status, typeof error?.message==='string' && /^[a-z][a-z0-9_]{0,99}$/.test(error.message) ? error.message : 'request_failed')
+      if (response.status===401) return failure(401,'session_invalid')
+      if (response.status===403) return failure(403,'access_denied')
+      if (response.status===429) return failure(429,'rate_limited')
+      return failure(503,'database_unavailable')
+    }
+    const result = value as {status?:number;body?:unknown} | null
+    if (!result || ![200,201,204,400,401,403,404,409,410,422,429,501].includes(result.status ?? 0) || !Object.hasOwn(result,'body')) return failure(503,'invalid_upstream_response')
+    return result.status===204 ? new Response(null,{status:204,headers:metadata}) : Response.json(result.body,{status:result.status,headers:metadata})
   }
 
   async function login(body: object) {
@@ -103,7 +175,7 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
     if (generation !== revision) return problem(401, 'session_invalid')
     setSession(value)
     try {
-      const me = await api('auth/me')
+      const me = await api('auth/me', {signal: AbortSignal.timeout(10_000)})
       if (generation !== revision) return problem(401, 'session_invalid')
       if (!me.ok) {
         setSession(undefined)

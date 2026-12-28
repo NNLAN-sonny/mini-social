@@ -6,6 +6,7 @@ import { demoCoverFor } from '@/components/shared/demoCover'
 import { PinnedBadge } from '@/components/shared/PinnedBadge'
 
 type PinnedCard = {
+  coverUrl?: string | null
   code: number
   title: string
   descriptionSnippet: string
@@ -32,7 +33,7 @@ export function PinnedCarousel({ items }: { items: PinnedCard[] }) {
 
   return <section className="pinned-carousel" aria-label="Sự cố đang diễn ra" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false) }}>
     <Link className="pinned-slide" to={article.url} aria-label={'Đọc bài ghim: ' + article.title}>
-      <ArticleCover code={article.code} fallbackSrc={demoCoverFor(article.code)} />
+      <ArticleCover src={article.coverUrl ?? undefined} fallbackSrc={demoCoverFor(article.code)} />
       <span className="pinned-slide-shade" aria-hidden="true" />
       <span className="pinned-slide-content">
         <span className="pinned-slide-meta">Mã bài {article.code} · {article.publishedByDisplayName} · {new Date(article.publishedAt).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span>

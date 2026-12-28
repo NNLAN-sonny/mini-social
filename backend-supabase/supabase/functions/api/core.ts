@@ -8,13 +8,24 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
   const request = dependencies.fetch ?? fetch
   const base = env.url.replace(/\/$/, '')
   return async (req: Request): Promise<Response> => {
+    const started = performance.now()
+    const timings: Record<string, number> = {}
+    const timedRequest = async (name: string, url: string, init: RequestInit) => {
+      const start = performance.now()
+      try {
+        const response = await request(url, init)
+        const bytes = await response.arrayBuffer()
+        return new Response(response.status === 204 ? null : bytes, {status: response.status, headers: response.headers})
+      } finally { timings[name] = (timings[name] ?? 0) + performance.now() - start }
+    }
+    const handle = async (): Promise<Response> => {
     const origin = req.headers.get('origin')
     const headers = new Headers({ 'Cache-Control': 'private, no-store', Vary: 'Origin' })
     if (origin && !env.origins.includes(origin)) return new Response(null, { status: 403, headers })
     if (origin) headers.set('Access-Control-Allow-Origin', origin)
     headers.set('Access-Control-Allow-Headers', 'authorization, apikey, content-type, idempotency-key')
     headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
-    headers.set('Access-Control-Expose-Headers', 'Content-Disposition, Retry-After')
+    headers.set('Access-Control-Expose-Headers', 'Content-Disposition, Retry-After, Server-Timing')
     const json = (body: unknown, status = 200) => {
       const h = new Headers(headers)
       h.set('Content-Type', 'application/json; charset=utf-8')
@@ -66,7 +77,7 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
     }
     try {
       // Do not trust claims decoded by the browser or the platform check alone.
-      const auth = await request(base + '/auth/v1/user', {
+      const auth = await timedRequest('auth', base + '/auth/v1/user', {
         headers: { apikey: env.key, Authorization: authorization }, signal: AbortSignal.timeout(15000),
       })
       if (auth.status === 401 || auth.status === 403) return problem(401, 'session_invalid')
@@ -74,7 +85,7 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
       if (path === 'auth/change-password' || path === 'admin/users' && req.method === 'POST' || /\/reset-password$/.test(path)) {
         const identity = await auth.json() as { id: string }
         const rpc = async (method: string, route: string, value?: unknown) => {
-          const raw = await request(base + '/rest/v1/rpc/mini_social_api', {
+          const raw = await timedRequest('rpc', base + '/rest/v1/rpc/mini_social_api', {
             method: 'POST', headers: { apikey: env.key, Authorization: authorization, 'Content-Type': 'application/json' },
             body: JSON.stringify({ p_method: method, p_path: route, p_query: {}, p_body: value ?? null }), signal: AbortSignal.timeout(15000),
           })
@@ -94,7 +105,7 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
         if (key in query) return problem(422, 'duplicate_filter')
         query[key] = value
       }
-      const response = await request(base + '/rest/v1/rpc/mini_social_api', {
+      const response = await timedRequest('rpc', base + '/rest/v1/rpc/mini_social_api', {
         method: 'POST',
         headers: { apikey: env.key, Authorization: authorization, 'Content-Type': 'application/json' },
         body: JSON.stringify({ p_method: req.method, p_path: path, p_query: query, p_body: body, p_key: req.headers.get('idempotency-key') }),
@@ -113,5 +124,11 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
       // Never return upstream errors, query values, tokens, or schema names.
       return problem(503, 'service_unavailable')
     }
+    }
+    const response = await handle()
+    timings.edge = performance.now() - started
+    const measuredHeaders = new Headers(response.headers)
+    measuredHeaders.set('Server-Timing', Object.entries(timings).map(([name, duration]) => `${name};dur=${duration.toFixed(1)}`).join(', '))
+    return new Response(response.body, {status: response.status, headers: measuredHeaders})
   }
 }

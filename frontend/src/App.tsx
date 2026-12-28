@@ -50,10 +50,10 @@ export function App() {
   }, [status, locationPath])
 
   useEffect(() => {
-    void syncSession()
+    void syncSession(false, false)
   }, [locationPath])
   useEffect(() => {
-    const refresh = () => { if (document.visibilityState === 'visible') void syncSession() }
+    const refresh = () => { if (document.visibilityState === 'visible') void syncSession(false, false) }
     document.addEventListener('visibilitychange', refresh)
     return () => document.removeEventListener('visibilitychange', refresh)
   }, [])

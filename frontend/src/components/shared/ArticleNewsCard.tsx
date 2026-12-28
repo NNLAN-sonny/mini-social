@@ -5,6 +5,7 @@ import { ArticleCover } from './ArticleCover'
 import { demoCoverFor } from './demoCover'
 
 export type ArticleNewsCardData = {
+  coverUrl?: string | null
   articleType?:string|null
   code: number
   url: string
@@ -43,7 +44,7 @@ export function ArticleNewsCard({ article, state, onClick }: {
 
   return <article className="panel news-card">
     <Link className="news-card-link" to={article.url} state={state} onClick={onClick}>
-      <ArticleCover code={article.code} fallbackSrc={demoCoverFor(article.code)} />
+      <ArticleCover src={article.coverUrl ?? undefined} fallbackSrc={demoCoverFor(article.code)} />
       <div className="news-card-content">
         <div className="news-card-topline">
           <span className="news-card-badges"><ArticleTypeBadge value={article.articleType}/>

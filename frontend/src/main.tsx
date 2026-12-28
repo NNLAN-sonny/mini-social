@@ -3,6 +3,7 @@ import { createBrowserRouter, createHashRouter, RouterProvider } from 'react-rou
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { App } from './App'
 import { useIdentity } from './features/identity/identity'
+import { shouldClearSessionCache } from './features/identity/session-check'
 import './index.css'
 import { startTheme } from './theme/theme'
 
@@ -17,7 +18,7 @@ const router = (import.meta.env.VITE_ROUTER_MODE ?? 'hash') === 'hash'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 useIdentity.subscribe((next, previous) => {
-  if (next.remoteUser?.id !== previous.remoteUser?.id || next.remoteStatus !== previous.remoteStatus) {
+  if (shouldClearSessionCache(next, previous)) {
     queryClient.clear()
   }
 })

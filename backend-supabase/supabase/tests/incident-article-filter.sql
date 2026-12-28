@@ -4,9 +4,9 @@ BEGIN;
 UPDATE mini_social.article_revisions SET article_type='news';
 UPDATE mini_social.article_revisions r SET article_type='issue'
 FROM mini_social.articles a
-WHERE r.id=a.published_revision_id AND a.article_code IN (1000,1001);
+WHERE r.id=a.published_revision_id AND a.id IN ('5eed5000-0000-4000-8000-000000000001','5eed5000-0000-4000-8000-000000000002');
 UPDATE mini_social.articles SET pinned_at=now()
-WHERE state='published' AND article_code IN (1000,1001,1002);
+WHERE state='published' AND id IN ('5eed5000-0000-4000-8000-000000000001','5eed5000-0000-4000-8000-000000000002','5eed5000-0000-4000-8000-000000000003');
 SELECT set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000002","session_id":"c0000000-0000-4000-8000-000000000012"}',true);
 SET LOCAL ROLE authenticated;
 DO $$
