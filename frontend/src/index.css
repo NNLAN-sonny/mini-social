@@ -679,3 +679,7 @@ a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-h
 :root[data-theme="dark"] .brand img,
 :root[data-theme="dark"] .auth-panel img { background: var(--logo-background); border-radius: 4px; padding: 4px; box-sizing: content-box; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+
+.status-badge { gap:5px; }
+.status-badge.badge-success { color:var(--lab-text-green); background:color-mix(in srgb, var(--lab-text-green) 10%, var(--card)); }
+.status-badge.badge-warning { color:var(--notice-text); background:var(--notice-bg); }

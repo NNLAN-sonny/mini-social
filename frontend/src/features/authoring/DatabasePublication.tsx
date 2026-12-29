@@ -1,3 +1,4 @@
+import { Pagination } from '@/components/shared/Pagination'
 import { ArticleTypeBadge } from './article-types'
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
@@ -159,20 +160,6 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
       description:documentText(item.descriptionDoc),steps:documentText(item.resolutionDoc).split('\n'),
       descriptionFiles:files("description"),resolutionFiles:files("resolution"),descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc,articleFormat:item.articleFormat,contentDoc:item.contentDoc}} />
   </article>
-}
-
-function Pagination({page,total,size,onPage}:{page:number;total:number;size:number;onPage:(page:number)=>void}) {
-  const pageCount=Math.ceil(total/size)
-  if(pageCount<=1)return null
-  const pages=[...new Set([1,page-1,page,page+1,pageCount])].filter(value=>value>=1&&value<=pageCount).sort((a,b)=>a-b)
-  return <nav className="article-pagination" aria-label="Chọn trang bài viết">
-    <button type="button" disabled={page<=1} onClick={()=>onPage(page-1)}>Trước</button>
-    {pages.map((value,index)=><span key={value} className="pagination-slot">
-      {index>0&&value-pages[index-1]>1&&<span className="pagination-ellipsis" aria-hidden="true">…</span>}
-      <button type="button" className={value===page?'active':''} aria-label={'Trang '+value} aria-current={value===page?'page':undefined} onClick={()=>onPage(value)}>{value}</button>
-    </span>)}
-    <button type="button" disabled={page>=pageCount} onClick={()=>onPage(page+1)}>Sau</button>
-  </nav>
 }
 
 function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {

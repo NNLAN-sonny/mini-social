@@ -1,10 +1,14 @@
 import { ArrowLeft } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate, type To } from 'react-router'
+import { cn } from '@/lib/utils'
 
-export function BackButton() {
+export function BackButton({to,label='Quay lại',className}:{to?:To;label?:string;className?:string}={}) {
   const navigate = useNavigate()
-  return <div className="actions"><button type="button" className="back-link" onClick={() => {
-    if (typeof window.history.state?.idx === 'number' && window.history.state.idx > 0) navigate(-1)
-    else navigate('/', { replace: true })
-  }}><ArrowLeft size={18} aria-hidden="true" /> Quay lại</button></div>
+  const content=<><ArrowLeft size={18} aria-hidden="true"/> {label}</>
+  return <div className="actions">{to
+    ? <Link className={cn('back-link',className)} to={to}>{content}</Link>
+    : <button type="button" className={cn('back-link',className)} onClick={() => {
+      if (typeof window.history.state?.idx === 'number' && window.history.state.idx > 0) navigate(-1)
+      else navigate('/', { replace: true })
+    }}>{content}</button>}</div>
 }

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { ChevronLeft, ChevronRight, Link2, Search } from 'lucide-react'
+import { Link2, Search } from 'lucide-react'
 import { Modal } from '@/components/shared/Modal'
 import { Button } from '@/components/ui/button'
+import { State } from '@/components/shared/State'
+import { Pagination } from '@/components/shared/Pagination'
 import { Input } from '@/components/ui/input'
-import { QuestionMeta } from './Questions'
+import { QuestionMeta, QuestionStatusFilter } from './QuestionMeta'
 import {
   adminLinksPath, getQuestionLinks, QuestionError, saveQuestionLinks, useQuestions,
   type Page, type Question, type QuestionLinks,
@@ -30,8 +32,8 @@ function LinkedList({items}:{items:Question[]}) {
 
 export function RelatedQuestions({code}:{code:number}) {
   const query=useQuestions<{items:Question[]}>('articles/'+code+'/questions')
-  if (query.isPending) return <p role="status">Đang tải câu hỏi liên quan…</p>
-  if (query.isError) return <p role="alert">Chưa tải được câu hỏi liên quan. <Button variant="outline" onClick={()=>void query.refetch()}>Thử lại</Button></p>
+  if (query.isPending) return <State title="Đang tải câu hỏi liên quan…"/>
+  if (query.isError) return <State error title="Chưa tải được câu hỏi liên quan."><Button variant="outline" onClick={()=>void query.refetch()}>Thử lại</Button></State>
   if (!query.data.items.length) return null
   return <section className="panel stack compact">
     <h2>Câu hỏi liên quan ({query.data.items.length})</h2>
@@ -123,7 +125,7 @@ function QuestionLinkModal({initial,published,needsType,save,reload,close}:Modal
     return ()=>clearTimeout(timer)
   },[text,keyword])
   const query=useQuestions<Page>('questions?'+new URLSearchParams({keyword,status,page:String(page),pageSize:'8'}))
-  const pages=query.data?Math.ceil(query.data.total/query.data.pageSize):0
+
   const changed=baseline.items.length!==selected.size||baseline.items.some(q=>!selected.has(q.id))
 
   async function submit() {
@@ -152,11 +154,9 @@ function QuestionLinkModal({initial,published,needsType,save,reload,close}:Modal
       : needsType ? 'Khi lưu, hệ thống sẽ ghi loại Báo lỗi vào bản nháp. Nội dung đang soạn vẫn cần lưu riêng.'
       : 'Liên kết chỉ được tính là phản hồi khi bài Báo lỗi được xuất bản.'}</p>
     <div className="qa-filters">
-      <label><Search size={17}/><Input type="search" aria-label="Tìm câu hỏi" placeholder="Tìm trong tiêu đề và nội dung" maxLength={300}
+      <label className="search-form"><Search size={17}/><Input type="search" aria-label="Tìm câu hỏi" placeholder="Tìm trong tiêu đề và nội dung" maxLength={300}
         value={text} onChange={e=>setText(e.target.value)}/></label>
-      <select aria-label="Trạng thái phản hồi" value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}>
-        <option value="all">Tất cả trạng thái</option><option value="unanswered">Chưa phản hồi</option><option value="answered">Đã phản hồi</option>
-      </select>
+      <QuestionStatusFilter value={status} onValueChange={value=>{setStatus(value);setPage(1)}}/>
     </div>
     <div className="qa-row">
       <strong aria-live="polite">Đã chọn {selected.size} câu hỏi</strong>
@@ -175,16 +175,13 @@ function QuestionLinkModal({initial,published,needsType,save,reload,close}:Modal
           }}/>
           <div><strong>{q.title}</strong>
             <div className="qa-row muted"><span>{q.authorDisplayName} · {new Date(q.createdAt).toLocaleDateString('vi-VN')}</span>
-              <QuestionMeta question={q}/>
+              <QuestionMeta question={q} showTag={false}/>
             </div>
           </div>
         </label>)}
     </div>
-    {pages>1 && <nav className="qa-pages" aria-label="Phân trang liên kết">
-      <Button variant="outline" aria-label="Trang trước" disabled={page<=1} onClick={()=>setPage(page-1)}><ChevronLeft size={16}/></Button>
-      <span>Trang {page} / {pages}</span>
-      <Button variant="outline" aria-label="Trang sau" disabled={page>=pages} onClick={()=>setPage(page+1)}><ChevronRight size={16}/></Button>
-    </nav>}
+    {query.data && <Pagination page={page} total={query.data.total} size={query.data.pageSize} showSummary
+      label="Phân trang liên kết" onPage={setPage}/>}
     {error && <p role="alert" className="field-error">{error}</p>}
     {conflict && <p>Tải lại sẽ thay lựa chọn hiện tại bằng liên kết đã lưu trên máy chủ.</p>}
     <div className="qa-actions">

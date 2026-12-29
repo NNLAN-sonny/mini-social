@@ -10,6 +10,7 @@ import { LabRichEditor } from '@/features/article-lab/LabRichEditor'
 import { hasInlineUpload, inlineImageIds, resolveInlineUpload, type InlineUpload } from '@/features/article-lab/storage-document'
 import { normalizeEditorFiles, useAttachmentUploads } from '@/features/authoring/attachment-uploads'
 import { useWorkspace } from '@/features/authoring/workspace'
+import { QuestionTag } from './QuestionMeta'
 import { BackToQuestions } from './Questions'
 import { createQuestion, discardUpload, QuestionError } from './question-api'
 
@@ -103,7 +104,7 @@ export function CreateQuestionPage() {
   return <section className="qa stack">
     <BackToQuestions/>
     <fieldset className="panel stack editor-fields" disabled={busy}>
-      <div className="qa-row"><h1>Tạo câu hỏi</h1><span className="qa-tag">[Hỏi đáp]</span></div>
+      <div className="qa-row"><h1>Tạo câu hỏi</h1><QuestionTag/></div>
       <p className="muted">Sau khi đăng, mọi nhân viên đã đăng nhập đều có thể đọc câu hỏi và tệp đính kèm.</p>
       <label className="field">Tiêu đề *
         <Input required maxLength={300} value={title} placeholder="Bạn muốn hỏi điều gì?" onChange={e=>{setTitle(e.target.value);setError('')}}/>
