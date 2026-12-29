@@ -179,3 +179,23 @@ test('RPC callers share refresh; canceling one caller does not cancel the other 
   assert.equal(refreshes,1)
   assert.equal(dataCalls,1)
 })
+
+test('question links use direct RPC only for supported methods, with version and IDs intact',async()=>{
+  const {client,calls}=await signedIn(async()=>envelope({items:[],version:'v2'}))
+  const payload={questionIds:['q1','q2'],version:'v1'}
+  const admin='admin/articles/1000/questions'
+  for(const [path,method] of [['articles/1000/questions','GET'],[admin,'GET'],[admin,'PUT']]){
+    const result=await client.request(path,{method,body:method==='PUT'?JSON.stringify(payload):undefined})
+    assert.equal(result.status,200)
+    const {url,init}=calls.at(-1)
+    assert.equal(url,config.url+'/rest/v1/rpc/mini_social_api')
+    const args=JSON.parse(init.body)
+    assert.equal(args.p_path,path)
+    assert.equal(args.p_method,method)
+    assert.deepEqual(args.p_body,method==='PUT'?payload:null)
+  }
+  assert.equal(calls.length,3)
+  assert.equal(supportsDirectRpc(admin,'DELETE'),false)
+  assert.equal(supportsDirectRpc('articles/1000/questions','PUT'),false)
+  assert.equal(supportsDirectRpc('questions/uploads','POST'),false)
+})

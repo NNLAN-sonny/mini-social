@@ -28,19 +28,37 @@ async function read<T>(request:Promise<Response>):Promise<T> {
     invalid_attachment_refs:'Tệp đính kèm chưa sẵn sàng hoặc đã được sử dụng.',
     invalid_document:'Hãy kiểm tra định dạng và độ dài nội dung.',
     content_required:'Hãy nhập nội dung câu hỏi.',
+    issue_required:'Chỉ có thể liên kết với bài Báo lỗi. Hãy kiểm tra lại loại bài đã lưu.',
+    invalid_questions:'Có câu hỏi không còn hợp lệ. Hãy kiểm tra lại danh sách.',
+    concurrency_conflict:'Liên kết đã thay đổi ở nơi khác. Tải lại danh sách đã lưu trước khi chỉnh sửa tiếp.',
     request_conflict:'Yêu cầu đã được xử lý với nội dung khác. Hãy kiểm tra danh sách câu hỏi.',
   }
   throw new QuestionError(response.status,reasons[code] ?? 'Chưa thể hoàn tất yêu cầu. Hãy thử lại.')
 }
 
-export function useQuestions<T>(path:string) {
+export function useQuestions<T>(path:string, enabled=true) {
   const userId = useIdentity(s=>s.remoteUser?.id)
   const epoch = useIdentity(s=>s.epoch)
   return useQuery({
+    enabled,
     queryKey:['questions',userId,epoch,path],
     queryFn:({signal})=>read<T>(apiRequest(path,{signal})),
     retry:(n,error)=>n<1 && (!(error instanceof QuestionError) || error.status>=500),
   })
+}
+
+export type QuestionLinks = {items:Question[]; version:string}
+
+export function adminLinksPath(code:number) {
+  return 'admin/articles/'+code+'/questions'
+}
+
+export function getQuestionLinks(code:number) {
+  return read<QuestionLinks>(apiRequest(adminLinksPath(code)))
+}
+
+export function saveQuestionLinks(code:number, questionIds:string[], version:string) {
+  return read<QuestionLinks>(writeWithCsrf(adminLinksPath(code),'PUT',{questionIds,version}))
 }
 
 export function createQuestion(body:Submission) {

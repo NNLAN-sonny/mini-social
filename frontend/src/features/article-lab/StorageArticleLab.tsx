@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/shared/Modal'
 import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { documentText, fromLines, type RichDocument } from '@/components/shared/richText'
-import { createDraftArticle, discardDraft, startDraft, convertLegacyDraft, DraftApiError, getDraftArticle, saveFreeformDraft, type AttachmentRef, type EditorArticle, type FreeformMetadata } from '@/features/authoring/draft-api'
+import { QuestionLinkManager } from '@/features/questions/QuestionLinks'
+import { classifyIssueDraft, createDraftArticle, discardDraft, startDraft, convertLegacyDraft, DraftApiError, getDraftArticle, saveFreeformDraft, type AttachmentRef, type EditorArticle, type FreeformMetadata } from '@/features/authoring/draft-api'
 import { normalizeEditorFiles, useAttachmentUploads } from '@/features/authoring/attachment-uploads'
 import { LabRichEditor } from './LabRichEditor'
 import { FreeformContent } from '@/components/shared/FreeformContent'
@@ -34,6 +35,7 @@ function formFrom(article: EditorArticle): Form {
   return {title:article.draft.title,doc:article.draft.contentDoc,refs:article.draft.attachmentRefs,meta:{articleType:article.draft.metadata.articleType??'',productId:article.draft.metadata.productId??'',moduleId:article.draft.metadata.moduleId??'',tagIds:article.draft.metadata.tagIds,error:article.draft.metadata.errorCodes.join('\n'),alternativePhrases:article.draft.metadata.alternativePhrases.join('\n'),version:article.draft.metadata.appliedVersions??''}}
 }
 function message(error: unknown) {
+  if (error instanceof DraftApiError && error.code === 'unlink_questions_first') return 'Hãy bỏ các liên kết câu hỏi trước khi đổi loại bài viết.'
   if (error instanceof DraftApiError && error.code === 'invalid_article_type') return 'Loại bài viết không hợp lệ hoặc đã ngừng sử dụng. Hãy chọn một loại đang sử dụng trong danh mục.'
   if (error instanceof DraftApiError && error.code === 'concurrency_conflict') return 'Bản nháp đã được sửa ở nơi khác. Nội dung ở đây vẫn được giữ; tải lại bản đã lưu để tiếp tục.'
   if (error instanceof DraftApiError && error.code === 'attachment_quota') return 'Bài đã vượt giới hạn 20 tệp hoặc tổng 100 MiB. Bỏ bớt tệp rồi lưu lại.'
@@ -224,6 +226,20 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
     finally {working.current=false;if(mounted.current)setBusy(false)}
   }
 
+  async function prepareLinks() {
+    const target=await ensureDraft()
+    if (target.currentPublicSummary || target.draft?.metadata.articleType==='issue') return target.code
+    try {
+      const saved=await classifyIssueDraft(target)
+      articleRef.current=saved
+      setArticle(saved)
+      void refresh()
+      return saved.code
+    } catch(reason) {
+      throw new Error(message(reason))
+    }
+  }
+
   async function beginRevision() {
     if (!article || working.current) return
     working.current=true;setBusy(true);setError('')
@@ -249,6 +265,14 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       {article && <p className="status-badge">{article.state==='published'?'Đã xuất bản':article.state==='archived'?'Đã lưu trữ':'Bản nháp'}{article.state==='published'&&article.draft?' · Có bản nháp':''}</p>}
       {article?.state==='published'&&article.draft && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
     </section>
+    {(article?.currentPublicSummary?.articleType==='issue' ||
+      (!article?.currentPublicSummary && (form.meta.articleType==='issue' || article?.draft?.metadata.articleType==='issue'))) &&
+      <QuestionLinkManager code={article?.code} disabled={mutationBusy||creating} prepare={prepareLinks}
+        published={article?.state==='published'}
+        needsType={!article?.currentPublicSummary && article?.draft?.metadata.articleType!=='issue'}
+        changingType={Boolean(article?.draft?.articleFormat==='freeform' && form.meta.articleType!=='issue')}/>}
+    {article?.currentPublicSummary && article.currentPublicSummary.articleType!=='issue' && form.meta.articleType==='issue' &&
+      <p className="notice">Có thể liên kết câu hỏi sau khi xuất bản phiên bản Báo lỗi đầu tiên của bài này.</p>}
     {article && (!article.draft || article.draft.articleFormat!=='freeform') ? <section className="panel stack compact">
       <h2>{article.currentPublicSummary?.title}</h2>
       {article.draft ? <><p>Chuyển nháp cũ sang vùng soạn chung, giữ nội dung và tệp hiện có.</p><Button disabled={mutationBusy} onClick={()=>void beginRevision()}>Mở để chỉnh sửa</Button></> : article.state==='archived' ? <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Chọn phiên bản để phục hồi</Link>

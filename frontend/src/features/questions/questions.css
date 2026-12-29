@@ -36,3 +36,17 @@
   .qa .qa-status { padding:4px 7px; }
   .qa .qa-row h1 { font-size:1.35rem; }
 }
+
+.workflow-dialog:has(.question-picker) { width:min(740px,94vw); max-width:94vw; }
+.workflow-dialog:has(.question-picker) .stack { min-width:0; grid-template-columns:minmax(0,1fr); }
+.question-picker { max-height:38dvh; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--border); border-radius:var(--radius); }
+.question-picker > label { display:flex; align-items:center; gap:12px; padding:12px; cursor:pointer; }
+.question-picker > label + label { border-top:1px solid var(--border); }
+.question-picker > label:hover, .question-picker > label:has(:checked) { background:var(--accent); }
+.question-picker input { width:18px; height:18px; flex:none; accent-color:var(--primary); }
+.question-picker label > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+.question-picker .qa-tag { display:none; }
+.question-picker .qa-row { margin-top:4px; }
+.question-picker > p { padding:20px; text-align:center; }
+.linked-questions { max-height:16rem; overflow-y:auto; }
+.linked-questions li { padding:8px 0; border-top:1px solid var(--border); overflow-wrap:anywhere; }
