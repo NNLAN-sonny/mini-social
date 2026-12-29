@@ -13,8 +13,7 @@ import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
 import { safeReturnTo, syncSession, useIdentity } from '@/features/identity/identity'
-import { getDraftArticle, type DraftForm, type EditorArticle } from './draft-api'
-import { publicationIssues } from '../article-lab/document'
+import { getDraftArticle, type EditorArticle } from './draft-api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { refreshArticleQueries } from './article-cache'
 import { invalidateSearchSuggestions } from '../viewer/search-suggestion-cache'
@@ -47,44 +46,28 @@ function useRead<T>(path:string,archived=false) {
   return {data:query.data,error:query.error?.message??'',reload:()=>void query.refetch()}
 }
 
-export function PublicationActions({article,preview,dirty,onArchived,attachmentIssues=[],previewContent,saving=false,onBusyChange}:{article:EditorArticle;preview:boolean;dirty:boolean;onArchived:(value:EditorArticle)=>void;attachmentIssues?:string[];previewContent?:Pick<DraftForm,'title'|'descriptionDoc'|'resolutionDoc'|'articleFormat'|'contentDoc'>;saving?:boolean;onBusyChange?:(busy:boolean)=>void}) {
-  const navigate=useNavigate()
+export async function publishArticle(article:EditorArticle,restore:boolean,key:string) {
+  const draft=article.draft
+  if(!draft) throw new Error('Không tìm thấy bản nháp.')
+  await read(writeWithCsrf(articlePath(article.code)+'/publish','POST',{
+    draftId:draft.id,draftVersion:draft.draftVersion,articleVersion:article.articleVersion,
+    confirmVerified:true,confirmRestore:restore,
+  },{'Idempotency-Key':key}))
+}
+
+export function ArchiveActions({article,dirty,onArchived,saving,onBusyChange}:{
+  article:EditorArticle;dirty:boolean;onArchived:(value:EditorArticle)=>void
+  saving:boolean;onBusyChange:(busy:boolean)=>void
+}) {
   const client=useQueryClient()
   const invalidate=()=>refreshArticleQueries(client,true,invalidateSearchSuggestions)
-  const [verified,setVerified]=useState(false)
-  const [restore,setRestore]=useState(false)
   const [archiving,setArchiving]=useState(false)
   const [archiveSuccess,setArchiveSuccess]=useState(false)
   const [replacement,setReplacement]=useState('')
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
-  const receipt=useRef<{input:string;key:string}|undefined>(undefined)
   const working=useRef(false)
   const path=articlePath(article.code)
-  const content=previewContent??article.draft
-  const missing=[...publicationIssues(content),...(!article.draft?.metadata.articleType ? ['Chưa chọn loại bài viết'] : [])]
-  const filesBlocked=attachmentIssues.length>0
-  useEffect(()=>{setVerified(false);setRestore(false)},[dirty,filesBlocked,article.draft?.draftVersion])
-
-  async function publish() {
-    if(working.current || saving || !article.draft || dirty || filesBlocked || !verified || missing.length>0 || (article.state==='archived'&&!restore)) return
-    const body={draftId:article.draft.id,draftVersion:article.draft.draftVersion,articleVersion:article.articleVersion,
-      confirmVerified:true,confirmRestore:restore}
-    const input=JSON.stringify(body)
-    if(receipt.current?.input!==input) receipt.current={input,key:crypto.randomUUID()}
-    working.current=true;setBusy(true);onBusyChange?.(true);setError('')
-    beginUiTiming('publish-to-article')
-    try {
-      await read(writeWithCsrf(path+'/publish','POST',body,{'Idempotency-Key':receipt.current.key}))
-      client.removeQueries({predicate:query=>
-        (query.queryKey[0]==='article-read' && query.queryKey[3]==='articles/'+article.code) ||
-        (query.queryKey[0]==='article-detail' && query.queryKey[2]===article.code)})
-      // Mark stale immediately; refetch in the background while opening the public article.
-      void invalidate().catch(() => {})
-      navigate('/articles/'+article.code)
-    } catch(reason) { cancelUiTiming('publish-to-article'); setError((reason as Error).message) }
-    finally {working.current=false;setBusy(false);onBusyChange?.(false)}
-  }
   async function archive() {
     if(working.current || saving || dirty) return
     const code=replacement.trim()
@@ -118,16 +101,6 @@ export function PublicationActions({article,preview,dirty,onArchived,attachmentI
       <p>Bài đã ngừng áp dụng. Bạn có thể xem lịch sử và phục hồi thành nháp khi cần.</p>
       <div className="actions"><Button autoFocus onClick={()=>setArchiveSuccess(false)}>Đóng</Button></div>
     </Modal>}
-    {preview && article.draft && <div className="stack compact">
-      <h2>Kiểm tra trước khi xuất bản</h2>
-      {filesBlocked&&<p className="field-error" role="alert">Chưa thể xuất bản: còn tệp lỗi, đang tải hoặc đang xử lý ({attachmentIssues.join(', ')}). Hoàn tất hoặc bỏ tệp trước khi tiếp tục.</p>}
-      {missing.length>0 && <div className="field-error" role="alert">Chưa thể xuất bản. Bổ sung: {missing.join(', ')}. Quay lại soạn rồi lưu nháp.</div>}
-      {dirty && <p role="status">Nội dung hoặc tệp mới chưa được lưu. Bấm Lưu nháp ngay trên màn hình này trước khi xuất bản.</p>}
-      <label className="checkbox"><input type="checkbox" checked={verified} disabled={busy||saving||dirty||filesBlocked} onChange={e=>setVerified(e.target.checked)} /> Tôi đã kiểm tra nội dung.</label>
-      {article.state==='archived' && <label className="checkbox"><input type="checkbox" checked={restore} disabled={busy||saving||dirty||filesBlocked} onChange={e=>setRestore(e.target.checked)} /> Tôi xác nhận phục hồi bài.</label>}
-      <div className="actions"><Button disabled={busy||saving||dirty||filesBlocked||!verified||missing.length>0||(article.state==='archived'&&!restore)}
-        onClick={()=>void publish()}>Xuất bản</Button></div>
-    </div>}
     {error && !archiving && <Modal title="Thao tác chưa thành công" onClose={()=>setError('')}>
       <p role="alert">{error}</p><div className="actions"><Button autoFocus onClick={()=>setError('')}>Đóng</Button></div>
     </Modal>}

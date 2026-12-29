@@ -10,7 +10,10 @@ import { useAttachmentUploads } from '@/features/authoring/attachment-uploads'
 import { LabRichEditor } from './LabRichEditor'
 import { FreeformContent } from '@/components/shared/FreeformContent'
 import { ArticleSummary } from '@/components/shared/ArticleContent'
-import { PublicationActions } from '@/features/authoring/DatabasePublication'
+import { publicationIssues } from './document'
+import { invalidateSearchSuggestions } from '../viewer/search-suggestion-cache'
+import { beginUiTiming, cancelUiTiming } from '@/lib/performance'
+import { ArchiveActions, publishArticle } from '@/features/authoring/DatabasePublication'
 import { MetadataFields } from '@/features/catalog/MetadataFields'
 import { useDatabaseCatalog } from '@/features/catalog/catalog-api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -64,7 +67,13 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   const [dirty,setDirty] = useState(false)
   const [preview,setPreview] = useState(Boolean(location.state?.preview))
   const [error,setError] = useState('')
-  const [notice,setNotice] = useState('')
+  const [saving,setSaving] = useState(false)
+  const [saveError,setSaveError] = useState('')
+  const [restore,setRestore] = useState(false)
+  const [submitted,setSubmitted] = useState(false)
+  const savingRequest=useRef<Promise<EditorArticle> | null>(null)
+  const lastSaved=useRef<Form | null>(initial?.draft ? form : null)
+  const receipt=useRef<{version:string;key:string} | null>(null)
   const [discardConfirm,setDiscardConfirm] = useState(false)
   const [publicationBusy,setPublicationBusy] = useState(false)
   const [reloadConfirm,setReloadConfirm] = useState(false)
@@ -104,14 +113,14 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       }]
       return {...current,refs,doc:inlineKey ? resolveInlineUpload(current.doc,inlineKey,{id:file.id,name:file.name,mime:file.mime}) : current.doc}
     })
-    setDirty(true); setNotice('')
+    setDirty(true); setSaveError('')
   })
   const mutationBusy=busy||publicationBusy
   const unresolved = waiting.length>0 || uploads.items.length > 0 || hasInlineUpload(form.doc)
-  useEffect(()=>{useWorkspace.getState().setDirty(dirty||unresolved||creating)},[dirty,unresolved,creating])
+  useEffect(()=>{useWorkspace.getState().setDirty(dirty||unresolved||creating||publicationBusy)},[dirty,unresolved,creating,publicationBusy])
   useEffect(()=>()=>useWorkspace.getState().setDirty(false),[])
-  const blocker = useBlocker(() => !cleanNavigation.current && (dirty || uploads.items.length>0 || waiting.length>0 || creating))
-  useBeforeUnload(event => { if (dirty || uploads.items.length || waiting.length || creating) event.preventDefault() })
+  const blocker = useBlocker(() => !cleanNavigation.current && (dirty || unresolved || creating || publicationBusy))
+  useBeforeUnload(event => { if (dirty || unresolved || creating || publicationBusy) event.preventDefault() })
 
   useEffect(() => {
     if (!code || loadAttempt===0) return
@@ -121,7 +130,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
     void getDraftArticle(Number(code),controller.signal).then(value => {
       if (controller.signal.aborted) return
       const next = value.draft?.articleFormat==='freeform' ? formFrom(value) : empty()
-      articleRef.current=value; setArticle(value); setForm(next); setDirty(false); setNotice('')
+      articleRef.current=value; setArticle(value); lastSaved.current=next; setForm(next); setDirty(false); setSaveError('')
     }).catch(reason => {if (!controller.signal.aborted) setError(message(reason))})
       .finally(() => {if (!controller.signal.aborted) setBusy(false)})
     return () => controller.abort()
@@ -140,7 +149,6 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       formRef.current=next;setForm(next);setDirty(true);started.current=true
       if(prepared.uploads.length)add(prepared.uploads.map(item=>item.file),prepared.uploads)
       else void ensureAndFlush()
-      setNotice('Đã sao chép bài thử vào phiên soạn. Lưu nháp sau khi các tệp tải xong; bản cục bộ vẫn được giữ.')
     }).catch(reason=>{if(!cancelled)setError(message(reason))})
       .finally(()=>{if(!cancelled)setBusy(false)})
     return()=>{cancelled=true}
@@ -163,7 +171,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       return ext && !file.name.includes('.') ? new File([file],`anh-dan-${crypto.randomUUID()}.${ext}`,{type:file.type}) : file
     })
     updateWaiting([...waitingRef.current,...normalized.map((file,index)=>({key:crypto.randomUUID(),file,inlineKey:inline?.[index].uploadKey}))])
-    setDirty(true); setNotice('')
+    setDirty(true); setSaveError('')
     void ensureAndFlush()
 
   }
@@ -200,38 +208,108 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   }
   function edited() {
     started.current=true
-    setDirty(true);setNotice('')
-    // Do not retry a failed creation on every keystroke; expose an explicit retry.
-    if (!articleRef.current && draftGate.state==='idle') void ensureAndFlush()
+    setDirty(true);setSaveError('')
   }
   function removeWaiting(key:string) {
     const item=waitingRef.current.find(row=>row.key===key)
     updateWaiting(waitingRef.current.filter(row=>row.key!==key))
     if (item?.inlineKey) setForm(current=>({...current,doc:resolveInlineUpload(current.doc,item.inlineKey!)}))
   }
-  async function save() {
-    if (working.current || unresolved || !dirty || (!articleRef.current && !started.current)) return
-    working.current=true;setBusy(true);setError('')
-    try {
-      const target = await ensureDraft()
-      if (!mounted.current) return
-      const current=formRef.current
-      const present=inlineImageIds(current.doc)
-      const refs=current.refs.filter(ref=>!inlineRefs.current.has(ref.attachmentId)||present.has(ref.attachmentId))
-      const saved = await saveFreeformDraft(target,current.title,current.doc,refs,current.meta)
-      if (!mounted.current) return
-      articleRef.current=saved
-      setForm(formFrom(saved));setArticle(saved);setDirty(false);setNotice('Đã lưu nội dung và tham chiếu tệp lên máy chủ.')
-      await refresh()
-      if (!code) {cleanNavigation.current=true;useWorkspace.getState().setDirty(false);navigate('/admin/articles/'+saved.code,{replace:true,state:{preview,from:listPath}})}
-    } catch(reason) {if(mounted.current)setError(message(reason))}
-    finally {working.current=false;if(mounted.current)setBusy(false)}
+  // Only one PUT may own the current draft version. Keep typing independent of its response.
+  function save(snapshot:Form) {
+    if (savingRequest.current) return savingRequest.current
+    setSaving(true)
+    setSaveError('')
+    const request=ensureDraft().then(async target=>{
+      if (!mounted.current) throw new Error('Phiên soạn đã đóng.')
+      const present=inlineImageIds(snapshot.doc)
+      const refs=snapshot.refs.filter(ref=>!inlineRefs.current.has(ref.attachmentId)||present.has(ref.attachmentId))
+      const saved=await saveFreeformDraft(target,snapshot.title,snapshot.doc,refs,snapshot.meta)
+      client.setQueryData(['article-detail',ownerId,saved.code],saved)
+      void client.invalidateQueries({queryKey:['admin-articles']})
+      if (mounted.current) {
+        articleRef.current=saved
+        lastSaved.current=snapshot
+        setArticle(saved)
+        if (formRef.current===snapshot) setDirty(false)
+      }
+      return saved
+    }).catch(reason=>{
+      if(mounted.current)setSaveError(message(reason))
+      throw reason
+    }).finally(()=>{
+      savingRequest.current=null
+      if(mounted.current)setSaving(false)
+    })
+    savingRequest.current=request
+    return request
   }
+
+  useEffect(()=>{setSaveError('');setError('')},[form])
+  const canSave=dirty && !unresolved && !mutationBusy && !creating && !saving &&
+    !discardConfirm && !reloadConfirm && (!!article || started.current)
+  const pendingSince=useRef<number | null>(null)
+  useEffect(()=>{
+    if(!canSave) {pendingSince.current=null;return}
+    if(saveError)return
+    pendingSince.current??=Date.now()
+    const delay=Math.min(2000,Math.max(0,pendingSince.current+15000-Date.now()))
+    const timer=window.setTimeout(()=>{
+      if(!working.current)void save(form).catch(()=>{})
+    },delay)
+    return ()=>window.clearTimeout(timer)
+  },[canSave,form,saveError])
+
+  const missing=publicationIssues({title:form.title,articleFormat:'freeform',contentDoc:form.doc,
+    descriptionDoc:fromLines([]),resolutionDoc:fromLines([])})
+  if(!form.meta.articleType)missing.push('Loại bài viết')
+  async function publish() {
+    setSubmitted(true)
+    if(working.current || mutationBusy || unresolved || missing.length || (article?.state==='archived'&&!restore))return
+    working.current=true
+    setPublicationBusy(true)
+    setError('')
+    try {
+      if(savingRequest.current)await savingRequest.current
+      if(!mounted.current)return
+      if(lastSaved.current!==form)await save(form)
+      if(!mounted.current || formRef.current!==form)return
+      const saved=articleRef.current!
+      const version=saved.articleVersion
+      if(receipt.current?.version!==version)receipt.current={version,key:crypto.randomUUID()}
+      beginUiTiming('publish-to-article')
+      await publishArticle(saved,restore,receipt.current.key)
+      cleanNavigation.current=true
+      useWorkspace.getState().setDirty(false)
+      client.removeQueries({predicate:q=>
+        (q.queryKey[0]==='article-read' && q.queryKey[3]==='articles/'+saved.code) ||
+        (q.queryKey[0]==='article-detail' && q.queryKey[2]===saved.code)})
+      void refreshArticleQueries(client,true,invalidateSearchSuggestions)
+      navigate('/articles/'+saved.code)
+    } catch(reason) {
+      cancelUiTiming('publish-to-article')
+      if(lastSaved.current===form)setError(message(reason))
+    } finally {working.current=false;setPublicationBusy(false)}
+  }
+
+  useEffect(()=>{
+    if (!code && article && !dirty && !mutationBusy && !unresolved && !creating && !cleanNavigation.current) {
+      navigate('/admin/articles/'+article.code,{replace:true,state:{from:listPath,editorSession:location.key}})
+    }
+  },[code,article,dirty,mutationBusy,unresolved,creating,navigate,listPath,location.key])
+
+  const opened=useRef(false)
+  useEffect(()=>{
+    if(!opened.current && article && !article.draft && article.state!=='archived'){
+      opened.current=true
+      void beginRevision()
+    }
+  },[article])
 
   async function beginRevision() {
     if (!article || working.current) return
     working.current=true;setBusy(true);setError('')
-    try {const value=await (article.draft ? convertLegacyDraft(article) : startDraft(article));articleRef.current=value;setArticle(value);setForm(formFrom(value));setDirty(false);await refresh()}
+    try {const value=await (article.draft ? convertLegacyDraft(article) : startDraft(article));articleRef.current=value;setArticle(value);lastSaved.current=formFrom(value);setForm(lastSaved.current);setDirty(false);await refresh()}
     catch(reason){setError(message(reason))}finally{working.current=false;setBusy(false)}
   }
   async function discard() {
@@ -243,12 +321,9 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   return <div className="stack article-lab">
     <Link className="back-link" to={listPath}>Về quản lý bài</Link>
     <section className="panel stack compact">
-      <h1>Bài viết{article ? ` · ${article.code}` : ''}</h1>
-      <p className="muted">Ảnh và tệp được tải lên kho riêng tư. Lưu nháp để giữ nội dung và gắn các tệp đã tải vào bài.</p>
-      {error && <p role="alert" className="field-error">{error}</p>}
-      {notice && <p role="status" className="notice">{notice}</p>}
+      <h1>{article?.state==='published'?'Chỉnh sửa bài viết':article?'Soạn bài viết':'Tạo bài viết'}{article && ' · '+article.code}</h1>
+      {error && !submitted && <p role="alert" className="field-error">{error}</p>}
       {busy && <p role="status">Đang xử lý…</p>}
-      {creating && <p role="status">Đang chuẩn bị bản nháp. Bạn có thể tiếp tục viết.</p>}
       {error && dirty && !article && <Button variant="outline" disabled={creating} onClick={()=>void ensureAndFlush()}>Thử lại kết nối bản nháp</Button>}
       {article && <p className="status-badge">{article.state==='published'?'Đã xuất bản':article.state==='archived'?'Đã lưu trữ':'Bản nháp'}{article.state==='published'&&article.draft?' · Có bản nháp':''}</p>}
       {article?.state==='published'&&article.draft && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
@@ -256,9 +331,8 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
     {article && (!article.draft || article.draft.articleFormat!=='freeform') ? <section className="panel stack compact">
       <h2>{article.currentPublicSummary?.title}</h2>
       {article.draft ? <><p>Chuyển nháp cũ sang vùng soạn chung, giữ nội dung và tệp hiện có.</p><Button disabled={mutationBusy} onClick={()=>void beginRevision()}>Mở để chỉnh sửa</Button></> : article.state==='archived' ? <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Chọn phiên bản để phục hồi</Link>
-        : <Button disabled={mutationBusy} onClick={()=>void beginRevision()}>Soạn bản sửa</Button>}
+        : <Button disabled={mutationBusy} onClick={()=>void beginRevision()}>{busy?'Đang mở bài…':'Chỉnh sửa'}</Button>}
     </section> : <fieldset className="panel stack editor-fields" disabled={mutationBusy}>
-      <p role="status" className="muted">{dirty ? 'Có thay đổi chưa lưu' : article ? 'Đã lưu nháp' : 'Bắt đầu viết hoặc chọn tệp để tạo bản nháp'}</p>
       <label className="field">Tiêu đề<Input maxLength={200} value={form.title} onChange={event=>{const title=event.target.value;setForm(current=>({...current,title}));if(title.trim())edited();else setDirty(true)}} /></label>
       {!preview && <ArticleTypeField value={form.meta.articleType??''} onChange={articleType=>{setForm(current=>({...current,meta:{...current.meta,articleType}}));setDirty(true);started.current=true}} />}
       <div hidden={preview}>
@@ -297,17 +371,27 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
         change={(key,value)=>{setForm(current=>({...current,meta:{...current.meta,[key]:value}}));setDirty(true)}}
         changeProduct={productId=>{setForm(current=>({...current,meta:{...current.meta,productId,moduleId:''}}));setDirty(true)}} />
         : <p role="status">{catalog.error||'Đang tải thông tin phân loại…'}{catalog.error&&<Button variant="outline" onClick={()=>void catalog.reload()}>Thử lại</Button>}</p>)}
-      {unresolved && <p className="notice">Hoàn tất hoặc bỏ các tệp chưa tải xong trước khi lưu nháp.</p>}
-      <div className="actions"><Button disabled={!dirty || unresolved || creating || (!article && !started.current)} onClick={()=>void save()}>Lưu nháp</Button>
-        <Button variant="outline" onClick={()=>setPreview(value=>!value)}>{preview?'Quay lại soạn':'Xem trước'}</Button>
-        {article?.draft && <Button variant="outline" onClick={()=>setDiscardConfirm(true)}>Hủy nháp</Button>}
-        {article && <Button variant="ghost" onClick={()=>setReloadConfirm(true)}>Tải lại bản đã lưu</Button>}
+      <div className="actions">
+        {article?.draft && <Button variant="outline" disabled={saving} onClick={()=>setDiscardConfirm(true)}>Hủy nháp</Button>}
+        {article && <Button variant="ghost" disabled={saving} onClick={()=>setReloadConfirm(true)}>Tải lại bản đã lưu</Button>}
       </div>
     </fieldset>}
-    {article && (!article.draft || article.draft.articleFormat==='freeform') && <PublicationActions article={article} preview={preview} dirty={dirty} saving={busy||creating}
-      attachmentIssues={[...waiting.map(item=>item.file.name),...uploads.items.map(item=>item.file.name),...(hasInlineUpload(form.doc)?['Ảnh chưa hoàn tất']:[])]}
-      previewContent={{title:form.title,articleFormat:'freeform',contentDoc:form.doc,descriptionDoc:fromLines([]),resolutionDoc:fromLines([])}}
-      onBusyChange={setPublicationBusy} onArchived={value=>{articleRef.current=value;setArticle(value);setDirty(false);if(value.draft)setForm(formFrom(value));void refresh()}} />}
+    {article && (!article.draft || article.draft.articleFormat==='freeform') && <ArchiveActions article={article} dirty={dirty||unresolved} saving={mutationBusy||creating||saving}
+      onBusyChange={setPublicationBusy} onArchived={value=>{articleRef.current=value;setArticle(value);setDirty(false);void refresh()}} />}
+    {(!article || article.draft?.articleFormat==='freeform') && <section className="stack compact article-action-bar">
+      {unresolved && <p role="status">Còn tệp chưa tải xong.</p>}
+      {submitted && missing.length>0 && <p role="alert" className="field-error">Cần bổ sung: {missing.join(', ')}.</p>}
+      {submitted && error && <p role="alert" className="field-error">{error}</p>}
+      {saveError && <p role="alert" className="field-error">{saveError}</p>}
+      {article?.state==='archived' && <label className="checkbox"><input type="checkbox" checked={restore} disabled={mutationBusy} onChange={e=>setRestore(e.target.checked)} /> Tôi xác nhận phục hồi bài.</label>}
+      <div className="actions">
+        {saveError && <Button variant="outline" disabled={!canSave} onClick={()=>void save(form).catch(()=>{})}>Thử lưu lại</Button>}
+        <Button variant="outline" disabled={mutationBusy} onClick={()=>setPreview(value=>!value)}>{preview?'Quay lại soạn':'Xem trước'}</Button>
+        <Button disabled={mutationBusy||unresolved||(article?.state==='archived'&&!restore)} onClick={()=>void publish()}>
+          {publicationBusy?'Đang xử lý…':article?.state==='published'?'Cập nhật bài viết':'Xuất bản'}
+        </Button>
+      </div>
+    </section>}
     {discardConfirm && <Modal title="Hủy bản nháp?" busy={busy} onClose={()=>setDiscardConfirm(false)}>
       <p>Bản nháp và nội dung đang soạn sẽ bị bỏ. Bản đã xuất bản và lịch sử vẫn được giữ.</p>
       <div className="actions"><Button variant="outline" disabled={busy} onClick={()=>setDiscardConfirm(false)}>Giữ lại</Button><Button disabled={busy} onClick={()=>void discard()}>Xác nhận hủy nháp</Button></div>
@@ -316,7 +400,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       <p>Nội dung chưa lưu sẽ bị thay thế. Tệp đã tải lên nhưng chưa lưu tham chiếu sẽ không nằm trong bản được tải lại.</p>
       <div className="actions"><Button variant="outline" onClick={()=>setReloadConfirm(false)}>Giữ lại</Button><Button onClick={()=>{
         uploads.items.forEach(item=>removeUpload(item.key));waitingRef.current.forEach(item=>removeWaiting(item.key));pending.current.clear();setReloadConfirm(false);
-        if (!code && article) {cleanNavigation.current=true;navigate('/admin/articles/'+article.code,{replace:true})}
+        if (!code && article) {cleanNavigation.current=true;client.setQueryData(['article-detail',ownerId,article.code],article);navigate('/admin/articles/'+article.code,{replace:true})}
         else setLoadAttempt(value=>value+1)
       }}>Tải lại</Button></div>
     </Modal>}

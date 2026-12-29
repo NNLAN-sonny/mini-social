@@ -152,6 +152,7 @@ nav a:hover, nav a.active { background: var(--accent); color: var(--primary); }
 .nav-group-label { font-size: .72rem; letter-spacing: .08em; color: var(--muted-foreground); padding: .75rem .8rem .25rem; }
 .article-toc { display: flex; flex-wrap: wrap; gap: 1rem; border-block: 1px solid var(--border); padding-block: .5rem; }
 .editor-actions { position: sticky; bottom: .75rem; z-index: 4; }
+.article-action-bar .actions { align-items: center; justify-content: flex-end; }
 .editor-validation a { text-decoration: underline; }
 .row-menu { position: relative; }
 .row-menu summary { list-style: none; }
@@ -510,7 +511,8 @@ a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-h
 .article-lab-attachment { display: flex; align-items: start; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--border); }
 .article-lab-attachment .article-lab-file { flex: 1; min-width: 0; border-top: 0; }
 .article-lab-attachment > button { margin-top: .65rem; flex-shrink: 0; }
-.lab-rich-editor { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: hidden; }
+.lab-rich-editor { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: clip; }
+.lab-rich-tools { position: sticky; top: calc(var(--header-height) + 1px); z-index: 4; background: var(--card); }
 .lab-rich-upload-placeholder { padding: 1rem; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--background); color: var(--muted-foreground); }
 .lab-rich-inline-image img { display: block; max-width: 100%; max-height: 480px; object-fit: contain; border-radius: var(--radius); }
 .lab-rich-inline-image { position: relative; width: fit-content; max-width: 100%; }

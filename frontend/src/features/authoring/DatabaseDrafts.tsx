@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { Plus, Search } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
@@ -114,8 +114,8 @@ export function DatabaseArticleList() {
             <td><div className="article-table-actions">
 
               <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className="button button-outline"
-                aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Soạn bản sửa bài ') + article.code}
-                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Soạn bản sửa'}</Link>
+                aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Chỉnh sửa bài ') + article.code}
+                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Chỉnh sửa'}</Link>
                 : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
               <details className="row-menu"><summary className="button button-outline" aria-label={'Thao tác khác bài '+article.code}>Thao tác khác</summary><div className="row-menu-content">
                 <Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from}}>Lịch sử</Link>
@@ -131,18 +131,19 @@ export function DatabaseArticleList() {
 
 export function DatabaseArticleEditor() {
   const {code} = useParams()
-  return <LoadEditor key={code || 'new'} code={code ? Number(code) : undefined} />
+  const location=useLocation()
+  // Retain the live editor and caret when the first autosave assigns a permanent URL.
+  return <LoadEditor key={location.state?.editorSession ?? code ?? location.key} code={code ? Number(code) : undefined} />
 }
 
 function LoadEditor({code}: {code?:number}) {
-  const [params]=useSearchParams()
   const userId=useIdentity(state=>state.remoteUser?.id)
   const articleQuery=useQuery({queryKey:['article-detail',userId,code],enabled:code!==undefined,
     queryFn:({signal})=>getDraftArticle(code!,signal)})
   useEffect(()=>{if(articleQuery.error instanceof DraftApiError&&articleQuery.error.status===401)void syncSession()},[articleQuery.error])
   const article=articleQuery.data
-  if(code===undefined)return <FreeformArticleEditor key={params.get('import')??'new'} />
-  if(articleQuery.error)return <State title={articleQuery.error.message||'Chưa thể tải bản nháp.'}>
+  if(code===undefined)return <FreeformArticleEditor />
+  if(articleQuery.error && !article)return <State title={articleQuery.error.message||'Chưa thể tải bản nháp.'}>
     <Button variant="outline" onClick={()=>void articleQuery.refetch()}>Thử lại</Button><Link to="/admin/articles">Về quản lý bài</Link></State>
   if(!article)return <State title="Đang tải bản nháp" />
   return <FreeformArticleEditor initial={article} />
