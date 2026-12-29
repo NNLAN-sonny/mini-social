@@ -1,4 +1,4 @@
-import { Pagination } from './DatabasePublication'
+import { Pagination } from '@/components/shared/Pagination'
 import { ArticleTypeBadge, ArticleTypeField } from './article-types'
 import { useQuery } from '@tanstack/react-query'
 import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
@@ -124,7 +124,7 @@ export function DatabaseArticleList() {
             </div></td>
           </tr>)}</tbody>
         </table></div>}
-      {result && <Pagination page={page} total={result.total} size={result.pageSize} onPage={setPage} />}
+      {result && <Pagination page={page} total={result.total} size={result.pageSize} label="Phân trang quản lý bài viết" onPage={setPage} />}
     </section>
   </div>
 }

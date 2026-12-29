@@ -1,3 +1,4 @@
+import { Pagination } from '@/components/shared/Pagination'
 import { ArticleTypeBadge } from './article-types'
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
@@ -160,20 +161,6 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
   </article>
 }
 
-export function Pagination({page,total,size,onPage}:{page:number;total:number;size:number;onPage:(page:number)=>void}) {
-  const pageCount=Math.ceil(total/size)
-  if(pageCount<=1)return null
-  const pages=[...new Set([1,page-1,page,page+1,pageCount])].filter(value=>value>=1&&value<=pageCount).sort((a,b)=>a-b)
-  return <nav className="article-pagination" aria-label="Chọn trang bài viết">
-    <button type="button" disabled={page<=1} onClick={()=>onPage(page-1)}>Trước</button>
-    {pages.map((value,index)=><span key={value} className="pagination-slot">
-      {index>0&&value-pages[index-1]>1&&<span className="pagination-ellipsis" aria-hidden="true">…</span>}
-      <button type="button" className={value===page?'active':''} aria-label={'Trang '+value} aria-current={value===page?'page':undefined} onClick={()=>onPage(value)}>{value}</button>
-    </span>)}
-    <button type="button" disabled={page>=pageCount} onClick={()=>onPage(page+1)}>Sau</button>
-  </nav>
-}
-
 function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
   return <ul className={embedded ? 'public-article-list' : 'public-article-list public-article-list-standalone'}>{items.map(item =>
     <li key={item.code}><ArticleNewsCard article={item} /></li>)}</ul>
@@ -192,7 +179,7 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
     <section className="panel stack compact" aria-label="Sự cố đang diễn ra">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại sự cố</Button></State> : !data ? <State title="Đang tải bài ghim"/> :
       data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
-    {data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
+    {data && <Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang bài ghim" onPage={setPage}/>}
     </section>
   </div>
 }
@@ -209,7 +196,7 @@ export function DatabasePublicCatalog() {
     <section id="recent-articles" className="panel stack compact" aria-label="Bài viết">
       <h2>Bài cập nhật gần đây</h2>
       {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
-      {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={changePage} />}
+      {data&&<Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang cẩm nang" onPage={changePage} />}
     </section>
   </div>
 }
@@ -255,7 +242,7 @@ function History({code,number}:{code:number;number?:number}) {
         <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber} state={navigationState}>Phiên bản {item.revisionNumber}</Link>
         <p className="muted">{item.publishedByDisplayName} | {date(item.publishedAt)}</p>
       </div></li>)}</ul>
-      <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />
+      <Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang lịch sử bài viết" onPage={setPage} />
     </> : <>
       <Link to={'/admin/articles/'+code+'/history'} state={navigationState}>Tất cả phiên bản</Link>
       {data.items[0] ? <HistoryRevision path={path} code={code} revision={data.items[0].revisionId} /> : <State title="Không tìm thấy phiên bản" />}

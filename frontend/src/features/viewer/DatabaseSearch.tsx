@@ -1,3 +1,4 @@
+import { Pagination } from '@/components/shared/Pagination'
 import { ArticleTypeField } from '@/features/authoring/article-types'
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { State } from '@/components/shared/State'
@@ -271,14 +272,8 @@ function AllArticlesResults() {
     {error && <State title={error} error><Button onClick={() => void articles.refetch()}>Thử lại</Button></State>}
     {result?.items.map(card => <SearchCard key={card.code} card={card} />)}
     {result && result.items.length === 0 && <State title="Chưa có bài viết đã xuất bản" />}
-    {result && result.total > result.pageSize && <nav className="article-pagination" aria-label="Phân trang bài viết">
-      <button type="button" disabled={pending || page === 1} onClick={() => changePage(page - 1)}>Trước</button>
-      {Array.from({ length: Math.ceil(result.total / result.pageSize) }, (_, index) => index + 1).map(number =>
-        <button key={number} type="button" className={number === page ? 'active' : undefined}
-          aria-current={number === page ? 'page' : undefined} aria-label={`Trang ${number}`}
-          disabled={pending} onClick={() => changePage(number)}>{number}</button>)}
-      <button type="button" disabled={pending || page >= Math.ceil(result.total / result.pageSize)} onClick={() => changePage(page + 1)}>Sau</button>
-    </nav>}
+    {result && <Pagination page={page} total={result.total} size={result.pageSize} onPage={changePage}
+      disabled={pending} label="Phân trang bài viết" />}
   </div>
 }
 
