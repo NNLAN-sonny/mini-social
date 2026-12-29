@@ -1,3 +1,4 @@
+import { useArticlePage } from '@/features/authoring/article-navigation'
 import { Pagination } from '@/components/shared/Pagination'
 import { ArticleTypeField } from '@/features/authoring/article-types'
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
@@ -198,12 +199,12 @@ export function DatabaseSearchPanel() {
   const [current] = useSearchParams()
   const query = current.get('q') ?? ''
   const filters = new URLSearchParams(current)
-  ;['q', 'cursor', 'attempt', 'pageSize'].forEach(key => filters.delete(key))
+  ;['q', 'cursor', 'attempt', 'page', 'pageSize'].forEach(key => filters.delete(key))
   const exact = query.trim().startsWith('#')
 
   function changeFilter(name: string, value: string) {
     const next = new URLSearchParams(current)
-    ;['cursor', 'attempt', 'pageSize'].forEach(key => next.delete(key))
+    ;['cursor', 'attempt', 'page', 'pageSize'].forEach(key => next.delete(key))
     if (value) next.set(name, value)
     else next.delete(name)
     if (name === 'productId') next.delete('moduleId')
@@ -253,7 +254,7 @@ export function DatabaseSearch() {
 }
 
 function AllArticlesResults() {
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useArticlePage()
   const userId = useIdentity(state => state.remoteUser?.id)
   const articles = useQuery({
     queryKey: ['all-articles', userId, page],
@@ -379,7 +380,7 @@ function SearchResults({ params }: { params: URLSearchParams }) {
             {result.codeLookupStatus === 'archived' ? (
               <>
                 Bài viết đã ngừng áp dụng.{' '}
-                <Link className="text-link" to={'/articles/' + params.get('q')?.replace('#', '')}>
+                <Link className="text-link" state={{from:location.pathname+location.search}} to={'/articles/' + params.get('q')?.replace('#', '')}>
                   Xem thông tin bài
                 </Link>
               </>

@@ -79,11 +79,11 @@ export function HistoryPage() {
   }
 
   if (!item || (params.number && !revision)) return <State title="Không tìm thấy phiên bản">
-    <Link className="text-link" to="/admin/articles">Về quản lý bài</Link>
+    <Link className="text-link" to="/admin/articles"><ArrowLeft size={17} aria-hidden="true" /> Về quản lý bài</Link>
   </State>
 
   return <div className="stack">
-    <Link className="back-link" to={revision ? historyPath : '/admin/articles'}><ArrowLeft size={17} />
+    <Link className="back-link" to={revision ? historyPath : '/admin/articles'}><ArrowLeft size={17} aria-hidden="true" />
       {revision ? 'Về lịch sử phiên bản' : 'Về quản lý bài'}
     </Link>
     {workingDraft && <section className="notice stack compact">

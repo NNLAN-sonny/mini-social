@@ -1,7 +1,7 @@
 import { Pagination } from '@/components/shared/Pagination'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -174,7 +174,7 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="actions">
         <Button type="button" variant="outline" disabled={busy} onClick={confirmed ? () => setConfirmed(false) : onClose}>
-          {confirmed ? 'Quay lại' : 'Hủy'}
+          {confirmed ? <><ArrowLeft size={17} aria-hidden="true" /> Quay lại</> : 'Hủy'}
         </Button>
         <Button type="submit" disabled={busy}>{busy ? 'Đang xử lý…'
           : action.kind === 'create' ? confirmed ? 'Xác nhận cấp tài khoản' : 'Tiếp tục'

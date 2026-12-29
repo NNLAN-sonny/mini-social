@@ -118,7 +118,7 @@ export function ArticleAdminEditor() {
   const items = useWorkspace((state) => state.items)
   const item = code ? items.find((article) => String(article.code) === code) : undefined
   if (code && !item) return <State title="Không tìm thấy bài để soạn">
-    <Link className="text-link" to="/admin/articles">Về quản lý bài</Link>
+    <Link className="text-link" to="/admin/articles"><ArrowLeft size={17} aria-hidden="true" /> Về quản lý bài</Link>
   </State>
   return <Editor key={code || 'new'} initialCode={item?.code} />
 }
@@ -289,12 +289,12 @@ function Editor({ initialCode }: { initialCode?: number }) {
     {demo && indexing && <p className="notice">Chỉ mục tìm kiếm đang cập nhật. Bài có thể mở ngay bằng mã.</p>}
     <div className="actions">
       <Link className="button button-primary" to={`/articles/${initialCode}`}>Mở bài đã xuất bản</Link>
-      <Link className="button button-outline" to="/admin/articles">Về quản lý bài</Link>
+      <Link className="button button-outline" to="/admin/articles"><ArrowLeft size={17} aria-hidden="true" /> Về quản lý bài</Link>
     </div>
   </section>
 
   return <div className="stack">
-    <Link className="back-link" to="/admin/articles"><ArrowLeft size={17} /> Về quản lý bài</Link>
+    <Link className="back-link" to="/admin/articles"><ArrowLeft size={17} aria-hidden="true" /> Về quản lý bài</Link>
     {blocker.state === 'blocked' && <section className="panel stack compact" role="alert">
       <h2>Nội dung chưa lưu</h2><p>Rời màn hình sẽ bỏ các thay đổi kể từ lần lưu gần nhất.</p>
       <div className="actions"><Button variant="outline" onClick={blocker.reset}>Ở lại</Button>
@@ -414,7 +414,7 @@ function Editor({ initialCode }: { initialCode?: number }) {
             <Button onClick={() => void submit(true)} disabled={!verified || conflict || (archived && !confirmRestore)}>
               {message ? 'Thử xuất bản lại' : archived ? 'Phục hồi và xuất bản' : 'Xuất bản'}
             </Button>
-            <Button variant="outline" onClick={() => { setView('edit'); setMessage('') }}>Quay lại soạn</Button>
+            <Button variant="outline" onClick={() => { setView('edit'); setMessage('') }}><ArrowLeft size={17} aria-hidden="true" /> Quay lại soạn</Button>
           </>}
         </div>
       </section>

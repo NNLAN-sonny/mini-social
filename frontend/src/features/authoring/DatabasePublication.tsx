@@ -1,3 +1,5 @@
+import { ArrowLeft } from 'lucide-react'
+import { articleReturnLink, useAdminArticleList, useArticlePage } from './article-navigation'
 import { Pagination } from '@/components/shared/Pagination'
 import { ArticleTypeBadge } from './article-types'
 import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
@@ -12,7 +14,7 @@ import { documentText, type RichDocument } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { apiRequest, writeWithCsrf } from '@/features/identity/auth-api'
-import { safeReturnTo, syncSession, useIdentity } from '@/features/identity/identity'
+import { syncSession, useIdentity } from '@/features/identity/identity'
 import { getDraftArticle, type EditorArticle } from './draft-api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { refreshArticleQueries } from './article-cache'
@@ -60,6 +62,7 @@ export function ArchiveActions({article,dirty,onArchived,saving,onBusyChange}:{
   saving:boolean;onBusyChange:(busy:boolean)=>void
 }) {
   const client=useQueryClient()
+  const listPath=useAdminArticleList()
   const invalidate=()=>refreshArticleQueries(client,true,invalidateSearchSuggestions)
   const [archiving,setArchiving]=useState(false)
   const [archiveSuccess,setArchiveSuccess]=useState(false)
@@ -86,7 +89,7 @@ export function ArchiveActions({article,dirty,onArchived,saving,onBusyChange}:{
 
   return <section className="panel stack compact">
     <div className="actions">
-      <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'}>Lịch sử phiên bản</Link>
+      <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'} state={{from:listPath}}>Lịch sử phiên bản</Link>
       {article.state!=='archived' && <Button variant="outline" disabled={busy||saving||dirty} onClick={()=>{setError('');setArchiving(true)}}>Lưu trữ bài</Button>}
     </div>
     {archiving && <Modal title={'Lưu trữ bài '+article.code+'?'} busy={busy} onClose={()=>setArchiving(false)}>
@@ -108,6 +111,7 @@ export function ArchiveActions({article,dirty,onArchived,saving,onBusyChange}:{
 }
 
 function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
+  const listPath=useAdminArticleList()
   const verifiedAt = item.verifiedAt ? Date.parse(item.verifiedAt) : NaN
   const needsReview = Number.isFinite(verifiedAt) && Date.now() - verifiedAt >= 90 * 24 * 60 * 60 * 1000
   const files=(section:string)=>item.attachments.filter(f=>f.section===section).map(f=>({
@@ -116,7 +120,7 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
   return <article className="panel detail stack">
     <header className="stack compact"><div className="article-detail-topline"><p className="eyebrow">Mã bài {item.code}</p>{!historical && item.pinnedAt && <PinnedBadge linked />}</div><h1>{item.title}</h1>
       <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></header>
-    {historical ? <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code}>Mở bài hiện hành</Link></p> : <>
+    {historical ? <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code} state={{from:listPath}}>Mở bài hiện hành</Link></p> : <>
       <ArticleCopyActions key={item.code} code={item.code} />
     </>}
     <p className="muted">{Number.isFinite(verifiedAt) ? 'Đã xác minh nội dung: '+date(item.verifiedAt!) : 'Chưa có thông tin xác minh nội dung.'}</p>
@@ -135,13 +139,14 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
 }
 
 function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
+  const {pathname,search}=useLocation()
   return <ul className={embedded ? 'public-article-list' : 'public-article-list public-article-list-standalone'}>{items.map(item =>
-    <li key={item.code}><ArticleNewsCard article={item} /></li>)}</ul>
+    <li key={item.code}><ArticleNewsCard article={item} state={{from:pathname+search}} /></li>)}</ul>
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
-  const [page,setPage]=useState(1)
-  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true'+(home?'&articleType=issue':'')+'&pageSize='+(home?5:20)+'&page='+page)
+  const [page,setPage]=useArticlePage()
+  const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true'+(home?'&articleType=issue':'')+'&pageSize='+(home?5:20)+'&page='+(home?1:page))
   if(home && data && !data.items.length) return null
   if(home) return <div className="stack compact">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài ghim</Button></State> : !data ? <State title="Đang tải bài ghim"/> : <PinnedCarousel items={data.items} />}
@@ -158,7 +163,7 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
 }
 
 export function DatabasePublicCatalog() {
-  const [page,setPage]=useState(1)
+  const [page,setPage]=useArticlePage()
   const {data,error,reload}=useRead<Page<Card>>('articles?page='+page+'&pageSize=6')
   function changePage(nextPage:number) {
     setPage(nextPage)
@@ -176,20 +181,22 @@ export function DatabasePublicCatalog() {
 
 export function DatabasePublicArticle() {
   const location=useLocation()
-  const from=safeReturnTo(location.state?.from)
-  return <div className="stack">{from.startsWith('/search?')
-    ? <Link className="back-link" to={from} state={{searchPages:location.state?.searchPages??1,searchScroll:location.state?.searchScroll??0}}>← Về kết quả tra cứu</Link>
-    : <Link className="back-link" to="/">← Về cẩm nang</Link>}<PublicArticleContent/></div>
+  const {to,label}=articleReturnLink(location.state?.from)
+  return <div className="stack">
+    <Link className="back-link" to={to} replace state={{searchPages:location.state?.searchPages,searchScroll:location.state?.searchScroll}}><ArrowLeft size={17} aria-hidden="true" /> {label}</Link>
+    <PublicArticleContent/>
+  </div>
 }
 
 function PublicArticleContent() {
+  const {state}=useLocation()
   const {code}=useParams()
   const {data,error,reload}=useRead<Revision|Archived>('articles/'+code,true)
   useEffect(()=>{if(data)finishUiTiming('publish-to-article');if(error)cancelUiTiming('publish-to-article')},[data,error])
-  if(error)return <State title={error}><Button onClick={reload}>Thử lại</Button><Link to="/">Về cẩm nang</Link></State>
+  if(error)return <State title={error}><Button onClick={reload}>Thử lại</Button></State>
   if(!data)return <State title="Đang tải bài viết" />
-  if('state' in data)return <State title={data.message}>{data.replacement && <Link to={data.replacement.url}>
-    Bài thay thế {data.replacement.code} - {data.replacement.title}</Link>}<p><Link to="/">Về cẩm nang</Link></p></State>
+  if('state' in data)return <State title={data.message}>{data.replacement && <Link to={data.replacement.url} state={state}>
+    Bài thay thế {data.replacement.code} - {data.replacement.title}</Link>}</State>
   return <Content item={data} />
 }
 
@@ -198,26 +205,27 @@ export function DatabaseHistory() {
   return <History key={code+':'+number} code={Number(code)} number={number?Number(number):undefined} />
 }
 function History({code,number}:{code:number;number?:number}) {
-  const location=useLocation()
-  const from=safeReturnTo(location.state?.from)
-  const navigationState={from:from.startsWith('/admin/articles')?from:'/admin/articles'}
-  const [page,setPage]=useState(1)
+  const fromList=useLocation().state?.fromList===true
+  const navigationState={from:useAdminArticleList(),fromList}
+  const [page,setPage]=useArticlePage()
   const path=articlePath(code)+'/revisions'
   const {data,error}=useRead<Page<Revision>>(path+(number===undefined?'?page='+page:'?revisionNumber='+number))
   if(error)return <State title={error} />
   if(!data)return <State title="Đang tải lịch sử" />
   return <div className="stack">
-    <Link className="back-link" to={'/admin/articles/'+code} state={navigationState}>Về màn soạn</Link>
+    {fromList
+      ? <Link className="back-link" to={navigationState.from}><ArrowLeft size={17} aria-hidden="true" /> Về quản lý bài</Link>
+      : <Link className="back-link" to={'/admin/articles/'+code} state={navigationState}><ArrowLeft size={17} aria-hidden="true" /> Về màn soạn</Link>}
     <h1>Lịch sử bài {code}</h1>
     {number===undefined ? <>
       {!data.items.length && <State title="Chưa có phiên bản đã xuất bản" />}
       <ul className="panel admin-list">{data.items.map(item=><li key={item.revisionId}><div>
-        <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber} state={navigationState}>Phiên bản {item.revisionNumber}</Link>
+        <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber+(page>1?'?page='+page:'')} state={navigationState}>Phiên bản {item.revisionNumber}</Link>
         <p className="muted">{item.publishedByDisplayName} | {date(item.publishedAt)}</p>
       </div></li>)}</ul>
       <Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang lịch sử bài viết" onPage={setPage} />
     </> : <>
-      <Link to={'/admin/articles/'+code+'/history'} state={navigationState}>Tất cả phiên bản</Link>
+      <Link className="back-link" to={'/admin/articles/'+code+'/history'+(page>1?'?page='+page:'')} state={navigationState}><ArrowLeft size={17} aria-hidden="true" /> Tất cả phiên bản</Link>
       {data.items[0] ? <HistoryRevision path={path} code={code} revision={data.items[0].revisionId} /> : <State title="Không tìm thấy phiên bản" />}
     </>}
   </div>
@@ -227,6 +235,7 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
   const [failure,setFailure]=useState('')
   const [confirm,setConfirm]=useState(false)
   const [busy,setBusy]=useState(false)
+  const from=useAdminArticleList()
   const [existingDraft,setExistingDraft]=useState(false)
   const navigate=useNavigate()
   const client=useQueryClient()
@@ -237,7 +246,7 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
       if(current.draft) {setExistingDraft(true);setFailure('Bài này đã có bản nháp. Mở nháp hiện tại để xử lý trước khi phục hồi phiên bản.');setConfirm(false);return}
       await read(writeWithCsrf(articlePath(code)+'/draft/from-revision/'+revision,'POST',{articleVersion:current.articleVersion}))
       await refreshArticleQueries(client)
-      navigate('/admin/articles/'+code)
+      navigate('/admin/articles/'+code,{state:{from}})
     } catch(reason) {setFailure((reason as Error).message)}
     finally{setBusy(false)}
   }
@@ -255,5 +264,5 @@ function HistoryRevision({path,code,revision}:{path:string;code:number;revision:
       <p role="alert">{failure}</p>
       <div className="actions"><Button autoFocus onClick={()=>setFailure('')}>Đóng</Button></div>
     </Modal>}
-    {existingDraft&&<Link className="button button-outline" to={'/admin/articles/'+code}>Mở bản nháp hiện tại</Link>}</>
+    {existingDraft&&<Link className="button button-outline" to={'/admin/articles/'+code} state={{from}}>Mở bản nháp hiện tại</Link>}</>
 }

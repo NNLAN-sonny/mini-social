@@ -5,12 +5,13 @@ import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
-import { Plus, Search } from 'lucide-react'
+import { ArrowLeft, Plus, Search } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/shared/SelectField'
-import { safeReturnTo, syncSession, useIdentity } from '@/features/identity/identity'
+import { useAdminArticleList } from './article-navigation'
+import { syncSession, useIdentity } from '@/features/identity/identity'
 import { DraftApiError, getDraftArticle, listDraftArticles, toggleArticlePin, type ListItem } from './draft-api'
 import { beginUiTiming, cancelUiTiming, finishUiTiming } from '@/lib/performance'
 
@@ -118,7 +119,7 @@ export function DatabaseArticleList() {
                 to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Chỉnh sửa'}</Link>
                 : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
               <details className="row-menu"><summary className="button button-outline" aria-label={'Thao tác khác bài '+article.code}>Thao tác khác</summary><div className="row-menu-content">
-                <Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from}}>Lịch sử</Link>
+                <Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from,fromList:true}}>Lịch sử</Link>
                 {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(0)}/>}
               </div></details>
             </div></td>
@@ -138,13 +139,14 @@ export function DatabaseArticleEditor() {
 
 function LoadEditor({code}: {code?:number}) {
   const userId=useIdentity(state=>state.remoteUser?.id)
+  const listPath=useAdminArticleList()
   const articleQuery=useQuery({queryKey:['article-detail',userId,code],enabled:code!==undefined,
     queryFn:({signal})=>getDraftArticle(code!,signal)})
   useEffect(()=>{if(articleQuery.error instanceof DraftApiError&&articleQuery.error.status===401)void syncSession()},[articleQuery.error])
   const article=articleQuery.data
   if(code===undefined)return <FreeformArticleEditor />
   if(articleQuery.error && !article)return <State title={articleQuery.error.message||'Chưa thể tải bản nháp.'}>
-    <Button variant="outline" onClick={()=>void articleQuery.refetch()}>Thử lại</Button><Link to="/admin/articles">Về quản lý bài</Link></State>
+    <Button variant="outline" onClick={()=>void articleQuery.refetch()}>Thử lại</Button><Link className="back-link" to={listPath}><ArrowLeft size={17} aria-hidden="true" /> Về quản lý bài</Link></State>
   if(!article)return <State title="Đang tải bản nháp" />
   return <FreeformArticleEditor initial={article} />
 }
