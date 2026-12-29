@@ -58,7 +58,8 @@ export async function fileAction(req: Request, path: string, config: Config, req
   const isAdmin = path.startsWith('admin/')
   if (isAdmin && current.body.role!=='Admin') return problem(403,'access_denied')
   const serviceHeaders = {apikey:config.serviceKey,Authorization:'Bearer '+config.serviceKey,'Content-Type':'application/json'}
-  const metadata = async (action:string,body:unknown) => request(base+'/rest/v1/rpc/mini_social_file_action',{method:'POST',headers:serviceHeaders,body:JSON.stringify({p_actor:actor.id,p_action:action,p_body:body}),signal:AbortSignal.timeout(15000)})
+  const question = path === 'questions/uploads' || path.startsWith('questions/uploads/')
+  const metadata = async (action:string,body:Record<string,unknown>) => request(base+'/rest/v1/rpc/mini_social_file_action',{method:'POST',headers:serviceHeaders,body:JSON.stringify({p_actor:actor.id,p_action:action,p_body:question ? {...body,question:true} : body}),signal:AbortSignal.timeout(15000)})
   const sanitized = async (raw:Response) => {
     if (!raw.ok) {
       const error = await raw.json().catch(()=>({})) as {code?:string;message?:string}
@@ -72,7 +73,7 @@ export async function fileAction(req: Request, path: string, config: Config, req
   const upload=/^admin\/articles\/([1-9][0-9]*)\/attachments$/.exec(path)
   const adminFile=/^admin\/articles\/([1-9][0-9]*)\/attachments\/([0-9a-f-]+)$/.exec(path)
   const download=/^files\/([0-9a-f-]+)\/(content|thumbnail)$/.exec(path)
-  if(upload && req.method==='POST') {
+  if((upload || path==='questions/uploads') && req.method==='POST') {
     if(Number(req.headers.get('content-length'))>limit+65536) return problem(413,'file_too_large')
     // Bound multipart bytes before parsing, including clients without Content-Length.
     const reader=req.body?.getReader(); const chunks:Uint8Array[]=[]; let size=0
@@ -87,7 +88,7 @@ export async function fileAction(req: Request, path: string, config: Config, req
     const mime=detectMime(name,content)
     if(!mime)return problem(415,'file_type_not_supported')
     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',content)),b=>b.toString(16).padStart(2,'0')).join('')
-    const created=await metadata('create',{code:Number(upload[1]),name,mime,size:file.size,sha256:digest})
+    const created=await metadata(question?'question_create':'create',{...(upload ? {code:Number(upload[1])} : {}),name,mime,size:file.size,sha256:digest})
     if(!created.ok)return sanitized(created)
     const data=await created.json() as {id:string;storageKey:string}
     const stored=await request(base+'/storage/v1/object/mini-social-private/'+data.storageKey,{method:'POST',headers:{...serviceHeaders,'Content-Type':mime,'x-upsert':'false'},body:content,signal:AbortSignal.timeout(120000)})
@@ -97,15 +98,17 @@ export async function fileAction(req: Request, path: string, config: Config, req
     const status=await sanitized(marked)
     return Response.json(await status.json(),{status:202})
   }
-  if(adminFile && req.method==='GET')return sanitized(await metadata('status',{code:Number(adminFile[1]),id:adminFile[2]}))
-  if(adminFile && req.method==='DELETE') {
+  const questionFile=/^questions\/uploads\/([0-9a-f-]+)$/.exec(path)
+  const target=adminFile ? {code:Number(adminFile[1]),id:adminFile[2]} : questionFile ? {id:questionFile[1]} : null
+  if(target && req.method==='GET')return sanitized(await metadata('status',target))
+  if(target && req.method==='DELETE') {
     let body:Record<string,unknown>;try{body=await req.json()}catch{return problem(400,'invalid_json')}
-    const prepared=await metadata('delete',{code:Number(adminFile[1]),id:adminFile[2],rowVersion:body.rowVersion})
+    const prepared=await metadata('delete',{...target,rowVersion:body.rowVersion})
     if(!prepared.ok)return sanitized(prepared)
     const data=await prepared.json() as {storageKey:string}
     const removed=await request(base+'/storage/v1/object/mini-social-private',{method:'DELETE',headers:serviceHeaders,body:JSON.stringify({prefixes:[data.storageKey]}),signal:AbortSignal.timeout(15000)})
     if(!removed.ok)return problem(503,'storage_delete_pending')
-    const finalized=await metadata('deleted',{id:adminFile[2]})
+    const finalized=await metadata('deleted',{id:target.id})
     return finalized.ok?new Response(null,{status:204}):sanitized(finalized)
   }
   if(download && req.method==='GET') {
