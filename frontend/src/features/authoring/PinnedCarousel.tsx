@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { demoCoverFor } from '@/components/shared/demoCover'
@@ -18,6 +18,7 @@ type PinnedCard = {
 }
 
 export function PinnedCarousel({ items }: { items: PinnedCard[] }) {
+  const {pathname,search}=useLocation()
   const [activeIndex, setActiveIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -32,7 +33,7 @@ export function PinnedCarousel({ items }: { items: PinnedCard[] }) {
   const article = items[index]
 
   return <section className="pinned-carousel" aria-label="Sự cố đang diễn ra" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false) }}>
-    <Link className="pinned-slide" to={article.url} aria-label={'Đọc bài ghim: ' + article.title}>
+    <Link className="pinned-slide" to={article.url} state={{from:pathname+search}} aria-label={'Đọc bài ghim: ' + article.title}>
       <ArticleCover src={article.coverUrl ?? undefined} fallbackSrc={demoCoverFor(article.code)} />
       <span className="pinned-slide-shade" aria-hidden="true" />
       <span className="pinned-slide-content">

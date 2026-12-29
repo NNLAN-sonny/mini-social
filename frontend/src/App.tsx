@@ -2,7 +2,7 @@ import { DatabaseSearch } from '@/features/viewer/DatabaseSearch'
 import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicCatalog } from '@/features/authoring/DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { Plus } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import { ThemeSwitcher } from '@/theme/ThemeSwitcher'
 import { HeaderSearch } from '@/features/viewer/HeaderSearch'
 import { Button } from '@/components/ui/button'
@@ -32,12 +32,17 @@ export function App() {
   const logoutDialog = useRef<HTMLDialogElement>(null)
   const leavingSession = useRef(false)
   const navigate = useNavigate()
-  const { pathname, search, hash } = useLocation()
+  const { pathname, search, hash, state, key: routeKey } = useLocation()
   const locationPath = pathname + search + hash
   useEffect(() => {
     try { window.localStorage.setItem('vacom.sidebar.open', String(sidebarOpen)) } catch { /* Storage may be unavailable. */ }
   }, [sidebarOpen])
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const previousKey = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    // Assigning a code on first autosave keeps the same editor and scroll position.
+    if (!state?.editorSession || state.editorSession !== previousKey.current) window.scrollTo(0, 0)
+    previousKey.current = routeKey
+  }, [pathname])
   useEffect(() => {
     if (pathname === '/login') leavingSession.current = false
   }, [pathname])
@@ -88,7 +93,7 @@ export function App() {
     ? <Navigate to={authPath('/login', leavingSession.current ? '/' : locationPath, remoteExpired)} replace />
     : status === 'change-password' ? <Navigate to={authPath('/change-password', locationPath)} replace /> : null
   const denied = accessRedirect ?? <State title="Bạn không có quyền truy cập">
-    <Link className="text-link" to="/">Về cẩm nang</Link>
+    <Link className="text-link" to="/"><ArrowLeft size={17} aria-hidden="true" /> Về cẩm nang</Link>
   </State>
   return <div data-mode="interface" data-sidebar-open={sidebarOpen} data-ready={status === 'ready'} className="mode-shell">
     <a className="skip-link" href="#content" onClick={event=>{event.preventDefault();document.getElementById('content')?.focus()}}>Đến nội dung chính</a>
@@ -139,8 +144,8 @@ export function App() {
         <Route path="/admin/users" element={role === 'Admin' ? <AccountsAdmin /> : denied} />
         <Route path="/admin/viewers" element={role === 'Admin' ? <Navigate to="/admin/users" replace /> : denied} />
         <Route path="/admin/catalog" element={role === 'Admin' ? <CatalogAdmin /> : denied} />
-        <Route path="/admin/*" element={role === 'Admin' ? <State title="Không tìm thấy trang"><Link className="text-link" to="/admin/articles">Về quản lý bài</Link></State> : denied} />
-        <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/">Về cẩm nang</Link></State>} />
+        <Route path="/admin/*" element={role === 'Admin' ? <State title="Không tìm thấy trang"><Link className="text-link" to="/admin/articles"><ArrowLeft size={17} aria-hidden="true" /> Về quản lý bài</Link></State> : denied} />
+        <Route path="*" element={<State title="Không tìm thấy trang"><Link className="text-link" to="/"><ArrowLeft size={17} aria-hidden="true" /> Về cẩm nang</Link></State>} />
       </Routes>}
     </PageLayout>
 
