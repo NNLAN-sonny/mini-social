@@ -1,3 +1,4 @@
+import { Pagination } from '@/components/shared/Pagination'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
@@ -250,12 +251,8 @@ export function AccountsAdmin() {
               <Button variant="outline" onClick={() => open({ kind: 'reset', account })}>Đặt lại mật khẩu</Button>
             </div>
           </li>)}</ul>
-          {data.total > data.pageSize && <div className="actions">
-            <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Trang trước</Button>
-            <span>Trang {page}/{Math.ceil(data.total / data.pageSize)}</span>
-            <Button variant="outline" disabled={page * data.pageSize >= data.total}
-              onClick={() => setPage(page + 1)}>Trang sau</Button>
-          </div>}
+          <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}
+            disabled={loading} label="Phân trang tài khoản" />
         </>}
     </section>
     {action && <AccountDialog action={action} onClose={() => setAction(undefined)} onRefresh={refresh}

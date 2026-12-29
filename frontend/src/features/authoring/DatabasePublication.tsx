@@ -180,7 +180,7 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
     <section className="panel stack compact" aria-label="Sự cố đang diễn ra">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại sự cố</Button></State> : !data ? <State title="Đang tải bài ghim"/> :
       data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
-    {data && <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}/>}
+    {data && <Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang bài ghim" onPage={setPage}/>}
     </section>
   </div>
 }
@@ -197,7 +197,7 @@ export function DatabasePublicCatalog() {
     <section id="recent-articles" className="panel stack compact" aria-label="Bài viết">
       <h2>Bài cập nhật gần đây</h2>
       {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
-      {data&&<Pagination page={page} total={data.total} size={data.pageSize} onPage={changePage} />}
+      {data&&<Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang cẩm nang" onPage={changePage} />}
     </section>
   </div>
 }
@@ -245,7 +245,7 @@ function History({code,number}:{code:number;number?:number}) {
         <Link to={'/admin/articles/'+code+'/history/'+item.revisionNumber} state={navigationState}>Phiên bản {item.revisionNumber}</Link>
         <p className="muted">{item.publishedByDisplayName} | {date(item.publishedAt)}</p>
       </div></li>)}</ul>
-      <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage} />
+      <Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang lịch sử bài viết" onPage={setPage} />
     </> : <>
       <Link to={'/admin/articles/'+code+'/history'} state={navigationState}>Tất cả phiên bản</Link>
       {data.items[0] ? <HistoryRevision path={path} code={code} revision={data.items[0].revisionId} /> : <State title="Không tìm thấy phiên bản" />}

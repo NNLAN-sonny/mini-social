@@ -1,3 +1,4 @@
+import { Pagination } from '@/components/shared/Pagination'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -126,8 +127,7 @@ export function ViewersAdmin() {
           <Button variant="outline" onClick={() => setAction({ kind: 'edit', viewer })}>Sửa tên</Button>
         </div>
       </li>)}</ul>
-      {pages > 1 && <div className="actions"><Button variant="outline" disabled={current <= 1} onClick={() => setPage(current - 1)}>Trang trước</Button>
-        <span>Trang {current}/{pages}</span><Button variant="outline" disabled={current >= pages} onClick={() => setPage(current + 1)}>Trang sau</Button></div>}
+      <Pagination page={current} total={filtered.length} size={pageSize} onPage={setPage} label="Phân trang người xem" />
     </section>
     {action && <ViewerDialog action={action} timeout={demo && timeout} onClose={() => setAction(undefined)}
       onDone={(result) => { setMessage(result); setAction(undefined); setTimeoutMode(false) }} />}
