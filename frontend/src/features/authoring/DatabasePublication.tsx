@@ -1,12 +1,10 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CircleCheck, UserRound } from 'lucide-react'
 import { articleReturnLink, useAdminArticleList, useArticlePage } from './article-navigation'
 import { Pagination } from '@/components/shared/Pagination'
-import { ArticleTypeBadge } from './article-types'
-import { ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
+import { ArticleBadges, ArticleNewsCard } from '@/components/shared/ArticleNewsCard'
 import { ArticleCopyActions } from '@/components/shared/ArticleCopyActions'
 import { PinnedCarousel } from './PinnedCarousel'
 import { Modal } from '@/components/shared/Modal'
-import { PinnedBadge } from '@/components/shared/PinnedBadge'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArticleBody } from '@/components/shared/ArticleContent'
@@ -117,24 +115,36 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
   const files=(section:string)=>item.attachments.filter(f=>f.section===section).map(f=>({
     src:f.contentUrl,thumbnailUrl:f.thumbnailUrl,name:f.name,caption:f.caption??"",kind:f.mime.startsWith("image/")?"image" as const:"file" as const
   }))
-  return <article className="panel detail stack">
-    <header className="stack compact"><div className="article-detail-topline"><p className="eyebrow">Mã bài {item.code}</p>{!historical && item.pinnedAt && <PinnedBadge linked />}</div><h1>{item.title}</h1>
-      <p className="muted">Người xuất bản: {item.publishedByDisplayName} | {date(item.publishedAt)}</p></header>
-    {historical ? <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code} state={{from:listPath}}>Mở bài hiện hành</Link></p> : <>
-      <ArticleCopyActions key={item.code} code={item.code} />
-    </>}
-    <p className="muted">{Number.isFinite(verifiedAt) ? 'Đã xác minh nội dung: '+date(item.verifiedAt!) : 'Chưa có thông tin xác minh nội dung.'}</p>
+  const structured = item.articleFormat !== 'freeform' || !item.contentDoc
+  const description = structured ? documentText(item.descriptionDoc) : ''
+  const resolution = structured ? documentText(item.resolutionDoc) : ''
+  const labels = [item.product?.name, item.module?.name, ...item.tags.map(tag=>tag.name)].filter(Boolean)
+  return <article className="panel detail article-detail stack">
+    <header className="stack compact">
+      <div className="article-detail-topline">
+        <ArticleBadges article={item} linkToIncidents historical={historical} />
+        {historical ? <span className="eyebrow">#{item.code}</span> : <ArticleCopyActions key={item.code} code={item.code} />}
+      </div>
+      <h1 className="page-title">{item.title}</h1>
+      <div className="article-byline muted">
+        <span><UserRound size={15} aria-hidden="true" />{item.publishedByDisplayName}</span>
+        <time dateTime={item.publishedAt}><CalendarDays size={15} aria-hidden="true" />{date(item.publishedAt)}</time>
+      </div>
+      {(labels.length>0 || item.appliedVersions || !!item.errorCodes?.length) && <div className="news-card-tags">
+        {[...new Set(labels)].map(name=><span key={name}>#{name}</span>)}
+        {item.appliedVersions && <span>Phiên bản {item.appliedVersions}</span>}
+        {item.errorCodes?.map(code=><span key={'error-'+code}>Mã lỗi {code}</span>)}
+      </div>}
+    </header>
+    {historical && <p className="notice">Đang xem phiên bản lịch sử. <Link className="text-link" to={'/articles/'+item.code} state={{from:listPath}}>Mở bài hiện hành</Link></p>}
     {needsReview && <p className="notice" role="status">{historical ? 'Phiên bản này' : 'Hướng dẫn này'} đã quá 90 ngày kể từ lần xác minh. Cần rà soát lại điều kiện áp dụng trước khi sử dụng.</p>}
-    <div className="metadata"><ArticleTypeBadge value={item.articleType}/><span>{item.product?.name || 'Chưa phân loại'}</span>
-      {item.module && <span>{item.module.name}</span>}
-      {item.tags.map(tag=><span key={tag.id}>{tag.name}</span>)}
-      <span>Phiên bản {item.appliedVersions || 'chưa xác định'}</span>
-      {item.errorCodes?.map(code=><span key={code}>Mã lỗi {code}</span>)}
-    </div>
-    {(item.articleFormat==='freeform'&&item.contentDoc ? documentText(item.contentDoc).length : documentText(item.descriptionDoc).length+documentText(item.resolutionDoc).length)>1500 && <nav aria-label="Mục lục bài viết" className="article-toc"><a href="#error-description" onClick={event=>{event.preventDefault();document.getElementById('error-description')?.scrollIntoView({behavior:'smooth'})}}>Mô tả lỗi</a><a href="#resolution" onClick={event=>{event.preventDefault();document.getElementById('resolution')?.scrollIntoView({behavior:'smooth'})}}>Phương án xử lý</a></nav>}
+    {description.length+resolution.length>1500 && <nav aria-label="Mục lục bài viết" className="article-toc"><a href="#error-description" onClick={event=>{event.preventDefault();document.getElementById('error-description')?.scrollIntoView({behavior:'smooth'})}}>Mô tả lỗi</a><a href="#resolution" onClick={event=>{event.preventDefault();document.getElementById('resolution')?.scrollIntoView({behavior:'smooth'})}}>Phương án xử lý</a></nav>}
     <ArticleBody article={{code:item.code,title:item.title,state:'published',published:item.publishedAt,
-      description:documentText(item.descriptionDoc),steps:documentText(item.resolutionDoc).split('\n'),
+      description,steps:resolution.split('\n'),
       descriptionFiles:files("description"),resolutionFiles:files("resolution"),descriptionDoc:item.descriptionDoc,resolutionDoc:item.resolutionDoc,articleFormat:item.articleFormat,contentDoc:item.contentDoc}} />
+    <footer className="article-verification muted">
+      {Number.isFinite(verifiedAt) ? <><CircleCheck size={15} aria-hidden="true" />Đã xác minh nội dung ngày {date(item.verifiedAt!)}</> : 'Chưa có thông tin xác minh nội dung.'}
+    </footer>
   </article>
 }
 

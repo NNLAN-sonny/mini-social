@@ -31,6 +31,21 @@ function publishedTime(value?: string) {
   return new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
 }
 
+export function ArticleBadges({ article, linkToIncidents = false, historical = false }: {
+  article: Pick<ArticleNewsCardData, 'articleType' | 'pinnedAt'>
+  linkToIncidents?: boolean
+  historical?: boolean
+}) {
+  const pin = <><Pin size={13} aria-hidden="true" />Đã ghim</>
+  return <span className="news-card-badges">
+    <ArticleTypeBadge value={article.articleType} />
+    {!historical && article.pinnedAt && (linkToIncidents
+      ? <Link className="news-card-badge news-card-badge-pinned" to="/incidents" title="Xem sự cố đang diễn ra">{pin}</Link>
+      : <span className="news-card-badge news-card-badge-pinned">{pin}</span>)}
+    {!historical && <span className="news-card-badge news-card-badge-public"><Globe size={13} aria-hidden="true" />Công khai</span>}
+  </span>
+}
+
 export function ArticleNewsCard({ article, state, onClick }: {
   article: ArticleNewsCardData
   state?: LinkProps['state']
@@ -47,10 +62,7 @@ export function ArticleNewsCard({ article, state, onClick }: {
       <ArticleCover src={article.coverUrl ?? undefined} fallbackSrc={demoCoverFor(article.code)} />
       <div className="news-card-content">
         <div className="news-card-topline">
-          <span className="news-card-badges"><ArticleTypeBadge value={article.articleType}/>
-            {article.pinnedAt && <span className="news-card-badge news-card-badge-pinned"><Pin size={13} aria-hidden="true" />Đã ghim</span>}
-            <span className="news-card-badge news-card-badge-public"><Globe size={13} aria-hidden="true" />Công khai</span>
-          </span>
+          <ArticleBadges article={article} />
           <span className="news-card-byline">{article.publishedByDisplayName}{time && <> · {time}</>}</span>
         </div>
         <h3>{article.title}</h3>
