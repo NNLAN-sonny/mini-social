@@ -1,3 +1,5 @@
+import { CardActions, GridSkeleton, StatusPill, useGridView } from '@/components/shared/AdminGrid'
+import { Popover } from 'radix-ui'
 import { Pagination } from '@/components/shared/Pagination'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -185,6 +187,7 @@ function AccountDialog({ action, onClose, onRefresh, onFinish }: {
 }
 
 export function AccountsAdmin() {
+  const {grid,toggle}=useGridView('accounts')
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [filter, setFilter] = useState<AccountState>('')
@@ -226,9 +229,9 @@ export function AccountsAdmin() {
   return <div className="stack">
     <header className="panel admin-heading">
       <h1>Quản lý tài khoản</h1>
-      <Button onClick={() => open({ kind: 'create' })}><Plus size={17} /> Cấp tài khoản</Button>
+      <div className="actions">{toggle}<Button onClick={() => open({ kind: 'create' })}><Plus size={17} /> Cấp tài khoản</Button></div>
     </header>
-    <section className="panel stack compact" aria-busy={loading}>
+    <section className={grid?'stack':'panel stack compact'} aria-busy={loading}>
       <div className="admin-filters account-filters">
         <label>Tìm email hoặc tên<Input maxLength={254} value={query}
           onChange={(event) => { setQuery(event.target.value); setPage(1) }} /></label>
@@ -238,11 +241,29 @@ export function AccountsAdmin() {
       {message && <Modal title="Thông báo tài khoản" onClose={()=>setMessage('')}>
         <p role="status">{message}</p><div className="actions"><Button autoFocus onClick={()=>setMessage('')}>Đóng</Button></div>
       </Modal>}
-      {error ? <State embedded title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
-        : loading ? <State embedded title="Đang tải tài khoản" />
-        : !data?.items.length ? <State embedded title="Không có tài khoản phù hợp" />
+      {error ? <State embedded={!grid} title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
+        : loading ? grid ? <GridSkeleton/> : <State embedded title="Đang tải tài khoản" />
+        : !data?.items.length ? <State embedded={!grid} title="Không có tài khoản phù hợp" />
         : <>
-          <ul className="admin-list">{data.items.map((account) => <li key={account.id}>
+          {grid ? <ul className="admin-grid">{data.items.map(account=>{
+            const status=accountStatus(account)
+            const words=account.displayName.trim().split(/\s+/)
+            const initials=(words.length>1 ? [words[0],words[words.length-1]] : words).map(word=>word[0]).join('').toUpperCase()
+            return <li key={account.id} className="panel">
+              <div className="card-row">
+                <span className="avatar" aria-hidden="true">{initials || account.loginName[0]}</span>
+                <CardActions label={'Thao tác khác của '+account.displayName}>
+                  <Popover.Close asChild><Button variant="ghost" onClick={()=>open({kind:'toggle',account})}>{account.isActive?'Khóa':'Mở khóa'}</Button></Popover.Close>
+                  <Popover.Close asChild><Button variant="ghost" onClick={()=>open({kind:'reset',account})}>Đặt lại mật khẩu</Button></Popover.Close>
+                </CardActions>
+              </div>
+              <div><strong>{account.displayName}</strong><p className="muted">{account.loginName}</p></div>
+              <div className="card-row"><span className="status-badge">{account.role}</span>
+                <StatusPill tone={!account.isActive?'disabled':status===stateLabels.active?'good':'warning'}>{status}</StatusPill>
+              </div>
+              <div className="actions"><Button variant="outline" onClick={()=>open({kind:'rename',account})}>Sửa tên</Button></div>
+            </li>
+          })}</ul> : <ul className="admin-list">{data.items.map((account) => <li key={account.id}>
             <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
               <p className="muted">{account.role} | {accountStatus(account)}</p></div>
             <div className="actions">
@@ -250,7 +271,7 @@ export function AccountsAdmin() {
               <Button variant="outline" onClick={() => open({ kind: 'toggle', account })}>{account.isActive ? 'Khóa' : 'Mở khóa'}</Button>
               <Button variant="outline" onClick={() => open({ kind: 'reset', account })}>Đặt lại mật khẩu</Button>
             </div>
-          </li>)}</ul>
+          </li>)}</ul>}
           <Pagination page={page} total={data.total} size={data.pageSize} onPage={setPage}
             disabled={loading} label="Phân trang tài khoản" />
         </>}

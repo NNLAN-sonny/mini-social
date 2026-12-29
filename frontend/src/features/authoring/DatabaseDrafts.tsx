@@ -1,3 +1,4 @@
+import { CardActions, GridSkeleton, StatusPill, useGridView } from '@/components/shared/AdminGrid'
 import { Pagination } from '@/components/shared/Pagination'
 import { ListPage } from '@/components/shared/ListPage'
 import { ArticleTypeBadge, ArticleTypeField } from './article-types'
@@ -46,6 +47,7 @@ function PinButton({article,onUpdate}:{article:ListItem;onUpdate:()=>void}) {
 }
 
 export function DatabaseArticleList() {
+  const {grid,toggle}=useGridView('articles')
   const [params,setParams] = useSearchParams()
   const pinFilter = params.get('pinnedOnly') === 'true' ? 'true' : params.get('pinnedOnly') === 'false' ? 'false' : ''
   const query=params.get('q')??''
@@ -69,8 +71,19 @@ export function DatabaseArticleList() {
   const error=list.error?.message??''
   const setRetry=(_value:unknown)=>void list.refetch()
 
-  return <ListPage title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
-    actions={<Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link>}>
+  function primaryAction(article:ListItem) {
+    return <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className="button button-outline"
+                aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Chỉnh sửa bài ') + article.code}
+                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Chỉnh sửa'}</Link>
+                : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
+  }
+  function otherActions(article:ListItem) {
+    return <><Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from,fromList:true}}>Lịch sử</Link>
+                {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(0)}/>}</>
+  }
+
+  return <ListPage grid={grid} title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
+    actions={<div className="actions">{toggle}<Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link></div>}>
       <div className="admin-filters article-list-filters">
         <form role="search" aria-label="Tìm bài viết" onSubmit={event => {
           event.preventDefault()
@@ -98,9 +111,27 @@ export function DatabaseArticleList() {
           })
         }} options={[{ value: '', label: 'Tất cả' }, { value: 'true', label: 'Đã ghim' }, { value: 'false', label: 'Chưa ghim' }]} /></label>
       </div>
-      {error ? <State embedded title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
-        : !result ? <State embedded title="Đang tải danh sách bài" />
-        : !result.items.length ? <State embedded title="Không có bài phù hợp" />
+      {error ? <State embedded={!grid} title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
+        : !result ? grid ? <GridSkeleton/> : <State embedded title="Đang tải danh sách bài" />
+        : !result.items.length ? <State embedded={!grid} title="Không có bài phù hợp" />
+        : grid ? <ul className="admin-grid">{result.items.map(article=>
+          <li className="panel" key={article.code}>
+            <ArticleCover src={article.coverUrl ?? undefined}/>
+            <div className="card-row">
+              <ArticleTypeBadge value={article.articleType}/>
+              <span className="eyebrow">#{article.code}</span>
+            </div>
+            <strong className="article-name" title={article.title}>{article.title || 'Bài chưa có tiêu đề'}</strong>
+            <div className="news-card-badges">
+              <StatusPill tone={article.state==='published'?'good':article.state==='draft'?'warning':'neutral'}>{statusText[article.state]}</StatusPill>
+              {article.pinnedAt && <span className="news-card-badge news-card-badge-pinned">Đang ghim</span>}
+              {article.state==='published' && article.hasDraft && <span className="muted">Có bản nháp</span>}
+            </div>
+            <div className="actions">
+              {primaryAction(article)}
+              <CardActions label={'Thao tác khác bài '+article.code}>{otherActions(article)}</CardActions>
+            </div>
+          </li>)}</ul>
         : <div className="article-table-scroll"><table className="article-admin-table">
           <caption className="sr-only">Danh sách quản lý bài viết</caption>
           <thead><tr><th scope="col">Ảnh</th><th scope="col">Mã bài</th><th scope="col">Tiêu đề</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
@@ -111,13 +142,9 @@ export function DatabaseArticleList() {
             <td><p className="status-badge">{statusText[article.state]}</p>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted">Có bản nháp</p>}</td>
             <td><div className="article-table-actions">
 
-              <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className="button button-outline"
-                aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Chỉnh sửa bài ') + article.code}
-                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Chỉnh sửa'}</Link>
-                : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
+              {primaryAction(article)}
               <details className="row-menu"><summary className="button button-outline" aria-label={'Thao tác khác bài '+article.code}>Thao tác khác</summary><div className="row-menu-content">
-                <Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from,fromList:true}}>Lịch sử</Link>
-                {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(0)}/>}
+                {otherActions(article)}
               </div></details>
             </div></td>
           </tr>)}</tbody>

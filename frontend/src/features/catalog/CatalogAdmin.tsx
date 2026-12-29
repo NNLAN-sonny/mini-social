@@ -1,3 +1,4 @@
+import { StatusPill, useGridView } from '@/components/shared/AdminGrid'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { useDatabaseCatalog, writeCatalog } from './catalog-api'
@@ -129,6 +130,8 @@ export function CatalogAdmin() {
   const [params, setParams] = useSearchParams()
   const requestedTab = params.get('tab') ?? ''
   const tab: Tab = Object.hasOwn(catalogTitles, requestedTab) ? requestedTab as Tab : 'products'
+  const view=useGridView('catalog')
+  const grid=tab!=='aliases' && view.grid
   const setTab = (value: Tab) => setParams(previous => {
     const next = new URLSearchParams(previous)
     next.set('tab', value)
@@ -167,8 +170,8 @@ export function CatalogAdmin() {
   return <div className="stack">
     <header className="panel admin-heading"><div>
       <h1>Danh mục</h1><p className="muted">Phân loại bài và giúp người xem tra cứu bằng cụm từ quen dùng.</p>
-    </div></header>
-    <section className="panel stack compact">
+    </div>{tab!=='aliases' && view.toggle}</header>
+    <section className={grid?'stack':'panel stack compact'}>
       <div className="actions" role="group" aria-label="Loại danh mục">
         {Object.entries(catalogTitles).map(([kind, title]) => <Button key={kind} variant="ghost" aria-pressed={tab === kind}
           onClick={() => { setTab(kind as Tab); setMessage('') }}>{title}</Button>)}
@@ -193,14 +196,19 @@ export function CatalogAdmin() {
           </div>
         </li>)}</ul>
       </> : <>
-        {!entries.length && <State embedded title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
-        <ul className="admin-list">{entries.map((category) => {
+        {!entries.length && <State embedded={!grid} title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
+        <ul className={grid ? (tab==='tags'?'admin-grid grid-tags':'admin-grid') : 'admin-list'}>{entries.map((category) => {
           const parent = catalog.products.find((item) => item.id === category.productId)
-          return <li key={category.id}>
+          return <li className={grid?'panel':undefined} key={category.id}>
             <div className="catalog-item"><strong>{category.name}</strong>
-              <p className="muted">{parent && `${parent.name} | `}
+              {grid ? <>
+                {parent && <p className="muted">{parent.name}</p>}
+                <div><StatusPill tone={!category.active?'disabled':parent && !parent.active?'warning':'good'}>
+                  {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
+                </StatusPill></div>
+              </> : <p className="muted">{parent && `${parent.name} | `}
                 {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
-              </p>
+              </p>}
             </div>
             <div className="actions">
               <Button variant="outline" onClick={() => setEditor({ kind: tab, category })}>Sửa</Button>
