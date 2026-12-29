@@ -16,7 +16,7 @@ const date = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short
 
 function Author({question:q}:{question:Question}) {
   return <div className="qa-meta muted">
-    <span>{q.authorDisplayName}</span><span>·</span>
+    <span>{q.authorDisplayName}</span><span></span>
     <time dateTime={q.createdAt}>{date.format(new Date(q.createdAt))}</time>
     {q.attachmentCount>0 && <span className="qa-count"><Paperclip size={14}/>{q.attachmentCount} tệp</span>}
   </div>

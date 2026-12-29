@@ -168,7 +168,7 @@ export function ArticleLab() {
     </State> : <section className="panel stack compact" aria-label="Danh sách bài thử">
       <div className="article-lab-heading"><h2>Bài đã lưu ({items.length})</h2><Button variant="ghost" onClick={() => setConfirmation({ kind: 'reset' })}><Trash2 size={16} /> Xóa tất cả</Button></div>
       {items.map(item => <div className="article-lab-row" key={item.id}>
-        <div><strong>{item.title || 'Bài chưa có tiêu đề'}</strong><p className="muted">Lưu lúc {new Date(item.updatedAt).toLocaleString('vi-VN')} · {item.files.length} tệp</p></div>
+        <div><strong>{item.title || 'Bài chưa có tiêu đề'}</strong><p className="muted">Lưu lúc {new Date(item.updatedAt).toLocaleString('vi-VN')} {item.files.length} tệp</p></div>
         <div className="actions"><Button variant="outline" onClick={() => begin(item)}>Mở để sửa</Button>
           <Link className="button button-outline" to={'/admin/articles/new?format=freeform&import='+encodeURIComponent(item.id)}>Chuyển thành nháp trên máy chủ</Link>
           <Button variant="ghost" aria-label={'Xóa ' + (item.title || 'bài chưa có tiêu đề')} onClick={() => setConfirmation({ kind: 'delete', id: item.id })}><Trash2 size={17} /></Button></div>

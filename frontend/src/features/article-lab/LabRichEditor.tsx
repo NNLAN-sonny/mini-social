@@ -493,7 +493,7 @@ export function LabRichEditor({ value, onChange, onUploadImages, insertFilesRef,
     {imageError && <p role="alert" className="field-error lab-rich-image-error">{imageError}</p>}
     <LabDocument editor={editor} />
     {slashMenu && <div ref={slashListRef} className="lab-slash-menu" role="listbox" aria-label="Lệnh chèn khối" style={{ left: slashMenu.x, top: Math.max(8, Math.min(slashMenu.y, window.innerHeight - 340)) }} onMouseDown={event => event.preventDefault()}>
-      <div className="lab-slash-hint">Gõ để tìm lệnh · ↑↓ chọn · Enter chèn</div>
+      <div className="lab-slash-hint">Gõ ↑↓ để tìm lệnh thích hợp</div>
       {matchingCommands(slashMenu.query).length ? matchingCommands(slashMenu.query).map((command, index) =>
         <button type="button" role="option" aria-selected={index === slashIndex} className={'lab-slash-option' + (index === slashIndex ? ' is-selected' : '')} key={command.label} onClick={() => runSlash(index)}>
           <span className="lab-slash-icon" aria-hidden="true">{command.icon}</span><span>{command.label}</span>

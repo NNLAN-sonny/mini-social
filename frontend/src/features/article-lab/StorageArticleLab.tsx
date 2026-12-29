@@ -255,14 +255,14 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   return <div className="stack article-lab">
     <Link className="back-link" to={listPath}>Về quản lý bài</Link>
     <section className="panel stack compact">
-      <h1>Bài viết{article ? ` · ${article.code}` : ''}</h1>
+      <h1>Bài viết{article ? `  #${article.code}` : ''}</h1>
       <p className="muted">Ảnh và tệp được tải lên kho riêng tư. Lưu nháp để giữ nội dung và gắn các tệp đã tải vào bài.</p>
       {error && <p role="alert" className="field-error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
       {busy && <p role="status">Đang xử lý…</p>}
       {creating && <p role="status">Đang chuẩn bị bản nháp. Bạn có thể tiếp tục viết.</p>}
       {error && dirty && !article && <Button variant="outline" disabled={creating} onClick={()=>void ensureAndFlush()}>Thử lại kết nối bản nháp</Button>}
-      {article && <p className="status-badge">{article.state==='published'?'Đã xuất bản':article.state==='archived'?'Đã lưu trữ':'Bản nháp'}{article.state==='published'&&article.draft?' · Có bản nháp':''}</p>}
+      {article && <p className="status-badge">{article.state==='published'?'Đã xuất bản':article.state==='archived'?'Đã lưu trữ':'Bản nháp'}{article.state==='published'&&article.draft?' Có bản nháp':''}</p>}
       {article?.state==='published'&&article.draft && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
     </section>
     {(article?.currentPublicSummary?.articleType==='issue' ||
@@ -293,7 +293,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
         <div className="article-lab-dropzone" onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if (!mutationBusy) insertFilesRef.current?.(Array.from(event.dataTransfer.files))}}
           onPaste={event=>{if (!mutationBusy && event.clipboardData.files.length) {event.preventDefault();insertFilesRef.current?.(Array.from(event.clipboardData.files))}}}>
           <label className="field">Chọn tệp để chèn vào nội dung<input type="file" multiple accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp" onChange={event=>{insertFilesRef.current?.(Array.from(event.target.files ?? []));event.target.value=''}} /></label>
-          <p className="muted">PDF, DOCX, TXT, PNG, JPEG, WebP · 20 MiB/tệp · tối đa 20 tệp, tổng 100 MiB.</p>
+          <p className="muted">PDF, DOCX, TXT, PNG, JPEG, WebP - 20 MiB/tệp, tối đa 20 tệp.</p>
         </div>
         {waiting.map(item=><div key={item.key} className="upload-row stack compact" role="group" aria-label={'Tệp '+item.file.name}>
           <strong>{item.file.name}</strong><p role="status">{item.failed?'Chưa tạo được nháp. Tệp vẫn được giữ để thử lại.':'Đang chờ bản nháp để tải tệp…'}</p>
