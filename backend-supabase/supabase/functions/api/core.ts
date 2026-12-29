@@ -42,7 +42,7 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
     if (!marker) return problem(404, 'not_found')
     const path = url.pathname.slice(marker.length)
     if (!path || path.includes('..') || path.includes('%')) return problem(404, 'not_found')
-    if (/^files\//.test(path) || /^admin\/articles\/[1-9][0-9]*\/attachments(?:\/|$)/.test(path)) {
+    if (/^questions\/uploads(?:\/|$)/.test(path) || /^files\//.test(path) || /^admin\/articles\/[1-9][0-9]*\/attachments(?:\/|$)/.test(path)) {
       try {
         const response = await fileAction(req, path, env, request)
         const merged = new Headers(response.headers)

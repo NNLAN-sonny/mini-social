@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 
 export async function refreshArticleQueries(client:QueryClient,published=false,onPublicationChange?:()=>void) {
-  const keys=published ? ['admin-articles','article-detail','article-cover','article-read','all-articles']
+  const keys=published ? ['admin-articles','article-detail','article-cover','article-read','all-articles','questions']
     : ['admin-articles','article-detail','article-cover']
   if(published)onPublicationChange?.()
   await Promise.all([

@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/shared/Modal'
 import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { documentText, fromLines, type RichDocument } from '@/components/shared/richText'
-import { createDraftArticle, discardDraft, startDraft, convertLegacyDraft, DraftApiError, getDraftArticle, saveFreeformDraft, type AttachmentRef, type EditorArticle, type FreeformMetadata } from '@/features/authoring/draft-api'
-import { useAttachmentUploads } from '@/features/authoring/attachment-uploads'
+import { QuestionLinkManager } from '@/features/questions/QuestionLinks'
+import { classifyIssueDraft, createDraftArticle, discardDraft, startDraft, convertLegacyDraft, DraftApiError, getDraftArticle, saveFreeformDraft, type AttachmentRef, type EditorArticle, type FreeformMetadata } from '@/features/authoring/draft-api'
+import { normalizeEditorFiles, useAttachmentUploads } from '@/features/authoring/attachment-uploads'
 import { LabRichEditor } from './LabRichEditor'
 import { FreeformContent } from '@/components/shared/FreeformContent'
 import { ArticleSummary } from '@/components/shared/ArticleContent'
@@ -39,6 +40,7 @@ function formFrom(article: EditorArticle): Form {
   return {title:article.draft.title,doc:article.draft.contentDoc,refs:article.draft.attachmentRefs,meta:{articleType:article.draft.metadata.articleType??'',productId:article.draft.metadata.productId??'',moduleId:article.draft.metadata.moduleId??'',tagIds:article.draft.metadata.tagIds,error:article.draft.metadata.errorCodes.join('\n'),alternativePhrases:article.draft.metadata.alternativePhrases.join('\n'),version:article.draft.metadata.appliedVersions??''}}
 }
 function message(error: unknown) {
+  if (error instanceof DraftApiError && error.code === 'unlink_questions_first') return 'Hãy bỏ các liên kết câu hỏi trước khi đổi loại bài viết.'
   if (error instanceof DraftApiError && error.code === 'invalid_article_type') return 'Loại bài viết không hợp lệ hoặc đã ngừng sử dụng. Hãy chọn một loại đang sử dụng trong danh mục.'
   if (error instanceof DraftApiError && error.code === 'concurrency_conflict') return 'Bản nháp đã được sửa ở nơi khác. Nội dung ở đây vẫn được giữ; tải lại bản đã lưu để tiếp tục.'
   if (error instanceof DraftApiError && error.code === 'attachment_quota') return 'Bài đã vượt giới hạn 20 tệp hoặc tổng 100 MiB. Bỏ bớt tệp rồi lưu lại.'
@@ -168,11 +170,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       if (inline) setForm(current => ({...current,doc:inline.reduce((doc,item)=>resolveInlineUpload(doc,item.uploadKey),current.doc)}))
       return
     }
-    const normalized = files.map(file => {
-      if (file.name && /\.(png|jpe?g|webp)$/i.test(file.name)) return file
-      const ext = ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'} as Record<string,string>)[file.type]
-      return ext && !file.name.includes('.') ? new File([file],`anh-dan-${crypto.randomUUID()}.${ext}`,{type:file.type}) : file
-    })
+    const normalized = normalizeEditorFiles(files)
     updateWaiting([...waitingRef.current,...normalized.map((file,index)=>({key:crypto.randomUUID(),file,inlineKey:inline?.[index].uploadKey}))])
     setDirty(true); setSaveError('')
     void ensureAndFlush()
@@ -219,7 +217,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
     if (item?.inlineKey) setForm(current=>({...current,doc:resolveInlineUpload(current.doc,item.inlineKey!)}))
   }
   // Only one PUT may own the current draft version. Keep typing independent of its response.
-  function save(snapshot:Form) {
+  function save(snapshot:Form, classifyOnly=false) {
     if (savingRequest.current) return savingRequest.current
     setSaving(true)
     setSaveError('')
@@ -227,14 +225,14 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       if (!mounted.current) throw new Error('Phiên soạn đã đóng.')
       const present=inlineImageIds(snapshot.doc)
       const refs=snapshot.refs.filter(ref=>!inlineRefs.current.has(ref.attachmentId)||present.has(ref.attachmentId))
-      const saved=await saveFreeformDraft(target,snapshot.title,snapshot.doc,refs,snapshot.meta)
+      const saved=classifyOnly ? await classifyIssueDraft(target) : await saveFreeformDraft(target,snapshot.title,snapshot.doc,refs,snapshot.meta)
       client.setQueryData(['article-detail',ownerId,saved.code],saved)
       void client.invalidateQueries({queryKey:['admin-articles']})
       if (mounted.current) {
         articleRef.current=saved
-        lastSaved.current=snapshot
+        if (!classifyOnly) lastSaved.current=snapshot
         setArticle(saved)
-        if (formRef.current===snapshot) setDirty(false)
+        if (!classifyOnly && formRef.current===snapshot) setDirty(false)
       }
       return saved
     }).catch(reason=>{
@@ -249,6 +247,18 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
   }
 
   useEffect(()=>{setSaveError('');setError('')},[form])
+  async function prepareLinks() {
+    // Share the draft version with autosave, even when attachments are still uploading.
+    try {
+      if (savingRequest.current) await savingRequest.current
+      const target=articleRef.current
+      if (target?.currentPublicSummary || target?.draft?.metadata.articleType==='issue') return target.code
+      return (await save(formRef.current, unresolved)).code
+    } catch(reason) {
+      throw new Error(message(reason))
+    }
+  }
+
   const canSave=dirty && !unresolved && !mutationBusy && !creating && !saving &&
     !discardConfirm && !reloadConfirm && (!!article || started.current)
   const pendingSince=useRef<number | null>(null)
@@ -333,6 +343,14 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       {article && <p className="status-badge">{article.state==='published'?'Đã xuất bản':article.state==='archived'?'Đã lưu trữ':'Bản nháp'}{article.state==='published'&&article.draft?' · Có bản nháp':''}</p>}
       {article?.state==='published'&&article.draft && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
     </section>
+    {!preview && (article?.currentPublicSummary?.articleType==='issue' ||
+      (!article?.currentPublicSummary && (form.meta.articleType==='issue' || article?.draft?.metadata.articleType==='issue'))) &&
+      <QuestionLinkManager code={article?.code} disabled={mutationBusy||creating} prepare={prepareLinks}
+        published={article?.state==='published'}
+        needsType={!article?.currentPublicSummary && article?.draft?.metadata.articleType!=='issue'}
+        changingType={Boolean(article?.draft?.articleFormat==='freeform' && form.meta.articleType!=='issue')}/>}
+    {!preview && article?.currentPublicSummary && article.currentPublicSummary.articleType!=='issue' && form.meta.articleType==='issue' &&
+      <p className="notice">Có thể liên kết câu hỏi sau khi xuất bản phiên bản Báo lỗi đầu tiên của bài này.</p>}
     {article && (!article.draft || article.draft.articleFormat!=='freeform') ? <section className="panel stack compact">
       <h2>{article.currentPublicSummary?.title}</h2>
       {article.draft ? <><p>Chuyển nháp cũ sang vùng soạn chung, giữ nội dung và tệp hiện có.</p><Button disabled={mutationBusy} onClick={()=>void beginRevision()}>Mở để chỉnh sửa</Button></> : article.state==='archived' ? <Link className="button button-outline" to={'/admin/articles/'+article.code+'/history'} state={{from:listPath}}>Chọn phiên bản để phục hồi</Link>

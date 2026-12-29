@@ -1,4 +1,5 @@
 import { Pagination } from '@/components/shared/Pagination'
+import { ListPage } from '@/components/shared/ListPage'
 import { ArticleTypeBadge, ArticleTypeField } from './article-types'
 import { useQuery } from '@tanstack/react-query'
 import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
@@ -68,12 +69,8 @@ export function DatabaseArticleList() {
   const error=list.error?.message??''
   const setRetry=(_value:unknown)=>void list.refetch()
 
-  return <div className="stack">
-    <header className="panel admin-heading">
-      <h1>Quản lý bài viết</h1>
-      <Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link>
-    </header>
-    <section className="panel stack compact" aria-label="Danh sách bài" aria-busy={!result && !error}>
+  return <ListPage title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
+    actions={<Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link>}>
       <div className="admin-filters article-list-filters">
         <form role="search" aria-label="Tìm bài viết" onSubmit={event => {
           event.preventDefault()
@@ -125,9 +122,9 @@ export function DatabaseArticleList() {
             </div></td>
           </tr>)}</tbody>
         </table></div>}
-      {result && <Pagination page={page} total={result.total} size={result.pageSize} label="Phân trang quản lý bài viết" onPage={setPage} />}
-    </section>
-  </div>
+      {result && <Pagination page={page} total={result.total} size={result.pageSize}
+        label="Phân trang quản lý bài viết" onPage={setPage} />}
+  </ListPage>
 }
 
 export function DatabaseArticleEditor() {

@@ -12,7 +12,7 @@ type Content = { articleFormat?:'structured'|'freeform'; contentDoc?:RichDocumen
 export type DraftForm = Content & {attachmentRefs:AttachmentRef[]} & Pick<WorkspaceDraft,'productId'|'moduleId'|'tagIds'|'error'|'alternativePhrases'|'version'>
 type Draft = Content & { articleFormat?: 'structured'|'freeform'; contentDoc?: RichDocument; id: string; draftVersion: string; richTextVersion: number; metadata: Metadata; attachmentRefs: AttachmentRef[] }
 export type EditorArticle = { articleId?:string; code: number; state: ArticleStatus; articleVersion: string; draft: Draft | null
-  currentPublicSummary: { title: string; articleFormat?:'structured'|'freeform' } | null }
+  currentPublicSummary: { title: string; articleType?:string|null; articleFormat?:'structured'|'freeform' } | null }
 export type ListItem = { coverUrl?:string|null; articleType?:string|null; pinnedAt:string|null; articleVersion:string; code: number; state: ArticleStatus; title: string; hasDraft: boolean }
 export type ArticlePage = { items: ListItem[]; page: number; pageSize: number; total: number }
 
@@ -59,6 +59,16 @@ export function saveFreeformDraft(article:EditorArticle, title:string, contentDo
   return read<EditorArticle>(writeWithCsrf(articlePath(article.code)+'/draft','PUT',{
     ...versions(article),articleFormat:'freeform',richTextVersion:2,title,contentDoc,
     metadata:metadata ? {articleType:metadata.articleType||null,productId:metadata.productId||null,moduleId:metadata.moduleId||null,tagIds:metadata.tagIds,appliedVersions:metadata.version||null,errorCodes:metadataLines(metadata.error),alternativePhrases:metadataLines(metadata.alternativePhrases)} : article.draft!.metadata,attachmentRefs,
+  }))
+}
+
+// Classify the persisted draft without sending unsaved editor content.
+export function classifyIssueDraft(article:EditorArticle) {
+  const draft=article.draft
+  if (!draft || draft.articleFormat!=='freeform') throw new Error('Chưa có bản nháp tự do.')
+  return read<EditorArticle>(writeWithCsrf(articlePath(article.code)+'/draft','PUT',{
+    ...versions(article),articleFormat:'freeform',richTextVersion:2,title:draft.title,
+    contentDoc:draft.contentDoc,attachmentRefs:draft.attachmentRefs,metadata:{...draft.metadata,articleType:'issue'},
   }))
 }
 

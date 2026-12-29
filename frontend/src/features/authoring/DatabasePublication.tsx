@@ -7,6 +7,7 @@ import { PinnedCarousel } from './PinnedCarousel'
 import { Modal } from '@/components/shared/Modal'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { RelatedQuestions } from '@/features/questions/QuestionLinks'
 import { ArticleBody } from '@/components/shared/ArticleContent'
 import { documentText, type RichDocument } from '@/components/shared/richText'
 import { State } from '@/components/shared/State'
@@ -207,7 +208,9 @@ function PublicArticleContent() {
   if(!data)return <State title="Đang tải bài viết" />
   if('state' in data)return <State title={data.message}>{data.replacement && <Link to={data.replacement.url} state={state}>
     Bài thay thế {data.replacement.code} - {data.replacement.title}</Link>}</State>
-  return <Content item={data} />
+  return <><Content item={data} />
+    {data.articleType==='issue' && <RelatedQuestions code={data.code}/>}
+  </>
 }
 
 export function DatabaseHistory() {

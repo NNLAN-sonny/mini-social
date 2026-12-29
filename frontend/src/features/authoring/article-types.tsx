@@ -1,3 +1,4 @@
+import { Badge } from '@/components/shared/Badge'
 import { useQuery } from '@tanstack/react-query'
 import { SelectField } from '@/components/shared/SelectField'
 import { Button } from '@/components/ui/button'
@@ -24,7 +25,7 @@ export function useArticleTypes(enabled=true) {
 export function ArticleTypeBadge({value}:{value?:string|null}) {
   const {items}=useArticleTypes(Boolean(value))
   const label=value ? items.find(item=>item.id===value)?.name??'Loại bài viết' : 'Chưa phân loại'
-  return <span className="status-badge">{label}</span>
+  return <Badge>{label}</Badge>
 }
 
 export function ArticleTypeField({value,onChange,filter=false,disabled=false,hideLabel=false}:{value:string;onChange:(value:string)=>void;filter?:boolean;disabled?:boolean;hideLabel?:boolean}) {
