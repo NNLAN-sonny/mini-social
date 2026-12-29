@@ -6,7 +6,7 @@ import { Modal } from '@/components/shared/Modal'
 import { PrivateAttachment } from '@/components/shared/PrivateAttachment'
 import { documentText, fromLines, type RichDocument } from '@/components/shared/richText'
 import { createDraftArticle, discardDraft, startDraft, convertLegacyDraft, DraftApiError, getDraftArticle, saveFreeformDraft, type AttachmentRef, type EditorArticle, type FreeformMetadata } from '@/features/authoring/draft-api'
-import { useAttachmentUploads } from '@/features/authoring/attachment-uploads'
+import { normalizeEditorFiles, useAttachmentUploads } from '@/features/authoring/attachment-uploads'
 import { LabRichEditor } from './LabRichEditor'
 import { FreeformContent } from '@/components/shared/FreeformContent'
 import { ArticleSummary } from '@/components/shared/ArticleContent'
@@ -157,11 +157,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       if (inline) setForm(current => ({...current,doc:inline.reduce((doc,item)=>resolveInlineUpload(doc,item.uploadKey),current.doc)}))
       return
     }
-    const normalized = files.map(file => {
-      if (file.name && /\.(png|jpe?g|webp)$/i.test(file.name)) return file
-      const ext = ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'} as Record<string,string>)[file.type]
-      return ext && !file.name.includes('.') ? new File([file],`anh-dan-${crypto.randomUUID()}.${ext}`,{type:file.type}) : file
-    })
+    const normalized = normalizeEditorFiles(files)
     updateWaiting([...waitingRef.current,...normalized.map((file,index)=>({key:crypto.randomUUID(),file,inlineKey:inline?.[index].uploadKey}))])
     setDirty(true); setNotice('')
     void ensureAndFlush()

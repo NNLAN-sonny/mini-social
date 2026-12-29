@@ -619,7 +619,7 @@ a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-h
   .header-inner { display: flex; flex-wrap: wrap; }
   .header-create { padding: .4rem .5rem; }
   .layout { display: block; }
-  .sidebar { position: relative; height: auto; max-height: none; overflow: visible; border: 0; border-bottom: 1px solid var(--border); padding: .5rem 1rem; }
+  .sidebar { position: relative; top: auto; height: auto; max-height: none; overflow: visible; border: 0; border-bottom: 1px solid var(--border); padding: .5rem 1rem; }
   .sidebar-content { overflow: visible; }
   .sidebar-toggle { top: .5rem; right: .5rem; }
   .sidebar nav { display: flex; }

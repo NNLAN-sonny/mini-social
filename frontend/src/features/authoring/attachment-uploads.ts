@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '@/features/identity/auth-api'
 
 export type AttachmentSection = 'description' | 'resolution'
-export type UploadItem = { key:string; file:File; section:AttachmentSection; articleCode?:number; state:'uploading'|'processing'|'checking'|'error'; attachmentId?:string; message?:string }
+export type UploadItem = { key:string; file:File; section:AttachmentSection; articleCode?:number|'question'; state:'uploading'|'processing'|'checking'|'error'; attachmentId?:string; message?:string }
 type Status = { id?:string; status?:string; mime?:string; code?:string; title?:string }
 type Ready = { id:string; name:string; mime:string; section:AttachmentSection; key:string; size:number }
 
@@ -19,7 +19,7 @@ async function readStatus(response:Response):Promise<Status> {
 }
 
 // Owned by the editor: requests and unresolved rows survive preview and draft saves.
-export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=>void) {
+export function useAttachmentUploads(code:number|'question'|undefined,onReady:(file:Ready)=>void) {
   const [items,setItems]=useState<UploadItem[]>([])
   const current=useRef<UploadItem[]>([])
   const active=useRef(new Map<string,AbortController>())
@@ -40,7 +40,7 @@ export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=
       update(rows=>rows.map(row=>row.key===item.key?{...row,state:'error',message:'Kết nối quá lâu. Kiểm tra lại trạng thái tệp hoặc thử tải lại.'}:row))
     },120000)
     try {
-      const path='admin/articles/'+targetCode+'/attachments'
+      const path=targetCode==='question'?'questions/uploads':'admin/articles/'+targetCode+'/attachments'
       let response:Response
       if(checkOnly&&item.attachmentId)response=await apiRequest(path+'/'+item.attachmentId,{signal:controller.signal})
       else {const body=new FormData();body.append('file',item.file);response=await apiRequest(path,{method:'POST',body,signal:controller.signal})}
@@ -51,7 +51,7 @@ export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=
         ready.current({id:status.id!,name:item.file.name,mime:status.mime,section:item.section,key:item.key,size:item.file.size})
         update(rows=>rows.filter(row=>row.key!==item.key))
       } else if(['pending','uploading'].includes(status.status!)) {
-        update(rows=>rows.map(row=>row.key===item.key?{...row,state:'processing',attachmentId:status.id,message:'Tệp đang xử lý, chưa được gắn vào bản nháp.'}:row))
+        update(rows=>rows.map(row=>row.key===item.key?{...row,state:'processing',attachmentId:status.id,message:'Tệp đang xử lý. Hãy kiểm tra lại sau.'}:row))
       } else update(rows=>rows.map(row=>row.key===item.key?{...row,state:'error',attachmentId:undefined,message:'Tệp không sẵn sàng hoặc đã bị từ chối. Thử tải lại hoặc bỏ tệp.'}:row))
     } catch(error) {
       if(valid())update(rows=>rows.map(row=>row.key===item.key?{...row,state:'error',message:error instanceof Error?error.message:'Chưa tải được tệp. Hãy thử lại.'}:row))
@@ -75,3 +75,11 @@ export function useAttachmentUploads(code:number|undefined,onReady:(file:Ready)=
   return {items,add,retry,remove,busy:items.some(item=>item.state==='uploading'||item.state==='checking')}
 }
 export type AttachmentUploads=ReturnType<typeof useAttachmentUploads>
+
+export function normalizeEditorFiles(files: File[]) {
+  return files.map(file => {
+    if (file.name && /\.(png|jpe?g|webp)$/i.test(file.name)) return file
+    const ext = ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'} as Record<string,string>)[file.type]
+    return ext && !file.name.includes('.') ? new File([file],`anh-dan-${crypto.randomUUID()}.${ext}`,{type:file.type}) : file
+  })
+}

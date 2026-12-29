@@ -4,6 +4,8 @@ type Session = Token & { expiresAt: number }
 
 // Only application RPC routes. Files and privileged Auth workflows always stay on Edge.
 export function supportsDirectRpc(path: string, method: string) {
+  if (method === 'GET' && /^questions(?:\/[1-9][0-9]*(?:\/articles)?)?$/.test(path)) return true
+  if (method === 'POST' && path === 'questions') return true
   if (method === 'GET') return /^(auth\/me|articles(?:\/(?:by-code\/)?[1-9][0-9]*)?|search|catalog|article-types|admin\/articles(?:\/[1-9][0-9]*(?:\/revisions(?:\/[0-9a-f-]+)?)?)?|admin\/(?:catalog\/(?:products|modules|tags|article-types)|search-aliases)|admin\/users)$/.test(path)
   if (method === 'POST') return /^(auth\/logout|admin\/articles(?:\/[1-9][0-9]*\/(?:publish|archive|pin|unpin|draft\/(?:from-current|from-revision\/[0-9a-f-]+|convert)))?|admin\/(?:catalog\/(?:products|modules|tags|article-types)|search-aliases)|admin\/users\/[0-9a-f-]+\/(?:enable|disable))$/.test(path)
   if (method === 'PUT' || method === 'DELETE') return /^admin\/articles\/[1-9][0-9]*\/draft$/.test(path)

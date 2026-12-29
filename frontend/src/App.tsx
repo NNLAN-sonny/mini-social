@@ -1,3 +1,5 @@
+import { QuestionListPage, QuestionDetailPage } from '@/features/questions/Questions'
+import { CreateQuestionPage } from '@/features/questions/CreateQuestionPage'
 import { DatabaseSearch } from '@/features/viewer/DatabaseSearch'
 import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicCatalog } from '@/features/authoring/DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
@@ -126,6 +128,9 @@ export function App() {
         <Route path="/change-password" element={<ChangePasswordPage />} />
         <Route path="/search" element={accessRedirect ?? <DatabaseSearch />} />
         <Route path="/articles/:code" element={accessRedirect ?? <DatabasePublicArticle />} />
+        <Route path="/questions" element={accessRedirect ?? <QuestionListPage />} />
+        <Route path="/questions/new" element={accessRedirect ?? <CreateQuestionPage />} />
+        <Route path="/questions/:code" element={accessRedirect ?? <QuestionDetailPage />} />
         <Route path="/incidents" element={accessRedirect ?? <PinnedArticles />} />
         <Route path="/admin" element={role === 'Admin' ? <DatabaseArticleList /> : denied} />
         <Route path="/admin/articles" element={role === 'Admin' ? <DatabaseArticleList /> : denied} />
