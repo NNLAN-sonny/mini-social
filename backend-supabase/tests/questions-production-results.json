@@ -1,0 +1,134 @@
+{
+  "run": "QA20-1798514642382",
+  "backend": "Supabase production ywzpqkofcznicwgnvjuv",
+  "frontend": "Local source on 127.0.0.1:5173",
+  "results": [
+    {
+      "name": "Admin và Viewer đăng nhập production, RPC Hỏi đáp trả 200",
+      "status": "PASS"
+    },
+    {
+      "name": "Bài nháp liên kết không đổi trạng thái và không lộ bài nháp",
+      "status": "PASS"
+    },
+    {
+      "name": "Chromium không có lỗi JavaScript",
+      "status": "PASS"
+    },
+    {
+      "name": "Chromium production: Admin tạo Báo lỗi, liên kết và xuất bản",
+      "status": "PASS"
+    },
+    {
+      "name": "Chromium production: bỏ tệp khi phản hồi upload còn chậm, tệp không tự xuất hiện lại",
+      "status": "PASS"
+    },
+    {
+      "name": "Chromium production: phản hồi tạo bị mất, retry giữ requestId và không tạo trùng",
+      "status": "PASS"
+    },
+    {
+      "name": "Chromium production: tải lại câu hỏi thấy phản hồi và bài liên quan",
+      "status": "PASS"
+    },
+    {
+      "name": "Chromium production: upload song song PNG và TXT, ảnh hiển thị",
+      "status": "PASS"
+    },
+    {
+      "name": "Chromium production: Viewer B mở ảnh, tải TXT, phiên đăng nhập tách biệt",
+      "status": "PASS"
+    },
+    {
+      "name": "Hai Admin lưu đồng thời, một thành công và một xung đột 409",
+      "status": "PASS"
+    },
+    {
+      "name": "Hai câu hỏi khác requestId cùng chiếm một tệp: chỉ một thành công",
+      "status": "PASS"
+    },
+    {
+      "name": "Hai POST cùng requestId chạy đồng thời chỉ tạo một câu hỏi",
+      "status": "PASS"
+    },
+    {
+      "name": "Không xóa được tệp đã đăng và không chiếm tệp của người khác",
+      "status": "PASS"
+    },
+    {
+      "name": "Lưu sai một ID rollback toàn bộ, lưu lặp không trùng",
+      "status": "PASS"
+    },
+    {
+      "name": "Lưu trữ từng bài tính lại trạng thái theo bài còn xuất bản",
+      "status": "PASS"
+    },
+    {
+      "name": "Mất phản hồi rồi gửi lại và thay nội dung với cùng requestId",
+      "status": "PASS"
+    },
+    {
+      "name": "Tài khoản chưa xác thực gọi RPC Hỏi đáp bị từ chối",
+      "status": "PASS"
+    },
+    {
+      "name": "Tệp bài nháp chỉ Admin đọc, Viewer không được gắn vào câu hỏi",
+      "status": "PASS"
+    },
+    {
+      "name": "Tệp chưa đăng không lộ cho Viewer khác hoặc người chưa đăng nhập",
+      "status": "PASS"
+    },
+    {
+      "name": "Thêm/bỏ liên kết sau xuất bản giữ revisionId và vẫn phản hồi khi còn bài khác",
+      "status": "PASS"
+    },
+    {
+      "name": "Tìm kiếm, lọc và phân trang production",
+      "status": "PASS"
+    },
+    {
+      "name": "Từ chối tệp giả định dạng, tệp rỗng và tệp vượt 20 MiB",
+      "status": "PASS"
+    },
+    {
+      "name": "Upload PNG/TXT/PDF qua Edge thật",
+      "status": "PASS"
+    },
+    {
+      "name": "Upload TXT đúng giới hạn 20 MiB và tải lại khớp byte",
+      "status": "PASS"
+    },
+    {
+      "name": "Validation production: thiếu tiêu đề hoặc nội dung trả 422",
+      "status": "PASS"
+    },
+    {
+      "name": "Viewer B tải ba tệp thật, nội dung khớp byte gốc",
+      "status": "PASS"
+    },
+    {
+      "name": "Viewer B tìm tiếng Việt không dấu và đọc câu hỏi của Viewer A",
+      "status": "PASS"
+    },
+    {
+      "name": "Viewer không quản lý liên kết hoặc xuất bản bài",
+      "status": "PASS"
+    },
+    {
+      "name": "Xuất bản hai bài, câu hỏi đã phản hồi và liên kết hai chiều",
+      "status": "PASS"
+    }
+  ],
+  "cleanup": {
+    "run": "QA20-1798514642382",
+    "removedStorageObjects": 9,
+    "remaining": {
+      "articles": 0,
+      "auth_users": 0,
+      "files": 0,
+      "questions": 0,
+      "users": 0
+    }
+  }
+}
