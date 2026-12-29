@@ -1,3 +1,4 @@
+import { Pagination } from './DatabasePublication'
 import { ArticleTypeBadge, ArticleTypeField } from './article-types'
 import { useQuery } from '@tanstack/react-query'
 import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
@@ -123,11 +124,7 @@ export function DatabaseArticleList() {
             </div></td>
           </tr>)}</tbody>
         </table></div>}
-      {result && result.total > result.pageSize && <div className="actions">
-        <Button variant="outline" disabled={page === 1} onClick={() => setPage(value => value-1)}>Trang trước</Button>
-        <span>Trang {page}/{Math.ceil(result.total/result.pageSize)}</span>
-        <Button variant="outline" disabled={page*result.pageSize>=result.total} onClick={() => setPage(value => value+1)}>Trang sau</Button>
-      </div>}
+      {result && <Pagination page={page} total={result.total} size={result.pageSize} onPage={setPage} />}
     </section>
   </div>
 }

@@ -160,7 +160,7 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
   </article>
 }
 
-function Pagination({page,total,size,onPage}:{page:number;total:number;size:number;onPage:(page:number)=>void}) {
+export function Pagination({page,total,size,onPage}:{page:number;total:number;size:number;onPage:(page:number)=>void}) {
   const pageCount=Math.ceil(total/size)
   if(pageCount<=1)return null
   const pages=[...new Set([1,page-1,page,page+1,pageCount])].filter(value=>value>=1&&value<=pageCount).sort((a,b)=>a-b)
