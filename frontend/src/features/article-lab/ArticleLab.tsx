@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useBeforeUnload, useBlocker } from 'react-router'
-import { Eye, Paperclip, Plus, Save, Trash2 } from 'lucide-react'
+import { Link, useBeforeUnload } from 'react-router'
+import { ArrowLeft, Eye, Paperclip, Plus, Save, Trash2 } from 'lucide-react'
 import { Modal } from '@/components/shared/Modal'
 import { State } from '@/components/shared/State'
 import { fromLines } from '@/components/shared/richText'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useIdentity } from '@/features/identity/identity'
+import { usePreviewNavigation } from './use-preview-navigation'
 import { LabRichEditor, LabRichPreview } from './LabRichEditor'
 import { freeformPublicationIssues } from './document'
 import { deleteLabArticle, listLabArticles, resetLabArticles, saveLabArticle, type LabArticle, type LabFile } from './storage'
@@ -55,7 +56,7 @@ export function ArticleLab() {
   const [confirmation, setConfirmation] = useState<Confirmation>()
   const [retry, setRetry] = useState(0)
   const fileInput = useRef<HTMLInputElement>(null)
-  const blocker = useBlocker(() => dirty)
+  const { blocker, openPreview } = usePreviewNavigation(view === 'preview', () => setView('edit'), () => dirty)
   useBeforeUnload(event => { if (dirty) event.preventDefault() })
 
   useEffect(() => {
@@ -151,10 +152,11 @@ export function ArticleLab() {
     <header className="panel stack compact">
       <div className="article-lab-heading"><div><p className="eyebrow">CHẾ ĐỘ THỬ NGHIỆM</p><h1>Bài viết tự do</h1></div>
         {view === 'list' ? <Button onClick={() => begin()} disabled={!ownerId || loading}><Plus size={17} /> Tạo bài thử</Button>
+          : view === 'preview' ? <Button variant="outline" onClick={()=>setView('edit')}><ArrowLeft size={17} aria-hidden="true" /> Quay lại chỉnh sửa</Button>
           : <Button variant="outline" onClick={() => {
             if (dirty) setConfirmation({ kind: 'discard' })
             else { setView('list'); setDraft(undefined) }
-          }}>Danh sách bài thử</Button>}</div>
+          }}><ArrowLeft size={17} aria-hidden="true" /> Danh sách bài thử</Button>}</div>
       <p className="muted">Dữ liệu chỉ lưu trên trình duyệt này, tách khỏi bài viết và tìm kiếm đang dùng. Không gửi tệp lên máy chủ.</p>
       <Link className="text-link" to="/admin/articles/new?format=freeform">Soạn bài viết tự do trên máy chủ</Link>
       {notice && <p role="status" className="notice">{notice}</p>}
@@ -168,7 +170,7 @@ export function ArticleLab() {
     </State> : <section className="panel stack compact" aria-label="Danh sách bài thử">
       <div className="article-lab-heading"><h2>Bài đã lưu ({items.length})</h2><Button variant="ghost" onClick={() => setConfirmation({ kind: 'reset' })}><Trash2 size={16} /> Xóa tất cả</Button></div>
       {items.map(item => <div className="article-lab-row" key={item.id}>
-        <div><strong>{item.title || 'Bài chưa có tiêu đề'}</strong><p className="muted">Lưu lúc {new Date(item.updatedAt).toLocaleString('vi-VN')} {item.files.length} tệp</p></div>
+        <div><strong>{item.title || 'Bài chưa có tiêu đề'}</strong><p className="muted">Lưu lúc {new Date(item.updatedAt).toLocaleString('vi-VN')} · {item.files.length} tệp</p></div>
         <div className="actions"><Button variant="outline" onClick={() => begin(item)}>Mở để sửa</Button>
           <Link className="button button-outline" to={'/admin/articles/new?format=freeform&import='+encodeURIComponent(item.id)}>Chuyển thành nháp trên máy chủ</Link>
           <Button variant="ghost" aria-label={'Xóa ' + (item.title || 'bài chưa có tiêu đề')} onClick={() => setConfirmation({ kind: 'delete', id: item.id })}><Trash2 size={17} /></Button></div>
@@ -209,7 +211,7 @@ export function ArticleLab() {
             onClick={() => change({ files: draft.files.filter(item => item.id !== file.id) })}>Bỏ tệp</Button></div>)}
       </div>
       <div className="actions"><Button type="button" disabled={busy} onClick={() => void save()}><Save size={17} /> {busy ? 'Đang lưu' : 'Lưu bài thử'}</Button>
-        <Button type="button" variant="outline" onClick={() => setView('preview')}><Eye size={17} /> Xem trước</Button></div>
+        <Button type="button" variant="outline" onClick={() => openPreview(() => setView('preview'))}><Eye size={17} /> Xem trước</Button></div>
     </section>}
 
     {draft && view === 'preview' && <article className="panel detail stack article-lab-preview-panel" aria-label="Xem trước bài thử">
@@ -218,7 +220,7 @@ export function ArticleLab() {
         <span className={'article-lab-preview-tag ' + (dirty || !items.some(item => item.id === draft.id) ? 'is-unsaved' : 'is-saved')}>
           {dirty || !items.some(item => item.id === draft.id) ? 'Chưa lưu' : 'Đã lưu'}
         </span>
-      </div><Button variant="outline" onClick={() => setView('edit')}>Quay lại soạn</Button></div>
+      </div><Button variant="outline" onClick={() => setView('edit')}><ArrowLeft size={17} aria-hidden="true" /> Quay lại soạn</Button></div>
       <h1>{draft.title.trim() || 'Bài chưa có tiêu đề'}</h1>
       <LabRichPreview value={draft.contentDoc} />
       {freeformPublicationIssues(draft.contentDoc).length > 0 && <aside className="notice" aria-label="Nội dung cần bổ sung">
@@ -229,7 +231,7 @@ export function ArticleLab() {
       {draft.files.length > 0 && <section className="stack compact"><h2>Ảnh và tệp đính kèm</h2>{draft.files.map(file => <LocalFile key={file.id} file={file} />)}</section>}
     </article>}
 
-    {blocker.state === 'blocked' && <Modal title="Bỏ thay đổi chưa lưu?" onClose={blocker.reset}>
+    {blocker?.state === 'blocked' && <Modal title="Bỏ thay đổi chưa lưu?" onClose={blocker.reset}>
       <p>Rời trang sẽ bỏ nội dung và tệp được thêm sau lần lưu gần nhất.</p>
       <div className="actions"><Button variant="outline" autoFocus onClick={blocker.reset}>Ở lại</Button>
         <Button onClick={() => { setDirty(false); blocker.proceed() }}>Rời trang</Button></div>

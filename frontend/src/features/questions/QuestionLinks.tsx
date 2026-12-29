@@ -151,7 +151,7 @@ function QuestionLinkModal({initial,published,needsType,save,reload,close}:Modal
   return <Modal title="Liên kết câu hỏi" onClose={close} busy={busy}>
     <p className="muted">{published
       ? 'Liên kết có hiệu lực ngay. Nội dung bài đã xuất bản được giữ nguyên.'
-      : needsType ? 'Khi lưu, hệ thống sẽ ghi loại Báo lỗi vào bản nháp. Nội dung đang soạn vẫn cần lưu riêng.'
+      : needsType ? 'Khi lưu, hệ thống sẽ ghi loại Báo lỗi vào bản nháp.'
       : 'Liên kết chỉ được tính là phản hồi khi bài Báo lỗi được xuất bản.'}</p>
     <div className="qa-filters">
       <label className="search-form"><Search size={17}/><Input type="search" aria-label="Tìm câu hỏi" placeholder="Tìm trong tiêu đề và nội dung" maxLength={300}

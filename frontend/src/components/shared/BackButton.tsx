@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 export function BackButton({to,label='Quay lại',className}:{to?:To;label?:string;className?:string}={}) {
   const navigate = useNavigate()
-  const content=<><ArrowLeft size={18} aria-hidden="true"/> {label}</>
+  const content=<><ArrowLeft size={17} aria-hidden="true"/> {label}</>
   return <div className="actions">{to
     ? <Link className={cn('back-link',className)} to={to}>{content}</Link>
     : <button type="button" className={cn('back-link',className)} onClick={() => {

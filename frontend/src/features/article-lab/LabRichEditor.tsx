@@ -195,6 +195,17 @@ function LabDocument({ editor, preview = false }: { editor: Editor | null; previ
   return <EditorContent editor={editor} className={'lab-rich-document ' + (preview ? 'lab-rich-preview' : 'lab-rich-page')} />
 }
 
+// The site header can wrap as the available width changes.
+function trackHeaderHeight(toolbar: HTMLDivElement) {
+  const header = document.querySelector('.site-header')
+  if (!header) return
+  const observer = new ResizeObserver(() => {
+    toolbar.style.top = header.getBoundingClientRect().height + 'px'
+  })
+  observer.observe(header)
+  return () => observer.disconnect()
+}
+
 export function LabRichEditor({ value, onChange, onUploadImages, insertFilesRef, disabled: editorDisabled = false }: { value: RichDocument; onChange: (value: RichDocument) => void; onUploadImages?: (uploads: InlineUpload[]) => void; insertFilesRef?:{current:((files:File[])=>void)|null}; disabled?: boolean }) {
   const uploadImages = useRef(onUploadImages)
   uploadImages.current = onUploadImages
@@ -435,57 +446,59 @@ export function LabRichEditor({ value, onChange, onUploadImages, insertFilesRef,
   }
 
   return <div className="lab-rich-editor">
-    <div className="lab-rich-toolbar" role="toolbar" aria-label="Định dạng nội dung">
-      {tool('In đậm', !!editor?.isActive('bold'), () => editor?.chain().focus().toggleBold().run(), <Bold size={17} />, false, 'Control+B')}
-      {tool('In nghiêng', !!editor?.isActive('italic'), () => editor?.chain().focus().toggleItalic().run(), <Italic size={17} />, false, 'Control+I')}
-      {tool('Gạch chân', !!editor?.isActive('underline'), () => editor?.chain().focus().toggleUnderline().run(), <Underline size={17} />, false, 'Control+U')}
-      {tool('Gạch ngang', !!editor?.isActive('strike'), () => editor?.chain().focus().toggleStrike().run(), <Strikethrough size={17} />)}
-      <span className="lab-rich-divider" aria-hidden="true" />
-      {sizeSlider()}
-      {colorSelect([
-        { value: 'default', label: 'Mặc định' }, { value: 'red', label: 'Đỏ' },
-        { value: 'green', label: 'Xanh lá' }, { value: 'amber', label: 'Vàng đậm' }, { value: 'purple', label: 'Tím' },
-      ])}
-      <span className="lab-rich-divider" aria-hidden="true" />
-      {tool('Căn trái', aligned('left'), () => setAlignment('left'), <AlignLeft size={17} />)}
-      {tool('Căn giữa', aligned('center'), () => setAlignment('center'), <AlignCenter size={17} />)}
-      {tool('Căn phải', aligned('right'), () => setAlignment('right'), <AlignRight size={17} />)}
-      {tool('Căn đều', aligned('justify'), () => setAlignment('justify'), <AlignJustify size={17} />)}
-      <span className="lab-rich-divider" aria-hidden="true" />
-      {tool('Tiêu đề cấp 1', !!editor?.isActive('heading', { level: 1 }), () => editor?.chain().focus().toggleHeading({ level: 1 }).run(), <Heading1 size={17} />)}
-      {tool('Tiêu đề cấp 2', !!editor?.isActive('heading', { level: 2 }), () => editor?.chain().focus().toggleHeading({ level: 2 }).run(), <Heading2 size={17} />)}
-      {tool('Tiêu đề cấp 3', !!editor?.isActive('heading', { level: 3 }), () => editor?.chain().focus().toggleHeading({ level: 3 }).run(), <Heading3 size={17} />)}
-      {tool('Danh sách dấu đầu dòng', !!editor?.isActive('bulletList'), () => editor?.chain().focus().toggleBulletList().run(), <List size={17} />)}
-      {tool('Danh sách đánh số', !!editor?.isActive('orderedList'), () => editor?.chain().focus().toggleOrderedList().run(), <ListOrdered size={17} />)}
-      {tool('Danh sách checklist', !!editor?.isActive('taskList'), () => editor?.chain().focus().toggleTaskList().run(), <ListChecks size={17} />)}
-      {tool('Trích dẫn', !!editor?.isActive('blockquote'), () => editor?.chain().focus().toggleBlockquote().run(), <Quote size={17} />)}
-      {tool('Khối mã', !!editor?.isActive('codeBlock'), () => editor?.chain().focus().toggleCodeBlock().run(), <Code2 size={17} />)}
-      <span className="lab-rich-divider" aria-hidden="true" />
-      {tool('Chèn liên kết', linkOpen, () => { setLinkOpen(open => !open); setLinkError('') }, <Link2 size={17} />)}
-      {tool(onUploadImages ? 'Chèn ảnh hoặc tệp trong nội dung' : 'Chèn ảnh trong nội dung', false, () => imageInput.current?.click(), <ImagePlus size={17} />)}
-      <div className="lab-rich-history">
-        {tool('Hoàn tác', false, () => editor?.chain().focus().undo().run(), <Undo2 size={17} />, !editor?.can().undo())}
-        {tool('Làm lại', false, () => editor?.chain().focus().redo().run(), <Redo2 size={17} />, !editor?.can().redo())}
+    <div className="lab-rich-tools" ref={trackHeaderHeight}>
+      <div className="lab-rich-toolbar" role="toolbar" aria-label="Định dạng nội dung">
+        {tool('In đậm', !!editor?.isActive('bold'), () => editor?.chain().focus().toggleBold().run(), <Bold size={17} />, false, 'Control+B')}
+        {tool('In nghiêng', !!editor?.isActive('italic'), () => editor?.chain().focus().toggleItalic().run(), <Italic size={17} />, false, 'Control+I')}
+        {tool('Gạch chân', !!editor?.isActive('underline'), () => editor?.chain().focus().toggleUnderline().run(), <Underline size={17} />, false, 'Control+U')}
+        {tool('Gạch ngang', !!editor?.isActive('strike'), () => editor?.chain().focus().toggleStrike().run(), <Strikethrough size={17} />)}
+        <span className="lab-rich-divider" aria-hidden="true" />
+        {sizeSlider()}
+        {colorSelect([
+          { value: 'default', label: 'Mặc định' }, { value: 'red', label: 'Đỏ' },
+          { value: 'green', label: 'Xanh lá' }, { value: 'amber', label: 'Vàng đậm' }, { value: 'purple', label: 'Tím' },
+        ])}
+        <span className="lab-rich-divider" aria-hidden="true" />
+        {tool('Căn trái', aligned('left'), () => setAlignment('left'), <AlignLeft size={17} />)}
+        {tool('Căn giữa', aligned('center'), () => setAlignment('center'), <AlignCenter size={17} />)}
+        {tool('Căn phải', aligned('right'), () => setAlignment('right'), <AlignRight size={17} />)}
+        {tool('Căn đều', aligned('justify'), () => setAlignment('justify'), <AlignJustify size={17} />)}
+        <span className="lab-rich-divider" aria-hidden="true" />
+        {tool('Tiêu đề cấp 1', !!editor?.isActive('heading', { level: 1 }), () => editor?.chain().focus().toggleHeading({ level: 1 }).run(), <Heading1 size={17} />)}
+        {tool('Tiêu đề cấp 2', !!editor?.isActive('heading', { level: 2 }), () => editor?.chain().focus().toggleHeading({ level: 2 }).run(), <Heading2 size={17} />)}
+        {tool('Tiêu đề cấp 3', !!editor?.isActive('heading', { level: 3 }), () => editor?.chain().focus().toggleHeading({ level: 3 }).run(), <Heading3 size={17} />)}
+        {tool('Danh sách dấu đầu dòng', !!editor?.isActive('bulletList'), () => editor?.chain().focus().toggleBulletList().run(), <List size={17} />)}
+        {tool('Danh sách đánh số', !!editor?.isActive('orderedList'), () => editor?.chain().focus().toggleOrderedList().run(), <ListOrdered size={17} />)}
+        {tool('Danh sách checklist', !!editor?.isActive('taskList'), () => editor?.chain().focus().toggleTaskList().run(), <ListChecks size={17} />)}
+        {tool('Trích dẫn', !!editor?.isActive('blockquote'), () => editor?.chain().focus().toggleBlockquote().run(), <Quote size={17} />)}
+        {tool('Khối mã', !!editor?.isActive('codeBlock'), () => editor?.chain().focus().toggleCodeBlock().run(), <Code2 size={17} />)}
+        <span className="lab-rich-divider" aria-hidden="true" />
+        {tool('Chèn liên kết', linkOpen, () => { setLinkOpen(open => !open); setLinkError('') }, <Link2 size={17} />)}
+        {tool(onUploadImages ? 'Chèn ảnh hoặc tệp trong nội dung' : 'Chèn ảnh trong nội dung', false, () => imageInput.current?.click(), <ImagePlus size={17} />)}
+        <div className="lab-rich-history">
+          {tool('Hoàn tác', false, () => editor?.chain().focus().undo().run(), <Undo2 size={17} />, !editor?.can().undo())}
+          {tool('Làm lại', false, () => editor?.chain().focus().redo().run(), <Redo2 size={17} />, !editor?.can().redo())}
+        </div>
       </div>
+      {linkOpen && <div className="lab-rich-link">
+        <Input aria-label="Địa chỉ liên kết" value={link} onChange={event => setLink(event.target.value)} />
+        <Button type="button" variant="outline" onClick={() => {
+          const href = safeLink(link.trim())
+          if (!href) { setLinkError('Nhập liên kết http, https hoặc mailto hợp lệ.'); return }
+          const chain = editor?.chain().focus(undefined, { scrollIntoView: false })
+          if (selection.current) chain?.setTextSelection(selection.current)
+          chain?.extendMarkRange('link').setLink({ href }).run()
+          selection.current = null
+          setLink(''); setLinkOpen(false); setLinkError('')
+        }}>Áp dụng</Button>
+        <Button type="button" variant="ghost" onClick={() => {
+          const chain = editor?.chain().focus(undefined, { scrollIntoView: false })
+          if (selection.current) chain?.setTextSelection(selection.current)
+          chain?.unsetLink().run(); selection.current = null; setLinkOpen(false)
+        }}>Gỡ liên kết</Button>
+        {linkError && <p role="alert" className="field-error">{linkError}</p>}
+      </div>}
     </div>
-    {linkOpen && <div className="lab-rich-link">
-      <Input aria-label="Địa chỉ liên kết" value={link} onChange={event => setLink(event.target.value)} />
-      <Button type="button" variant="outline" onClick={() => {
-        const href = safeLink(link.trim())
-        if (!href) { setLinkError('Nhập liên kết http, https hoặc mailto hợp lệ.'); return }
-        const chain = editor?.chain().focus(undefined, { scrollIntoView: false })
-        if (selection.current) chain?.setTextSelection(selection.current)
-        chain?.extendMarkRange('link').setLink({ href }).run()
-        selection.current = null
-        setLink(''); setLinkOpen(false); setLinkError('')
-      }}>Áp dụng</Button>
-      <Button type="button" variant="ghost" onClick={() => {
-        const chain = editor?.chain().focus(undefined, { scrollIntoView: false })
-        if (selection.current) chain?.setTextSelection(selection.current)
-        chain?.unsetLink().run(); selection.current = null; setLinkOpen(false)
-      }}>Gỡ liên kết</Button>
-      {linkError && <p role="alert" className="field-error">{linkError}</p>}
-    </div>}
     <input ref={imageInput} hidden type="file" accept={onUploadImages ? ".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp" : "image/png,image/jpeg,image/webp,image/gif"} multiple aria-label="Chọn ảnh chèn vào nội dung" onChange={event => {
       void insertImages(Array.from(event.currentTarget.files ?? []))
       event.currentTarget.value = ''
@@ -493,7 +506,7 @@ export function LabRichEditor({ value, onChange, onUploadImages, insertFilesRef,
     {imageError && <p role="alert" className="field-error lab-rich-image-error">{imageError}</p>}
     <LabDocument editor={editor} />
     {slashMenu && <div ref={slashListRef} className="lab-slash-menu" role="listbox" aria-label="Lệnh chèn khối" style={{ left: slashMenu.x, top: Math.max(8, Math.min(slashMenu.y, window.innerHeight - 340)) }} onMouseDown={event => event.preventDefault()}>
-      <div className="lab-slash-hint">Gõ ↑↓ để tìm lệnh thích hợp</div>
+      <div className="lab-slash-hint">Gõ để tìm lệnh · ↑↓ chọn · Enter chèn</div>
       {matchingCommands(slashMenu.query).length ? matchingCommands(slashMenu.query).map((command, index) =>
         <button type="button" role="option" aria-selected={index === slashIndex} className={'lab-slash-option' + (index === slashIndex ? ' is-selected' : '')} key={command.label} onClick={() => runSlash(index)}>
           <span className="lab-slash-icon" aria-hidden="true">{command.icon}</span><span>{command.label}</span>

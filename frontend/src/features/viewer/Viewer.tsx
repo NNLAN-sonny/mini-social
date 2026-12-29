@@ -209,7 +209,7 @@ export function ArticlePage() {
   }
 
   return <div className="stack">
-    <Link to={back} className="back-link"><ArrowLeft size={17} />{back === '/' ? 'Về cẩm nang' : 'Về kết quả tra cứu'}</Link>
+    <Link to={back} className="back-link"><ArrowLeft size={17} aria-hidden="true" />{back === '/' ? 'Về cẩm nang' : 'Về kết quả tra cứu'}</Link>
     {(!article || article.state === 'draft') && <State title="Không tìm thấy bài có thể truy cập"><p>Kiểm tra mã bài hoặc quay về cẩm nang.</p></State>}
     {article?.state === 'archived' && <State title="Bài đã ngừng áp dụng">
       <p>Mã bài {article.code}</p>
