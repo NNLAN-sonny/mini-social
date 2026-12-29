@@ -179,7 +179,7 @@ export function CatalogAdmin() {
       </div>
       {message && <p role="status">{message}</p>}
       {tab === 'aliases' ? <>
-        {!catalog.aliases.length && <State title="Chưa có cách gọi khác"><p>Thêm cụm từ người xem hay nhập và chọn phạm vi áp dụng.</p></State>}
+        {!catalog.aliases.length && <State embedded title="Chưa có cách gọi khác"><p>Thêm cụm từ người xem hay nhập và chọn phạm vi áp dụng.</p></State>}
         <ul className="admin-list">{catalog.aliases.map((alias) => <li key={alias.id}>
           <div className="catalog-item">
             <strong>{alias.source} → {alias.target}</strong>
@@ -193,7 +193,7 @@ export function CatalogAdmin() {
           </div>
         </li>)}</ul>
       </> : <>
-        {!entries.length && <State title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
+        {!entries.length && <State embedded title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
         <ul className="admin-list">{entries.map((category) => {
           const parent = catalog.products.find((item) => item.id === category.productId)
           return <li key={category.id}>

@@ -45,7 +45,7 @@ export function MetadataFields({ draft, change, changeProduct, catalog }: Props)
   const product = products.find((item) => item.id === draft.productId)
   const moduleOptions = modules.filter((item) => item.productId === draft.productId &&
     (item.id === draft.moduleId || (item.active && product?.active)))
-  return <details className="panel">
+  return <details className="editor-disclosure">
     <summary>Thông tin bổ sung</summary>
     <div className="editor-meta">
       <label className="field">Sản phẩm<SelectField aria-label="Sản phẩm" value={draft.productId} onValueChange={changeProduct}

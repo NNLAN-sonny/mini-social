@@ -72,8 +72,8 @@ export function QuestionListPage() {
   const filtered=keyword!==''||status!=='all'||page>1
   return <div className="qa stack">
     <h1 className="page-title">Hỏi đáp</h1>
-    <section className="panel stack compact" aria-label="Danh sách câu hỏi" aria-busy={query.isPending}>
-    <div className="qa-filters qa-list-toolbar">
+    <section className="stack" aria-label="Danh sách câu hỏi" aria-busy={query.isPending}>
+    <div className="search-filter-section qa-filters qa-list-toolbar">
       <label className="search-form"><Search size={18}/><Input type="search" maxLength={300} aria-label="Tìm câu hỏi" placeholder="Tìm trong tiêu đề và nội dung" value={text} onChange={e=>setText(e.target.value)}/></label>
       <QuestionStatusFilter value={status} onValueChange={value=>change('status',value)}/>
       <Button asChild><Link to={{pathname:'/questions/new',search:params.toString()}}><Plus size={17}/>Tạo câu hỏi</Link></Button>
@@ -81,7 +81,7 @@ export function QuestionListPage() {
     {query.isPending?<Loading/>:query.isError?<Failure error={query.error} retry={()=>void query.refetch()}/>:data && <>
       {data.items.length===0 ? <State title={filtered?'Không tìm thấy câu hỏi phù hợp':'Chưa có câu hỏi nào'}>
         {filtered && <Button variant="outline" onClick={()=>{setText('');setParams({})}}>Xóa bộ lọc</Button>}
-      </State> : <div className="stack compact">
+      </State> : <div className="stack">
         <p className="muted" role="status">{data.total} câu hỏi</p>
         {data.items.map(q=><Link className="panel qa-card" key={q.id} to={{pathname:'/questions/'+q.code,search:params.toString()}}>
           <QuestionMeta question={q}/><h2>{q.title}</h2><p>{q.summary}</p><Author question={q}/>

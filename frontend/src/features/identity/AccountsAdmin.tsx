@@ -238,9 +238,9 @@ export function AccountsAdmin() {
       {message && <Modal title="Thông báo tài khoản" onClose={()=>setMessage('')}>
         <p role="status">{message}</p><div className="actions"><Button autoFocus onClick={()=>setMessage('')}>Đóng</Button></div>
       </Modal>}
-      {error ? <State title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
-        : loading ? <State title="Đang tải tài khoản" />
-        : !data?.items.length ? <State title="Không có tài khoản phù hợp" />
+      {error ? <State embedded title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
+        : loading ? <State embedded title="Đang tải tài khoản" />
+        : !data?.items.length ? <State embedded title="Không có tài khoản phù hợp" />
         : <>
           <ul className="admin-list">{data.items.map((account) => <li key={account.id}>
             <div><strong>{account.displayName}</strong><p>{account.loginName}</p>

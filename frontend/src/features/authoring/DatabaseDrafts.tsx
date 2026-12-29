@@ -98,9 +98,9 @@ export function DatabaseArticleList() {
           })
         }} options={[{ value: '', label: 'Tất cả' }, { value: 'true', label: 'Đã ghim' }, { value: 'false', label: 'Chưa ghim' }]} /></label>
       </div>
-      {error ? <State title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
-        : !result ? <State title="Đang tải danh sách bài" />
-        : !result.items.length ? <State title="Không có bài phù hợp" />
+      {error ? <State embedded title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
+        : !result ? <State embedded title="Đang tải danh sách bài" />
+        : !result.items.length ? <State embedded title="Không có bài phù hợp" />
         : <div className="article-table-scroll"><table className="article-admin-table">
           <caption className="sr-only">Danh sách quản lý bài viết</caption>
           <thead><tr><th scope="col">Ảnh</th><th scope="col">Mã bài</th><th scope="col">Tiêu đề</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>

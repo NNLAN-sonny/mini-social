@@ -149,9 +149,9 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
   </article>
 }
 
-function PublicCards({items,embedded=false}:{items:Card[];embedded?:boolean}) {
+function PublicCards({items}:{items:Card[]}) {
   const {pathname,search}=useLocation()
-  return <ul className={embedded ? 'public-article-list' : 'public-article-list public-article-list-standalone'}>{items.map(item =>
+  return <ul className="stack public-article-list">{items.map(item =>
     <li key={item.code}><ArticleNewsCard article={item} state={{from:pathname+search}} /></li>)}</ul>
 }
 
@@ -165,9 +165,9 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
   </div>
   return <div className="stack">
     <h1 className="page-title">Sự cố đang diễn ra</h1>
-    <section className="panel stack compact" aria-label="Sự cố đang diễn ra">
+    <section className="stack" aria-label="Sự cố đang diễn ra">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại sự cố</Button></State> : !data ? <State title="Đang tải bài ghim"/> :
-      data.items.length ? <PublicCards items={data.items} embedded/> : <State title="Chưa có bài ghim"/>}
+      data.items.length ? <PublicCards items={data.items}/> : <State title="Chưa có bài ghim"/>}
     {data && <Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang bài ghim" onPage={setPage}/>}
     </section>
   </div>
@@ -182,9 +182,9 @@ export function DatabasePublicCatalog() {
   }
   return <div className="stack"><h1 className="page-title">Cẩm nang xử lý sự cố</h1>
     <PinnedArticles home/>
-    <section id="recent-articles" className="panel stack compact" aria-label="Bài viết">
+    <section id="recent-articles" className="stack" aria-label="Bài viết">
       <h2>Bài cập nhật gần đây</h2>
-      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} embedded />}
+      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} />}
       {data&&<Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang cẩm nang" onPage={changePage} />}
     </section>
   </div>
