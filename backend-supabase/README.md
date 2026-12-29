@@ -58,7 +58,13 @@ npm.cmd --prefix frontend run dev
 
 Chạy lệnh frontend từ gốc repo. GitHub Pages tại `/mini-social/` dùng `VITE_BASE_PATH=/mini-social/` khi build; deploy `frontend/dist`. Token chỉ trong bộ nhớ nên reload cần đăng nhập lại.
 
-## Seed dữ liệu mẫu bằng SQL Editor
+## Seed bài viết từ nguồn thật
+
+Dùng [scripts/real-news/seed-real-news.sql](scripts/real-news/seed-real-news.sql) trong SQL Editor với role `postgres`, sau khi áp toàn bộ migrations và có Admin liên kết Supabase Auth. Bộ seed gồm 292 bài thực tế, không áp trần số lượng hay quota theo nhóm; 268 bài có ngày nguồn trong 2025–2026, gồm 44 bài từ VACOM chính thức. Nguồn MISA giữ 43 bài lỗi kỹ thuật/kiến thức áp dụng chung, loại 61 bài tính năng và thao tác riêng trên MISA. Nội dung Rich Text JSON có tóm tắt tiếng Việt và link nguồn. Chạy lại không tạo trùng hoặc ghi đè bài đã nhập; các bài MISA bị loại từ seed cũ còn nguyên được lưu trữ, bản đã sửa/có revision mới hoặc nháp được giữ để rà thủ công. Script lưu trữ các bài mẫu `[DEMO]` đang công khai có đúng ID của seed cũ, giữ lịch sử và nháp.
+
+[Schema, crawler phân trang không quota và kiểm tra](scripts/real-news/README.md) · [Báo cáo nguồn](scripts/real-news/crawl_report.md) · [Kiểm tra nguồn VACOM](scripts/real-news/vacom_review.md) · [Rà soát nội dung MISA](scripts/real-news/misa_review.md).
+
+## Seed fixture kiểm thử UI bằng SQL Editor
 
 Dán toàn bộ [scripts/seed-demo.sql](scripts/seed-demo.sql) vào Supabase SQL Editor với role `postgres`. Script tự dùng Admin hợp lệ có sẵn làm người tạo/xuất bản, không cần nhập email. Script yêu cầu đủ 6 migrations; thêm 12 bài cùng danh mục/alias, có bài ghim, lịch sử, nháp và lưu trữ. Chạy lại giữ nguyên bài đã có. Không tạo tài khoản/mật khẩu hoặc metadata file không có blob.
 

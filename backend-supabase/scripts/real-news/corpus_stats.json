@@ -1,0 +1,31 @@
+{
+  "total": 292,
+  "groups": {
+    "tax": 90,
+    "support": 40,
+    "infra": 126,
+    "community": 36
+  },
+  "sources": {
+    "amis": 4,
+    "meinvoice": 9,
+    "fast": 39,
+    "helpsme": 30,
+    "mssupport": 9,
+    "webketoancom": 3,
+    "webketoanvn": 28,
+    "reddit": 5,
+    "vacom": 44,
+    "itsystems": 121
+  },
+  "articleTypes": {
+    "news": 262,
+    "issue": 27,
+    "training": 3
+  },
+  "tagLinks": 391,
+  "summaryLengths": {
+    "min": 335,
+    "max": 460
+  }
+}

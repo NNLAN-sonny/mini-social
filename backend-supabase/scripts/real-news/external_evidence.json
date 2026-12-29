@@ -1,0 +1,42 @@
+[
+  {
+    "url": "https://www.reddit.com/r/sysadmin/comments/1o65i4e/",
+    "status": "RETRIEVED",
+    "method": "web search tool: retrieved indexed Reddit thread and comments",
+    "retrievedOn": "2026-12-29",
+    "title": "Sysadmin tổng hợp trải nghiệm cập nhật Patch Tuesday tháng 10/2025",
+    "note": "Vietnamese paraphrase grounded in the retrieved thread; direct HTTP results recorded separately"
+  },
+  {
+    "url": "https://www.reddit.com/r/sysadmin/comments/1o917ou/",
+    "status": "RETRIEVED",
+    "method": "web search tool: retrieved indexed Reddit thread and comments",
+    "retrievedOn": "2026-12-29",
+    "title": "Sysadmin trao đổi về ứng dụng localhost lỗi sau bản vá tháng 10/2025",
+    "note": "Vietnamese paraphrase grounded in the retrieved thread; direct HTTP results recorded separately"
+  },
+  {
+    "url": "https://www.reddit.com/r/sysadmin/comments/1o7e9a7/",
+    "status": "RETRIEVED",
+    "method": "web search tool: retrieved indexed Reddit thread and comments",
+    "retrievedOn": "2026-12-29",
+    "title": "Sysadmin: trao đổi chẩn đoán IIS sau khi cài KB5066835",
+    "note": "Vietnamese paraphrase grounded in the retrieved thread; direct HTTP results recorded separately"
+  },
+  {
+    "url": "https://www.reddit.com/r/sysadmin/comments/qpd42d/",
+    "status": "RETRIEVED",
+    "method": "web search tool: retrieved indexed Reddit thread and comments",
+    "retrievedOn": "2026-12-29",
+    "title": "Sysadmin: API trên IIS báo 500.19 và không đọc được web.config",
+    "note": "Vietnamese paraphrase grounded in the retrieved thread; direct HTTP results recorded separately"
+  },
+  {
+    "url": "https://www.reddit.com/r/sysadmin/comments/zkmdex/",
+    "status": "RETRIEVED",
+    "method": "web search tool: retrieved indexed Reddit thread and comments",
+    "retrievedOn": "2026-12-29",
+    "title": "Sysadmin: thảo luận kiểm chứng bản sao lưu SQL Server sau sự cố điện",
+    "note": "Vietnamese paraphrase grounded in the retrieved thread; direct HTTP results recorded separately"
+  }
+]

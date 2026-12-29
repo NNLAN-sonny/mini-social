@@ -1,0 +1,204 @@
+[
+  {
+    "id": "gdt",
+    "group": "tax",
+    "base": "https://gdt.gov.vn",
+    "name": "Cục Thuế",
+    "endpoints": [
+      "https://gdt.gov.vn/rss",
+      "https://gdt.gov.vn/"
+    ]
+  },
+  {
+    "id": "tvpl",
+    "group": "tax",
+    "base": "https://thuvienphapluat.vn",
+    "name": "Thư Viện Pháp Luật",
+    "endpoints": [
+      "https://thuvienphapluat.vn/rss",
+      "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/thue-ke-toan"
+    ]
+  },
+  {
+    "id": "amis",
+    "group": "tax",
+    "base": "https://amis.misa.vn",
+    "name": "MISA AMIS",
+    "endpoints": [
+      "https://amis.misa.vn/feed/",
+      "https://amis.misa.vn/wp-json/wp/v2/posts?per_page=20&search=thu%E1%BA%BF"
+    ]
+  },
+  {
+    "id": "meinvoice",
+    "group": "tax",
+    "base": "https://www.meinvoice.vn",
+    "name": "MISA meInvoice",
+    "endpoints": [
+      "https://www.meinvoice.vn/feed/",
+      "https://www.meinvoice.vn/wp-json/wp/v2/posts?per_page=20"
+    ]
+  },
+  {
+    "id": "fast",
+    "group": "tax",
+    "base": "https://fast.com.vn",
+    "name": "FAST",
+    "endpoints": [
+      "https://fast.com.vn/feed/",
+      "https://fast.com.vn/wp-json/wp/v2/posts?per_page=20"
+    ]
+  },
+  {
+    "id": "helpsme",
+    "group": "support",
+    "base": "https://helpsme.misa.vn",
+    "name": "MISA SME Help",
+    "endpoints": [
+      "https://helpsme.misa.vn/2026/feed/",
+      "https://helpsme.misa.vn/2026/wp-json/wp/v2/ht-kb?per_page=100&after=2025-01-01T00:00:00&orderby=date"
+    ]
+  },
+  {
+    "id": "misa",
+    "group": "support",
+    "base": "https://www.misa.vn",
+    "name": "MISA hỗ trợ",
+    "endpoints": [
+      "https://www.misa.vn/feed/",
+      "https://www.misa.vn/ho-tro/"
+    ]
+  },
+  {
+    "id": "bravo",
+    "group": "support",
+    "base": "https://help.bravo.com.vn",
+    "name": "BRAVO Help",
+    "endpoints": [
+      "https://help.bravo.com.vn/feed/",
+      "https://help.bravo.com.vn/"
+    ]
+  },
+  {
+    "id": "sis",
+    "group": "support",
+    "base": "https://phanmemketoan.net",
+    "name": "S.I.S",
+    "endpoints": [
+      "https://phanmemketoan.net/feed/",
+      "https://phanmemketoan.net/wp-json/wp/v2/posts?per_page=20"
+    ]
+  },
+  {
+    "id": "itsystems",
+    "group": "support",
+    "base": "https://itsystems.vn",
+    "name": "ITSystems",
+    "endpoints": [
+      "https://itsystems.vn/feed/",
+      "https://itsystems.vn/wp-json/wp/v2/posts?per_page=20"
+    ]
+  },
+  {
+    "id": "msrc",
+    "group": "infra",
+    "base": "https://msrc.microsoft.com",
+    "name": "Microsoft MSRC",
+    "endpoints": [
+      "https://msrc.microsoft.com/blog/feed/",
+      "https://msrc.microsoft.com/blog/"
+    ]
+  },
+  {
+    "id": "mssupport",
+    "group": "infra",
+    "base": "https://support.microsoft.com",
+    "name": "Microsoft Support",
+    "endpoints": [
+      "https://support.microsoft.com/en-us/feed",
+      "https://support.microsoft.com/en-us/servicing/os/windows-11/2025/10/october-14-2025-kb5066835-os-builds-26200-6899-and-26100-6899"
+    ]
+  },
+  {
+    "id": "phoenix",
+    "group": "infra",
+    "base": "https://phoenix.security",
+    "name": "Phoenix Security",
+    "endpoints": [
+      "https://phoenix.security/feed/",
+      "https://phoenix.security/wp-json/wp/v2/posts?per_page=20&search=IIS"
+    ]
+  },
+  {
+    "id": "kudelski",
+    "group": "infra",
+    "base": "https://research.kudelskisecurity.com",
+    "name": "Kudelski Security Research",
+    "endpoints": [
+      "https://research.kudelskisecurity.com/feed/",
+      "https://research.kudelskisecurity.com/wp-json/wp/v2/posts?per_page=20"
+    ]
+  },
+  {
+    "id": "longvan",
+    "group": "infra",
+    "base": "https://longvan.net",
+    "name": "Long Vân",
+    "endpoints": [
+      "https://longvan.net/feed/",
+      "https://longvan.net/cong-dong/"
+    ]
+  },
+  {
+    "id": "webketoancom",
+    "group": "community",
+    "base": "https://webketoan.com",
+    "name": "Webketoan diễn đàn",
+    "endpoints": [
+      "https://webketoan.com/forums/-/index.rss",
+      "https://webketoan.com/"
+    ]
+  },
+  {
+    "id": "webketoanvn",
+    "group": "community",
+    "base": "https://webketoan.vn",
+    "name": "Webketoan trang tin",
+    "endpoints": [
+      "https://webketoan.vn/feed/",
+      "https://webketoan.vn/wp-json/wp/v2/posts?per_page=20"
+    ]
+  },
+  {
+    "id": "congdong",
+    "group": "community",
+    "base": "https://congdongketoan.vn",
+    "name": "Cộng Đồng Kế Toán Việt Nam",
+    "endpoints": [
+      "https://congdongketoan.vn/feed/",
+      "https://congdongketoan.vn/"
+    ]
+  },
+  {
+    "id": "reddit",
+    "group": "community",
+    "base": "https://www.reddit.com",
+    "name": "Reddit r/sysadmin",
+    "endpoints": [
+      "https://www.reddit.com/r/sysadmin/search.json?q=IIS%20OR%20%22Windows%20Server%22%20OR%20%22Patch%20Tuesday%22&restrict_sr=on&limit=30&sort=top&t=year",
+      "https://www.reddit.com/r/sysadmin/.rss"
+    ]
+  },
+  {
+    "id": "vacom",
+    "name": "VACOM chính thức",
+    "group": "support",
+    "base": "https://vacom.com.vn",
+    "endpoints": [
+      "https://vacom.com.vn/tin-tuc.atom",
+      "https://vacom.com.vn/feed",
+      "https://vacom.com.vn/wp-json/wp/v2/posts?per_page=20",
+      "https://vacom.com.vn/tin-tuc"
+    ]
+  }
+]

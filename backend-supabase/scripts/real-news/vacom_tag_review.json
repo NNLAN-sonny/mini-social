@@ -1,0 +1,1939 @@
+{
+  "reviewStatus": "APPROVED_APPLIED_TO_SEED",
+  "generatedAt": "2026-12-29T06:51:02.269757+00:00",
+  "scope": "All 44 VACOM-source articles in the current active seed; no other-source active article mentions VACOM in its title/summary.",
+  "liveCatalogVerified": false,
+  "seedModified": true,
+  "sourceSnapshotSha256": "3207910daa916e3147bc50ab7bc5266aaecf6ae84da67f4daaed1524dc4e2547",
+  "constraints": {
+    "maxTagsPerRevision": 10,
+    "tagStorage": "mini_social.revision_tags",
+    "catalogIsManaged": true,
+    "idsMustResolveAgainstActiveCatalog": true,
+    "tagHierarchy": false
+  },
+  "baseline": {
+    "frontendMockTags": [
+      "Lưu dữ liệu",
+      "Hiển thị"
+    ],
+    "legacySqlSeedTags": [
+      "Hiển thị",
+      "Lưu dữ liệu",
+      "Đồng bộ"
+    ],
+    "broadRealNewsSeedTags": [
+      "Chính sách Thuế – Kế toán",
+      "Hạ tầng IT doanh nghiệp",
+      "Khắc phục lỗi phần mềm kế toán",
+      "Thảo luận cộng đồng thực chiến"
+    ],
+    "articleTypes": {
+      "news": "Tin tức",
+      "issue": "Báo lỗi",
+      "training": "Đào tạo (HDSD)"
+    },
+    "productNamesInRepo": [
+      "VACOM Bán hàng",
+      "VACOM Hóa đơn"
+    ],
+    "moduleNamesInRepo": [
+      "Đơn hàng",
+      "Phát hành"
+    ]
+  },
+  "stats": {
+    "total": 44,
+    "contentScopes": {
+      "accounting": 15,
+      "product": 6,
+      "infrastructure": 1,
+      "privacy": 1,
+      "htkk": 21
+    },
+    "currentArticleTypes": {
+      "news": 30,
+      "issue": 14
+    },
+    "proposedArticleTypes": {
+      "news": 40,
+      "issue": 1,
+      "training": 3
+    },
+    "articleTypeChanges": 13,
+    "articlesMatchingLegacySymptomTags": 3,
+    "maxProposedTagsPerArticle": 5,
+    "newTagNameCount": 21
+  },
+  "tagRegistry": [
+    {
+      "name": "Chính sách Thuế – Kế toán",
+      "articleCount": 36,
+      "status": "REAL_NEWS_SEED_GROUP_TAG",
+      "description": "Nhãn đã định nghĩa trong seed hiện có; cần đối chiếu catalog thật trước khi dùng ID."
+    },
+    {
+      "name": "Cập nhật phần mềm",
+      "articleCount": 23,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Thông báo phiên bản hoặc thay đổi chức năng; bản vá sửa lỗi vẫn có thể là loại bài Tin tức."
+    },
+    {
+      "name": "HTKK",
+      "articleCount": 22,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Ứng dụng Hỗ trợ kê khai của cơ quan thuế; không coi số phiên bản HTKK là phiên bản VACOM."
+    },
+    {
+      "name": "Quản lý thuế",
+      "articleCount": 9,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Quy trình, chính sách hoặc thông tin quản lý thuế có phạm vi chung."
+    },
+    {
+      "name": "Hóa đơn điện tử",
+      "articleCount": 7,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Nội dung về hóa đơn điện tử, hóa đơn máy tính tiền, thay thế hoặc dữ liệu hóa đơn."
+    },
+    {
+      "name": "Thuế TNDN",
+      "articleCount": 5,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Thuế thu nhập doanh nghiệp và nội dung chi phí, hồ sơ liên quan."
+    },
+    {
+      "name": "Báo cáo tài chính",
+      "articleCount": 5,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Bộ báo cáo tài chính và việc trao đổi dữ liệu báo cáo."
+    },
+    {
+      "name": "Thuế TNCN",
+      "articleCount": 5,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Thuế thu nhập cá nhân, kê khai hoặc hoàn thuế liên quan."
+    },
+    {
+      "name": "Thuế GTGT",
+      "articleCount": 4,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Thuế giá trị gia tăng và biểu mẫu hoặc phạm vi liên quan."
+    },
+    {
+      "name": "Hộ kinh doanh",
+      "articleCount": 4,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Nội dung riêng về hộ/cá nhân kinh doanh hoặc vaShop dành cho nhóm này."
+    },
+    {
+      "name": "Đồng bộ",
+      "articleCount": 3,
+      "status": "LEGACY_SQL_SEED_TAG",
+      "description": "Nhãn đã định nghĩa trong seed hiện có; cần đối chiếu catalog thật trước khi dùng ID."
+    },
+    {
+      "name": "VACOM Plugin",
+      "articleCount": 3,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Thành phần plugin hỗ trợ các luồng nhận/đồng bộ hóa đơn của VACOM Online; không phải tên sản phẩm để gán nhầm vào productId."
+    },
+    {
+      "name": "Bảo mật",
+      "articleCount": 2,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Cảnh báo bảo mật hoặc chính sách bảo vệ dữ liệu."
+    },
+    {
+      "name": "Chế độ kế toán",
+      "articleCount": 2,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Thay đổi chế độ, hệ thống tài khoản hoặc cách tổ chức báo cáo."
+    },
+    {
+      "name": "Đăng ký thuế",
+      "articleCount": 2,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Hồ sơ và thông tin đăng ký thuế."
+    },
+    {
+      "name": "Thuế bảo vệ môi trường",
+      "articleCount": 2,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Danh mục hoặc chính sách thuế bảo vệ môi trường được thông báo nêu."
+    },
+    {
+      "name": "Khắc phục lỗi phần mềm kế toán",
+      "articleCount": 1,
+      "status": "REAL_NEWS_SEED_GROUP_TAG",
+      "description": "Nhãn đã định nghĩa trong seed hiện có; cần đối chiếu catalog thật trước khi dùng ID."
+    },
+    {
+      "name": "Hạ tầng IT doanh nghiệp",
+      "articleCount": 1,
+      "status": "REAL_NEWS_SEED_GROUP_TAG",
+      "description": "Nhãn đã định nghĩa trong seed hiện có; cần đối chiếu catalog thật trước khi dùng ID."
+    },
+    {
+      "name": "IIS",
+      "articleCount": 1,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Máy chủ web Microsoft IIS được đề cập trực tiếp."
+    },
+    {
+      "name": ".NET Framework",
+      "articleCount": 1,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Nền tảng .NET Framework/ASP.NET được đề cập trực tiếp."
+    },
+    {
+      "name": "Dữ liệu cá nhân",
+      "articleCount": 1,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Chính sách xử lý/bảo vệ dữ liệu cá nhân của doanh nghiệp."
+    },
+    {
+      "name": "Tiền lương",
+      "articleCount": 1,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Khoản tiền lương, tiền công và hồ sơ liên quan."
+    },
+    {
+      "name": "Lao động – BHXH",
+      "articleCount": 1,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Hồ sơ lao động và bảo hiểm xã hội."
+    },
+    {
+      "name": "Thuế nhà thầu",
+      "articleCount": 1,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Hồ sơ kê khai, quyết toán thuế nhà thầu được bài nêu."
+    },
+    {
+      "name": "Phí – lệ phí",
+      "articleCount": 1,
+      "status": "PROPOSED_TOPIC_TAG_NOT_FOUND_IN_REPO_DEFAULTS",
+      "description": "Danh mục và chính sách phí/lệ phí trong nội dung bài."
+    }
+  ],
+  "articles": [
+    {
+      "number": 1,
+      "articleId": "1080aeef-d01f-595a-872e-b1b87fa3754e",
+      "url": "https://vacom.com.vn/hoa-don-dien-tu-khoi-tao-tu-may-tinh-tien-lap-sai-chi-duoc-lap-hoa-don-thay-the-tu-01-07-2026",
+      "title": "VACOM giới thiệu cách xử lý hóa đơn máy tính tiền có sai sót",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Hóa đơn điện tử"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hóa đơn điện tử"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giải thích quy định xử lý sai sót hóa đơn, không có triệu chứng phần mềm cụ thể."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 2,
+      "articleId": "05a2ab83-70f2-5339-bd4b-3e00437fe5d3",
+      "url": "https://vacom.com.vn/thong-tu-202026tt-btc-huong-dan-thue-tndn-tu-1232026-va-ky-tinh-thue-nam-2025",
+      "title": "VACOM tổng hợp phạm vi hướng dẫn thuế TNDN trong Thông tư 20/2026",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Thuế TNDN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Thuế TNDN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giới thiệu phạm vi văn bản thuế, không phải lỗi ứng dụng."
+      },
+      "reviewFlags": [
+        "SOURCE_HAS_INCONSISTENT_EFFECTIVE_DATE_TEXT"
+      ]
+    },
+    {
+      "number": 3,
+      "articleId": "9a4d7ce7-b5ee-56aa-b92c-97706963bbc2",
+      "url": "https://vacom.com.vn/cap-nhat",
+      "title": "VACOM Online: kiểm tra và cập nhật plugin khi không nhận được hóa đơn",
+      "contentScope": "product",
+      "scopeLabel": "Sản phẩm VACOM",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "issue",
+        "articleTypeLabel": "Báo lỗi",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán",
+          "Đồng bộ",
+          "VACOM Plugin",
+          "Hóa đơn điện tử"
+        ],
+        "reuseLegacyTagNames": [
+          "Đồng bộ"
+        ],
+        "reuseBroadSeedTagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "VACOM Plugin",
+          "Hóa đơn điện tử"
+        ],
+        "productNameCandidate": "VACOM Online",
+        "productId": null,
+        "moduleId": null,
+        "reason": "Có triệu chứng không nhận được hóa đơn và hướng xử lý plugin."
+      },
+      "reviewFlags": [
+        "PRODUCT_CATALOG_MAPPING_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "number": 4,
+      "articleId": "566802d0-5e9e-5655-baf2-d1320d834cd2",
+      "url": "https://vacom.com.vn/thong-bao-cap-nhat-bo-sung-thao-tac-nhap-captcha-khi-tra-cuu-hoa-don-mtt",
+      "title": "VACOM thông báo bổ sung CAPTCHA và cập nhật plugin cho hóa đơn máy tính tiền",
+      "contentScope": "product",
+      "scopeLabel": "Sản phẩm VACOM",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Đồng bộ",
+          "VACOM Plugin",
+          "Hóa đơn điện tử",
+          "Cập nhật phần mềm"
+        ],
+        "reuseLegacyTagNames": [
+          "Đồng bộ"
+        ],
+        "reuseBroadSeedTagNames": [],
+        "newTagNamesNeedingCatalogCheck": [
+          "VACOM Plugin",
+          "Hóa đơn điện tử",
+          "Cập nhật phần mềm"
+        ],
+        "productNameCandidate": "VACOM Online",
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo thay đổi CAPTCHA/plugin, không gán loại Báo lỗi chỉ vì có ảnh hưởng luồng nhận hóa đơn."
+      },
+      "reviewFlags": [
+        "PRODUCT_CATALOG_MAPPING_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "number": 5,
+      "articleId": "b8b7a0c7-15c6-56fc-9c97-ebdbcbbcd7e0",
+      "url": "https://vacom.com.vn/lo-hong-cve-2026-142748-tren-aspnet-canh-bao-bao-mat",
+      "title": "VACOM cảnh báo riêng hai vấn đề bảo mật ASP.NET và IIS tháng 12/2026",
+      "contentScope": "infrastructure",
+      "scopeLabel": "Cảnh báo hạ tầng dùng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Hạ tầng IT doanh nghiệp"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Hạ tầng IT doanh nghiệp",
+          "Bảo mật",
+          "IIS",
+          ".NET Framework"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Hạ tầng IT doanh nghiệp"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Bảo mật",
+          "IIS",
+          ".NET Framework"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Cảnh báo bảo mật hạ tầng chung; mã CVE giữ ở error_codes, không tạo tag cho từng CVE."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 6,
+      "articleId": "3058b154-61ea-519b-be8c-0745d577060d",
+      "url": "https://vacom.com.vn/huong-dan-dong-bo-tu-dong-hoa-don-dien-tu-ve-phan-mem-ke-toan-online-vacom",
+      "title": "VACOM Online: thiết lập tự động đồng bộ hóa đơn với plugin từ 1.2.0",
+      "contentScope": "product",
+      "scopeLabel": "Sản phẩm VACOM",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "training",
+        "articleTypeLabel": "Đào tạo (HDSD)",
+        "tagNames": [
+          "Đồng bộ",
+          "VACOM Plugin",
+          "Hóa đơn điện tử"
+        ],
+        "reuseLegacyTagNames": [
+          "Đồng bộ"
+        ],
+        "reuseBroadSeedTagNames": [],
+        "newTagNamesNeedingCatalogCheck": [
+          "VACOM Plugin",
+          "Hóa đơn điện tử"
+        ],
+        "productNameCandidate": "VACOM Online",
+        "productId": null,
+        "moduleId": null,
+        "reason": "Hướng dẫn kích hoạt và cấu hình tính năng đồng bộ; không mô tả một sự cố đang xảy ra."
+      },
+      "reviewFlags": [
+        "PRODUCT_CATALOG_MAPPING_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "number": 7,
+      "articleId": "674ca27b-867c-5a0d-b050-102adb072f8d",
+      "url": "https://vacom.com.vn/toan-van-thong-tu-892026tt-btc-quy-dinh-chi-tiet-luat-quan-ly-thue-va-nghi-dinh-2522026nd-cp",
+      "title": "VACOM: tài liệu tham khảo Thông tư 89 về quản lý thuế năm 2026",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Quản lý thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Quản lý thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giới thiệu Thông tư 89 và phạm vi quản lý thuế."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 8,
+      "articleId": "424a40cf-2b2f-5598-acdc-bb851686b347",
+      "url": "https://vacom.com.vn/chinh-thuc-ghi-ban-cho-nguoi-tieu-dung-tren-hoa-don-neu-nguoi-mua-khong-cung-cap-thong-tin",
+      "title": "VACOM: thông tin người mua trên hóa đơn khi khách không cung cấp dữ liệu",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Hóa đơn điện tử"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hóa đơn điện tử"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giải đáp thông tin người mua trên hóa đơn."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 9,
+      "articleId": "136a867c-83af-5ac9-bebe-24c5b20c0f86",
+      "url": "https://vacom.com.vn/nghi-dinh-2542026nd-cp-huong-dan-luat-quan-ly-thue-ve-hoa-don-dien-tu-chung-tu-dien-tu",
+      "title": "VACOM: giới thiệu Nghị định 254 về hóa đơn và chứng từ điện tử",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Hóa đơn điện tử",
+          "Quản lý thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hóa đơn điện tử",
+          "Quản lý thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giới thiệu văn bản về hóa đơn/chứng từ điện tử."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 10,
+      "articleId": "5a323de3-c9ee-5b0a-be8c-427d2933ce6b",
+      "url": "https://vacom.com.vn/tt-212026-sua-doi-tt-802021-huong-dan-luat-quan-ly-thue-2019-va-nd-1262020-1",
+      "title": "VACOM: các nội dung sửa đổi quản lý thuế được dẫn từ Thông tư 21",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Quản lý thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Quản lý thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giới thiệu thay đổi văn bản quản lý thuế."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 11,
+      "articleId": "4b198140-0038-53c7-b473-f81370809ebc",
+      "url": "https://vacom.com.vn/chinh-sach-bao-ve-du-lieu-ca-nhan",
+      "title": "VACOM: phạm vi chính sách xử lý dữ liệu cá nhân của khách hàng",
+      "contentScope": "privacy",
+      "scopeLabel": "Chính sách dữ liệu VACOM",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Dữ liệu cá nhân",
+          "Bảo mật"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [],
+        "newTagNamesNeedingCatalogCheck": [
+          "Dữ liệu cá nhân",
+          "Bảo mật"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Chính sách dữ liệu của doanh nghiệp, không phải nội dung thuế hoặc hướng dẫn sản phẩm."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 12,
+      "articleId": "5c0f75a8-3ecf-56f5-9923-833ad18a7cab",
+      "url": "https://vacom.com.vn/thong-tu-182026tt-btc-huong-dan-moi-ve-thue-gtgt-theo-luat-thue-gtgt-2024",
+      "title": "VACOM: đọc hướng dẫn GTGT trong Thông tư 18/2026",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Thuế GTGT"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Thuế GTGT"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giới thiệu chính sách thuế GTGT."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 13,
+      "articleId": "f58e6edf-d772-5590-bd7c-dc3a236c93df",
+      "url": "https://vacom.com.vn/nghi-dinh-682026nd-cp-huong-dan-chinh-sach-thue-moi-cho-ho-kinh-doanh-va-ca-nhan-kinh-doanh-tu-nam-2026",
+      "title": "VACOM: chính sách cho hộ và cá nhân kinh doanh theo Nghị định 68",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Hộ kinh doanh",
+          "Quản lý thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hộ kinh doanh",
+          "Quản lý thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Chính sách cho hộ/cá nhân kinh doanh, không phải hướng dẫn vaShop."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 14,
+      "articleId": "7ea424cc-aa0c-5e3d-bbd6-778fb3f2ed07",
+      "url": "https://vacom.com.vn/huong-dan-ket-xuat-bctc-vao-htkk-tren-vacom-online",
+      "title": "VACOM Online: xuất XML báo cáo tài chính để nhập vào HTKK",
+      "contentScope": "product",
+      "scopeLabel": "Sản phẩm VACOM",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "training",
+        "articleTypeLabel": "Đào tạo (HDSD)",
+        "tagNames": [
+          "Báo cáo tài chính",
+          "HTKK"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [],
+        "newTagNamesNeedingCatalogCheck": [
+          "Báo cáo tài chính",
+          "HTKK"
+        ],
+        "productNameCandidate": "VACOM Online",
+        "productId": null,
+        "moduleId": null,
+        "reason": "Hướng dẫn xuất XML từ VACOM sang HTKK, không phải bài lỗi kết xuất."
+      },
+      "reviewFlags": [
+        "PRODUCT_CATALOG_MAPPING_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "number": 15,
+      "articleId": "d96a4a64-d1f2-5c16-95f6-c74a57894dff",
+      "url": "https://vacom.com.vn/loi-ich-va-thu-tuc-chuyen-ho-kinh-doanh-len-doanh-nghiep",
+      "title": "VACOM: cân nhắc thủ tục chuyển hộ kinh doanh sang doanh nghiệp",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Hộ kinh doanh"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hộ kinh doanh"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thủ tục và điều kiện chuyển đổi mô hình kinh doanh."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 16,
+      "articleId": "6dbb278b-68ba-588a-996f-b10b9f30d56f",
+      "url": "https://vacom.com.vn/toan-van-cong-van-218cst-tn-ap-dung-chung-tu-thanh-toan-khong-dung-tien-mat-khi-thanh-toan-luong",
+      "title": "VACOM: chứng từ thanh toán lương trong nội dung Công văn 218",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Thuế TNDN",
+          "Tiền lương"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Thuế TNDN",
+          "Tiền lương"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Hồ sơ thanh toán lương được dẫn trong bối cảnh chi phí thuế TNDN."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 17,
+      "articleId": "e28fd8af-1658-5785-ac7c-d75d7ad5834b",
+      "url": "https://vacom.com.vn/ke-toan",
+      "title": "VACOM Online: chuẩn bị dữ liệu kế toán theo Thông tư 99",
+      "contentScope": "product",
+      "scopeLabel": "Sản phẩm VACOM",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chế độ kế toán",
+          "Báo cáo tài chính",
+          "Cập nhật phần mềm"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [],
+        "newTagNamesNeedingCatalogCheck": [
+          "Chế độ kế toán",
+          "Báo cáo tài chính",
+          "Cập nhật phần mềm"
+        ],
+        "productNameCandidate": "VACOM Online",
+        "productId": null,
+        "moduleId": null,
+        "reason": "Nội dung cập nhật dữ liệu/chế độ kế toán theo TT99; bản tóm tắt không nêu triệu chứng lỗi."
+      },
+      "reviewFlags": [
+        "PRODUCT_CATALOG_MAPPING_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "number": 18,
+      "articleId": "a0eb6242-acd8-55f4-b35d-defe70c7f4be",
+      "url": "https://vacom.com.vn/cong-cv-4021ct-nvt-ngay-16062026-huong-dan-viec-ke-khai-thue-q22026-va-xu-ly-to-khai-thang-042026",
+      "title": "VACOM: đối chiếu hướng dẫn kê khai TNCN quý hai năm 2026",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Thuế TNCN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Thuế TNCN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông tin hướng dẫn kỳ kê khai TNCN, không phải phiên bản phần mềm."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 19,
+      "articleId": "f0534fa6-2415-57da-a0bc-8edf2f990198",
+      "url": "https://vacom.com.vn/huong-dan-su-dung-phan-mem-ke-toan-ban-hang-ho-kinh-doanh-vacom-vashop",
+      "title": "VACOM vaShop: bản hướng dẫn các phân hệ và quản lý số dư",
+      "contentScope": "product",
+      "scopeLabel": "Sản phẩm VACOM",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "training",
+        "articleTypeLabel": "Đào tạo (HDSD)",
+        "tagNames": [
+          "Hộ kinh doanh"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hộ kinh doanh"
+        ],
+        "productNameCandidate": "VACOM vaShop",
+        "productId": null,
+        "moduleId": null,
+        "reason": "Hướng dẫn dùng nhiều phân hệ vaShop; không gắn một phân hệ duy nhất cho toàn bài."
+      },
+      "reviewFlags": [
+        "PRODUCT_CATALOG_MAPPING_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "number": 20,
+      "articleId": "c2c2c2ec-3ebe-5658-a6b0-4c9c8b0fa308",
+      "url": "https://vacom.com.vn/hoa-don-thay-the-co-can-gui-mau-04ss-khong",
+      "title": "VACOM: mẫu thông báo sai sót trong tình huống hóa đơn thay thế",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Hóa đơn điện tử"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hóa đơn điện tử"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Giải đáp hồ sơ thông báo sai sót/thay thế hóa đơn."
+      },
+      "reviewFlags": [
+        "HISTORICAL_CONTEXT_KEEP_ORIGINAL_DATE"
+      ]
+    },
+    {
+      "number": 21,
+      "articleId": "f62f9bb5-b632-5ac8-a3ec-b0769866367e",
+      "url": "https://vacom.com.vn/cap-nhap-cccd-vao-bhxh-tu-ngay-01-04-2025",
+      "title": "VACOM: rà soát thông tin căn cước trong hồ sơ bảo hiểm năm 2025",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Lao động – BHXH"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Lao động – BHXH"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo cập nhật căn cước trong hồ sơ bảo hiểm theo phạm vi nguồn."
+      },
+      "reviewFlags": [
+        "HISTORICAL_CONTEXT_KEEP_ORIGINAL_DATE"
+      ]
+    },
+    {
+      "number": 22,
+      "articleId": "8c31bdb5-17ad-583d-9f0f-afa144fbc30e",
+      "url": "https://vacom.com.vn/quy-trinh-hoan-thue-thu-nhap-ca-nhan-tncn",
+      "title": "VACOM: chuẩn bị dữ liệu người lao động cho quy trình hoàn TNCN",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Thuế TNCN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Thuế TNCN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông tin quy trình hoàn TNCN, không phải hướng dẫn thao tác phần mềm VACOM."
+      },
+      "reviewFlags": [
+        "HISTORICAL_CONTEXT_KEEP_ORIGINAL_DATE"
+      ]
+    },
+    {
+      "number": 23,
+      "articleId": "a240b4c3-9e41-52f3-b54a-e751cde10d3f",
+      "url": "https://vacom.com.vn/ca-nhan-kinh-doanh-nen-chon-thue-khoan-hay",
+      "title": "VACOM: trao đổi lựa chọn phương pháp thuế hộ kinh doanh tại thời điểm 2025",
+      "contentScope": "accounting",
+      "scopeLabel": "Thuế/kế toán áp dụng chung",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "Hộ kinh doanh"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "Hộ kinh doanh"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Trao đổi phương pháp thuế hộ kinh doanh tại thời điểm bài đăng."
+      },
+      "reviewFlags": [
+        "HISTORICAL_CONTEXT_KEEP_ORIGINAL_DATE"
+      ]
+    },
+    {
+      "number": 24,
+      "articleId": "f84a7323-d0a1-500d-8deb-8f7ad7150ac9",
+      "url": "https://vacom.com.vn/htkk-589-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM giới thiệu HTKK 5.8.9 hỗ trợ hồ sơ đăng ký thuế 20-ĐKT-TH",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Đăng ký thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Đăng ký thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo phiên bản HTKK có thay đổi hồ sơ đăng ký thuế."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 25,
+      "articleId": "761e73ae-89ef-5c27-9f0d-cc77f56a00f7",
+      "url": "https://vacom.com.vn/htkk-586-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM giới thiệu thay đổi quyết toán TNCN trong HTKK 5.8.6",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNCN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNCN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo HTKK liên quan quyết toán TNCN."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 26,
+      "articleId": "c4f8cfc9-cb3c-5953-837b-dc8b7bbadb93",
+      "url": "https://vacom.com.vn/htkk-584-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM giới thiệu HTKK 5.8.4 và bộ mẫu theo Thông tư 89",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế GTGT"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế GTGT"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo HTKK với nhóm mẫu GTGT được nêu."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 27,
+      "articleId": "8421fd85-e5ec-527e-b642-85880ecc60ad",
+      "url": "https://vacom.com.vn/htkk-583-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.8.3 sửa điều kiện nhập chỉ tiêu và kỳ kê khai nhà thầu",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế nhà thầu"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế nhà thầu"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Release note sửa điều kiện dữ liệu của HTKK; không đồng nhất với bài chẩn đoán lỗi người dùng."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 28,
+      "articleId": "6556bb5b-bb94-5750-8a76-2e2911ee7ab1",
+      "url": "https://vacom.com.vn/htkk-582-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: các nhóm quy định được HTKK 5.8.2 hỗ trợ",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo nhiều thay đổi quản lý thuế của HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 29,
+      "articleId": "99ec6ba4-58fd-5311-9633-abb8ddcb1d31",
+      "url": "https://vacom.com.vn/htkk-581-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.8.1 điều chỉnh mẫu 06/TNCN và dữ liệu hoàn thuế",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNCN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNCN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo cập nhật biểu mẫu HTKK dù nội dung có sửa kiểm tra dữ liệu."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 30,
+      "articleId": "5a5aca27-ce76-507b-b285-6fb86c172cac",
+      "url": "https://vacom.com.vn/htkk-580-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.8.0 cập nhật lựa chọn cơ quan nhận hồ sơ",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế",
+          "Thuế GTGT"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế",
+          "Thuế GTGT"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo cập nhật nơi tiếp nhận/mẫu GTGT của HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 31,
+      "articleId": "16b1df76-90e7-5656-8b73-f84402686d28",
+      "url": "https://vacom.com.vn/htkk-579-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.9 bổ sung khả năng lập hồ sơ theo Thông tư 89",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNDN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNDN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo HTKK có mẫu TNDN được nêu."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 32,
+      "articleId": "ee546d51-1214-58a8-9e8a-1acbf53535cd",
+      "url": "https://vacom.com.vn/htkk-578-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.8 cập nhật danh mục địa bàn và báo cáo tài chính",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Báo cáo tài chính",
+          "Quản lý thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Báo cáo tài chính",
+          "Quản lý thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo danh mục địa bàn và báo cáo tài chính trên HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 33,
+      "articleId": "a2e08a4f-afc6-54a5-a2fb-549988ebbfff",
+      "url": "https://vacom.com.vn/htkk-577-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.7 thêm biểu dữ liệu vận chuyển và sửa báo cáo",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Báo cáo tài chính"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Báo cáo tài chính"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo bổ sung biểu và sửa báo cáo, không phải bài lỗi VACOM."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 34,
+      "articleId": "832c4b32-a58e-560f-8d49-2d889d3c3285",
+      "url": "https://vacom.com.vn/htkk-556-phan-mem-ho-tro-ke-khai-moi-nhat-1",
+      "title": "VACOM: thông báo HTKK có số phiên bản khác nhau giữa tiêu đề và nội dung",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo có mâu thuẫn số phiên bản; cần đối chiếu nguồn trước khi công khai."
+      },
+      "reviewFlags": [
+        "VERIFY_SOURCE_VERSION_BEFORE_PUBLICATION"
+      ]
+    },
+    {
+      "number": 35,
+      "articleId": "51045590-1ab5-5ee8-a2f0-1e8df153bebc",
+      "url": "https://vacom.com.vn/htkk-575-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.5 và các chế độ báo cáo được thông báo hỗ trợ",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Chế độ kế toán",
+          "Báo cáo tài chính"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Chế độ kế toán",
+          "Báo cáo tài chính"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo hỗ trợ các chế độ/bộ báo cáo trong HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 36,
+      "articleId": "f5aed0d3-858b-58cf-b719-1cab7fac7405",
+      "url": "https://vacom.com.vn/htkk-574-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.4 sửa thông tin trên các mẫu khai theo TT89 và TT90",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Đăng ký thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Đăng ký thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo chỉnh biểu mẫu theo TT89/TT90, không phải lỗi VACOM."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 37,
+      "articleId": "c9244386-b94f-5c1b-827c-b4ccf7842368",
+      "url": "https://vacom.com.vn/htkk-573-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.3 bổ sung mẫu liên quan tài sản mã hóa và gia hạn thuế",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo biểu mẫu và gia hạn thuế trong HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 38,
+      "articleId": "a7879651-f5f5-5530-9489-2c07ebfc3419",
+      "url": "https://vacom.com.vn/htkk-571-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.1 thay đổi kiểm tra phụ lục giảm thuế",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế GTGT"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế GTGT"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo thay đổi kiểm tra phụ lục GTGT trong HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 39,
+      "articleId": "08102477-aece-58b4-be90-6fd318a4c137",
+      "url": "https://vacom.com.vn/htkk-570-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.0 điều chỉnh kiểm tra mốc ngày trên mẫu TNDN",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "issue",
+        "tagNames": [
+          "Khắc phục lỗi phần mềm kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNDN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNDN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo kiểm tra mốc ngày trên biểu TNDN trong HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 40,
+      "articleId": "bf221957-df59-5e7e-9f8f-7769dfca4d18",
+      "url": "https://vacom.com.vn/htkk-557-phan-mem-ho-tro-ke-khai-moi-nhat-1",
+      "title": "VACOM: HTKK 5.6.9 cập nhật danh mục phí và các phụ lục liên quan",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Phí – lệ phí"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Phí – lệ phí"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo danh mục phí/lệ phí của HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 41,
+      "articleId": "1dd0a380-ab3c-5ba1-ae41-38f4fe9cf54a",
+      "url": "https://vacom.com.vn/htkk-568-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.6.8 cập nhật địa bàn và kỳ kê khai TNCN",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế",
+          "Thuế TNCN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Quản lý thuế",
+          "Thuế TNCN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo địa bàn và kỳ khai TNCN của HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 42,
+      "articleId": "586a2c11-5b54-5e2f-8912-fd2163f12368",
+      "url": "https://vacom.com.vn/thong-bao-nang-cap-ung-dung-ho-tro-ke-khai-htkk-phien-ban-567",
+      "title": "VACOM: HTKK 5.6.7 thêm mã thuế bảo vệ môi trường theo thông báo",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế bảo vệ môi trường"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế bảo vệ môi trường"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo danh mục thuế bảo vệ môi trường của HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 43,
+      "articleId": "7a2da591-17af-56a8-93f8-34021f9e17cb",
+      "url": "https://vacom.com.vn/htkk-565-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.6.5 bổ sung mẫu thuế TNDN theo Thông tư 21",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNDN"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế TNDN"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo mẫu TNDN trong HTKK."
+      },
+      "reviewFlags": []
+    },
+    {
+      "number": 44,
+      "articleId": "ec3d9485-2d8e-57d5-af78-3d82b9275302",
+      "url": "https://vacom.com.vn/htkk-572-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "title": "VACOM: HTKK 5.7.2 và danh mục thuế của xăng dầu tại mốc thông báo",
+      "contentScope": "htkk",
+      "scopeLabel": "HTKK (phần mềm bên ngoài VACOM)",
+      "currentSeed": {
+        "articleType": "news",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "productId": null,
+        "moduleId": null
+      },
+      "proposal": {
+        "articleType": "news",
+        "articleTypeLabel": "Tin tức",
+        "tagNames": [
+          "Chính sách Thuế – Kế toán",
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế bảo vệ môi trường"
+        ],
+        "reuseLegacyTagNames": [],
+        "reuseBroadSeedTagNames": [
+          "Chính sách Thuế – Kế toán"
+        ],
+        "newTagNamesNeedingCatalogCheck": [
+          "HTKK",
+          "Cập nhật phần mềm",
+          "Thuế bảo vệ môi trường"
+        ],
+        "productNameCandidate": null,
+        "productId": null,
+        "moduleId": null,
+        "reason": "Thông báo chính sách/danh mục thuế nhiên liệu tại thời điểm phiên bản HTKK."
+      },
+      "reviewFlags": []
+    }
+  ],
+  "databaseApplied": false,
+  "classificationVersion": "vacom-classification:v1"
+}

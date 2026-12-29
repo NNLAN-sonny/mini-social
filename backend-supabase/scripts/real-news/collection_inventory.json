@@ -1,0 +1,3441 @@
+{
+  "totalCandidates": 481,
+  "counts": {
+    "INCLUDED": 255,
+    "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE": 43,
+    "PROMOTIONAL_EVENT_OR_RECRUITMENT": 17,
+    "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED": 17,
+    "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE": 25,
+    "OLDER_THAN_PREFERRED_WINDOW": 59,
+    "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE": 59,
+    "DUPLICATE_TITLE_OR_EDITION": 6
+  },
+  "items": [
+    {
+      "url": "https://fast.com.vn/thong-tu-193-2026-tt-btc-doanh-nghiep-duoc-tam-trich-lap-du-phong-theo-quy-tu-nam-2026",
+      "source": "fast",
+      "sourceDate": "2026-12-29T11:23:35",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f42477b0ee54ee8c1309fcf4af3b4daea2cbd6e6534b98ab48a8a987dc74b632"
+    },
+    {
+      "url": "https://fast.com.vn/tt-193-2026-tt-btc-thay-the-tt-48-2019-tt-btc-ve-trich-lap-du-phong-tai-doanh-nghiep",
+      "source": "fast",
+      "sourceDate": "2026-12-29T09:23:29",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "348be71512eac0db78262372f37f3ace9590434ef785073c25f45a1fd524c924"
+    },
+    {
+      "url": "https://fast.com.vn/thong-bao-lich-nghi-tet-duong-lich-2027",
+      "source": "fast",
+      "sourceDate": "2026-12-29T08:20:17",
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "665d7cb5d7c1767601bee6dcee15af7fc162fd78219d556e868c55041106e745"
+    },
+    {
+      "url": "https://fast.com.vn/noi-dung-moi-ve-nghi-dinh-441-2026-nd-cp-sua-doi-nghi-dinh-320-2025-nd-cp",
+      "source": "fast",
+      "sourceDate": "2026-12-29T08:00:20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d33c81c601d40c2b41a693d7db82b818a5284ecfa09112515143eb3ad08fb2aa"
+    },
+    {
+      "url": "https://fast.com.vn/5-chu-de-noi-bat-ve-erp-can-luu-y-nam-2026",
+      "source": "fast",
+      "sourceDate": "2026-12-28T16:00:22",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "806f832abe4d3016b4018e47565580504678d0e229636526223c578c0d69471a"
+    },
+    {
+      "url": "https://fast.com.vn/mau-hop-dong-gop-von-la-gi",
+      "source": "fast",
+      "sourceDate": "2026-12-28T14:37:00",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "8b63a6b68b885c1f3c44528aaf189bfcd18fc634d368643767c9f6b3fcacae75"
+    },
+    {
+      "url": "https://fast.com.vn/doanh-nghiep-phai-chuan-bi-gi-khi-thuc-hien-ifrs",
+      "source": "fast",
+      "sourceDate": "2026-12-28T10:00:56",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d394493392b8fc186c8c3f08822a2e426f1cd9d6424e1b7c8090144bf56f6546"
+    },
+    {
+      "url": "https://fast.com.vn/han-nop-bao-cao-tai-chinh",
+      "source": "fast",
+      "sourceDate": "2026-12-28T09:38:10",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "072d7624abbf7557a969d24f497e3c10e2773bec27250940fbedf9011ef6c110"
+    },
+    {
+      "url": "https://fast.com.vn/hoa-don-dien-tu-khoi-tao-tu-may-tinh-tien-quy-dinh",
+      "source": "fast",
+      "sourceDate": "2026-12-28T09:27:57",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "281adf7fe91f35b117ba3f4b671412bf8f0468596afec74ed0e91e9f2e71d4e7"
+    },
+    {
+      "url": "https://fast.com.vn/fast-smartwork-da-dang-tinh-nang-ho-tro-quan-ly-va-van-hanh-doanh-nghiep",
+      "source": "fast",
+      "sourceDate": "2026-12-28T08:00:54",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "07894cfa556588acabe91295a5bcc39aa89153392b9aab5a8917257145b8ef7f"
+    },
+    {
+      "url": "https://fast.com.vn/genai-trong-erp-ung-dung-va-cach-trien-khai-hieu-qua",
+      "source": "fast",
+      "sourceDate": "2026-12-28T08:00:38",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "4a55df10f262a55f310bb82632e038344e236d31cf76451f72c81f4564fead54"
+    },
+    {
+      "url": "https://fast.com.vn/don-bay-tai-chinh-la-gi-cong-thuc-va-cach-su-dung",
+      "source": "fast",
+      "sourceDate": "2026-12-27T16:00:07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "55ba89d2e11ffe4f9fa881fc4f48502f2fe98dc09218a58c89c568d10e4add48"
+    },
+    {
+      "url": "https://fast.com.vn/cac-truong-hop-mien-giam-thue-tncn-tu-1-7-2026",
+      "source": "fast",
+      "sourceDate": "2026-12-27T15:00:47",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8eb854089583ecfd8d88def6bf0b5e0c5ee82af5493ca38af0a4342facc44e22"
+    },
+    {
+      "url": "https://fast.com.vn/tai-cau-truc-doanh-nghiep-la-gi-quy-trinh-loi-ich-va-xu-huong",
+      "source": "fast",
+      "sourceDate": "2026-12-27T08:00:22",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "6f2711d73d327fe4eaaa73ed098e21830583b671b2a552fcce52de31d8cfaaaf"
+    },
+    {
+      "url": "https://fast.com.vn/huong-dan-ho-kinh-doanh-ke-khai-giam-30-thue-tncn-nam-2026-2027",
+      "source": "fast",
+      "sourceDate": "2026-12-27T08:00:14",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "1a3f3511ad024907d6fee2e9077b9ad6f88765e47dada953545928a14f7aca25"
+    },
+    {
+      "url": "https://fast.com.vn/agentic-ai-la-gi-cach-hoat-dong-va-ung-dung-trong-doanh-nghiep",
+      "source": "fast",
+      "sourceDate": "2026-12-26T16:00:10",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "b712cc53526efcc4e0d3d768790a75986c2c191da3cb23c7f9fc3f8203a0c709"
+    },
+    {
+      "url": "https://fast.com.vn/doanh-nghiep-chia-tach-co-duoc-giam-30-thue-tndn",
+      "source": "fast",
+      "sourceDate": "2026-12-26T15:00:44",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b74f427b4716f007def37949a5ff264e85362bfe243a371507593802b3d8d493"
+    },
+    {
+      "url": "https://fast.com.vn/nghi-dinh-398-2026-nd-cp-giam-30-thue-tncn-tndn",
+      "source": "fast",
+      "sourceDate": "2026-12-26T10:39:27",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ec1333992c33c08386550c15dd7d494be436832f7e79fb4c4fbecc5a4f4818c6"
+    },
+    {
+      "url": "https://fast.com.vn/ai-agent-trong-erp-ung-dung-va-loi-ich-cho-doanh-nghiep",
+      "source": "fast",
+      "sourceDate": "2026-12-26T08:00:44",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7079bb5c958336c43136d2643b543540a7a836ac2477288366ada73657ece318"
+    },
+    {
+      "url": "https://fast.com.vn/chiet-khau-dong-tien-dcf-la-gi-cong-thuc-va-cach-tinh-chiet-khau-dong-tien",
+      "source": "fast",
+      "sourceDate": "2026-12-25T16:00:58",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "6e82ac46a8202c20fe06b66343ceba35e740e8a8e0f0a7277fcbd6418ca22a8c"
+    },
+    {
+      "url": "https://fast.com.vn/cong-van-20931-btc-cst-ket-thuc-giam-2-thue-gtgt-tu-2027",
+      "source": "fast",
+      "sourceDate": "2026-12-25T11:18:35",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c5f8c55e5f2b0f1a3de41a45c0feb2659f4898793c189ca6e9db32c79b7def4c"
+    },
+    {
+      "url": "https://fast.com.vn/digital-twin-la-gi-ung-dung-va-xu-huong-ban-sao-so-moi-nhat",
+      "source": "fast",
+      "sourceDate": "2026-12-25T08:00:57",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "f9a465e5b9644315c29596200bc330726b592b26acb722be33b83c3710b04278"
+    },
+    {
+      "url": "https://fast.com.vn/tu-duy-ai-first-la-gi-lo-trinh-trien-khai-cho-doanh-nghiep",
+      "source": "fast",
+      "sourceDate": "2026-12-24T16:00:09",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "be4c164937b9b0e47649010fd2e78b9220ae96f162d967ecb303f9fce18bfcf3"
+    },
+    {
+      "url": "https://fast.com.vn/phu-cap-xang-xe-co-tinh-thue-tncn-khong",
+      "source": "fast",
+      "sourceDate": "2026-12-24T14:54:41",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8441bf540685007a9050bfd26cc3eec85071c025ca7a77be61422fe31cdda0da"
+    },
+    {
+      "url": "https://fast.com.vn/wacc-la-gi-cong-thuc-tinh-va-cach-ung-dung-hieu-qua",
+      "source": "fast",
+      "sourceDate": "2026-12-24T08:00:02",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f1e67ac3c4a9ef935f0b4188b51213201c890e6ed29f54e233d660a5f175a883"
+    },
+    {
+      "url": "https://fast.com.vn/ma-tran-ansoff-la-gi-4-chien-luoc-tang-truong-hieu-qua",
+      "source": "fast",
+      "sourceDate": "2026-12-23T16:00:48",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "99aff1c93b3d1505b0a08f19b035e2eec4eae15b3cd2f6e31214d3b1da869667"
+    },
+    {
+      "url": "https://fast.com.vn/fast-business-online-tich-hop-claude-chatgpt-gemini-nang-cao-hieu-qua-khai-thac-du-lieu",
+      "source": "fast",
+      "sourceDate": "2026-12-23T10:32:41",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "841da873c7e628f8733350b5978b93ceb41904d4832cd8981e8028aaf0ff7e55"
+    },
+    {
+      "url": "https://fast.com.vn/hoi-thao-online-mien-phi-diem-moi-ve-thue-tndn-tncn-va-quyet-toan-thue-2026",
+      "source": "fast",
+      "sourceDate": "2026-12-23T09:00:34",
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "d1d8443d55250f9765116a38ae369fad261ee04097c7de8c937942bc320b549c"
+    },
+    {
+      "url": "https://fast.com.vn/7-ung-dung-ai-thuc-te-trong-quan-ly-san-xuat",
+      "source": "fast",
+      "sourceDate": "2026-12-23T08:00:04",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "769f14fcf87601d9edc5ae4679eb9c3623ab0654b44890c0ce34fb8a65a084ef"
+    },
+    {
+      "url": "https://fast.com.vn/diem-moi-ho-kinh-doanh-can-biet-khi-buoc-sang-ky-tinh-thue-nam-2027",
+      "source": "fast",
+      "sourceDate": "2026-12-22T14:21:04",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f585e3f8af19e9f96246a6ab56fc43d223c548ecda7a4edd035047af2c00105f"
+    },
+    {
+      "url": "https://itsystems.vn/loi-550-5-7-1-unable-to-relay",
+      "source": "itsystems",
+      "sourceDate": "2026-12-29T09:20:46",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "5288a5f8677a2b12f30e5319325775434b4affc1f960c1ae691258b3aecc381b"
+    },
+    {
+      "url": "https://itsystems.vn/loi-rpc-server-is-unavailable-0x800706ba-veeam",
+      "source": "itsystems",
+      "sourceDate": "2026-12-28T15:23:53",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7a89f7eb9021c88eca0b0272e25ffa5b2748e128377282bec02bc8f32f7fa1f1"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-fragnesia-cve-2026-46300",
+      "source": "itsystems",
+      "sourceDate": "2026-12-28T09:46:16",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "73f7a6aa06cd9732c7707544b0c458264a39671cb6d46670a31785197dee2d2e"
+    },
+    {
+      "url": "https://itsystems.vn/loi-teams-caa20004-caa70004-khong-dang-nhap-duoc",
+      "source": "itsystems",
+      "sourceDate": "2026-12-28T09:27:06",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "5f9929a9d2869439d902a58dec9805f51cf24c5454f6863936caea9774cc96ec"
+    },
+    {
+      "url": "https://itsystems.vn/loi-windows-update-0x80070643-0x800f0922",
+      "source": "itsystems",
+      "sourceDate": "2026-12-27T15:23:51",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9d4c733f3234158330a19544c32efcbf3f8127ffe590f061d5dace7f09d0e949"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-openssh-cve-2026-123158",
+      "source": "itsystems",
+      "sourceDate": "2026-12-27T09:50:53",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "d1054e3819c2d759908bd5253e69e1adde570f08bf99c1194722656112c882ff"
+    },
+    {
+      "url": "https://itsystems.vn/loi-550-5-7-124-khong-gui-duoc-email-vao-nhom",
+      "source": "itsystems",
+      "sourceDate": "2026-12-27T09:18:34",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "5ffaf84c87944bc98e7b4702573052ae4c38052268ef92708955d3ff7e5b6139"
+    },
+    {
+      "url": "https://itsystems.vn/loi-veeam-failed-to-create-vm-snapshot-cbt",
+      "source": "itsystems",
+      "sourceDate": "2026-12-26T15:23:14",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f54cbb85ced92e646aa08ce83395108df5410fddee020992917e4d637251fbe5"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-synology-mailplus-cve-2026-13136",
+      "source": "itsystems",
+      "sourceDate": "2026-12-26T09:45:49",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "9641d8372dba3213a0e72188190f0e33f4c586d43edf98a30ee239c802f386b7"
+    },
+    {
+      "url": "https://itsystems.vn/loi-aadsts700016-aadsts65001-ung-dung-chua-duoc-cap-quyen",
+      "source": "itsystems",
+      "sourceDate": "2026-12-26T09:21:03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7b903deb7df8c5272d0b351a2ec2261a5d66336898738c68b722d3c26f91db52"
+    },
+    {
+      "url": "https://itsystems.vn/loi-remote-desktop-0x204-0x104",
+      "source": "itsystems",
+      "sourceDate": "2026-12-25T15:18:29",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d051399602b24ddb1bba3829b2fd0ed001ae139ca9d8936cf6e86cdde9fdabda"
+    },
+    {
+      "url": "https://itsystems.vn/loi-451-4-7-500-699-microsoft-365-tam-hoan-nhan-thu",
+      "source": "itsystems",
+      "sourceDate": "2026-12-25T09:13:14",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "161db6fdf3fdcd4df1b786b71fdab702a79ad61b262635995c2d059f19a7b424"
+    },
+    {
+      "url": "https://itsystems.vn/loi-fortigate-ipsec-vpn-phase-1-khong-len",
+      "source": "itsystems",
+      "sourceDate": "2026-12-24T15:15:09",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "51f1bea7fb97cc5d7488694f4d5a16537861007d847bcc5fab3bdc08141fe1a0"
+    },
+    {
+      "url": "https://itsystems.vn/loi-aadsts50126-aadsts50053-sai-mat-khau-tai-khoan-bi-khoa",
+      "source": "itsystems",
+      "sourceDate": "2026-12-23T15:20:17",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "341ba263dc14f8954f120c89f3215f89d221c203c95d10f7ad9325584bba4d90"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-proxmox-ve-cve-2026-157312",
+      "source": "itsystems",
+      "sourceDate": "2026-12-23T09:45:01",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "a1c40680781ade3b6324d81f8c5b09d830a10fb11cf7618a8a7893a14e0120a6"
+    },
+    {
+      "url": "https://itsystems.vn/loi-group-policy-event-id-1058-1030",
+      "source": "itsystems",
+      "sourceDate": "2026-12-23T09:21:48",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d42ae4b97351c9ab286a48bb074467cbcdf822aa50fa82081971c5a32f12a8ab"
+    },
+    {
+      "url": "https://itsystems.vn/loi-554-5-2-2-552-5-2-2-mailbox-full-hop-thu-day",
+      "source": "itsystems",
+      "sourceDate": "2026-12-22T15:19:20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a5421f18cc658ffa4ec49cbbb4e3441da2acae0c138bf271f6c6b8666d2819ab"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-camera-ip",
+      "source": "itsystems",
+      "sourceDate": "2026-12-22T09:47:00",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "89b9240c785fae2037986e65600614d1ca81939822e15198e633e24b53edbd4f"
+    },
+    {
+      "url": "https://itsystems.vn/loi-hyper-backup-restore-only-timeout-integrity-check",
+      "source": "itsystems",
+      "sourceDate": "2026-12-22T09:17:49",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3d5cef9c9017f8f7b0a4b0b7728bdc712eca147d4155118d6ecfbe27db409baf"
+    },
+    {
+      "url": "https://itsystems.vn/loi-aadsts53003-bi-conditional-access-chan",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T15:18:05",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3d2c2c85790267eb7fc65996369471db3fb8d052f3f676f161c1f20ecdeff972"
+    },
+    {
+      "url": "https://itsystems.vn/lap-camera-nha-hang-khach-san",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T14:12:02",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "e06050c914b5dede26d789855883fb4ac9590c5e528e26e2590bba1c7526cbb5"
+    },
+    {
+      "url": "https://itsystems.vn/pms-khach-san-ngung-hoat-dong",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T14:11:58",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "eef5d19b313bc27d579315027dbe4d563e417a344b475e58493a5a0df8c26e44"
+    },
+    {
+      "url": "https://itsystems.vn/thue-nhan-vien-it-hay-thue-dich-vu-it",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T14:11:55",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "e3b44f8aab17c6d8c3042c577e553ee060f3d8cc32175b17c43890c75fb5edbf"
+    },
+    {
+      "url": "https://itsystems.vn/wifi-cho-nha-hang-quan-cafe",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T14:11:52",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "b53b9a740e5369f425b890bab1c368fd9855bad7959833f97cd061fdc8485299"
+    },
+    {
+      "url": "https://itsystems.vn/wifi-cho-khach-san",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T14:11:50",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "cbb86d2dcce1802ce904df87c506963007bc638271e12d01b5a7481e17c66f12"
+    },
+    {
+      "url": "https://itsystems.vn/ket-noi-may-in-bill-qua-mang-lan",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T14:11:47",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8c069e97d22b8b2f7aa95fd34b5d89d480d9541827a629f73d9c0275073e8bf0"
+    },
+    {
+      "url": "https://itsystems.vn/may-in-bill-khong-in-duoc",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T14:11:43",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "aaf82349ca5d74ebaa8a5e6dab450520c5a70a152b2ed7c896b30aedda00070d"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-esxi-cve-2026-123910",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T09:45:27",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "b5d68af9130faad38e26f5a1c5385f7f82c8a23dd7a9e72200216c897225b0de"
+    },
+    {
+      "url": "https://itsystems.vn/loi-credssp-encryption-oracle-remediation-remote-desktop",
+      "source": "itsystems",
+      "sourceDate": "2026-12-21T09:31:31",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "4758746cd4f878aa5888e1bf3cc1aa3bf3cde469e602cbe172c04b6a2aaab9fa"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-draytek-cve-2026-151937",
+      "source": "itsystems",
+      "sourceDate": "2026-12-20T16:57:54",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "a7c8c6ea498af11bd4c492830d9da661595c55b29966ef50f7fc04f8a1404b3e"
+    },
+    {
+      "url": "https://www.webketoan.vn/hoi-thao-online-mien-phi-diem-moi-ve-thue-tndn-tncn-va-quyet-toan-thue-2026",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-28T14:27:35",
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "d1d8443d55250f9765116a38ae369fad261ee04097c7de8c937942bc320b549c"
+    },
+    {
+      "url": "https://www.webketoan.vn/ma09-may-cu-van-chay-co-nen-thay-moi",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-25T05:09:03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "02bfd30f1eed65b939bf862de95143c5c800a29c2c35bc0e162c118ea0e7dae2"
+    },
+    {
+      "url": "https://www.webketoan.vn/natif-ho-tro-lai-suat-vay-doi-moi-cong-nghe",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-22T11:51:36",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "34fd1dbe8086cf00033d49b109d83c1bb61b5161870073d7080b1f96a412db2d"
+    },
+    {
+      "url": "https://www.webketoan.vn/ma08-don-hang-tang-co-nen-mua-them-may",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-21T19:12:29",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "0af6be08ba106490d39d68f5306ceb350b40f10dc0ec52d2ba807a4c34eadce4"
+    },
+    {
+      "url": "https://www.webketoan.vn/ma07-tu-van-hanh-hay-thue-ngoai",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-21T18:52:39",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "6e41cb593e00a2ab42151321f170322efe8fe9bb15c1204f8fd1b403e38a4d44"
+    },
+    {
+      "url": "https://www.webketoan.vn/checklist-ra-soat-chi-phi-tra-truoc-va-chi-phi-phai-tra-khi-khoa-so-cuoi-nam",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-21T06:08:38",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "68b62db7b2241dde4eb10584e8fd4239ccbad0f639d7fb97fdb01ec752a0f380"
+    },
+    {
+      "url": "https://www.webketoan.vn/luat-bao-ve-du-lieu-ca-nhan-91-2025-qh15-doanh-nghiep-can-ra-soat-gi",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-19T06:07:07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "69a37430e2ad2aeb4db5302754ee487dec2c0dbc91fe6e209586b2c660148a3e"
+    },
+    {
+      "url": "https://www.webketoan.vn/day-chuyen-bao-lo-tiep-tuc-hay-tam-ngung",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-17T07:00:04",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9c6ac4873291ccfedcd1aaa5632ffbfbeb3e33222c5910cc170e4accba82e011"
+    },
+    {
+      "url": "https://www.webketoan.vn/ban-ban-thanh-pham-hay-che-bien-tiep",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-15T19:17:08",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "44a3f4ec8f0e87489975fe384fcf9a68979051b85a8657b2d4abb5069d25159e"
+    },
+    {
+      "url": "https://www.webketoan.vn/mfca-ke-toan-chi-phi-dong-nguyen-vat-lieu",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-12T06:30:24",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a796c55d4a738a13374c9642469ffb57334380891a25e590619911fa3104ea87"
+    },
+    {
+      "url": "https://www.webketoan.vn/cong-suat-gioi-han-nen-uu-tien-san-pham-nao",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-11T06:11:34",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "200c0546aae5839b78b576efaf3b08699a0d89149bd6f4ec829c44011901e150"
+    },
+    {
+      "url": "https://www.webketoan.vn/mfca-chi-phi-ton-that-nguyen-vat-lieu",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-11T05:50:58",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b1392f1ee8d534622091b8b90ab37a467e4c7184f5bb6d45da6fe820e77f6a75"
+    },
+    {
+      "url": "https://www.webketoan.vn/chi-phi-cong-suat-khong-su-dung",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-09T05:08:42",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c84105cea440a80a76ab9600cbbaf2b8f9f0809539e8cbf3913e7855caba2230"
+    },
+    {
+      "url": "https://www.webketoan.vn/san-pham-dang-bao-lo-co-nen-ngung-san-xuat",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-08T19:09:53",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "1ee21291a9a512aa81da1e4f192f640aff96be6c5693bd9ee48e1697ad7f06af"
+    },
+    {
+      "url": "https://www.webketoan.vn/co-nen-nhan-don-hang-dac-biet-gia-thap",
+      "source": "webketoanvn",
+      "sourceDate": "2026-12-03T11:21:49",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c4d0d2303a69aee3b1475c40257d27af308f5489a52cc8224fae883825eddaa2"
+    },
+    {
+      "url": "https://www.webketoan.vn/tu-san-xuat-hay-mua-ngoai-make-or-buy",
+      "source": "webketoanvn",
+      "sourceDate": "2026-11-30T05:33:11",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "545810ed6d68c70f551503c8a8367864b096ceb64a4aa1cc84dd055070b03f7a"
+    },
+    {
+      "url": "https://www.webketoan.vn/ai-lam-ke-toan-re-hon-cfo-tinh-chi-phi-trien-khai",
+      "source": "webketoanvn",
+      "sourceDate": "2026-11-26T07:43:29",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a5c9ddcc0f2ec888c4d8bf2f06bf63807c4199d50d89ddcf039a76b8b6b9e8f3"
+    },
+    {
+      "url": "https://www.webketoan.vn/ban-dong-hanh-webketoan-hoat-dong-nhu-the-nao",
+      "source": "webketoanvn",
+      "sourceDate": "2026-11-24T18:00:37",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "3f62a7ccaad4d223106e27af20a380e536613d8c3fffe8f537a698a87b065d72"
+    },
+    {
+      "url": "https://www.webketoan.vn/gia-thanh-san-xuat-bi-lech-7-nguyen-nhan-can-kiem-tra-truoc-khi-sua-so",
+      "source": "webketoanvn",
+      "sourceDate": "2026-11-22T21:14:28",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "89c6696ea9a4493cd8ce16dfc7c1d80755cbe087bff2405359a50bd31f13001f"
+    },
+    {
+      "url": "https://www.webketoan.vn/doanh-thu-tang-loi-nhuan-van-mong",
+      "source": "webketoanvn",
+      "sourceDate": "2026-11-19T07:55:25",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d71c531768e43f37e601fd200fcc09681bd13a027d9ad8540a787859ca54f6d8"
+    },
+    {
+      "url": "https://www.webketoan.vn/du-lieu-ke-toan-khach-hang-vao-ai-5-lop-kiem-soat",
+      "source": "webketoanvn",
+      "sourceDate": "2026-11-10T07:34:12",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "85f2ee0fddf8c87911b96baf775de36c453e2d836bb7f8538593cf1a775ab880"
+    },
+    {
+      "url": "https://www.webketoan.vn/thieu-nguyen-lieu-ai-giup-cfo-uu-tien-don-hang",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-29T18:13:07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "045abec0242c6219294107000bdad5773f8bf70ca532734cc5cdd38834a034f1"
+    },
+    {
+      "url": "https://www.webketoan.vn/ai-ke-toan-vien-tre-hoc-nghe-bang-cach-nao",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-26T20:10:16",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "958d1f0e245f364263ea8f1cc38ded6a2924060ad95aa8ef93e0ee2483b21756"
+    },
+    {
+      "url": "https://www.webketoan.vn/vi-sao-ai-biet-doc-hoa-don-nhung-van-chua-hieu-doanh-nghiep",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-26T11:24:15",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ee3169f1861f3f67efda3ffdc51551285e3e2009a381b4461a10143b9353fb96"
+    },
+    {
+      "url": "https://www.webketoan.vn/ai-lam-sai-ai-chiu-trach-nhiem-nam-nguyen-tac-ke-toan",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-19T16:14:57",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "26bbdf1ea5135605e03f4446e64c23ccfff205e0ad1748194972172f8db6300b"
+    },
+    {
+      "url": "https://www.webketoan.vn/danh-gia-ai-ke-toan-kiem-thu-du-lieu-thuc-te",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-19T15:38:40",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c68afd808add1ca4bdcaab469202aeb7363823fab9e8dd0868cdd0827b585a9c"
+    },
+    {
+      "url": "https://www.webketoan.vn/hieu-thuat-ngu-ai-llm-skill-mcp-agent-harness",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-15T11:27:50",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "552df9ea9eed22e7d7c542f5af588d067a9163a2d37713770f9647f1d33ee00c"
+    },
+    {
+      "url": "https://www.webketoan.vn/ai-verification-burden-cfo",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-14T05:32:58",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d63306ee48e80ee850a67e9dbf5bd2ed0636eb9337533ff00e793dd3a4723363"
+    },
+    {
+      "url": "https://www.webketoan.vn/do-hieu-qua-ai-trong-tai-chinh-theo-tung-case",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-10T14:56:06",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "cd8a01d31917a2cba35f5c3e8a20157fe2f68261fc1eccb07bbece703fe46d50"
+    },
+    {
+      "url": "https://www.webketoan.vn/prompt-khong-phai-governance-policy-enforcement-layer",
+      "source": "webketoanvn",
+      "sourceDate": "2026-10-07T13:29:24",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "e6987949c67d918733364e9c85e17975aaeed4906383c18a7082a463191edbff"
+    },
+    {
+      "url": "https://vacom.com.vn/phan-mem-quan-ly-nhan-su-tien-luong",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "af3935efb6feaf84c9ef50296ca7fcd419a9034125624cd12c40f6cc37867aa7"
+    },
+    {
+      "url": "https://vacom.com.vn/phan-mem-ke-toan-ho-kinh-doanh",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "618bb8d31ac240c1c177269d00685d64a07e6328a660aeca5042d9a7214245cb"
+    },
+    {
+      "url": "https://vacom.com.vn/lo-hong-cve-2026-142748-tren-aspnet-canh-bao-bao-mat",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9e25665d824dcdcfc533c3e931c7a39707918c9f354585a5d1104309d522f42b"
+    },
+    {
+      "url": "https://vacom.com.vn/huong-dan-dong-bo-tu-dong-hoa-don-dien-tu-ve-phan-mem-ke-toan-online-vacom",
+      "source": "vacom",
+      "sourceDate": "2026-11-10",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "390197cd91d1e0001f6176dcf4d52febeedfe75b0f7d98d6d0ac57678eaaac39"
+    },
+    {
+      "url": "https://vacom.com.vn/thong-bao-cap-nhat-bo-sung-thao-tac-nhap-captcha-khi-tra-cuu-hoa-don-mtt",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9f3404d88eae9cca37895c0bd6987a8353b76e367e1c93dcda95be996a53bf92"
+    },
+    {
+      "url": "https://vacom.com.vn/toan-van-thong-tu-892026tt-btc-quy-dinh-chi-tiet-luat-quan-ly-thue-va-nghi-dinh-2522026nd-cp",
+      "source": "vacom",
+      "sourceDate": "2026-07-17",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "1751f0964655678ba806bedc2a17056fdd6e5dd83efac4134275a43b1432b304"
+    },
+    {
+      "url": "https://vacom.com.vn/hoa-don-dien-tu-khoi-tao-tu-may-tinh-tien-lap-sai-chi-duoc-lap-hoa-don-thay-the-tu-01-07-2026",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8ec2c17288ff4ad708bb55f46c77f6f070efe46e82e818d1cc62aafc384c6c4b"
+    },
+    {
+      "url": "https://vacom.com.vn/chinh-thuc-ghi-ban-cho-nguoi-tieu-dung-tren-hoa-don-neu-nguoi-mua-khong-cung-cap-thong-tin",
+      "source": "vacom",
+      "sourceDate": "2026-07-04",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "36a72516972e1b9cd956977d3268375bb8fb3e6c316d919dd8d608ea228f94bd"
+    },
+    {
+      "url": "https://vacom.com.vn/nghi-dinh-2542026nd-cp-huong-dan-luat-quan-ly-thue-ve-hoa-don-dien-tu-chung-tu-dien-tu",
+      "source": "vacom",
+      "sourceDate": "2026-07-04",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "33661da0c869e51533421c5e2974cad6ba1a6d2403127e57091cedcd75990684"
+    },
+    {
+      "url": "https://vacom.com.vn/sinh-vien-dai-hoc-thuong-mai-tham-quan-va-thuc-tap-tai-vacom",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "6f13e0c864630b8540d2e019da83a84ec1e45613dd0b8cb28953e67c2cfd7d14"
+    },
+    {
+      "url": "https://vacom.com.vn/tt-212026-sua-doi-tt-802021-huong-dan-luat-quan-ly-thue-2019-va-nd-1262020-1",
+      "source": "vacom",
+      "sourceDate": "2026-03-18",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "99d8556ba04c6e89fa2ec2ce46cb12b683d087b221df76d6713ef2b1da02f6cb"
+    },
+    {
+      "url": "https://vacom.com.vn/chinh-sach-bao-ve-du-lieu-ca-nhan",
+      "source": "vacom",
+      "sourceDate": "2026-03-16",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3eea72b1fecd4feb9188f993fab9333e191eef924b6bb0904a160b2a6c916176"
+    },
+    {
+      "url": "https://vacom.com.vn/thong-tu-202026tt-btc-huong-dan-thue-tndn-tu-1232026-va-ky-tinh-thue-nam-2025",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ccd5a150d43b10f84f5f25b380e7bbf43dabf6e09a8e646f045e0ec9fb9fa2a6"
+    },
+    {
+      "url": "https://vacom.com.vn/thong-tu-182026tt-btc-huong-dan-moi-ve-thue-gtgt-theo-luat-thue-gtgt-2024",
+      "source": "vacom",
+      "sourceDate": "2026-03-11",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "15902ea442305a64f095b057b83a2a9d4ac5c93b57c34313711d40fe9660c196"
+    },
+    {
+      "url": "https://vacom.com.vn/nghi-dinh-682026nd-cp-huong-dan-chinh-sach-thue-moi-cho-ho-kinh-doanh-va-ca-nhan-kinh-doanh-tu-nam-2026",
+      "source": "vacom",
+      "sourceDate": "2026-03-11",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a80e7a0eff93d1b5cdb80926dd8d6f3f0a9f22dd35900b0a84ec5c055834b7ef"
+    },
+    {
+      "url": "https://vacom.com.vn/huong-dan-ket-xuat-bctc-vao-htkk-tren-vacom-online",
+      "source": "vacom",
+      "sourceDate": "2026-03-02",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "46b14d6fc9d8eb161d0ac4e3af0aff1f3f55925e0b29cd508b8506b59d535f9e"
+    },
+    {
+      "url": "https://vacom.com.vn/loi-ich-va-thu-tuc-chuyen-ho-kinh-doanh-len-doanh-nghiep",
+      "source": "vacom",
+      "sourceDate": "2026-02-25",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "0b3291bb5004f46de2260555097c8cf71268e57fa8abb215487d40b5d5f8b048"
+    },
+    {
+      "url": "https://vacom.com.vn/cap-nhat",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "INCLUDED",
+      "sourceTitleSha256": "efd57960f9c7f4d8950d91bdef6d5de1ad489cd5a198d6528ff0a1102046516c"
+    },
+    {
+      "url": "https://vacom.com.vn/toan-van-cong-van-218cst-tn-ap-dung-chung-tu-thanh-toan-khong-dung-tien-mat-khi-thanh-toan-luong",
+      "source": "vacom",
+      "sourceDate": "2026-01-28",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f2df34cf4144a96f4c29a76d81b437aed362733e3bf790c01020d49392085bff"
+    },
+    {
+      "url": "https://vacom.com.vn/ke-toan",
+      "source": "vacom",
+      "sourceDate": "2025-12-31",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9e06b5c5c87e822487949a58cb711fa917273ff10b0b359a209104829a884b76"
+    },
+    {
+      "url": "https://vacom.com.vn/le-mat-ban-dieu-hanh-va-vinh-danh",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "b38dc413188450df461ca6d584cdfb7398518391aed4f355581fa49161ecf9a0"
+    },
+    {
+      "url": "https://vacom.com.vn/cong-cv-4021ct-nvt-ngay-16062026-huong-dan-viec-ke-khai-thue-q22026-va-xu-ly-to-khai-thang-042026",
+      "source": "vacom",
+      "sourceDate": "2026-06-17",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c156206f8f893d5c0f2310eb1267cf5fa05325325aee3d00d8cab48103c415f7"
+    },
+    {
+      "url": "https://vacom.com.vn/",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "01e7f178879b655800422df40206e94e51e2bc7b4fa1c5295755c51d65cf77b9"
+    },
+    {
+      "url": "https://vacom.com.vn/huong-dan-su-dung-phan-mem-ke-toan-ban-hang-ho-kinh-doanh-vacom-vashop",
+      "source": "vacom",
+      "sourceDate": "2026-05-22",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "933b83681d76c759c8c47cb4b92145f44b1cddac1a93bc9e226e03238c4ff324"
+    },
+    {
+      "url": "https://vacom.com.vn/nghi-mat-he-phan-thiet-mui-ne-2025",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "652ecda42cfed6a0747ba2a24d667e8309ed0e8101da0cdf27628f277b53eda3"
+    },
+    {
+      "url": "https://vacom.com.vn/hoa-don-thay-the-co-can-gui-mau-04ss-khong",
+      "source": "vacom",
+      "sourceDate": "2025-04-17",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d56c731f1c7fbf55b79a4bbd8c9942555a67016a7b8f5f071b1fe70d8307f91c"
+    },
+    {
+      "url": "https://vacom.com.vn/cap-nhap-cccd-vao-bhxh-tu-ngay-01-04-2025",
+      "source": "vacom",
+      "sourceDate": "2025-04-15",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "1ba429fc0b5de3ca6c9adc969afd4e9f4136c0e1624dec1748bbc28d6e82a950"
+    },
+    {
+      "url": "https://vacom.com.vn/quy-trinh-hoan-thue-thu-nhap-ca-nhan-tncn",
+      "source": "vacom",
+      "sourceDate": "2025-03-25",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c312e0678d34694088d3c18818f6269eab893b61ac30d012ebd14af3b405ccb3"
+    },
+    {
+      "url": "https://vacom.com.vn/ca-nhan-kinh-doanh-nen-chon-thue-khoan-hay",
+      "source": "vacom",
+      "sourceDate": "2025-01-14",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a825530debbbe98c62f3077dd4e59c259453d8a0f3c61a657354e1f8b41bf9ad"
+    },
+    {
+      "url": "https://vacom.com.vn/luat-thue-gia-tri-gia-tang-2024-thay-the-luat-thue-gia-tri-gia-tang-2008",
+      "source": "vacom",
+      "sourceDate": "2024-12-14",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "e7870e4e21eb79aefa926bc702e3c778344b73fc1fdd8f79bfc956e68bfbeeb8"
+    },
+    {
+      "url": "https://vacom.com.vn/chia-se-yeu-thuong-cung",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "12f25765712dd20cd6fca23534133ef25b91f0e32448697185fdf53fadfc38f3"
+    },
+    {
+      "url": "https://vacom.com.vn/ket-noi-bankhub-mb-tren-phan-mem-ke-toan-online-vacom",
+      "source": "vacom",
+      "sourceDate": "2024-08-28",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "8471a221fb3fe74ec04a3f9b4cae573e7db4dd0cdbe46d78a4b0a2b248efb1ed"
+    },
+    {
+      "url": "https://vacom.com.vn:8081/htkk-520-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2024-07-12",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "2837511a66c2f74f1c8a2cf8b3585bc2c6ec00f5e5a229476dcc5ec4da52f76d"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-ky-ket-hop-tac-trien-khai-san-pham-bankhub-voi-ngan-hang-mb",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "4c375b65f6f5e63d76b7b11183d26a0405f5c452c11a7315249ad94ef6d4dde7"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-chuc-mung-nam-moi-giap-thin-2024",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "c92cb07041939d52f8b4e24b0cca5fb4b5f76d62a0e80a2b933afa663ca14ae4"
+    },
+    {
+      "url": "https://vacom.com.vn/workshop-ve-ke-toan-va-hoa-don-thoi-dai-40",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "4debf6ae45c2220a21ac3e77b2588fb9d4a8023e5da0ee954936f699eaded526"
+    },
+    {
+      "url": "https://vacom.com.vn/phan-mem-quan-ly-hoa-don-m",
+      "source": "vacom",
+      "sourceDate": "2023-07-22",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "25317ab4013d1dc721adaff39463e31ec2fb101dc7d3f88e72dbc6bb770be365"
+    },
+    {
+      "url": "https://vacom.com.vn/huong-dan-cai-dat-ung-dung-xem-in-lien-tuc",
+      "source": "vacom",
+      "sourceDate": "2022-07-19",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "db320c0f0b70790564fea583b9413875cafaeaa2e7dc0dc3b3887dc23e9df2d8"
+    },
+    {
+      "url": "https://vacom.com.vn/ket-noi-ngan-hang-dien-tu-uu-dai-sieu-hap-dan",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "c3b9632ab9c74e6d28c49d1e9925bcaa0927f816d3888ff2ce89681eeaaaf1e9"
+    },
+    {
+      "url": "https://vacom.com.vn/ngan-hang-dien-tu-mb",
+      "source": "vacom",
+      "sourceDate": "2024-04-11",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "98392853c268bf2b31e9b5c1839c89ce572eae2c8186d7d843b8be8d2a734abd"
+    },
+    {
+      "url": "https://vacom.com.vn:8081/htkk-518-phan-mem-ho-tro-ke-khai-moi-nhat-1",
+      "source": "vacom",
+      "sourceDate": "2024-03-16",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "9ff84dde0850234e4b280c44e2b0de2b98a8d3a98d9963382dd274063590b20d"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-chuc-mung-sinh-nhat-lan-10-cdktvn",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "e9badea05aabfb90dabd23b153d79b1c04c69bf68e2b8bf038c2ec9577f0e59e"
+    },
+    {
+      "url": "https://vacom.com.vn/thong-bao-nghi-02-09",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "dca3ab362bb6a165a950f93c332aa211bd56f7d515b9ba952439cbe169dc1957"
+    },
+    {
+      "url": "https://vacom.com.vn/pmkt-online-vacom-tich-hop-tao-chung-tu-tu-dong-tu-hoa-don-dien-tu",
+      "source": "vacom",
+      "sourceDate": "2023-05-18",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "6e8cde0f0923dc76da1f75fe870cda390f3fa6947e6c44ba14c4eb3d21263aa4"
+    },
+    {
+      "url": "https://vacom.com.vn/tung-bung-khong-khi-ky-niem-vacom-20",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "e5907cacb449b5d7f18f5dba6b3249252039f227fef042a491bda7bcc2db53e3"
+    },
+    {
+      "url": "https://vacom.com.vn/khuyen-mai-tung-bung-chuc-mung-sinh-nhat",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "617616c33dd29a6a431551aa289f4df9e8b599359649c77ee0c02c5d6a9b47c5"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-thong-bao-lam-viec-chu-nhat-va-ho-tro-ngoai-gio-hanh-chinh-tuan-2",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "3dea2da4f15eddb42470d26a36b7bbb748ef1db1b8393d2a0da7975b446c62e4"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-thong-bao-lam-viec-chu-nhat-va-ho-tro-ngoai-gio-hanh-chinh",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "ab28f87f2ae9d8c0f045344712d8d5dbb2850ab32c409d83eb14f86f35ddb61b"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-thong-bao-lich-nghi-tet-duong-lich-2023",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "f2f9f4fdab0f68aa4836e76b79babefeb72e8b908a524abe79915eae07aabe22"
+    },
+    {
+      "url": "https://vacom.com.vn/2022-gia-han-thoi-han-nop-thue-gia-tri-gia-tang-thue-thu-nhap-doanh-nghiep-thue-thu-nhap-ca-nhan-va-tien-thue-dat",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "2a9d5214ec72c93260158d27f0add8d383264c34f54292b3247caec6f4bac3c8"
+    },
+    {
+      "url": "https://vacom.com.vn/phan-mem-vacom-hkd-cho-ho-kinh-doanh",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "09740ede6e12b890ee97ed5286087e632dcfb172f40fd592bbccba0361bd4502"
+    },
+    {
+      "url": "https://vacom.com.vn:8081/htkk-467-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "e188b2eb8af2893a7dd52888840b95663246c827203000fe3935994b69bc9581"
+    },
+    {
+      "url": "https://vacom.com.vn/danh-sach-to-chuc-nop-ho-so-de-nghi-ky-hop-dong-cung-cap-dich-vu-nhan-truyen-luu-tru-du-lieu-hddt-theo-thong-tu-78",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "d647c99f8b86270ec86839c6cc733661b0aea02b940ce42bc8e8d42c097de268"
+    },
+    {
+      "url": "https://vacom.com.vn/quyet-dinh-272021qd-ttg-ve-viec-giam-tien-thue-dat-cua-nam-2021",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "dd40ef19f400a89e483213106fa52de86d1f77a49010948e18a1bb34147dd3aa"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-clip-co-dong-chong-dich-covid-19",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "6d5de242f80dd643d4fc805eafd4941aa44238a8784a5c6c79ed4e82db9604ac"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-ho-tro-giam-gia-50-cho-khach-hang-dang-ky-moi",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "1a51481db10d8522b8cd59613920f76a243e68d05797291b9dede91049794ad4"
+    },
+    {
+      "url": "https://vacom.com.vn/cong-van-6770",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "e92fa38f07ca719ffeea966e5cc61113705998628e37c852069373348711f832"
+    },
+    {
+      "url": "https://vacom.com.vn/thong-bao-lich-nghi-mat-cua-can-bo-nhan-vien-vacom-he-2020",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "515a6e59fc85efa96ec61f33acb226f609a4867474c717ae3570c034fd19a2c9"
+    },
+    {
+      "url": "https://vacom.com.vn/cuc-thue-ho-chi-minh-huong-dan-phat-hanh-hoa-don-dien-tu",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "e11032dff7d28b68c2c5d70b45287d84239bf27e6e1dce7977b48f4ce55ba8ea"
+    },
+    {
+      "url": "https://vacom.com.vn/so-sanh-diem-khac-nhau-giua-thong-tu-682019nd-cp-voi-cac-van-ban-cu-ve-quy-dinh-hoa-don-dien-tu",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "5a0b935a0dc73ff5512c16257bd09b37a11a6a3a924a9982f762c85638e6c467"
+    },
+    {
+      "url": "https://vacom.com.vn/kinh-nghiem-su-dung-hoa-don-dien-tu-danh-cho-nguoi-moi-bat-dau",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "d5d7edde0564a3003c6e4ec4eddf448190d46572a5bd3b6e9c5b0dba9bb25b2e"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-phoi-hop-cung-gia-dinh-ke-toan-mien-nam-tap-huan-ve-hoa-don-dien-tu-tai-ho-chi-minh",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "05ca043516f3f4e587c9aa87c164bfb86d6228c5e4881de3fe2464fc0555ed44"
+    },
+    {
+      "url": "https://vacom.com.vn/khi-nao-bat-buoc-ap-dung-hoa-don-dien-tu",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "a76e6b76a7610e1ae828fa85e55fb2199222154687327652ea197d9f1e02be02"
+    },
+    {
+      "url": "https://vacom.com.vn/cong-van-4178tct-cs-gioi-thieu-mot-so-noi-dung-cua-thong-tu-682019tt-btc",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "5c59fb996dfff78905be7a6e92b1a9f0d181fee8e52788be6af903067d95cb66"
+    },
+    {
+      "url": "https://vacom.com.vn/vacom-chinh-thuc-phat-hanh-ung-dung-vacom-mobile",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "e0c3da60198cbdf7f9ed03ee70fd629c0305a911e6096eaba956f2d3b391efe2"
+    },
+    {
+      "url": "https://vacom.com.vn/chinh-thuc-ra-mat-phan-mem-vacom-online",
+      "source": "vacom",
+      "sourceDate": null,
+      "status": "NO_CONFIRMED_DATE_OR_NAVIGATION_PAGE",
+      "sourceTitleSha256": "253a6211bc6964c2a4eb1a7612f62aca5206b8c374959d1e6fa1ec4e5dc043ea"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-589-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-12-29",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f8b992dd45262190aad286212e7b21965bd3838ab22f33c217fb88a5a0901ad3"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-586-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-11-30",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3a09c914fccf2fc07ac868ca4b006d3ff2f616d40bf5f82d9e17f5ffc4c65281"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-584-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-11-20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "490372fea4cc1d715882eb591f4552b12903a29abb9e8ca1d6eec19b216fa9f9"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-583-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-11-12",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "717108ce756a9a0f3ed4bf9fc1e3200f7f83a361f2c6809d286812ce97a414e2"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-582-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-11-05",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "09f62a7cfdd09251585f32824daefba80c92564ccdbd795e9dda9df2b0cbc90e"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-581-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-10-16",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f07db6933a11446972fe7135ae088ebb66fdf8849d3f6cd6863b3379556c4ad9"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-580-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-10-14",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "2c301107dfd789df0cb10ce808a2ff4167e8b480cd2e88f330447122745aee37"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-579-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-10-07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f6899f4dca612595e645cfac27b4be9f5b24174a513b76d134e5835bc9b3a8b5"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-578-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-10-07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d4c928901ffbddded5e9b06aaba5396b62862f566b37b27e1283731416353884"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-577-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-10-07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b1b472b31ddaff0f183b813019860f4f2814b8150250fbafdfeb19100098f1ea"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-556-phan-mem-ho-tro-ke-khai-moi-nhat-1",
+      "source": "vacom",
+      "sourceDate": "2026-10-07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9a10fc17360c0b6c624a30218695647f02b989cf33ff5f2436efefe65455f31a"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-575-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-10-07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "cad473ff8ae3f65732ac2f547845abc80f10eede9538352f6e7c8867a73d7182"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-574-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-08-03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "77d4e5d8da0d552ec9a1830b731b22afccf834f23d77bbb77b02bbe403b511de"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-573-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-08-03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "60f4d55af84bd7d0dd4103983944bd77711aee806a77c185d97a999e9e44bc0b"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-571-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-06-20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "114791e6eabc08b82cf378d07974a010613211771f6f539369c18e6d2c301cee"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-570-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-06-20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7f04732d3bbd743baf5ec088a94a38353d1e1d11202b72041d9044663e6d5d7e"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-557-phan-mem-ho-tro-ke-khai-moi-nhat-1",
+      "source": "vacom",
+      "sourceDate": "2026-06-20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "706cb9d4198a841e1c2ed340d2c06809382950256de89a67364f0d994fbec4b3"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-568-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-06-20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3bca00ee2012d176dcd0e0cc6eb1ccdc932648fe08b23b9c8377caa17bee925e"
+    },
+    {
+      "url": "https://vacom.com.vn/thong-bao-nang-cap-ung-dung-ho-tro-ke-khai-htkk-phien-ban-567",
+      "source": "vacom",
+      "sourceDate": "2026-05-18",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3f665b18d2e6e2f870c5355a332b1e13aa574186ef9836748fb80d0f531e2952"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-565-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-04-03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "caf12c8ca136ea000dd0c30020e8d1b7cdfaee5229242dc72aaa35cfc6854e87"
+    },
+    {
+      "url": "https://vacom.com.vn/htkk-572-phan-mem-ho-tro-ke-khai-moi-nhat",
+      "source": "vacom",
+      "sourceDate": "2026-07-17",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "68a852ba65a0f8559bea422d968b5e465260b951b2651c17ea2f8612a57d2e76"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-thiet-lap-va-xu-ly-loi-khi-ky-so-hoa-don-dien-tu-theo-chuan-sha-256",
+      "source": "helpsme",
+      "sourceDate": "2026-11-11T09:57:25",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "1cace0f7173de1989d3280d8e8863291a84eb85071fa0529f966e95a5f8913d3",
+      "reason": "Hướng dẫn chọn thiết lập ký số trong phần mềm MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-khong-go-duoc-tieng-viet-co-dau-tren-phan-mem",
+      "source": "helpsme",
+      "sourceDate": "2026-08-06T16:13:08",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3e2d7f0da9e47caa170ffdf564babbeed5cd68a5aad58cf1c1cff61927fc770a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/dang-nhap-cai-dat-thi-chuong-trinh-bao-loi-smart-app-control-blocked-a-file-that-may-be-unsafe-this-file-was-blocked-because-files-of-this-type-from-the-internet-can-be-dangerous-thi-phai-lam-s",
+      "source": "helpsme",
+      "sourceDate": "2026-07-10T09:45:28",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "0d8b7254c6e4b0e466e548748c4e7a7019553f183e7b662a23007d628196b14a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-khac-hoa-don-co-ma-va-hoa-don-khong-ma-cua-co-quan-thue-2",
+      "source": "helpsme",
+      "sourceDate": "2026-06-04T16:47:21",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9d3cc82cdf7839afa9a8ef4bb8f7bbbabd3f53c018a414cc0a28ea4214e06dda"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/thao-tac-voi-file-excel-bao-loi-the-cell-or-chart-youre-trying-to-change-is-on-a-protected-sheet-to-make-a-change-unprotect-the-sheet-you-might-be-requested-to-enter-a-password",
+      "source": "helpsme",
+      "sourceDate": "2026-06-04T16:45:20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "11174ac4a6b1e7c5bf96a69353aebbe5c527247ee777c92f80ff3d3942f5ce04"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-dinh-dang-du-lieu",
+      "source": "helpsme",
+      "sourceDate": "2026-05-07T14:59:16",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "68a1a3bd95d0a36164f16733552f665231d4e3c462b6cf34f8caaa4302d205b4"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-khac-hoa-don-co-ma-va-hoa-don-khong-ma-cua-co-quan-thue",
+      "source": "helpsme",
+      "sourceDate": "2026-05-07T14:28:30",
+      "status": "DUPLICATE_TITLE_OR_EDITION",
+      "sourceTitleSha256": "9d3cc82cdf7839afa9a8ef4bb8f7bbbabd3f53c018a414cc0a28ea4214e06dda"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-1",
+      "source": "helpsme",
+      "sourceDate": "2026-05-07T14:21:23",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d61670589137aec7cfbb1349bcf40df98779317c00a2c2e95493fe4b18a52937"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-20001",
+      "source": "helpsme",
+      "sourceDate": "2026-05-07T14:20:06",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "0b44d21ef50b0ead91f580158939ad2aab43ff5460b767719dcdf6d407d630f9"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-lien-quan-den-loi-20060",
+      "source": "helpsme",
+      "sourceDate": "2026-05-07T14:19:23",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b6ea96d3591166f0205191587b92d9234f218b2a75e167fe77939f4178b24c53"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/thao-tac-voi-file-hoac-thu-muc-bao-loi-you-dont-have-permission-to-access-this-folder",
+      "source": "helpsme",
+      "sourceDate": "2026-03-16T11:43:24",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "bbec1098f49d017bfa6e4524f4b022dd122245f7ef921c66603830ba3b64c4bc"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/phan-mem-bao-loi-application-control-policy-has-blocked-this-file-thi-phai-lam-sao",
+      "source": "helpsme",
+      "sourceDate": "2026-02-28T11:07:27",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "44f8962a665922266c7a0926d8cdb515c5f4a108451062682b7841a3ff591536"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/phan-mem-canh-bao-duoc-trong-truong-hop-du-lieu-dang-co-van-de-ve-loi-vat-ly-de-khach-hang-nam-duoc-chu-dong-trong-cong-viec",
+      "source": "helpsme",
+      "sourceDate": "2026-01-12T14:47:37",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "ca1967dbcbccd07812f426d2c351a2d62dc3164fc32b7012cc2a583ef2c1164d",
+      "reason": "Giới thiệu tính năng tự kiểm tra/cảnh báo và menu quản lý dữ liệu của MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nhap-khau-excel-ton-kho-dau-ky-ma-hang-theo-doi-theo-ma-quy-cach-loi",
+      "source": "helpsme",
+      "sourceDate": "2026-01-03T09:34:40",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "7cf8a91404ece9687c120af8957b69a19066b692f19293e9b44c1ad433dfc5b5",
+      "reason": "Quy tắc nhập tồn đầu kỳ và cột mã quy cách riêng trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khi-phat-hanh-hoa-don-phan-mem-bao-loi-paymentmethod-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2025-12-17T10:13:58",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "2c56c3869b02288adc7760001d18e0293605b24fbee9026c5c952b99796c2563",
+      "reason": "Bổ sung trường hình thức thanh toán trên chứng từ/mẫu meInvoice."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khoa-so-ky-ke-toan-bao-loi-ngay-khoa-so-moi-phai-lon-hon-ngay-khoa-so-hien-tai",
+      "source": "helpsme",
+      "sourceDate": "2025-12-11T16:12:32",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "50cdee427b322088f33f2123a78576ee112bf8462962b9914e311a038accf5de",
+      "reason": "Quy tắc ngày khóa sổ và thao tác mở/khóa dữ liệu trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cat-to-khai-thue-gtgt-bao-loi-ban-khong-duoc-bo-trong-vui-long-kiem-tra-lai",
+      "source": "helpsme",
+      "sourceDate": "2025-11-18T08:50:07",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "66630cdeccf9b41a2c9569ea2b16f3973b721bd7395529cecad0d1f2ca309f5e",
+      "reason": "Kiểm tra và lưu phụ lục/tờ khai theo ràng buộc giao diện MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-xem-bao-cao-khong-hien-thi-duoc-cac-cot-thong-ke-du-lieu-nhu-khoan-muc-chi-phi-doi-tuong-tap-hop-chi-phi-thcp-ma-thong-ke-da-nhap-lieu-tren-chung-tu",
+      "source": "helpsme",
+      "sourceDate": "2025-11-14T10:35:19",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "b5c66a7c4e1285b2d2081df2be5ae55e229a0b129f4239b83b46d740478f8cf0",
+      "reason": "Ẩn/hiện số liệu do tùy chọn cộng gộp bút toán trên báo cáo MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-cap-nhat-dia-chi-moi-nhat-cua-khncc-bao-loi-da-co-loi-xay-ra-trong-quy-trinh-kiem-tra",
+      "source": "helpsme",
+      "sourceDate": "2025-10-20T10:55:52",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "c6c9be9b3805b9f53a0fca1f0bd949bef3ebf4eb1313264469e2b603e737d7b8",
+      "reason": "Thao tác tính năng cập nhật địa chỉ của danh mục MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-cat-to-khai-bo-sung-bao-loi-ma-giao-dich-dien-tu-khong-duoc-phep-de-trong-vui-long-kiem-tra-lai",
+      "source": "helpsme",
+      "sourceDate": "2025-04-24T17:55:11",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "f93621f0dda096fc3d2b729641e0f6345f48ec2118867c67ed901439ad64836a",
+      "reason": "Thao tác nhập mã giao dịch khi cất tờ khai bổ sung trên MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-khac-phuc-loi-draw-html-to-pdf-error-khi-xem-hoac-gui-hoa-don-qua-zalo-cho-khach-hang-tren-sme",
+      "source": "helpsme",
+      "sourceDate": "2025-03-11T15:06:32",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "36cfac0703792915c258abcadda3ddde955d58be0c71894de3a4395bc929717a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-xuat-khau-bao-cao-ra-excel-bao-loi",
+      "source": "helpsme",
+      "sourceDate": "2025-02-20T10:43:57",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "86c8005ca25d7ff5e9826fd26019db4b7267cd2833bc3282db2de925bd9bc5f9"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/tao-du-lieu-ke-toan-tu-nam-truoc-tach-du-lieu-bao-loi-tao-moi-du-lieu-khong-thanh-cong-co-mot-so-loi-xay-ra-trong-qua-trinh-chuyen-doi",
+      "source": "helpsme",
+      "sourceDate": "2024-04-02T17:07:38",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "43a63aeb565f74137258599960259a8807e64a213fcf07fe7f7e330e9c395a62"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-cat-chung-tu-khong-thanh-cong-khi-bo-trong-so-chung-tu",
+      "source": "helpsme",
+      "sourceDate": "2023-11-30T13:06:11",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "af639b06b97164520f8b9f6564d0fc7433abd83f08dde22b722d9d198cceb433"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/canh-bao-loi-invalidtoken",
+      "source": "helpsme",
+      "sourceDate": "2023-11-30T13:03:40",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "6513d8d5591042c136c5aeaeb6dbc2f6c5537a48a56e318ae7b9444cff537a7e"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-xem-bao-cao-bi-loi",
+      "source": "helpsme",
+      "sourceDate": "2023-11-30T13:02:50",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "01baf0e35f718f0209f7891093a2b522c2615e9c7a73f66df59d7cc0cefcadfa"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-in-chung-tu-bao-cao-tieng-trung-bi-loi-hien-thi-o-vuong",
+      "source": "helpsme",
+      "sourceDate": "2023-11-15T09:19:33",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "1f12c652b5961fb1819db4ec2ccc5c5a8d1e1246bb36b5548bbea710927f2fb1"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mo-du-lieu-bao-loi-du-lieu-khong-phai-la-du-lieu-cua-phan-mem-misa-sme-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2023-10-27T13:52:31",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "a271b1ee6587a45958b1afd5efd28c94377b633b3d7043ae80d2ffefad311e64"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/xuat-hoa-don-bao-loi-mst-cua-chung-thu-so-khong-khop-voi-mst-tren-ho-so-dien-tu-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2023-09-28T15:09:03",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "e6946d867be8672cd217ff3935ff1070b1d94507e4a82a81464a679097c0b151"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/toi-nhap-khau-du-lieu-tu-file-xml-bao-loi-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2023-09-21T15:25:31",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "64c2ced4a297aa6de93793db51d5974e135bad275c60e07a5cbbe70a88b6eb88"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/hach-toan-bao-loi-don-vi-tinh-du-lieu-khong-co-trong-danh-muc",
+      "source": "helpsme",
+      "sourceDate": "2023-09-19T15:44:53",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "df3a6985b7aaf115f26bc4bdb957b99d2ce04a40cc857901dc8c2d8460e47c2f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/toi-nhap-xuat-khau-excel-tren-phan-mem-canh-bao-loi-tieng-anh-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2023-09-19T08:21:31",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "583dc7744609c3c0f67dd66bd102a38ec67c869981aac6e1f73c0ce9e48f5cfa"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-hien-thi-thue-suat-thue-gtgt-tren-hoa-don",
+      "source": "helpsme",
+      "sourceDate": "2022-07-20T13:54:04",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "f9ff1e6966f6836530cc7cfa2edd37b89abe80afedc4acdbb3240ab6fbf5840a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-dinh-dang-so-khi-sao-chep-nhieu-dong-excel-vao-cot-tren-giao-dien-lap-chung-tu",
+      "source": "helpsme",
+      "sourceDate": "2022-06-20T15:35:45",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "a04923d34609812db09db25fddd83fd86a023be50d409c4ead5a27796f137f15"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/ghi-so-khong-thanh-cong-do-tai-khoan-hach-toan-loai-tien-hach-toan-khong-hop-le",
+      "source": "helpsme",
+      "sourceDate": "2022-05-30T13:30:52",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "2bba6ce2e5fd29c2eada76438bddaa9e523cf0c429b90ecd224a731ace7e7199"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi_khong_ket_noi_duoc_den_may_chu_ky_so_khi_thiet_lap_ky_so_tren_may_tram",
+      "source": "helpsme",
+      "sourceDate": "2022-04-14T16:38:00",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "abb38217176cb2d3dd828e00e9c266fddf3a6b62a51e83b3193eaf1ca170ec4c"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi_khong_ket_noi_duoc_den_may_chu_ky_so",
+      "source": "helpsme",
+      "sourceDate": "2022-04-14T16:36:51",
+      "status": "DUPLICATE_TITLE_OR_EDITION",
+      "sourceTitleSha256": "52ec1cc219403720bea46e900ceba70edb86dc267cccf1f4400255d647a3cbec"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/ket-chuyen-loi-nhuan-nam-nay-sang-nam-truoc",
+      "source": "helpsme",
+      "sourceDate": "2022-04-14T16:13:35",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "52b71fc44e4cd816c053fd01018dcd6e8ab40c986c33b1975f68d3dcb4117e4c"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/go-bo-du-lieu-loi",
+      "source": "helpsme",
+      "sourceDate": "2022-04-14T15:48:33",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "feaf5057f2c4285df11a499969bd87fb737f4bf168be8b512db132ffebce86c1"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khac-phuc-loi-mat-khung-lech-vien-khi-in-hoa-don",
+      "source": "helpsme",
+      "sourceDate": "2022-03-30T16:00:25",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "345b1f334f73930980445803263dd4219b47b103547af0fafda5c1f80d44a3fc"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/canh-bao-loi-ky-hieu-hd-khi-phat-hanh-hd-nd123",
+      "source": "helpsme",
+      "sourceDate": "2022-01-10T14:14:07",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "05821db65b365c5d751d4f7073cd46c8c19d618e0d193699e75250fcab11b7bb"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khi-phat-hanh-hoa-don-bao-loi-mst-chua-dang-ky-su-dung-hddt-theo-nghi-dinh-123-hoac-da-dang-ky-nhung-chua-duoc-co-quan-thue-chap-nhan-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2021-12-27T15:15:43",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "1f47ad69ee7d990d5ee570fafb5fd74a4c6a94f879cfb50375ba486f496a8c73"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khi-phat-hanh-hoa-don-phan-mem-bao-loi-khong-co-mau-hoa-don-nao-de-phat-hanh-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2021-12-23T15:36:18",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "b1ecf9cda8f6b01dd7a50ec56f23f86c05ba1027c82b427e5e71c1f49282d215"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khac-phuc-loi-khong-hien-thi-thoa-thuan-xac-nhan-su-dung-phan-mem",
+      "source": "helpsme",
+      "sourceDate": "2021-10-14T09:25:32",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "602a328bb367fd31b42d67176d6b58e7e41c90c649546be1fe13da3c29be015f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khac-phuc-loi-khong-hien-thi-khi-xem-hoa-don-lay-ve-tu-meinvoice-web-tren-misa-sme",
+      "source": "helpsme",
+      "sourceDate": "2021-10-14T08:41:19",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "a22c08634421bb206f63afffbfda14f20a7d1feac2e355aa555b1a448c20c388"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/phat-hanh-hoa-don-dien-tu-bao-loi-lien-quan-ma-so-thue-tren-chung-thu-so-tai-khoan-misa-meinvoice",
+      "source": "helpsme",
+      "sourceDate": "2021-08-28T11:37:25",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "85ff9564ad2c83f8b4ac38f34393950012a7e5b6b95f54d23ea843ef35963f4d"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/bieu-do-phan-tich-doanh-thu-chi-phi-loi-nhuan",
+      "source": "helpsme",
+      "sourceDate": "2021-07-26T16:39:02",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "6945c2b6c919afe575f3ed9b476e6b9ec9585284c4d69db8066b2b17417cb492"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-khong-xem-duoc-tieng-trung-khi-in-chung-tu-bao-cao",
+      "source": "helpsme",
+      "sourceDate": "2021-02-26T14:36:49",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "f64ca804ca16b48c41a82e1f948154e079a9f28c4ba999b5a5f6ae83aead44c4"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-nop-to-khai-01-gtgt-bao-loi-to-khai-01gtgt-chua-co-ma-nganh-nghe",
+      "source": "helpsme",
+      "sourceDate": "2021-02-24T16:46:33",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "cc48346c043fdb0115f34fd335372dd8067066bc50e443d2b3c63c22e2822bd8"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-khong-thuc-hien-bo-ghi-ghi-so-chung-tu-duoc-do-chung-tu-da-duoc-sua-boi-nguoi-dung-khac",
+      "source": "helpsme",
+      "sourceDate": "2021-02-22T08:58:56",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "ba60e2452cd543747aeed241f200b8e14377b6342091b4f0af983516926c3e1e"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-thuong-gap-khi-chuyen-tien-truc-tuyen",
+      "source": "helpsme",
+      "sourceDate": "2021-02-18T08:40:44",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "731e3670065ea0e17466d8120068b505c98792f64d3c6359b263760f3ba6d379"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/toi-xem-chi-tieu-lnst-chua-phan-phoi-ky-nay-tren-bang-can-doi-ke-toan-khong-bang-voi-chi-tieu-loi-nhuan-sau-thue-thu-nhap-doanh-nghiep-tren-bao-cao-ket-qua-kinh-doanh-thi-lam-the-nao",
+      "source": "helpsme",
+      "sourceDate": "2021-01-28T11:10:36",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "16bd4176153169e1981f38b35602b6fb67d62e4b240d6aedd10f7dead2e0cf2e"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-khong-the-su-dung-phien-ban-may-tram-de-mo-du-lieu-sao-chep-may-chu",
+      "source": "helpsme",
+      "sourceDate": "2020-11-24T14:30:04",
+      "status": "DUPLICATE_TITLE_OR_EDITION",
+      "sourceTitleSha256": "e9fece44367010e7bb6753d18a9cf6658efe53cd905b293c9f39b338589852eb"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/phat-hanh-hoa-don-dien-tu-bao-loi-ngay-hoa-don-khong-duoc-lon-hon-ngay",
+      "source": "helpsme",
+      "sourceDate": "2020-11-13T16:47:11",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "eecb814a0c3e571d7e953d721fa2b59633fb79348cd7cf6d0b63aa5a325b0b1f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-nhan-quen-mat-khau-bao-loi-nguoi-dung-quan-tri-he-thong-khong-khai-bao-email-khi-quen-mat-khau",
+      "source": "helpsme",
+      "sourceDate": "2020-08-13T14:47:38",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "dc2b6b1f5419a36ee69f166217a69b62c611ff519c1d9afcfea6b65b5933d743"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-tu-dong-nang-cap-phan-mem-len-phien-ban-cao-hon-bi-loi",
+      "source": "helpsme",
+      "sourceDate": "2020-08-13T13:55:42",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "0c592c4760ba5d279b810e77e2c75eb95f1064a4ac3a74917296afb8bae482fd"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khi-tao-moi-du-lieu-ke-toan-hoac-vao-quan-ly-du-lieu-chuong-trinh-bao-loi-thong-tin-dang-nhap-may-chu-sql",
+      "source": "helpsme",
+      "sourceDate": "2020-08-13T11:49:56",
+      "status": "DUPLICATE_TITLE_OR_EDITION",
+      "sourceTitleSha256": "2b09c1ad30cc1f5cbc5150a72535aa71ecbdb9c6689d9b15b88788288eac51b1"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-va-y-nghia-cua-nhom-chi-tieu-phan-anh-kha-nang-sinh-loi",
+      "source": "helpsme",
+      "sourceDate": "2020-08-12T17:03:36",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "2777ac0305fbd138894c61ce888577e25f02f28e6a0a3161ff511145b654ed19"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-phuc-hoi-du-lieu-bao-loi",
+      "source": "helpsme",
+      "sourceDate": "2020-08-12T13:37:04",
+      "status": "DUPLICATE_TITLE_OR_EDITION",
+      "sourceTitleSha256": "b528c17037dce84666adaa9c8c02cbd0640cda826953cf2167191c177aacbab2"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/html_khonglapduoc_kytinhgiathanh",
+      "source": "helpsme",
+      "sourceDate": "2020-08-11T09:56:55",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "e9457b1df076726a9e4b19b8ea3ef4e28864c4ce747cca07e28753b3a71e0691"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-loi-thuong-gap-khi-lay-du-lieu-tu-cukcuk",
+      "source": "helpsme",
+      "sourceDate": "2020-05-29T09:24:25",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "1414e13587d616476f370804187a3c77a90033ee3bc936b434833e3a42a1b892"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-thuong-gap-khi-lay-du-lieu-tu-eshop",
+      "source": "helpsme",
+      "sourceDate": "2020-04-10T11:26:32",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "eb0916d62bf377514881e09326807ac4af185dbb9660d6292c64cb1950844a9f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/bieu_do_doanh_thu_chi_phi_va_loi_nhuan",
+      "source": "helpsme",
+      "sourceDate": "2019-12-25T17:55:32",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "a8444a780f152d59d4be34ab1eac24bc268eec9a649795f32ca5c05179439fe3"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/xem_in_bi_trang_trang_bao_loi_font",
+      "source": "helpsme",
+      "sourceDate": "2018-12-25T18:01:55",
+      "status": "DUPLICATE_TITLE_OR_EDITION",
+      "sourceTitleSha256": "316af6115a9b8c0f6c237142e851599d99c67e19f3f2b9e88417b1d593c6bf80"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam_the_nao_khi_in_chung_tu_bi_loi_thoat_phan_mem",
+      "source": "helpsme",
+      "sourceDate": "2018-12-25T18:01:54",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "743cc22f556508dd2f74f876715c9372848497d11cf64a5ee2ea1623ff40e94f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi_khi_xac_thuc_lenh_chuyen_tien_ngan_hang_vietcombank",
+      "source": "helpsme",
+      "sourceDate": "2018-12-25T17:52:34",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "d8ed24babbea232dc31b42e2846f9191bd619df6511188d29b0c63954dd08ee6"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi_may_tinh_khong_ho_tro_hien_thi_noi_dung",
+      "source": "helpsme",
+      "sourceDate": "2018-01-31T01:43:49",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "85d40281f5b90b7a14e39bb5aea6d053328ec8b7e580faadf43cb4939984e500"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-cot-nam-nay-so-ky-nay-tren-bao-cao-ket-qua-hoat-dong-kinh-doanh-theo-thong-tu-99",
+      "source": "helpsme",
+      "sourceDate": "2026-12-23T17:40:43",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "974f5781effb573a36f3ef0f580a604d2c554fe2b48fe24a3af2e87aa868901b",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-dat-cau-hoi-hieu-qua-khi-chat-voi-nhan-vien-tu-van-tren-phan-mem-misa-sme",
+      "source": "helpsme",
+      "sourceDate": "2026-11-23T10:20:44",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "4d2786c91b2ee393f2de38da8b83fb40b14ed904e2856d757cd23326f83a2416",
+      "reason": "Hướng dẫn sử dụng kênh chat tư vấn tích hợp của MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-van-de-lien-quan-den-mau-to-khai-thue-gtgt-theo-thong-tu-89-2026",
+      "source": "helpsme",
+      "sourceDate": "2026-11-20T10:37:59",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "67d5efe5bb0a92e43070e976e556f3da4445dfeb8b3d1a7425e2ec71b3e4aa66",
+      "reason": "Tình trạng cập nhật tính năng mẫu khai và xuất XML trong SME."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-ve-hoa-don-kinh-doanh-xe-nghi-dinh-254-2026-nd-cp",
+      "source": "helpsme",
+      "sourceDate": "2026-11-13T17:22:08",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "eae6e313f8885d1d5c16766d357f7cf2b316839bd5ab46d7ad7fd1d8bbf1f1f7",
+      "reason": "FAQ hỗn hợp gắn quy định hóa đơn kinh doanh xe với thao tác trên MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bao-cao-thtc-tt99",
+      "source": "helpsme",
+      "sourceDate": "2026-11-04T11:47:15",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "6e548d41b9b40f777491b7c731d8d3b868457531bdcfa28c8812911a4e63db5d",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/sua-mau-hoa-don-trang-1-con-trong-nhung-bi-rot-sang-trang-2",
+      "source": "helpsme",
+      "sourceDate": "2026-08-27T17:00:20",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "9fe89bb45c935d08d8aff97ffbc949c1e36a397f9f256a75b1a2bebfe1e13949",
+      "reason": "Sửa bố cục mẫu hóa đơn trên meInvoice/MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-ve-hoa-don-may-tinh-tien-lien-quan-den-nghi-dinh-254-2026-nd-cp-va-thong-tu-91-2026-tt-btc",
+      "source": "helpsme",
+      "sourceDate": "2026-08-21T10:45:27",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "475a03bbb086bc7b0692aea97109404479d6c36ebc8c8725d537b779648d7b07",
+      "reason": "FAQ hỗn hợp hóa đơn máy tính tiền và thao tác riêng trên MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/co-the-phat-hanh-hoa-don-khi-dang-o-nuoc-ngoai-khong",
+      "source": "helpsme",
+      "sourceDate": "2026-08-17T15:57:47",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "d4164df8139e318fe8f4e4df3a4afb2cfeb65b296889047d6b5beceb0c9a4cc0"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lay-hoa-don-dau-vao-ve-phan-mem-khong-du",
+      "source": "helpsme",
+      "sourceDate": "2026-08-06T14:52:31",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "a958594223a7d72c03c4a6693fb6fc5a070abb1ac6a794df059bc8daf9a71fa4",
+      "reason": "Hướng dẫn sử dụng/chỉnh phạm vi tính năng đồng bộ hóa đơn đầu vào của MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-hach-toan-tien-cham-nop-thue",
+      "source": "helpsme",
+      "sourceDate": "2026-08-06T09:38:04",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9ef78ec0b5b8d36e7269e2f20dd97a6c4e7018e5f4e9f8490346735141adae49"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-hach-toan-tai-san-sinh-hoc-theo-thong-tu-99-2025-tt-btc",
+      "source": "helpsme",
+      "sourceDate": "2026-07-07T10:40:16",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "e369b5bf4f55290f914c057f51f26f5f95630858907d9ceb5911d345d574187e"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/tai-sao-tai-san-va-nguon-von-bang-nhau-nhung-phan-mem-van-bao-lech-khi-lap-bctc",
+      "source": "helpsme",
+      "sourceDate": "2026-06-16T14:21:19",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "f865cd40f700ce4ee37d94874d2a093dcd24429fe396f2988c4a63518bf3595b",
+      "reason": "Cảnh báo theo quy tắc báo cáo nội bộ của MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-in-an",
+      "source": "helpsme",
+      "sourceDate": "2026-06-08T09:08:55",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "9e94c53b8fd9f60e5fc987b74f71796c2ff00e8b31b702c260775fd890707021",
+      "reason": "Bộ lọc dòng và mẫu in chứng từ riêng của MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-lien-quan-den-cong-cu-dung-cu-chi-phi-tra-truoc",
+      "source": "helpsme",
+      "sourceDate": "2026-06-04T16:45:35",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "8adad95c240a380ff06591b72c5c639472c7dc7e978ef3950cb13777ceccdada",
+      "reason": "Chọn chứng từ và thao tác công cụ dụng cụ/chi phí trả trước trên MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-nop-bao-cao-tinh-hinh-su-dung-lao-dong-tren-cong-dich-vu-cong-quoc-gia-vpcp-dichvucong-gov-vn",
+      "source": "helpsme",
+      "sourceDate": "2026-06-02T08:58:10",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ff2db7a29f5e04a9b9d0bf52bb48a35fef4e6b17f54397a60eb65663e1c8ff7c"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-lien-quan-den-danh-muc-khach-hang-nha-cung-cap-nhan-vien",
+      "source": "helpsme",
+      "sourceDate": "2026-06-01T16:43:06",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "cbb4217f98f09b263976bb5a6eb4deb89c47bcd3160332a918809ad54556e9be",
+      "reason": "Vai trò đối tượng và cách khai báo danh mục trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-tien-luong-va-bao-cao-tien-luong",
+      "source": "helpsme",
+      "sourceDate": "2026-05-27T10:27:32",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "b6f7e9d954eeb0149abe68c33633a7fc11428094f16faf95381650b77f858e17",
+      "reason": "Giới hạn bảng lương theo kỳ trong MISA và cách thao tác."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/thoi-han-xac-thuc-thong-tin-theo-yeu-cau-cua-co-quan-thue",
+      "source": "helpsme",
+      "sourceDate": "2026-05-15T15:45:00",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9cf8d483a088f9046a27d2f4d0f2bcb68efa85e53d61bcc8eeb49be697760663"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/xac-thuc-otp-to-khai-dang-ky-thay-doi-thong-tin-su-dung-hoa-don-dien-tu-theo-yeu-cau-cua-co-quan-thue-tren-etax-mobile",
+      "source": "helpsme",
+      "sourceDate": "2026-05-15T14:42:25",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3799bf31d6da4aea659984887bde0f739f922ed14686bca965c8cae7550db8bb"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/xac-thuc-thong-tin-nguoi-dai-dien-phap-luat-de-gui-to-khai-dang-ky-thay-doi-thong-tin-hddt",
+      "source": "helpsme",
+      "sourceDate": "2026-05-15T11:19:15",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a1507de883daef1a341be66a1485e15bf5dc406a16c82153b7fbd1fdd3f59625"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-ve-xu-ly-hoa-don-dau-vao",
+      "source": "helpsme",
+      "sourceDate": "2026-04-09T11:38:23",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "990c98fbc93ae12560909a288ff3546555d065e65d56c68c753ccc532b421219",
+      "reason": "Trạng thái kiểm tra/kết nối hóa đơn đầu vào trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-ngan-hang-va-bao-cao-ngan-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-04-07T15:05:53",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "6a2ec925bd6a7a86a75bc745488e595a429143cbe976fd50bac63f96e35254e4",
+      "reason": "Chọn tham số và xem sổ ngân hàng trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-thue",
+      "source": "helpsme",
+      "sourceDate": "2026-04-01T15:04:48",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "60dea0204bf4e25cacd00ba688944cbce65981fb14a0fc53e2942c24bb13651b",
+      "reason": "Thiết lập trường cơ quan thuế/người ký trong phân hệ MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-tien-mat-va-bao-cao-tien-mat",
+      "source": "helpsme",
+      "sourceDate": "2026-03-30T15:19:38",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "b0eeb7b5ae1fbdc603a5fae7836e70bae882d2683571868e5b1620b00d77e310",
+      "reason": "Cách danh sách thu chi MISA hiển thị theo loại chứng từ."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-kho",
+      "source": "helpsme",
+      "sourceDate": "2026-03-24T10:33:01",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "7e7ca3d5ae212eca25242c1676fbb43b74d833b3c916d6617e425be889a9c112",
+      "reason": "Chọn chứng từ nhập/ghi sổ trong phân hệ kho MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-va-cach-kiem-tra-so-lieu-tren-to-khai-quyet-toan-thue-tncn-05-qtt-tncn",
+      "source": "helpsme",
+      "sourceDate": "2026-03-23T11:09:12",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "4e6966f00e3262dc5009ce736e0647892d7ca7227f80cb8cc6eb3c82662a0d44",
+      "reason": "Công thức bảng lương mặc định mà MISA dùng lên tờ khai."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-ve-thong-tu-99-2025-tt-btc",
+      "source": "helpsme",
+      "sourceDate": "2026-03-23T10:35:22",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b4747a59d7654f78f9408c7dfac61c373233828200b51038b67424d48d07ab80"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-ban-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-03-23T09:16:07",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "d741001baa0ef3b7034458bb55c3722d7e18fa5cbf9c8e1031eff5f9b0c1b775",
+      "reason": "Trạng thái chứng từ và nút xem hóa đơn trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-mua-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-03-20T10:31:47",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "db2ce0b6664c490478537f98429ac34248fdba9b683a84ea872a748194c04669",
+      "reason": "Thao tác bỏ ghi/xóa chứng từ liên quan trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-ve-giay-phep-su-dung-gpsd",
+      "source": "helpsme",
+      "sourceDate": "2026-03-19T14:01:53",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "28e8e65085682f56e6aa764de42e840dd5f897bbbb3753938e14baa94dc4c8e7",
+      "reason": "Giới thiệu/FAQ giấy phép, số người dùng và thông tin in của MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-quy-ngan-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-03-19T13:43:54",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "283668329565812a8c63a10ad90247b8b4a043c7683433405bf07e95f82975b0",
+      "reason": "Cảnh báo ghi sổ và kiểm tra số dư trong giao diện MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-lien-quan-den-tai-san-co-dinh",
+      "source": "helpsme",
+      "sourceDate": "2026-03-17T17:25:13",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "538bffc6c2c691ba11de3b678f03bc7ca5d9d670b82da95827dcf162b2cc4a07",
+      "reason": "FAQ cách phần mềm MISA tính và theo dõi TSCĐ, không phải bài lý thuyết độc lập."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/van-de-thuong-gap-khi-cap-nhat-du-lieu-tu-tt200-len-tt99",
+      "source": "helpsme",
+      "sourceDate": "2026-03-09T15:00:22",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "0ef569a1db29dfac8e44835dbbebb6375c48b61dbf57f27642bbfca5684bc345",
+      "reason": "Quy trình chuyển dữ liệu và ghép tài khoản TT200–TT99 riêng trong MISA."
+    },
+    {
+      "url": "https://itsystems.vn/loi-forticlient-ssl-vpn-98-7200",
+      "source": "itsystems",
+      "sourceDate": "2026-12-17T14:57:33",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f361bc699456772ae448a68338637074727c8009730c18b41ee2d46a0ea7d981"
+    },
+    {
+      "url": "https://itsystems.vn/loi-trust-relationship-primary-domain-failed",
+      "source": "itsystems",
+      "sourceDate": "2026-12-16T09:16:32",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "294556beee2caef501648026f10465316c858d3070a0cd8f5e235639c66c0597"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-bao-mat-truoc-ky-nghi",
+      "source": "itsystems",
+      "sourceDate": "2026-12-15T09:47:13",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "323f3885836e377cc983262ba059ddde457c3c176d7fe18da44ebfe1e6f9eaf4"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-openssh-windows-cve-2026-125570",
+      "source": "itsystems",
+      "sourceDate": "2026-12-13T09:44:27",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "071f869a34062d2a7712d7ec4df998e9286560dcb8c284ff24192e519424202b"
+    },
+    {
+      "url": "https://itsystems.vn/forticlient-la-gi",
+      "source": "itsystems",
+      "sourceDate": "2026-12-12T23:31:08",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "996d89802c50a9f3710e23aba7650fb3ff886299ad155abccbc5d8e13a8c8891"
+    },
+    {
+      "url": "https://itsystems.vn/vps-la-gi",
+      "source": "itsystems",
+      "sourceDate": "2026-12-12T10:49:11",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "90bbf9c13ce0e4b4d53c27aacf8d79318adee27ad4f82df7e091805314e0a0ac"
+    },
+    {
+      "url": "https://itsystems.vn/kaspersky-small-office-security-cho-doanh-nghiep-nho",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T23:55:13",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "0067e5138266f4c3bd79206296823bcde1e1e2cc987e3eacea57dc43e8a221eb"
+    },
+    {
+      "url": "https://itsystems.vn/chon-laptop-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T23:54:33",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "5dc2c3afc263e2f326e2c34846a80e700a3672c7269e62361bbd8b9db8d69d19"
+    },
+    {
+      "url": "https://itsystems.vn/trien-khai-falcon-sensor-bang-intune",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T21:16:54",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "dd766fbd98115c8fa338d8319ce1d61a1b928e9771491b4a652b596cc28163c5"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-chong-ransomware-may-tram",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T21:16:51",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "607415d063d28322f5c1827480bbc620f7f54b01cc4d5d6deb747216b211205d"
+    },
+    {
+      "url": "https://itsystems.vn/defender-passive-mode-khi-dung-edr-khac",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T21:16:49",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "fb6c881d8a43cae62545cf4051c1c135e30da0e2ab73e1bd1a7b883e163b5d15"
+    },
+    {
+      "url": "https://itsystems.vn/kiem-tra-falcon-sensor-dang-chay",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T21:16:47",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "53d8d590aa700c9d9935b8c085b61d75ebf54e07851c0ba34c19dbcca12df633"
+    },
+    {
+      "url": "https://itsystems.vn/cai-falcon-sensor-macos",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T21:16:44",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "81533d3588a82713785b42b08e9a35a515f42dc0334695951c32e97d375939d1"
+    },
+    {
+      "url": "https://itsystems.vn/go-kaspersky-eset-truoc-khi-cai-crowdstrike",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T21:16:42",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "93f74ff73d1eb17910cdf6df11f69ee889390eea90e0c0a9381eded994cd17f3"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-zero-day-iis-cve-2026-105519",
+      "source": "itsystems",
+      "sourceDate": "2026-12-11T09:44:47",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c44299f47b5f657754e44ef11d695996c62a0589855e156087777a293c6b71cf"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-iis-nemesiis-cve-2026-142748",
+      "source": "itsystems",
+      "sourceDate": "2026-12-10T09:50:10",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "724c5e7566670b8c6d57901f740777004a5e0151ac4d69b542604c6987d4d83a"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-windows-server-thang-12-2026",
+      "source": "itsystems",
+      "sourceDate": "2026-12-09T09:53:16",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "d6ad289720a4e580bd074ee5ce05051ef801c50c1deca01ffb244dc6ffbb5839"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-teamviewer-cve-2026-125690",
+      "source": "itsystems",
+      "sourceDate": "2026-12-08T10:17:51",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "0bbb0e2071c306083c47711f8fb5358dc4b4631b86204f541b56ba6b34d1bf11"
+    },
+    {
+      "url": "https://itsystems.vn/loi-550-5-7-26-5-7-515-email-bi-tra-ve",
+      "source": "itsystems",
+      "sourceDate": "2026-12-06T20:15:28",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "2a53483ab08bf9a4f899e36f81e3ebfcd69d6c8dbb4b573df1e33d99ad684cad"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-veeam-backup-cve-2026-108144",
+      "source": "itsystems",
+      "sourceDate": "2026-12-06T09:41:06",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "b989173d94a68b939fe3a0ec0290921133ecdbf96ef6a1d9afe996cb8a0aa252"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-veeam-cve-2026-58073",
+      "source": "itsystems",
+      "sourceDate": "2026-12-05T15:41:58",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "7f4c590edc0f6ab75329736c08fca8af7bbea557144a1ff68df8d34ce47ee70d"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-acronis-backup-cve-2026-87887",
+      "source": "itsystems",
+      "sourceDate": "2026-12-05T12:23:25",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "d309407d3552761c736b7af95137ca50c2e9fd42fda59ee3e1ddecc95f731491"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-zero-day-outlook-cve-2026-124194",
+      "source": "itsystems",
+      "sourceDate": "2026-11-26T13:11:28",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "432de1ff0dcc23d9e1bc4d89cc1418e599578435fb07ad5f883984cc691984d6"
+    },
+    {
+      "url": "https://itsystems.vn/backup-sql-server-tu-dong",
+      "source": "itsystems",
+      "sourceDate": "2026-11-17T11:33:50",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ca6359a7ad3b5b8f0ae5a721d441fa905850f2d4128a29c099eb6297b6f0e9c4"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-bao-tri-server-dinh-ky",
+      "source": "itsystems",
+      "sourceDate": "2026-11-17T11:32:52",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "95f2f7aed2820b295378a8f7454eef474077ed73d7cecbe5bcde5e3b3f607f28"
+    },
+    {
+      "url": "https://itsystems.vn/office-2016-2019-2021-het-ho-tro",
+      "source": "itsystems",
+      "sourceDate": "2026-11-17T11:31:37",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "128fcbc9094ee3ab4d3a64c8a8386db0c48e6cb64e40291ed05267c6ae16cdfa"
+    },
+    {
+      "url": "https://itsystems.vn/an-ninh-mang-viet-nam-quy-iii-2026",
+      "source": "itsystems",
+      "sourceDate": "2026-11-05T17:39:56",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "98a0c7ce942e2e1bad60ac8b5991137d0ab1f8a1b7c835e0090bd96de731bf63"
+    },
+    {
+      "url": "https://itsystems.vn/may-chieu-hay-man-hinh-lon-cho-phong-hop",
+      "source": "itsystems",
+      "sourceDate": "2026-10-27T15:30:43",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "8c0377251627e0b6520aa11636e068e7864850a0d165c28ae1d77a0e3a7c8493"
+    },
+    {
+      "url": "https://itsystems.vn/sua-may-tinh-tai-cho-hay-mang-ve-bao-ve-du-lieu",
+      "source": "itsystems",
+      "sourceDate": "2026-10-25T14:50:20",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "e2d60ae24904d504ecd860e5ed53285cb024cfb78bff194e73ba3906c20d117c"
+    },
+    {
+      "url": "https://itsystems.vn/quy-trinh-sua-may-tinh-tan-noi-theo-lan",
+      "source": "itsystems",
+      "sourceDate": "2026-10-25T14:47:44",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "1c2ceee936ddeb5698f1bfc5f9bd5cbd08e302296eb4c7cf38d746afaf86af86"
+    },
+    {
+      "url": "https://itsystems.vn/di-chuyen-du-lieu-doanh-nghiep-khong-mat-quyen-truy-cap",
+      "source": "itsystems",
+      "sourceDate": "2026-10-24T16:30:10",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c8d4b69180cab471fc2682aa70c05a0b808d933c993c5f71f451d14f5ea6a4d0"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-nghiem-thu-ha-tang-it-van-phong-chi-nhanh",
+      "source": "itsystems",
+      "sourceDate": "2026-10-24T16:29:19",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a6b27ec6d4db5d2c04d58e7c0b91810ee3d391ba7f2a230d1ab739e770ac8849"
+    },
+    {
+      "url": "https://itsystems.vn/ma-tran-phan-quyen-du-lieu-theo-phong-ban",
+      "source": "itsystems",
+      "sourceDate": "2026-10-24T16:16:38",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9dd864281b4aeb51c351a7a785b8171e4494913ade987a8ae7c7162681dc41c4"
+    },
+    {
+      "url": "https://itsystems.vn/nas-file-server-hay-sharepoint-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-10-24T11:21:15",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a738110aff243df01acba4fd9c51eb52ce4bf49a3dc16b9ad96d4b9a1452791e"
+    },
+    {
+      "url": "https://itsystems.vn/khi-nao-nen-sua-nang-cap-thay-may-tinh-van-phong",
+      "source": "itsystems",
+      "sourceDate": "2026-10-20T12:44:43",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "1a5c3c278cd8f8dcaac3d1209d6ddd3affc4775fc50e5ccd5bf2b2a465597d6d"
+    },
+    {
+      "url": "https://itsystems.vn/microsoft-chan-tao-tai-khoan-local-windows-11",
+      "source": "itsystems",
+      "sourceDate": "2026-10-18T02:31:54",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "268e4d151cc3b504f9e5d7e8790aeadceefaa82eb5688b1843fff737da5bac78"
+    },
+    {
+      "url": "https://itsystems.vn/it-support-cho-nhan-vien-lam-viec-tu-xa",
+      "source": "itsystems",
+      "sourceDate": "2026-10-13T17:21:32",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "cbe52e4798f14d428de0b696ff4e4d79396b4467e7c4942b88e2542f2da941c9"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-kiem-tra-it-dinh-ky-cho-van-phong-nho",
+      "source": "itsystems",
+      "sourceDate": "2026-10-13T17:21:17",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "64bb3b842bb60d69f9fcf07912c623a27b27fa48bf5ebc649ad7dafd3d8259c0"
+    },
+    {
+      "url": "https://itsystems.vn/it-support-xu-ly-loi-phan-mem-ke-toan-pos-crm-erp",
+      "source": "itsystems",
+      "sourceDate": "2026-10-13T17:18:47",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "1be359e511a2ee47524516ea463a003333b811364fb7cdf7874a380f8a2ccb53"
+    },
+    {
+      "url": "https://itsystems.vn/xu-ly-loi-wifi-may-in-lap-lai-trong-van-phong",
+      "source": "itsystems",
+      "sourceDate": "2026-10-13T17:02:32",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "337862503e88bd425abdd0ffcd165835c7f41269574f3063bf26fd1b5fd27b13"
+    },
+    {
+      "url": "https://itsystems.vn/it-support-cho-server-nas-cloud-noi-bo-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-10-13T16:31:19",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "4b640d0c5c2f28f240b662d82a7699af3d2375f476b803691da3d84734ea073a"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-ban-giao-it-support-khi-doi-nha-cung-cap",
+      "source": "itsystems",
+      "sourceDate": "2026-10-13T13:41:24",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b20d51a55552b9f1272c17e58b878e2262402b03630ece0ecb9555aad7c61f40"
+    },
+    {
+      "url": "https://itsystems.vn/tam-quan-trong-cua-quan-ly-ban-quyen-phan-mem-trong-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-10-09T17:32:43",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "304a8d9be6501beb341f7d74ccc5bbd599a3eb1f20d54e7b2dc09db241f57bf2"
+    },
+    {
+      "url": "https://itsystems.vn/loi-bo-mach-chu-la-gi-va-tai-sao-doanh-nghiep-khong-the-bo-qua",
+      "source": "itsystems",
+      "sourceDate": "2026-10-08T17:02:56",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "d626de2fadcf34ed91e108be3c8d9e31f7c1c77091024e1894d5c530c6fc84c5"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-kiem-tra-rui-ro-bao-mat-he-thong-it-truoc-khi-bi-khai-thac",
+      "source": "itsystems",
+      "sourceDate": "2026-10-06T15:11:50",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "416e4ccf7232d67946de501631be259f9b4c2bf376a01b8364aa3c59d6cdbf95"
+    },
+    {
+      "url": "https://itsystems.vn/managed-server-khac-gi-thue-vps-tu-quan",
+      "source": "itsystems",
+      "sourceDate": "2026-10-01T17:44:19",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "6b613e10c7ee7d057f3821697139dce726b2183e31996a8719c48e6f629ecd77"
+    },
+    {
+      "url": "https://itsystems.vn/firewall-vpn-cho-vps-cloud-server-can-cau-hinh-gi",
+      "source": "itsystems",
+      "sourceDate": "2026-10-01T17:30:44",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "88b434e86ce31b18df218369f6e5d9f76dcd62669844a1af7173e4df560f01a5"
+    },
+    {
+      "url": "https://itsystems.vn/loi-update-windows-server-vs-manual-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-10-01T17:08:20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "0444ed36dba64a5cacad58ee82445fddaabc7c7b99273127f71ddfebbc1b9a92"
+    },
+    {
+      "url": "https://itsystems.vn/vps-windows-hay-vps-linux-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-09-30T17:56:22",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b752bfc5a0fa4fa1a30cc350e49c49c058c0ca1d962f4fdebb8ab9ea4977e982"
+    },
+    {
+      "url": "https://itsystems.vn/managed-vps-la-gi-khac-vps-thuong-the-nao",
+      "source": "itsystems",
+      "sourceDate": "2026-09-30T17:51:06",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "67bceaab7b24e7ba2e19e38558a1b12aa4b3836edefe154fb613d412fd79551a"
+    },
+    {
+      "url": "https://itsystems.vn/kiem-soat-chi-phi-vps-cloud-cho-website-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-09-30T17:33:21",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "af0740c987dc79798c6b67e58bf350a6f3c5458e85524f15cfc56dec0c49b8cf"
+    },
+    {
+      "url": "https://itsystems.vn/loi-virtualization-server-gay-cham-he-thong-ma-khong-biet",
+      "source": "itsystems",
+      "sourceDate": "2026-09-24T09:00:50",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c1009d04043db8d6b53b963423e123b714fdd7805d69fe64599757648b39323d"
+    },
+    {
+      "url": "https://itsystems.vn/kiem-soat-chi-phi-cloud-cho-sme",
+      "source": "itsystems",
+      "sourceDate": "2026-09-16T14:55:25",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "938c3f8fa2d4984ea08feb1a93fa152ef915e4103781aace93d7f9ea60d03b26"
+    },
+    {
+      "url": "https://itsystems.vn/bao-cao-license-phan-mem-hang-thang-gom-nhung-gi",
+      "source": "itsystems",
+      "sourceDate": "2026-09-16T14:55:22",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8e25925e775005783e94ec71f9cd2be445d3d9200d216491c89cf7b006940a55"
+    },
+    {
+      "url": "https://itsystems.vn/mau-bao-cao-bao-tri-may-tinh-dinh-ky",
+      "source": "itsystems",
+      "sourceDate": "2026-09-16T11:06:51",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "4f6faa6f6524ab7da171a018737b5d3d8bd93d254caaf14b2f3be333881b7456"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-trien-khai-antivirus-ban-quyen-cho-20-100-may",
+      "source": "itsystems",
+      "sourceDate": "2026-09-13T09:30:32",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ffebb6a5ba1f85cde7e5515fa1a400a2944f54af5b4351a8a6332943ae6301c1"
+    },
+    {
+      "url": "https://itsystems.vn/endpoint-protection-khac-gi-edr-xdr-sme-nen-dau-tu-muc-nao",
+      "source": "itsystems",
+      "sourceDate": "2026-09-13T09:29:06",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7c20613081e0edfd4eda06a1a1c04e4ab4ec26eecb3e360a1c53a3e0459938b2"
+    },
+    {
+      "url": "https://itsystems.vn/microsoft-defender-for-business-co-thay-the-antivirus-truyen-thong-khong",
+      "source": "itsystems",
+      "sourceDate": "2026-09-13T09:27:33",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7d2756324a4f1dd7110638824a7c70f093624213aff881081ff20bc600bc2293"
+    },
+    {
+      "url": "https://itsystems.vn/eset-vs-kaspersky-cho-sme-nen-chon-giai-phap-bao-mat-nao",
+      "source": "itsystems",
+      "sourceDate": "2026-09-13T09:26:02",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "131a958008644e8de2f4d44a887a36b794ad5f8a82beeb5de491ed6c4b23a96f"
+    },
+    {
+      "url": "https://itsystems.vn/kaspersky-endpoint-security-cho-doanh-nghiep-nen-mua-goi-nao",
+      "source": "itsystems",
+      "sourceDate": "2026-09-13T08:58:25",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "96304bae67b8b924bca6844e93dfe7957dbd83af0c5f7f759f1d8b542c560884"
+    },
+    {
+      "url": "https://itsystems.vn/bao-gia-phan-mem-ban-quyen-cho-doanh-nghiep-can-chuan-bi-thong-tin-gi",
+      "source": "itsystems",
+      "sourceDate": "2026-09-12T18:25:22",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "688c84b37362dfebee6339c519a1b3e62f7652ad1e2a72f6ab724b800ee4350f"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-kiem-ke-phan-mem-ban-quyen-trong-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-09-11T10:59:13",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "6193fdf897ebd68ca0b0d80567cb03f25d9988d2090ea47109e88d6385ad17cf"
+    },
+    {
+      "url": "https://itsystems.vn/giai-phap-quan-ly-phan-mem-ban-quyen-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-09-10T18:10:36",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "aede7f95cea4fcaa5de503e02dd9c91f3afe955d52ad53291f0c51fb258a1ce4"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-bao-mat-endpoint-huong-dan-phat-hien-va-xu-ly-cap-bach",
+      "source": "itsystems",
+      "sourceDate": "2026-09-10T15:32:03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "2dc9559b5266db0067d319600a9969deefb0b9525f1775ffc44ecd73a41e810c"
+    },
+    {
+      "url": "https://itsystems.vn/phan-mem-khong-ban-quyen-rui-ro-bao-mat-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-09-10T13:40:34",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "fb3d0c58152c2040b79f69b9477b2701de3a3b464c7f740e920a17ce44ba12c0"
+    },
+    {
+      "url": "https://itsystems.vn/5-sai-lam-khi-xu-ly-loi-nas-khien-doanh-nghiep-ton-them-chi-phi-khoi-phuc-2",
+      "source": "itsystems",
+      "sourceDate": "2026-08-30T10:00:28",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ca957ad31224eb100e376b51504093486631eff14c442e61a22f7d30b57ce13b"
+    },
+    {
+      "url": "https://itsystems.vn/server-qua-tai-ram-100-nguyen-nhan-va-cach-khac-phuc",
+      "source": "itsystems",
+      "sourceDate": "2026-08-28T09:03:05",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "404a33a66b4b44b230cf5d6a6776fe94a3fd0f0f280245019d847c74cff6d315"
+    },
+    {
+      "url": "https://itsystems.vn/loi-permission-file-server-huong-dan-tung-buoc-xu-ly-dung-chuan-ky-thuat",
+      "source": "itsystems",
+      "sourceDate": "2026-08-27T13:44:02",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "212317526d3e9c9e1ee6ff8fdd186fbb8656a8e67342edc0a4df6f8e558a082b"
+    },
+    {
+      "url": "https://itsystems.vn/server-khong-khoi-dong-sau-mat-dien-rui-ro-downtime-va-mat-du-lieu",
+      "source": "itsystems",
+      "sourceDate": "2026-08-26T10:00:53",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "30051b93d70d81a23c6c76640190b248579cab3981ab52b5fd838380f831f9eb"
+    },
+    {
+      "url": "https://itsystems.vn/su-that-ve-mang-lan-bi-ngat-quang-insight-bat-ngo-ma-it-manager-can-biet",
+      "source": "itsystems",
+      "sourceDate": "2026-08-25T17:09:21",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a4433add127f59ffe91743d471e9e7c5af8eb1893e5cedd73ca9c1e09cd0bf89"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-lua-chon-phan-mem-dlp-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-08-24T11:11:49",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ec04c6d5a5142a051f52c29072931252d30248a5b408cca3b85eccf194817545"
+    },
+    {
+      "url": "https://itsystems.vn/doanh-nghiep-nao-can-trien-khai-dlp",
+      "source": "itsystems",
+      "sourceDate": "2026-08-24T11:09:19",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "58925d52a9cd2f6b2bc6d1e066329355e392f06ff892be5149f36703e0c93220"
+    },
+    {
+      "url": "https://itsystems.vn/canh-bao-cau-hinh-sai-dhcp-dang-am-tham-gay-rui-ro-mang-noi-bo-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-08-22T10:10:05",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "063e18b6b7531a6152b4337c5163179647117f16e82e3ab2cefdaffc55b316dd"
+    },
+    {
+      "url": "https://itsystems.vn/microsoft-intune-la-gi-khi-nao-sme-nen-dung",
+      "source": "itsystems",
+      "sourceDate": "2026-08-20T18:16:29",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "6cd4608b756e225cc9031fbbcb71dd94a09f75dcdb42b7c755865d8e7268329c"
+    },
+    {
+      "url": "https://itsystems.vn/loi-ket-noi-may-in-mang-4-sai-lam-pho-bien-dan-den-downtime-in-an",
+      "source": "itsystems",
+      "sourceDate": "2026-08-17T18:02:06",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "65676617fddececf36a47849dc7af562c508cbeaeb9c11e30814ea94f4e7fa70"
+    },
+    {
+      "url": "https://itsystems.vn/mang-cham-vao-gio-cao-diem-nguyen-nhan-va-rui-ro-gian-doan-cong-viec",
+      "source": "itsystems",
+      "sourceDate": "2026-08-17T17:46:42",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "6670c90f6ae14011ca14e4527a2ddde9f54b2eaa7de5a3b5c35abebc946c0187"
+    },
+    {
+      "url": "https://itsystems.vn/man-hinh-may-tinh-bi-nhoe-nguyen-nhan-va-cach-khac-phuc",
+      "source": "itsystems",
+      "sourceDate": "2026-08-17T17:40:48",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "0098884888511f4298839b02301b6a29f91bd6f197607fd4178e5137c7cfc8a1"
+    },
+    {
+      "url": "https://itsystems.vn/giai-phap-bao-mat-endpoint-cho-doanh-nghiep-vua-va-nho-tai-viet-nam",
+      "source": "itsystems",
+      "sourceDate": "2026-08-15T09:20:56",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "482928504c0f5bdd2fa98819cc9269b91038ee28271595aa018c09a45fce4b2a"
+    },
+    {
+      "url": "https://itsystems.vn/checklist-quan-tri-he-thong-it-hang-thang-cho-sme",
+      "source": "itsystems",
+      "sourceDate": "2026-08-07T18:38:35",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8994ebfdedbaa17f3b47ee5cfdd1a10889752ff5f7952021584ac42077b6220c"
+    },
+    {
+      "url": "https://itsystems.vn/huong-dan-tung-buoc-kiem-tra-loi-nas-dung-chuan-ky-thuat-2",
+      "source": "itsystems",
+      "sourceDate": "2026-08-07T15:21:57",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "2157dd2f96b64bc8805a8eb1c94702d335091064466b10de4d1ed8d0812b29d6"
+    },
+    {
+      "url": "https://itsystems.vn/loi-office-update-doanh-nghiep-nguyen-nhan-cach-khac-phuc",
+      "source": "itsystems",
+      "sourceDate": "2026-08-07T09:15:08",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8682577be920f75f671b8ef06ef1c0c817a3ea7131a9b95c59bbeb452959c2ae"
+    },
+    {
+      "url": "https://itsystems.vn/5-sai-lam-khi-xu-ly-loi-dns-khien-doanh-nghiep-ton-them-chi-phi-3",
+      "source": "itsystems",
+      "sourceDate": "2026-08-04T14:58:08",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c0f400adbcdf18587bdb2c8019c12423cce580d5cfbde648284bed3c07d859a0"
+    },
+    {
+      "url": "https://itsystems.vn/canh-bao-khong-backup-dinh-ky-rui-ro-mat-du-lieu-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-08-04T10:00:34",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "fa29cc6132957cd5a59b86e0ac25adf4456bdd1f0bbe89ac3a66aa061528b0fb"
+    },
+    {
+      "url": "https://itsystems.vn/so-sanh-windows-11-oem-fpp-ggwa",
+      "source": "itsystems",
+      "sourceDate": "2026-07-27T12:06:00",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ba82d251844488d9b4880c7bd251bb76b28d70042387334e7e342c4037c32c14"
+    },
+    {
+      "url": "https://itsystems.vn/canh-bao-click-link-email-la-gay-rui-ro-ransomware-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-07-23T10:00:51",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7b62f256f7e49a8e2042bd4b190957194a18ddc3b782429805bb2f6c6464dbd8"
+    },
+    {
+      "url": "https://itsystems.vn/giai-phap-toi-uu-loi-phan-mem-ke-toan-doanh-nghiep-vua-nho",
+      "source": "itsystems",
+      "sourceDate": "2026-07-21T15:23:05",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "4989833c0b8bb46e834d17a0a291dffee807ff287ca814e5cefad1941db7a2ef"
+    },
+    {
+      "url": "https://itsystems.vn/hosting-la-gi",
+      "source": "itsystems",
+      "sourceDate": "2026-12-12T10:49:13",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "e95c5c9dc2a9a917f602534bf64e37eadad688e63f113b1aadf92537f26a5f3d"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-synology-cms-cve-2026-18919",
+      "source": "itsystems",
+      "sourceDate": "2026-12-07T10:50:07",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "9e48d6041560929b1055358c2e640c128c899b76b62157d1306625b68768e4e1"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-synology-oauth-cve-2026-120382",
+      "source": "itsystems",
+      "sourceDate": "2026-12-03T10:03:10",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "1c31a7e4ac38c46657251f001947794d46294b9946a8bfaac6a965e9254299f8"
+    },
+    {
+      "url": "https://itsystems.vn/lo-hong-synology-dsm-cve-2026-76954",
+      "source": "itsystems",
+      "sourceDate": "2026-11-29T13:48:08",
+      "status": "SECURITY_CLAIMS_NOT_SEPARATELY_CORROBORATED_FOR_SEED",
+      "sourceTitleSha256": "de629df85d026c1c98fee840ccd63ef01fe5387e1feed3b25ee8a75e8c0690ec"
+    },
+    {
+      "url": "https://itsystems.vn/dashboard-it-mot-man-hinh-cho-chu-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-11-17T11:35:44",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "9c68ab19886acdb80b707112bd9a4d2d82c1d9e54774a5c74fb33d25055e5cdf"
+    },
+    {
+      "url": "https://itsystems.vn/phan-quyen-file-wordpress-sau-khi-don-malware",
+      "source": "itsystems",
+      "sourceDate": "2026-10-11T20:54:26",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "a033504a3d5482ad810255f3d5146744d29579ee0993dc98c156787b4a9259f4"
+    },
+    {
+      "url": "https://itsystems.vn/khi-nao-vps-cloud-can-nang-cap-cau-hinh-de-tranh-nghen-website-ung-dung",
+      "source": "itsystems",
+      "sourceDate": "2026-10-07T09:14:03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a779c70c672feb27bfbed8dbebebea05f173baef4bf2bf0e8993d03632849d69"
+    },
+    {
+      "url": "https://itsystems.vn/restore-test-backup-database-cloud-server-can-kiem-tra-gi",
+      "source": "itsystems",
+      "sourceDate": "2026-10-01T17:02:39",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b01e27cf5a06dd29186f8df951d489212d09a5ed03c3175657157ff4f21d9be4"
+    },
+    {
+      "url": "https://itsystems.vn/backup-database-pitr-cho-vps-cloud-server-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-10-01T15:53:21",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "e70d5f85778418693c35d4e78c1d962242b8eb4dd94b349d7c60c01a16ae4109"
+    },
+    {
+      "url": "https://itsystems.vn/cloud-server-cho-odoo-erp-database-can-cau-hinh-the-nao",
+      "source": "itsystems",
+      "sourceDate": "2026-09-30T18:08:22",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "88524c68617e6610bdf2427c34891662b800578b2192ec4f2ca23d547c294673"
+    },
+    {
+      "url": "https://itsystems.vn/vps-cho-woocommerce-can-cau-hinh-nhu-the-nao",
+      "source": "itsystems",
+      "sourceDate": "2026-09-30T17:32:23",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "88eb0fa01e8f5a15e687ae9d123e916b4d8e233adc0ee1f81e9b7a142a7d3f4c"
+    },
+    {
+      "url": "https://itsystems.vn/loi-sql-server-query-cham-dang-am-tham-gay-rui-ro-downtime-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2026-09-21T17:04:43",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "cfa764e9aa9340f2fe341d16f7a2f99ffe02dfd4ccc03458f3fe8fd8968c7ca5"
+    },
+    {
+      "url": "https://itsystems.vn/su-that-ve-server-qua-tai-ram-insight-bat-ngo-ma-it-manager-can-biet",
+      "source": "itsystems",
+      "sourceDate": "2026-07-06T17:54:27",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8f8fe07fd9c389b48365cbcfe4d5dbd922dc2001ced543cf620d269e3da8eb3a"
+    },
+    {
+      "url": "https://itsystems.vn/canh-bao-sao-luu-du-lieu-server-khong-dung-cach-gay-rui-ro-bao-mat",
+      "source": "itsystems",
+      "sourceDate": "2026-06-24T17:25:52",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "52e0a34f63f18e83aa71765f1d94c9f350a83d5d0e5458bdeda29109e2349a4b"
+    },
+    {
+      "url": "https://itsystems.vn/server-bi-qua-tai-cpu-100-nguyen-nhan-va-cach-khac-phuc",
+      "source": "itsystems",
+      "sourceDate": "2026-06-09T11:11:07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "de93bd083b402ffca0adcffd9060ff46f43b9e8b99c314de9bc1aab05b13167b"
+    },
+    {
+      "url": "https://itsystems.vn/khong-truy-cap-server-noi-bo-nguyen-nhan-va-cach-khac-phuc",
+      "source": "itsystems",
+      "sourceDate": "2026-05-22T09:15:15",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "8d5bfb89154b923995d18230ec0387f432c87793759360ec121fad95823de56a"
+    },
+    {
+      "url": "https://itsystems.vn/app-noi-bo-cham-server-huong-dan-toi-uu-hieu-qua",
+      "source": "itsystems",
+      "sourceDate": "2026-05-16T17:36:03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "069485598534fe1cafdeb656658d90ef353019c28d7271d1a07f0f5bde5782bb"
+    },
+    {
+      "url": "https://itsystems.vn/cai-dat-server-cho-doanh-nghiep-sme",
+      "source": "itsystems",
+      "sourceDate": "2026-04-08T14:19:45",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "2882ec9074e60b93228ff974d39bb30ab0768cd70ff659bb72415276ec5f32e2"
+    },
+    {
+      "url": "https://itsystems.vn/bao-mat-ai-kiem-soat-rui-ro",
+      "source": "itsystems",
+      "sourceDate": "2026-03-17T11:59:59",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "e1d02fcb2fc7204c444ee278597ec7f9df0798580856bc16048b792780a9c3f3"
+    },
+    {
+      "url": "https://itsystems.vn/quan-ly-he-thong-bao-mat-mang-tren-nen-tang-ao-hoa-25-09-30",
+      "source": "itsystems",
+      "sourceDate": "2025-09-30T07:17:25",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a76a1a27d8fa4febcccfde88b915922ce37351dd57a538152517be87cd730611"
+    },
+    {
+      "url": "https://itsystems.vn/high-availability-ha-25-09-23",
+      "source": "itsystems",
+      "sourceDate": "2025-09-23T07:18:01",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3337a2be353e1b96b97400825a20ce222299308ef9bc2bc06e0d250ce418a268"
+    },
+    {
+      "url": "https://itsystems.vn/ky-nang-it-quan-trong-ma-moi-nguoi-nen-biet-de-thanh-cong",
+      "source": "itsystems",
+      "sourceDate": "2025-09-10T07:16:46",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "10741ded60f75bf4e062c2bf17d21b06ac771c6c725f2698338087a743e516f2"
+    },
+    {
+      "url": "https://itsystems.vn/network-load-balancing-nlb-25-09-02",
+      "source": "itsystems",
+      "sourceDate": "2025-09-02T07:17:27",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c21939fd7dda935ac8ead160ecfc19336593f4a891245f0fb26370aabacf403b"
+    },
+    {
+      "url": "https://itsystems.vn/he-thong-dr-site-disaster-recovery-site-25-08-31",
+      "source": "itsystems",
+      "sourceDate": "2025-08-31T07:18:04",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "f912b20e1551360eb85764eaf578982a0cb7598f04b6e9550d9214f7170defdb"
+    },
+    {
+      "url": "https://itsystems.vn/microsoft-excel-de-xu-ly-du-lieu-lon-hieu-qua",
+      "source": "itsystems",
+      "sourceDate": "2025-08-31T07:16:41",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "21cfa64bc968172bcf7df5e8b0c36b82267fedcaf68a24393a2e2e2c09fac03c"
+    },
+    {
+      "url": "https://itsystems.vn/tu-dong-backup-website-25-08-27",
+      "source": "itsystems",
+      "sourceDate": "2025-08-27T08:02:29",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "de981d8a183e013221931f831b73e8b7968b2efec24f912abeb068496077237b"
+    },
+    {
+      "url": "https://itsystems.vn/cau-hinh-mang-cho-he-thong-erp-25-08-04",
+      "source": "itsystems",
+      "sourceDate": "2025-08-04T07:18:02",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "bf23c2c43507fe5e00e8601b20aac2e3049cf8776f61560e9e5d45cce38e3e7e"
+    },
+    {
+      "url": "https://itsystems.vn/quan-ly-google-cloud-networking-25-07-21",
+      "source": "itsystems",
+      "sourceDate": "2025-07-21T07:17:15",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "12f7dc495bc3b50596c3206ebc3073258eda1191042355e534f40490e4f1c094"
+    },
+    {
+      "url": "https://itsystems.vn/phan-tich-du-lieu-va-do-luong-hieu-qua-hoat-dong-25-07-20",
+      "source": "itsystems",
+      "sourceDate": "2025-07-20T14:51:09",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b0593ba501972f57f9c4af961f33078679ad04a56758456b5cdeae411a9b2b93"
+    },
+    {
+      "url": "https://itsystems.vn/web-application-firewall-waf-25-07-16",
+      "source": "itsystems",
+      "sourceDate": "2025-07-16T07:17:30",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b2dcc2069f6409b2f917307fcb3070a3646bed2c18b780acce7dab6c2875baa5"
+    },
+    {
+      "url": "https://itsystems.vn/cau-hinh-docker-networking",
+      "source": "itsystems",
+      "sourceDate": "2025-07-14T17:11:00",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "377108cf5ca78c753b00fa1ead3121b2101152e6e578aff972aba8259369ecfc"
+    },
+    {
+      "url": "https://itsystems.vn/cach-su-dung-ssh-de-ket-noi-tu-xa-den-server-huong-dan-chi-tiet",
+      "source": "itsystems",
+      "sourceDate": "2025-07-10T07:16:42",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "860137f1756accaaa406a6a95f25b3e36cab2524f711e7ebe374fb946cd29e00"
+    },
+    {
+      "url": "https://itsystems.vn/cau-hinh-giam-sat-he-thong-hieu-qua-voi-zabbix-8-buoc-tuyet-doi-de-dang",
+      "source": "itsystems",
+      "sourceDate": "2025-07-08T07:16:09",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ef876afbb77e2a4354de57df1e170487155c8eb4e346a19370eceea9948ee584"
+    },
+    {
+      "url": "https://itsystems.vn/load-balancing-7-buoc-thiet-lap-hieu-qua-va-dang-tin-cay",
+      "source": "itsystems",
+      "sourceDate": "2025-06-29T07:16:40",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "e88d473d94d8a58af302fe324e6b866c8a80fa47659c77f59a397f0f59a1fe1a"
+    },
+    {
+      "url": "https://itsystems.vn/cau-hinh-linux-server-huong-dan-chi-tiet-tu-a-den-z",
+      "source": "itsystems",
+      "sourceDate": "2025-06-10T07:16:07",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "101f8d73228bad5535f752e1acb7d040158c1cbddd210f39c0effd82614165f4"
+    },
+    {
+      "url": "https://itsystems.vn/cac-nghe-it-hot-nhat-trong-tuong-lai-xu-huong-viec-lam-va-co-hoi-nghe-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2025-06-05T07:16:19",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "c49a423fe1d4a2161ff224c6b1eb78e150d446142aafe1e28ae80028862fc2cc"
+    },
+    {
+      "url": "https://itsystems.vn/trien-khai-he-thong-san-huong-dan-chi-tiet-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2025-05-19T07:16:18",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "74402de9b57bb860071826a0c7417ed43a0006787a525f6484a9e7957b1c9cc9"
+    },
+    {
+      "url": "https://itsystems.vn/he-thong-may-chu-noi-bo-giai-phap-toi-uu-cho-doanh-nghiep-hien-dai",
+      "source": "itsystems",
+      "sourceDate": "2025-05-14T07:16:03",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "43640e101243e2ef4c9fda26c7bc0e6c7ea3ebcc2db4fd43c531f2c266650938"
+    },
+    {
+      "url": "https://itsystems.vn/nextcloud-tu-tao-cloud-storage-ca-nhan-mien-phi",
+      "source": "itsystems",
+      "sourceDate": "2025-05-09T07:16:18",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "fd20d99e4ab8f03863a4f9b290a34b76dc25ee443b63c6832b35a4c9b9fd1dca"
+    },
+    {
+      "url": "https://itsystems.vn/so-sanh-aws-azure-va-google-cloud-lua-chon-nen-tang-dien-toan-dam-may-nao-phu-hop-nhat-cho-ban",
+      "source": "itsystems",
+      "sourceDate": "2025-05-08T07:16:22",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3f16c72737be19a9df1d97b6d08139d27dee1352a23a482f3055a951476dcd41"
+    },
+    {
+      "url": "https://itsystems.vn/google-cloud-giai-phap-len-may-toan-dien-cho-doanh-nghiep-hien-dai",
+      "source": "itsystems",
+      "sourceDate": "2025-05-06T07:15:47",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a01d689ec90cc32d2e799ec22de5df792cbbdb0cb90dbc3d5443a7a9e5884c9f"
+    },
+    {
+      "url": "https://itsystems.vn/microsoft-azure-trien-khai-vm-virtual-machine-hieu-qua",
+      "source": "itsystems",
+      "sourceDate": "2025-05-04T07:16:05",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "748b750440cc6f7edc4cba47bfde4f5ae1bdc64123e4a9ee2355364b93232755"
+    },
+    {
+      "url": "https://itsystems.vn/cong-cu-giam-sat-he-thong-quan-trong-nhat-cho-it-helpdesk",
+      "source": "itsystems",
+      "sourceDate": "2025-03-29T07:21:55",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "06c2a4c3af602c9b9fd33c014d344f6cce0ef0f2514547d313ccb4b80d5f218e"
+    },
+    {
+      "url": "https://itsystems.vn/tuong-lua-tong-quan-ve-bao-mat-mang-va-an-ninh-thong-tin",
+      "source": "itsystems",
+      "sourceDate": "2025-03-29T07:16:07",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "7ae16ccebe5d3f7b45f6c20de6f6a989d53c2aaf442870ac2f591ff05d7ffec8"
+    },
+    {
+      "url": "https://itsystems.vn/rest-api-va-node-js-chia-khoa-cho-su-phat-trien-web-hien-dai",
+      "source": "itsystems",
+      "sourceDate": "2025-03-25T07:16:08",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "eba8e02635b1067fa270ce134ed70c6c0ee07b5b72849b9f43c23dba0385cc3a"
+    },
+    {
+      "url": "https://itsystems.vn/active-directory-huong-dan-cai-dat-va-cau-hinh-chi-tiet",
+      "source": "itsystems",
+      "sourceDate": "2025-03-21T07:16:08",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "a9a3607edb8a8b81fae18c6d85d2e18db3bcfd7e9e8182d814f7c8af1296daf3"
+    },
+    {
+      "url": "https://itsystems.vn/giam-sat-he-thong-hieu-qua-voi-prometheus-va-grafana-huong-dan-chi-tiet",
+      "source": "itsystems",
+      "sourceDate": "2025-03-18T07:15:51",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "61491a5d287f0f0e5cb28576a3080dbfdb83265c24c68f5bcd42d0cadc996077"
+    },
+    {
+      "url": "https://itsystems.vn/cai-dat-thuc-te-va-cau-hinh-ubuntu-server-day-du-nhat",
+      "source": "itsystems",
+      "sourceDate": "2025-03-13T07:15:52",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "2e99a74b1c6d73769bb5b8c8ec5ce440301ac26f9670c1079d7e485e11575b4a"
+    },
+    {
+      "url": "https://itsystems.vn/it-helpdesk-co-can-hoc-lap-trinh",
+      "source": "itsystems",
+      "sourceDate": "2025-03-11T07:21:59",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "2fda6fe2db2a9e0190dbf6e5d51fe09ebab5881f67e115af85a2c94331ad6f64"
+    },
+    {
+      "url": "https://itsystems.vn/cach-sua-mang-tren-may-tinh",
+      "source": "itsystems",
+      "sourceDate": "2024-11-20T09:55:09",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "c7213ad4c0ebbcc38c9f4d092ed307314eeeb10a4082b3ed93d16327cda13cd4"
+    },
+    {
+      "url": "https://itsystems.vn/cac-linh-vuc-trong-nganh-it-la-gi",
+      "source": "itsystems",
+      "sourceDate": "2024-11-15T08:52:26",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "336c8a5399a43bc66d009dd5d49b684bcce47ed5fd7647df8dbfb4e91ed6b4e4"
+    },
+    {
+      "url": "https://itsystems.vn/kien-thuc-lap-trinh-vien",
+      "source": "itsystems",
+      "sourceDate": "2024-11-15T08:40:15",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "d75d4b229c00962b5368d6880b20df0eb11a874ca52d6b2e783b712128984343"
+    },
+    {
+      "url": "https://itsystems.vn/kien-thuc-va-ky-nang-ve-thuat-toan-cau-truc-du-lieu",
+      "source": "itsystems",
+      "sourceDate": "2024-11-15T07:41:12",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "1529a1ded13e2eb8a6f57b1ae7720d28e507f6764c3270bdf160e416508ba331"
+    },
+    {
+      "url": "https://itsystems.vn/kien-thuc-va-ky-nang-ve-co-so-du-lieu",
+      "source": "itsystems",
+      "sourceDate": "2024-11-15T00:19:48",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "9f4b85192dc078982d26437fc3058818fe4c8533df2229977b8b08ae7c412b02"
+    },
+    {
+      "url": "https://itsystems.vn/nhung-kien-thuc-co-ban-nganh-it-ma-sinh-vien-cong-nghe-nao-cung-phai-biet",
+      "source": "itsystems",
+      "sourceDate": "2023-03-02T15:00:51",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "fbcb42d0fe3bc0dd1a750f87a9bc14b7ad2752c411e0701061a172759f5ff3e3"
+    },
+    {
+      "url": "https://itsystems.vn/huong-dan-lua-chon-may-chu-cho-doanh-nghiep",
+      "source": "itsystems",
+      "sourceDate": "2021-03-31T09:40:12",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "15e5be627e012a18686b44c67c59e8d7634b160eece3b69513ea202b914f09a1"
+    },
+    {
+      "url": "https://itsystems.vn/server-la-gi",
+      "source": "itsystems",
+      "sourceDate": "2021-03-27T09:44:02",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "db5b27bd5f3cc5706a4b71120809821fb1fe3c78fb944750d6048848d001dd4c"
+    },
+    {
+      "url": "https://itsystems.vn/huong-dan-cai-snipe-it-tren-centos-8",
+      "source": "itsystems",
+      "sourceDate": "2021-03-18T14:43:33",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "d99ca4d6cb7e13eb1f5eb22e7bc0b7ea627b906ed849da48443e1b0b91995370"
+    },
+    {
+      "url": "https://itsystems.vn/phan-mem-backup-du-lieu-tot-nhat",
+      "source": "itsystems",
+      "sourceDate": "2021-02-28T22:30:19",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "609b498d8751cae4eaff0883d989db387f4fe567f1f1fe15d34d4c08c7361bf2"
+    },
+    {
+      "url": "https://itsystems.vn/dien-toan-dam-may-la-gi-cach-sao-luu",
+      "source": "itsystems",
+      "sourceDate": "2020-12-04T16:24:45",
+      "status": "OLDER_THAN_PREFERRED_WINDOW",
+      "sourceTitleSha256": "46f2b283ee5c2029838ecd77d402ccd3ae02bad1bbad065a0a9e45a9ac52642f"
+    },
+    {
+      "url": "https://fast.com.vn/24-cong-viec-ke-toan-can-hoan-thanh-khi-khoa-so-nam-2026",
+      "source": "fast",
+      "sourceDate": "2026-12-22T11:20:49",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "956e1ab8fae81c9c3a28dcec14b1bc260ed575c81b8c6ce2d401244f84684994"
+    },
+    {
+      "url": "https://fast.com.vn/checklist-cong-viec-cuoi-nam-2026-dau-nam-2027-cho-ke-toan-nhan-su",
+      "source": "fast",
+      "sourceDate": "2026-12-22T11:15:21",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "349c328f0b22c9ce86fd150baba0a37a5b515851e3b949ddac743ce20fa2b82b"
+    },
+    {
+      "url": "https://fast.com.vn/fast-tap-huan-chuyen-giao-fast-e-invoice-cho-truong-uneti",
+      "source": "fast",
+      "sourceDate": "2026-12-22T11:14:24",
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "2e6feba4f7282e738ca345c2bcc94a25ee465e1deb6cd109d517ff95c032f388"
+    },
+    {
+      "url": "https://fast.com.vn/fast-tuyen-dung-nhan-vien-kinh-doanh-giai-phap-mang-lam-viec-tai-tphcm-t1-2027",
+      "source": "fast",
+      "sourceDate": "2026-12-22T10:18:42",
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "97c194e81b3553471a2a783405b109e4ac06ef13f8dbaa1838922ffd8dbe54c6"
+    },
+    {
+      "url": "https://fast.com.vn/fast-va-buoc-chuyen-chien-luoc-trong-phat-trien-erp-ung-dung-agentic-ai",
+      "source": "fast",
+      "sourceDate": "2026-12-21T14:00:28",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "08975b6b65ff47cce9c0b2ef0c1fc8a024feb855ac8eb3eadf6cb516d3d8e9ce"
+    },
+    {
+      "url": "https://fast.com.vn/cong-van-20476-btc-kbnn-huong-dan-khoa-so-ke-toan-nien-do-2026",
+      "source": "fast",
+      "sourceDate": "2026-12-21T13:31:20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ff0b8aedbf66d62927419bd0b06d84255ad81020899ab00e1d53ef7461370406"
+    },
+    {
+      "url": "https://fast.com.vn/erp-fast-trao-quyen-thuc-thi-cho-agentic-ai-giu-quyen-kiem-soat-cho-doanh-nghiep",
+      "source": "fast",
+      "sourceDate": "2026-12-21T08:16:30",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "540a85cc39fbc7b33d64faaf210ebf87ce91439e633d6f8d878dad3021445bf9"
+    },
+    {
+      "url": "https://fast.com.vn/ho-kinh-doanh-duoi-10-ty-duoc-tinh-thue-tncn-theo-ty-le-doanh-thu-tu-2027",
+      "source": "fast",
+      "sourceDate": "2026-12-20T09:06:14",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "df925094b162e60ebb31030395c246f2c83c70ef6401184bbe97fdd6fd48df97"
+    },
+    {
+      "url": "https://fast.com.vn/phu-luc-giam-thue-gtgt-theo-nghi-dinh-174-het-hieu-luc-khi-nao",
+      "source": "fast",
+      "sourceDate": "2026-12-18T11:09:36",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "5ce9a677ef299a9d97d017aace04375d3cdea77a993931bea75c395ea0cb200b"
+    },
+    {
+      "url": "https://fast.com.vn/so-du-cuoi-ky-la-gi",
+      "source": "fast",
+      "sourceDate": "2026-12-17T19:55:40",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "61b52ef9666bbc8304c5bbbee3a42b6dffc9c852763804d2801f315241dcd819"
+    },
+    {
+      "url": "https://fast.com.vn/so-du-dau-ky-la-gi",
+      "source": "fast",
+      "sourceDate": "2026-12-17T19:54:23",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "3a771bd39289cff7a8f5e8125dd4ac686adb00ba4936771710f76429fae20efa"
+    },
+    {
+      "url": "https://fast.com.vn/cach-hach-toan-bao-hiem-xa-hoi",
+      "source": "fast",
+      "sourceDate": "2026-12-17T19:30:20",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "c2e8ca02b9890d3252270a9d364b2da9837c8e60e76b17da9e1060fc55d621b1"
+    },
+    {
+      "url": "https://fast.com.vn/phan-mem-quan-ly-sale",
+      "source": "fast",
+      "sourceDate": "2026-12-17T19:05:16",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "a368b2ca357d704dab6c1f25aa9a76e685c67bab3bfbeccb9a664672cd6d029c"
+    },
+    {
+      "url": "https://fast.com.vn/fast-accounting-for-public-sector-ket-noi-kho-bac-nha-nuoc-truc-tuyen",
+      "source": "fast",
+      "sourceDate": "2026-12-17T15:40:55",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ee9ed7471a9cd9c75ba6b82245618978c3364ec3e91fc000de470a28b1a9ded9"
+    },
+    {
+      "url": "https://fast.com.vn/co-gia-han-giam-thue-gtgt-tu-10-xuong-8-khong",
+      "source": "fast",
+      "sourceDate": "2026-12-17T15:00:48",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "9d3de9fcf6031fd748b4be41f90a13209813a336af59d908d702b6bbaf6bc33f"
+    },
+    {
+      "url": "https://fast.com.vn/fast-phoi-hop-cung-dai-hoc-thang-long-trao-hoc-bong-va-chung-chi-ke-toan-cho-sinh-vien",
+      "source": "fast",
+      "sourceDate": "2026-12-17T13:32:32",
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "d0251c3dcbb9a8f8a8fcd5045ed27519488591bc7a75f8db0194fbdb86936268"
+    },
+    {
+      "url": "https://fast.com.vn/kenh-phan-phoi-gian-tiep",
+      "source": "fast",
+      "sourceDate": "2026-12-17T10:33:17",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "204c4b7e812efe24956549a981149e1619d0003a5c00586688afafc5ac77f31b"
+    },
+    {
+      "url": "https://fast.com.vn/kenh-phan-phoi-truc-tiep",
+      "source": "fast",
+      "sourceDate": "2026-12-17T10:31:30",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "61d8b81a3c281edacb1396b8d1e6624e34753d67968993ddeecba4de75be2872"
+    },
+    {
+      "url": "https://fast.com.vn/tai-khoan-521",
+      "source": "fast",
+      "sourceDate": "2026-12-17T10:27:58",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b30558c6257f4356a1b733846d22efef2a90dfb660da9be5c2a42924bfa94846"
+    },
+    {
+      "url": "https://fast.com.vn/xuat-hoa-don-tra-hang",
+      "source": "fast",
+      "sourceDate": "2026-12-17T10:10:25",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "93290be2131dace9a51da23578a5a286fab9a9bd0b1e75155746fea9ef8a1fb5"
+    },
+    {
+      "url": "https://fast.com.vn/bien-ban-tra-hang",
+      "source": "fast",
+      "sourceDate": "2026-12-17T10:05:18",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "ca638659ecc175fdada892dd4bdc37cdcf737c5133a3c9fe60d4d578ce218be7"
+    },
+    {
+      "url": "https://fast.com.vn/phan-phoi-doc-quyen",
+      "source": "fast",
+      "sourceDate": "2026-12-17T09:58:17",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "186e691671b5c369ddff4dbbae2e70ff8ff448c3def384d11778866a8d2bbe23"
+    },
+    {
+      "url": "https://fast.com.vn/ho-kinh-doanh-can-luu-y-gi-ve-thue-khi-buoc-sang-nam-2027",
+      "source": "fast",
+      "sourceDate": "2026-12-16T11:07:33",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "ef6791e33ed91752fc10e5c4a8cf263a42e04b3511127353bda4d5211434b111"
+    },
+    {
+      "url": "https://fast.com.vn/giam-thue-gtgt-tu-10-xuong-8-den-het-31-12-2026",
+      "source": "fast",
+      "sourceDate": "2026-12-16T08:00:40",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "e26fffce996cf52263cd95960638c08e39806588a51df69af5a7cf019eea38eb"
+    },
+    {
+      "url": "https://fast.com.vn/ma-so-doanh-nghiep-co-phai-la-ma-so-thue-khong",
+      "source": "fast",
+      "sourceDate": "2026-12-15T22:45:41",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "029d0be99441978a2795c86494ff674872714afb04477620984c0d2657618fb0"
+    },
+    {
+      "url": "https://fast.com.vn/sales-pipeline-la-gi",
+      "source": "fast",
+      "sourceDate": "2026-12-15T22:18:00",
+      "status": "OUTSIDE_CORE_WINDOWS_SQL_ACCOUNTING_SCOPE_OR_EDITORIAL_CONFIDENCE",
+      "sourceTitleSha256": "6ad2d2340901bfde70801a0a1c27438864ef1f0fb65f17b9c957c59421c1ec08"
+    },
+    {
+      "url": "https://fast.com.vn/hach-toan-tien-luong",
+      "source": "fast",
+      "sourceDate": "2026-12-15T17:40:11",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "48f4d7686353dd0b155bd116c80ec8774ea60979b8c64b49a12c8cb464dab62b"
+    },
+    {
+      "url": "https://fast.com.vn/combo-sieu-uu-dai-danh-cho-cac-ho-kinh-doanh",
+      "source": "fast",
+      "sourceDate": "2026-12-15T16:24:49",
+      "status": "PROMOTIONAL_EVENT_OR_RECRUITMENT",
+      "sourceTitleSha256": "5817c35666ec2fbd6375f9ccc714520294c0c3ddcfab5f0be36e335135cd79e3"
+    },
+    {
+      "url": "https://fast.com.vn/chung-tu-goc-la-gi",
+      "source": "fast",
+      "sourceDate": "2026-12-15T16:04:21",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "2b59bc07129d4e4a1f4a0da8ac5891b3e3f936ab86392fee1808636e61c60b80"
+    },
+    {
+      "url": "https://fast.com.vn/agentic-ai-khac-gi-voi-ai-tao-sinh-thong-thuong",
+      "source": "fast",
+      "sourceDate": "2026-12-15T15:00:57",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "39d903c53be0ade674367f788615656c9ea4827d47b7ec58ac608c6fc4e1b847"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/9-8-cac-truong-hop-khac-gay-sai-lech-ve-nghiep-vu-gia-thanh-2",
+      "source": "helpsme",
+      "sourceDate": "2026-03-09T13:42:23",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "9eab4b810d9795e0e7ac214f29ebca1e516a86e132242801ae44b6375614343c",
+      "reason": "FAQ và cách xử lý giá thành theo phân hệ MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-chung-tu-ban-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-03-06T15:41:32",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "702b312749bb9d29cfd1ed3a153879381d6a66d64e534bd9db7574746665a9e1",
+      "reason": "Thao tác sửa hóa đơn/chứng từ bán hàng liên kết trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-danh-muc",
+      "source": "helpsme",
+      "sourceDate": "2026-03-06T13:51:26",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "22b9ae716fc017b916e2d53224b499dd984b23af1059dabf5c05d1e70b54de82",
+      "reason": "Thao tác thêm tài khoản trong danh mục của MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-ve-to-khai-thue-gtgt-va-bang-ke-hang-hoa-dich-vu-mua-vao-ban-ra",
+      "source": "helpsme",
+      "sourceDate": "2026-03-05T13:56:36",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "32d74c6307661651a966f67c047a9bed13c07810a7f723d28f68c9fae0e9e12e",
+      "reason": "Cách phần mềm MISA lấy dấu từ các tab chứng từ lên bảng kê."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-chung-cua-phan-mem-tren-cac-phan-he",
+      "source": "helpsme",
+      "sourceDate": "2026-03-04T17:23:46",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "769dc88afe177ccfc26a504ff363059c3e476483cde80b2218a35a94d5ee24de",
+      "reason": "Thiết lập mức cảnh báo và chi tiết tài khoản trong MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-ve-hoa-don-tren-phan-mem-misa-sme",
+      "source": "helpsme",
+      "sourceDate": "2026-03-04T16:27:31",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "b687dd35d91b09304178c4e1dc2592acb7953f78ce1c563877c00fdc053a07e3"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-lien-quan-den-may-chu-sql",
+      "source": "helpsme",
+      "sourceDate": "2026-03-04T09:33:54",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "2141e39a98dbc023e338e772dc72f6a9d86645134915e6c12d903860c34a8465"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-sua-chung-tu-mua-hang-hoa-dich-vu",
+      "source": "helpsme",
+      "sourceDate": "2026-03-03T13:37:32",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "5260fca78c29f037c8d12c5a321924a8cf7f2c3312f92f325a0492e8c181da29",
+      "reason": "FAQ sửa/xóa/phân bổ chứng từ mua hàng trên MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cai-dat-lai-chu-ky-so-usb-token",
+      "source": "helpsme",
+      "sourceDate": "2026-03-03T10:11:56",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "8c43d03813487572661ac22c7843a72550ba728fcd118091f2c9643e653e2bc6",
+      "reason": "Hướng dẫn cài thành phần USB Token MISA-CA, không phải bài chẩn đoán lỗi độc lập."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-phan-he-ket-noi-vay-von-hop-dong-ngan-sach",
+      "source": "helpsme",
+      "sourceDate": "2026-03-02T11:38:25",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "6d22c505e5c4d28083b889b57f2f4eba5120671572ec1e4ae6b8e1135d8e094c",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-phan-he-ban-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-02-27T15:11:01",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "478af99bd352c6d36d9e1da3bb346f06e3c716f4eb553940e4c8c68043e42ec6",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-phan-he-mua-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-02-27T11:09:03",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "3025b937c7a4acb6b34f7d03cec4d10267f0e9fb8e868c7f6abd4c50dccefe92",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-tep-va-tro-giup-tai-giao-dien-sau-khi-dang-nhap-vao-phan-mem",
+      "source": "helpsme",
+      "sourceDate": "2026-02-25T17:11:46",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "e0b7967b09f2bdb71f6021d66e71399761ec1f8435d7f8885d8b179c6e2244e6",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-tep-va-tro-giup-tai-giao-dien-chua-dang-nhap-vao-phan-mem",
+      "source": "helpsme",
+      "sourceDate": "2026-02-25T15:28:00",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "500951d25db0653184bc305de506e81431c142a927d683f7534061a81737e589",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-tinh-hinh-ngan-sach-thuc-te-so-voi-du-toan-theo-don-vi",
+      "source": "helpsme",
+      "sourceDate": "2026-02-24T16:52:07",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "31e5558339e0adfb8419d516099f0a510d37b7bdce3b8922b3933b430bbf6552",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-tinh-hinh-ngan-sach-thuc-te-so-voi-du-toan-theo-thoi-gian",
+      "source": "helpsme",
+      "sourceDate": "2026-02-24T16:38:45",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "1363c44635f72653c62d227b1e33493a1a72c08e1099ede68610f1a1cfdea4ef",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-hop-dong",
+      "source": "helpsme",
+      "sourceDate": "2026-02-24T09:11:50",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "6c3e24da29a1fe63a46c9de1740ddb8fd8cfe847a4328408b6835a5de96cc1e9",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-don-vi",
+      "source": "helpsme",
+      "sourceDate": "2026-02-23T10:57:00",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "4dfa6da56454097d7a3844f2b2701e9367bba1f225150a00163a3b70b955926a",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-cong-trinh",
+      "source": "helpsme",
+      "sourceDate": "2026-02-14T13:44:17",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "b7d1b1ff7fd73f51d25635bd39d180ad2c2cf80211d9465dc32309749352d53b",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-lay-hoa-don-dau-vao-ve-sme-thi-phan-mem-bao-hoa-don-khong-hop-le",
+      "source": "helpsme",
+      "sourceDate": "2026-02-11T11:34:48",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "60b33cfae1e7e8ec8fe8b5fc9252036a079f95e61de822daf8b9fc90e76c8015",
+      "reason": "Trạng thái và kết quả của tính năng kiểm tra hóa đơn MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-don-hang",
+      "source": "helpsme",
+      "sourceDate": "2026-02-11T11:27:49",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "6d64b6d8bc770cbe28a1dd08fdb084329bc09ebf84c71846ae0b1d30cb1f3d03",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-nnt-thuc-hien-nop-to-khai-03-tndn-to-khai-quyet-toan-thue-thu-nhap-doanh-nghiep-tt80-2021-va-bao-cao-tai-chinh-tren-he-thong-thong-tin-giai-quyet-thu-tuc-hanh-chinh",
+      "source": "helpsme",
+      "sourceDate": "2026-02-03T18:34:26",
+      "status": "INCLUDED",
+      "sourceTitleSha256": "bf02c08b0614a21d532fb286a4602946e725f29fddbc554f24f700100db0d6f3"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bao-cao-tai-chinh-theo-tt133-mau-so-b01a-dnn",
+      "source": "helpsme",
+      "sourceDate": "2026-01-31T17:36:33",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "5499e2734530f154cb1e09d993b3567f5e71055dc52616083fcf3b9741155f1f",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bang-can-doi-ke-toan-theo-tt200-mau-b01-dn",
+      "source": "helpsme",
+      "sourceDate": "2026-01-31T17:31:03",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "dd53fc3be08b62020490cd1292d0fcbac6e144dd2c8b79df9889c1d57d417188",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bao-cao-tai-chinh-theo-tt133-mau-so-b01b-dnn",
+      "source": "helpsme",
+      "sourceDate": "2026-01-31T17:21:59",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "aa822040014476f84f39f95bcf3e0e2b5703b276f83497a8a0ddaf79c433aad6",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-cot-nam-nay-tren-bao-cao-ket-qua-hoat-dong-kinh-doanh-theo-thong-tu-133",
+      "source": "helpsme",
+      "sourceDate": "2026-01-31T17:02:46",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "8d167db641d55effd2b2b31ba9b3830eb60707be1b22deab53032dc916b5ea3c",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-len-to-khai-quyet-toan-thue-tndn-nam-03-tndn",
+      "source": "helpsme",
+      "sourceDate": "2026-01-31T15:41:47",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "7e540847343c4b0e7b1fcec473e3bed8da45ae70c1a087404cca4fe28056df95",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-cot-nam-nay-tren-bao-cao-ket-qua-hoat-dong-kinh-doanh-theo-thong-tu-200",
+      "source": "helpsme",
+      "sourceDate": "2026-01-31T15:41:33",
+      "status": "EXCLUDED_MISA_PRODUCT_WORKFLOW_OR_FEATURE",
+      "sourceTitleSha256": "af9002d0257db22cce0fcb63e65e65b19493af52fc57ff14358509047ec68268",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA."
+    }
+  ]
+}

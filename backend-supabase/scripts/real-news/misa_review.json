@@ -1,0 +1,1016 @@
+{
+  "policyVersion": 1,
+  "sources": [
+    "amis",
+    "meinvoice",
+    "helpsme",
+    "misa"
+  ],
+  "allowedCategories": [
+    "technical_troubleshooting",
+    "general_accounting"
+  ],
+  "rule": "Chỉ giữ khắc phục lỗi kỹ thuật và kiến thức kế toán áp dụng chung; loại giới thiệu tính năng và thao tác riêng trong MISA.",
+  "reviewed": 104,
+  "kept": 43,
+  "excluded": 61,
+  "reviews": [
+    {
+      "url": "https://amis.misa.vn/313027/nghi-quyet-51-2026-nq-cp",
+      "source": "amis",
+      "title": "MISA AMIS giới thiệu chính sách thuế trong Nghị quyết 51/2026/NQ-CP",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "a4d9a04b61dcb2b3b8c859c2d4c961bab9630439424e36e9932f752140487a32"
+    },
+    {
+      "url": "https://amis.misa.vn/312883/giam-thue-gtgt-2027",
+      "source": "amis",
+      "title": "MISA AMIS giải thích việc chuyển mức thuế GTGT khi sang năm 2027",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "89e223befe75471bd49c1d173abb48bf50e286448faa302055536ded946a9d86"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/53537/xu-ly-chung-tu-khau-tru-thue-tncn-dien-tu-bi-sai",
+      "source": "meinvoice",
+      "title": "meInvoice tổng hợp cách xử lý chứng từ khấu trừ TNCN điện tử có sai sót",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "d4a517d91b60d4eb97ee37d90a2490500bf690a45166bb29485133d6ec752f25"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/53485/to-khai-06-tncn",
+      "source": "meinvoice",
+      "title": "meInvoice giới thiệu đối tượng và kỳ kê khai của mẫu 06/TNCN",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "f7908b88181d2b1fc3cf178c19e96a9ba74971b0a8587353519997111f78e9c7"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/khong_ket_noi_duoc_voi_may_chu_sql_server_thi_lam_the_nao",
+      "source": "helpsme",
+      "title": "MISA SME: phân biệt lỗi kết nối SQL Server ở máy chủ và máy trạm",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Chẩn đoán kết nối SQL Server giữa máy chủ và máy trạm.",
+      "editorialSha256": "c931cd64717a7f7a60857a96de5ab46d7dd6c2eb8a71fed8a5908c0e4182acc6"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/khi-tao-moi-du-lieu-ke-toan-hoac-vao-quan-ly-du-lieu-chuong-trinh-bao-loi-thong-tin-dang-nhap-may-chu-sql",
+      "source": "helpsme",
+      "title": "MISA SME: lỗi thông tin đăng nhập SQL khi tạo hoặc quản lý dữ liệu",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Khắc phục lỗi xác thực SQL Server; bài xử lý sự cố cơ sở dữ liệu.",
+      "editorialSha256": "8e228ac47b161581258715c74764007e3fae2eaf471b1ebf2196a9d05cccc7b6"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/html_36010000",
+      "source": "helpsme",
+      "title": "MISA SME: cảnh báo dịch vụ SQL Server đang ngừng hoạt động",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Dịch vụ SQL Server ngừng hoạt động, kiểm tra instance và phục hồi.",
+      "editorialSha256": "d96d760269b6013df99a661e6c86994f3730da35563e162e8d2bba7bc8ea55ed"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/loi-khong-the-su-dung-phien-ban-may-tram-de-mo-du-lieu-sao-chep-may-chu",
+      "source": "helpsme",
+      "title": "MISA SME: không mở được dữ liệu sao chép bằng bản cài máy trạm",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Lỗi triển khai máy chủ/máy trạm do thiếu SQL hoặc dịch vụ chưa chạy.",
+      "editorialSha256": "940fdcc4214cd54ee6a2476d4b355659f81329aa45bfd0de12ea63be69a2b21f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/lam-the-nao-khi-phuc-hoi-du-lieu-bao-loi",
+      "source": "helpsme",
+      "title": "MISA SME: phục hồi thất bại do phiên bản SQL hoặc tệp sao lưu",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Tương thích phiên bản SQL khi restore và lỗi tệp sao lưu.",
+      "editorialSha256": "516b444a6c472e8e6ceb603525c00ca2aa165a615754c59dc51b35500b0ec212"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/lam-the-nao-de-phuc-hoi-du-lieu-khi-phan-mem-bao-ban-phai-chon-it-nhat-1-ban-sao-luu",
+      "source": "helpsme",
+      "title": "MISA SME: thông báo chưa chọn bản sao lưu khi phục hồi",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Trọng tâm chọn tệp và thao tác phục hồi trong giao diện MISA; đã giữ bài kỹ thuật về restore SQL/tệp lỗi.",
+      "articleId": "49e5c00c-9c23-56be-86da-d00ff2ff026f",
+      "revisionId": "7bc4d268-8723-5dd8-9838-c56707b0e5aa"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/xem_in_bi_trang_trang_bao_loi_font",
+      "source": "helpsme",
+      "title": "MISA SME: báo cáo trắng trang và lỗi font trong Windows",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Lỗi font và đường dẫn font của Windows ảnh hưởng kết xuất/in.",
+      "editorialSha256": "3c0d4698d0b3056fb50be537d5ae9cd91077a4af20349383dc5ae8532c09e877"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2024/kb/loi_khong_ket_noi_duoc_den_may_chu_ky_so",
+      "source": "helpsme",
+      "title": "MISA SME: hóa đơn không kết nối được với máy chủ ký số",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Chẩn đoán máy chủ ký số và đường kết nối LAN/Internet.",
+      "editorialSha256": "fd56bcbf794b8e4d047b59b6c5d701358ac6f3b770b04fdfdd8faa3b17726525"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-thiet-lap-va-xu-ly-loi-khi-ky-so-hoa-don-dien-tu-theo-chuan-sha-256",
+      "source": "helpsme",
+      "title": "MISA SME: thiết lập thuật toán ký số khi phát hành hóa đơn",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn chọn thiết lập ký số trong phần mềm MISA.",
+      "articleId": "eb235d3a-744a-5935-976e-e61cfc274b26",
+      "revisionId": "19e148e3-1aac-53ea-b380-1c1a7d2b94b6"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-khong-go-duoc-tieng-viet-co-dau-tren-phan-mem",
+      "source": "helpsme",
+      "title": "MISA SME: kiểm tra bộ gõ khi các ô nhập liệu không nhận tiếng Việt",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Lỗi bộ gõ Unikey và bố cục bàn phím Windows.",
+      "editorialSha256": "327b96772e5cb3617293f6925aa4fa6fe8fb01d1b3c663fdb2e86ff4735c3649"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/dang-nhap-cai-dat-thi-chuong-trinh-bao-loi-smart-app-control-blocked-a-file-that-may-be-unsafe-this-file-was-blocked-because-files-of-this-type-from-the-internet-can-be-dangerous-thi-phai-lam-s",
+      "source": "helpsme",
+      "title": "MISA SME: nhận diện cảnh báo Smart App Control lúc mở hoặc cài phần mềm",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Windows Smart App Control chặn tệp khi chạy/cài ứng dụng.",
+      "editorialSha256": "d9f6627e4ce8edb118c808a59868de701e04df1cc6195a8b391ec6a4ac06d2c8"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-khac-hoa-don-co-ma-va-hoa-don-khong-ma-cua-co-quan-thue-2",
+      "source": "helpsme",
+      "title": "MISA SME: phân loại các trường hợp cơ quan thuế từ chối cấp mã khác",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "edc045257b17832d0c5df5d6e7891631bf9991fb418da412d08d9a00c0142e5b"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/thao-tac-voi-file-excel-bao-loi-the-cell-or-chart-youre-trying-to-change-is-on-a-protected-sheet-to-make-a-change-unprotect-the-sheet-you-might-be-requested-to-enter-a-password",
+      "source": "helpsme",
+      "title": "MISA SME: biểu mẫu Excel đang được bảo vệ nên không sửa được ô",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Bảo vệ trang tính Excel và quyền chỉnh sửa tệp.",
+      "editorialSha256": "87007c39cac2996f093d87541631100bdefa5af6c4a65aeba8345461e416fce7"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-dinh-dang-du-lieu",
+      "source": "helpsme",
+      "title": "MISA SME: lỗi cấu trúc dữ liệu khi gửi hóa đơn xin cấp mã",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Định dạng payload hóa đơn điện tử khi giao tiếp cơ quan thuế.",
+      "editorialSha256": "8972a5365bf46dd522a2ddd69e9a2b45f4936fdafc3467c4b6a2836bf959bf1a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-1",
+      "source": "helpsme",
+      "title": "MISA SME: đối chiếu mã số thuế bên mua khi phản hồi cấp mã báo lỗi âm một",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "80ccfb257df6ac62e7b5e525ad23f709ad2f480f4b36887bee72e1c090eade0a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-hoa-don-lien-quan-den-loi-20001",
+      "source": "helpsme",
+      "title": "MISA SME: kiểm tra thông tin người mua khi phản hồi có mã 20001",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Lỗi cấu trúc dữ liệu bên mua trong phản hồi 20001.",
+      "editorialSha256": "d7efefe5601f7065107ed07b9aebe8caf9f311218712aaa095fab7a6633b7b60"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-loi-tu-choi-cap-ma-lien-quan-den-loi-20060",
+      "source": "helpsme",
+      "title": "MISA SME: thông tin căn cước người mua trong lỗi cấp mã 20060",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Lỗi định dạng trường căn cước trong phản hồi 20060.",
+      "editorialSha256": "0a47cb2ce2cdb9fb78ed646b61b4dbf78d2e0d076251cc69fa11dc3e8bc512f5"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/thao-tac-voi-file-hoac-thu-muc-bao-loi-you-dont-have-permission-to-access-this-folder",
+      "source": "helpsme",
+      "title": "MISA SME: không truy cập được thư mục khi phục hồi hoặc di chuyển tệp",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Lỗi quyền truy cập thư mục của Windows.",
+      "editorialSha256": "6b7777849f19c540a169a26c0c240436918c568c240e6ce88edfbc30926a245d"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/phan-mem-bao-loi-application-control-policy-has-blocked-this-file-thi-phai-lam-sao",
+      "source": "helpsme",
+      "title": "MISA SME: ứng dụng bị chính sách Application Control chặn tệp",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Windows Application Control chặn tệp ứng dụng.",
+      "editorialSha256": "9146f20a5f8f8955c58aa830462aa11d73d2493c16f2dcd89e17d1458c1be89f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/phan-mem-canh-bao-duoc-trong-truong-hop-du-lieu-dang-co-van-de-ve-loi-vat-ly-de-khach-hang-nam-duoc-chu-dong-trong-cong-viec",
+      "source": "helpsme",
+      "title": "MISA SME: cảnh báo lỗi lưu trữ vật lý ảnh hưởng dữ liệu kế toán",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Giới thiệu tính năng tự kiểm tra/cảnh báo và menu quản lý dữ liệu của MISA.",
+      "articleId": "5641a219-09b4-5dd1-91e2-feb01cf5a501",
+      "revisionId": "31b021e3-4b16-519f-b595-3355d47dd370"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nhap-khau-excel-ton-kho-dau-ky-ma-hang-theo-doi-theo-ma-quy-cach-loi",
+      "source": "helpsme",
+      "title": "MISA SME: nhập tồn đầu kỳ không khớp số lượng mã quy cách",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Quy tắc nhập tồn đầu kỳ và cột mã quy cách riêng trong MISA.",
+      "articleId": "e7dfaa19-711e-5e50-84b1-cdf431e76cfb",
+      "revisionId": "3b29b808-ee5d-51e8-9cc9-543c1bd83c23"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khi-phat-hanh-hoa-don-phan-mem-bao-loi-paymentmethod-thi-lam-the-nao",
+      "source": "helpsme",
+      "title": "MISA SME: hóa đơn thiếu hình thức thanh toán và lỗi Paymentmethod",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Bổ sung trường hình thức thanh toán trên chứng từ/mẫu meInvoice.",
+      "articleId": "d307e8a4-6d78-5adf-b5db-57410decdf0c",
+      "revisionId": "3c346e82-a7b7-5570-a646-d5c312491659"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/khoa-so-ky-ke-toan-bao-loi-ngay-khoa-so-moi-phai-lon-hon-ngay-khoa-so-hien-tai",
+      "source": "helpsme",
+      "title": "MISA SME: ngày khóa sổ mới không phù hợp với dữ liệu hiện tại",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Quy tắc ngày khóa sổ và thao tác mở/khóa dữ liệu trong MISA.",
+      "articleId": "7645b41e-ba67-58fd-8569-992d85cd282d",
+      "revisionId": "039ba50d-b5ad-547a-b898-b26ce59530d3"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cat-to-khai-thue-gtgt-bao-loi-ban-khong-duoc-bo-trong-vui-long-kiem-tra-lai",
+      "source": "helpsme",
+      "title": "MISA SME: lưu tờ khai GTGT bị yêu cầu bổ sung tên hàng hóa dịch vụ",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Kiểm tra và lưu phụ lục/tờ khai theo ràng buộc giao diện MISA.",
+      "articleId": "16290254-ca4d-55f8-abf6-0009728513eb",
+      "revisionId": "cdc0087b-a92b-5971-a788-b85031eabc71"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/loi-xem-bao-cao-khong-hien-thi-duoc-cac-cot-thong-ke-du-lieu-nhu-khoan-muc-chi-phi-doi-tuong-tap-hop-chi-phi-thcp-ma-thong-ke-da-nhap-lieu-tren-chung-tu",
+      "source": "helpsme",
+      "title": "MISA SME: báo cáo mất cột thống kê sau khi chọn cộng gộp bút toán",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Ẩn/hiện số liệu do tùy chọn cộng gộp bút toán trên báo cáo MISA.",
+      "articleId": "6cbb8a7c-cd9f-55e1-bec0-f24bbff31a0e",
+      "revisionId": "e27e1873-1f1d-5c09-bd84-554d5e7f48de"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-cap-nhat-dia-chi-moi-nhat-cua-khncc-bao-loi-da-co-loi-xay-ra-trong-quy-trinh-kiem-tra",
+      "source": "helpsme",
+      "title": "MISA SME: cập nhật địa chỉ khách hàng hoặc nhà cung cấp bị gián đoạn",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Thao tác tính năng cập nhật địa chỉ của danh mục MISA.",
+      "articleId": "a35dafa1-67bf-5b6f-81d9-a372f043b52a",
+      "revisionId": "1f9fc276-7b80-59ac-a89b-537b0fc3881f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-cat-to-khai-bo-sung-bao-loi-ma-giao-dich-dien-tu-khong-duoc-phep-de-trong-vui-long-kiem-tra-lai",
+      "source": "helpsme",
+      "title": "MISA SME: tờ khai bổ sung thiếu mã giao dịch điện tử",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Thao tác nhập mã giao dịch khi cất tờ khai bổ sung trên MISA.",
+      "articleId": "3217f331-1760-5b93-90fa-dc09e4a65579",
+      "revisionId": "10f90f54-0552-538f-aa9a-d588773fb514"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-khac-phuc-loi-draw-html-to-pdf-error-khi-xem-hoac-gui-hoa-don-qua-zalo-cho-khach-hang-tren-sme",
+      "source": "helpsme",
+      "title": "MISA SME: lỗi tạo PDF khi xem hóa đơn hoặc gửi qua Zalo",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Lỗi thành phần chuyển HTML sang PDF khi kết xuất tài liệu.",
+      "editorialSha256": "072b6d2e1eff346310049523418f5b251236b8d1d722fad813cc5f2f2b3efa2b"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-xuat-khau-bao-cao-ra-excel-bao-loi",
+      "source": "helpsme",
+      "title": "MISA SME: phân loại lỗi khi xuất báo cáo sang Excel",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Khắc phục lỗi tạo/mở tệp Excel khi xuất dữ liệu.",
+      "editorialSha256": "b7a846a8a547eb848aa0d929886a336a4736fcece8fcc9638801fe32c39e0e5f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-cot-nam-nay-so-ky-nay-tren-bao-cao-ket-qua-hoat-dong-kinh-doanh-theo-thong-tu-99",
+      "source": "helpsme",
+      "title": "MISA SME: lấy số năm hiện tại trên báo cáo kết quả kinh doanh theo TT99",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "de4ad0b0-a6a5-5722-ab58-6c871f1112f4",
+      "revisionId": "c73b2f35-1718-5822-84de-694b60c5a73b"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-dat-cau-hoi-hieu-qua-khi-chat-voi-nhan-vien-tu-van-tren-phan-mem-misa-sme",
+      "source": "helpsme",
+      "title": "MISA SME: chuẩn bị câu hỏi và thông tin khi chat với bộ phận tư vấn",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn sử dụng kênh chat tư vấn tích hợp của MISA.",
+      "articleId": "14cae75f-b5a2-5ef4-a09d-cff5cbc20a40",
+      "revisionId": "fc176ce4-9fc3-56cc-8588-ec5062838c75"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-van-de-lien-quan-den-mau-to-khai-thue-gtgt-theo-thong-tu-89-2026",
+      "source": "helpsme",
+      "title": "MISA SME: kiểm tra mẫu tờ khai GTGT và xuất XML theo Thông tư 89",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Tình trạng cập nhật tính năng mẫu khai và xuất XML trong SME.",
+      "articleId": "180c758c-d21b-52cf-b56d-653e6fd6862e",
+      "revisionId": "9a63b14c-a72b-53c8-b8bc-c1d60fd2bfc1"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-ve-hoa-don-kinh-doanh-xe-nghi-dinh-254-2026-nd-cp",
+      "source": "helpsme",
+      "title": "MISA SME: các tình huống hóa đơn trong hoạt động kinh doanh xe",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "FAQ hỗn hợp gắn quy định hóa đơn kinh doanh xe với thao tác trên MISA.",
+      "articleId": "10fbe166-feb2-5585-b292-05b728d67938",
+      "revisionId": "06ac19c0-dcfa-5a61-80eb-498d5f542e0e"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bao-cao-thtc-tt99",
+      "source": "helpsme",
+      "title": "MISA SME: nguyên tắc lấy số liệu báo cáo tình hình tài chính theo TT99",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "2706c725-dde2-53bb-a3ed-ae101d83bc36",
+      "revisionId": "4a3bd257-5b7d-5566-aa0f-d3216095c864"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/sua-mau-hoa-don-trang-1-con-trong-nhung-bi-rot-sang-trang-2",
+      "source": "helpsme",
+      "title": "MISA SME và meInvoice: nội dung hóa đơn nhảy trang dù trang đầu còn trống",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Sửa bố cục mẫu hóa đơn trên meInvoice/MISA.",
+      "articleId": "0aa346f3-9f0d-558f-8087-4e99f168ad00",
+      "revisionId": "b5204a86-fa32-54e2-bc8c-0cf94e104f20"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-ve-hoa-don-may-tinh-tien-lien-quan-den-nghi-dinh-254-2026-nd-cp-va-thong-tu-91-2026-tt-btc",
+      "source": "helpsme",
+      "title": "MISA SME: giải đáp nghiệp vụ hóa đơn máy tính tiền theo NĐ254 và TT91",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "FAQ hỗn hợp hóa đơn máy tính tiền và thao tác riêng trên MISA.",
+      "articleId": "7e173937-2efa-5514-a878-8eb2ce56dad3",
+      "revisionId": "72ff8ec9-29d6-5f08-a306-b9875a219d84"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/co-the-phat-hanh-hoa-don-khi-dang-o-nuoc-ngoai-khong",
+      "source": "helpsme",
+      "title": "MISA SME: kiểm tra múi giờ khi phát hành hóa đơn từ nước ngoài",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Sai múi giờ hệ điều hành ảnh hưởng phát hành hóa đơn.",
+      "editorialSha256": "0eb613ba32ec374f5d1d78c17fda8da38bbb9c4e7a6b65586d44642d97245a0b"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lay-hoa-don-dau-vao-ve-phan-mem-khong-du",
+      "source": "helpsme",
+      "title": "MISA SME: đối chiếu hóa đơn đầu vào khi dữ liệu tải về chưa đủ",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn sử dụng/chỉnh phạm vi tính năng đồng bộ hóa đơn đầu vào của MISA.",
+      "articleId": "d889b1b0-25ff-5376-84c4-397f82c1122c",
+      "revisionId": "b3be43d9-bd3b-5650-8f73-118820ace573"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-hach-toan-tien-cham-nop-thue",
+      "source": "helpsme",
+      "title": "MISA SME: hạch toán tiền chậm nộp và các khoản phạt về thuế",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "6d9a98b0f6db6e884f73b2c31332055edaad25da7b437166fd50198eea65b92c"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-hach-toan-tai-san-sinh-hoc-theo-thong-tu-99-2025-tt-btc",
+      "source": "helpsme",
+      "title": "MISA SME: theo dõi tài sản sinh học bằng tài khoản 215 trong TT99",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "a0a6fbcc70fc6c0995a7687190a9f9558f63d07e1bfcf034302d1701375333f5"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/tai-sao-tai-san-va-nguon-von-bang-nhau-nhung-phan-mem-van-bao-lech-khi-lap-bctc",
+      "source": "helpsme",
+      "title": "MISA SME: báo lệch tài sản và nguồn vốn dù tổng số đang bằng nhau",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Cảnh báo theo quy tắc báo cáo nội bộ của MISA.",
+      "articleId": "e0be4794-7908-5f96-b327-797137703016",
+      "revisionId": "a1a3dbe2-9b28-5f0b-90e5-5e8f9151e87b"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-in-an",
+      "source": "helpsme",
+      "title": "MISA SME: đối chiếu dòng chứng từ nhập liệu với kết quả in",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Bộ lọc dòng và mẫu in chứng từ riêng của MISA.",
+      "articleId": "8544b3ee-de4f-5ddc-86b5-6a04d4f0e1f3",
+      "revisionId": "2115c11e-d11d-52f4-824f-e4da9581fac5"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-lien-quan-den-cong-cu-dung-cu-chi-phi-tra-truoc",
+      "source": "helpsme",
+      "title": "MISA SME: vướng mắc về công cụ dụng cụ và chi phí trả trước",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Chọn chứng từ và thao tác công cụ dụng cụ/chi phí trả trước trên MISA.",
+      "articleId": "b164e903-bebf-5a5d-9e9e-ef94b1e194f4",
+      "revisionId": "c9f06122-0e49-5c64-97c1-3910c04b5156"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-nop-bao-cao-tinh-hinh-su-dung-lao-dong-tren-cong-dich-vu-cong-quoc-gia-vpcp-dichvucong-gov-vn",
+      "source": "helpsme",
+      "title": "MISA hướng dẫn gửi báo cáo sử dụng lao động trên Cổng Dịch vụ công",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "5c239c0e66d657743d22799bdf10aab9c45cedc2e8e6984903167fe299c33f50"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-lien-quan-den-danh-muc-khach-hang-nha-cung-cap-nhan-vien",
+      "source": "helpsme",
+      "title": "MISA SME: kết hợp vai trò đối tượng trong danh mục dùng chung",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Vai trò đối tượng và cách khai báo danh mục trong MISA.",
+      "articleId": "22921570-0215-5326-bbb5-1a416f592dd8",
+      "revisionId": "9955d1c6-fa65-5d6e-84dc-757eeb5d8162"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-tien-luong-va-bao-cao-tien-luong",
+      "source": "helpsme",
+      "title": "MISA SME: vì sao không tạo thêm được bảng thưởng tháng mười ba",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Giới hạn bảng lương theo kỳ trong MISA và cách thao tác.",
+      "articleId": "fd6f0f46-e232-551f-aa36-7781422cc5ca",
+      "revisionId": "517a8380-e031-53cd-8969-9796d27efefd"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/thoi-han-xac-thuc-thong-tin-theo-yeu-cau-cua-co-quan-thue",
+      "source": "helpsme",
+      "title": "MISA SME: theo dõi hạn xác thực thông tin sau thông báo cơ quan thuế",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "07035c2f22df2d48664131edf4ebb8cda879b5a149296dee7cd347efc0387456"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/xac-thuc-otp-to-khai-dang-ky-thay-doi-thong-tin-su-dung-hoa-don-dien-tu-theo-yeu-cau-cua-co-quan-thue-tren-etax-mobile",
+      "source": "helpsme",
+      "title": "MISA SME: xác thực OTP hồ sơ hóa đơn qua eTax Mobile và VNeID",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "516b0bad630d02aebad082e68674e16623a4e10300c71086d201cb21d4f411e9"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/xac-thuc-thong-tin-nguoi-dai-dien-phap-luat-de-gui-to-khai-dang-ky-thay-doi-thong-tin-hddt",
+      "source": "helpsme",
+      "title": "MISA SME: bước xác thực người đại diện trong đăng ký sử dụng hóa đơn",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "3653c5de8e1aca6564ac7a52ca77510a355c86ba786aa603b5e19fb0ef70488c"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-ve-xu-ly-hoa-don-dau-vao",
+      "source": "helpsme",
+      "title": "MISA SME: xử lý hóa đơn đầu vào báo trùng hoặc không hợp lệ sau đổi địa chỉ",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Trạng thái kiểm tra/kết nối hóa đơn đầu vào trong MISA.",
+      "articleId": "3879121e-7a0b-5bd9-a3a4-4f12630e06cf",
+      "revisionId": "8b2578ed-e99e-5b50-81ad-2a7b942e960f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-ngan-hang-va-bao-cao-ngan-hang",
+      "source": "helpsme",
+      "title": "MISA SME: xem sổ tiền gửi theo từng tài khoản ngân hàng",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Chọn tham số và xem sổ ngân hàng trong MISA.",
+      "articleId": "4664106c-217d-5e49-ac12-e9ca1d8d0069",
+      "revisionId": "73bab5c1-bf56-5007-a497-656d92e8e8e1"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-thue",
+      "source": "helpsme",
+      "title": "MISA SME: cảnh báo cơ quan thuế, người ký và mã số thuế trên tờ khai",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Thiết lập trường cơ quan thuế/người ký trong phân hệ MISA.",
+      "articleId": "fc4176de-c8c7-576a-9b1e-8739790c997c",
+      "revisionId": "4a387e21-b947-5b67-abb6-00f482f2ddd5"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-tien-mat-va-bao-cao-tien-mat",
+      "source": "helpsme",
+      "title": "MISA SME: chứng từ có phát sinh tài khoản 111 nhưng không nằm ở danh sách thu chi",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Cách danh sách thu chi MISA hiển thị theo loại chứng từ.",
+      "articleId": "1bebe19e-befe-5c26-b163-8b0eb5fbba46",
+      "revisionId": "179acc20-c971-5c77-98e2-d465219d6d5d"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-kho",
+      "source": "helpsme",
+      "title": "MISA SME: cảnh báo ghi sổ xuất kho khi dùng phương pháp đích danh",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Chọn chứng từ nhập/ghi sổ trong phân hệ kho MISA.",
+      "articleId": "8de17666-d265-5745-83a5-d15b665c807d",
+      "revisionId": "a41d9a55-108c-562d-b444-ca05e07f265f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-va-cach-kiem-tra-so-lieu-tren-to-khai-quyet-toan-thue-tncn-05-qtt-tncn",
+      "source": "helpsme",
+      "title": "MISA SME: rà soát dữ liệu mẫu 05/QTT-TNCN và công thức bảng lương",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Công thức bảng lương mặc định mà MISA dùng lên tờ khai.",
+      "articleId": "9fa764a6-8e9d-58b6-86d7-a821174e9b97",
+      "revisionId": "a55c0c6d-342c-5d65-8003-65ff1c8c6f65"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-ve-thong-tu-99-2025-tt-btc",
+      "source": "helpsme",
+      "title": "MISA SME: tổng hợp báo cáo đơn vị nhiều chi nhánh trong bối cảnh TT99",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "da02077724aa92aba96ecb0a987be1683bd1ec82f9e58d077f4cca92c6327939"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-ban-hang",
+      "source": "helpsme",
+      "title": "MISA SME: không xem được hóa đơn từ chứng từ bán hàng ở một số trạng thái",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Trạng thái chứng từ và nút xem hóa đơn trong MISA.",
+      "articleId": "ad7ebe97-f1fa-5ded-8e7d-0839a3318ba7",
+      "revisionId": "043cbde6-be50-5d3a-8d8c-c7f161f0bf41"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-mua-hang",
+      "source": "helpsme",
+      "title": "MISA SME: bỏ ghi chứng từ mua hàng bị vướng phát sinh trả tiền",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Thao tác bỏ ghi/xóa chứng từ liên quan trong MISA.",
+      "articleId": "5bdeae04-c5ce-5b0e-8ec3-37fc660508e3",
+      "revisionId": "01e6e1c0-8992-58a9-b440-b994bae7838c"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-ve-giay-phep-su-dung-gpsd",
+      "source": "helpsme",
+      "title": "MISA SME: giấy phép, số người dùng và thông tin đơn vị trên bản in",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Giới thiệu/FAQ giấy phép, số người dùng và thông tin in của MISA.",
+      "articleId": "2e93aa2a-6a39-5b56-a723-4c7af10bc06c",
+      "revisionId": "57c006f0-6f29-51d6-a884-424d8132ef30"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-phan-he-quy-ngan-hang",
+      "source": "helpsme",
+      "title": "MISA SME: cảnh báo ghi sổ làm số dư tài khoản ngân hàng âm",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Cảnh báo ghi sổ và kiểm tra số dư trong giao diện MISA.",
+      "articleId": "050204b6-bcb9-5410-bc33-2caa52c61a5b",
+      "revisionId": "11f27c27-963b-5f2d-bfbf-9828388ff1f2"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-cau-hoi-thuong-gap-lien-quan-den-tai-san-co-dinh",
+      "source": "helpsme",
+      "title": "MISA SME: cách phần mềm tính khấu hao tài sản cố định theo thời gian sử dụng",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "FAQ cách phần mềm MISA tính và theo dõi TSCĐ, không phải bài lý thuyết độc lập.",
+      "articleId": "46e61b1d-b4a0-5288-945e-bfc92441fa84",
+      "revisionId": "4bc53a94-b54d-539e-99d8-67737993b958"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/van-de-thuong-gap-khi-cap-nhat-du-lieu-tu-tt200-len-tt99",
+      "source": "helpsme",
+      "title": "MISA SME: lỗi chuyển dữ liệu từ hệ thống tài khoản TT200 sang TT99",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Quy trình chuyển dữ liệu và ghép tài khoản TT200–TT99 riêng trong MISA.",
+      "articleId": "b4a9f34d-8c93-5363-a40d-e484cb5390a4",
+      "revisionId": "0c39d682-73c6-57cc-8d81-524e8e5a2cac"
+    },
+    {
+      "url": "https://amis.misa.vn/313227/amis-ke-toan-hkd-quyet-toan-thue-tncn-cung-tro-ly-ava",
+      "source": "amis",
+      "title": "AMIS Kế toán HKD: trợ lý AVA hỗ trợ rà soát quyết toán TNCN",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Giới thiệu trợ lý AVA và tính năng quyết toán của AMIS.",
+      "articleId": "93f96561-a382-5f54-8fda-a0a277041ae6",
+      "revisionId": "16c82f1b-edd6-5276-8d28-22d33bc23ca7"
+    },
+    {
+      "url": "https://amis.misa.vn/312971/luong-co-ban",
+      "source": "amis",
+      "title": "MISA AMIS: phân biệt lương cơ bản với các khái niệm tiền lương khác",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "5df8c835c810c9932dd968aafba2f1f210e3909f91dfda63e03bbc37b9ef0c30"
+    },
+    {
+      "url": "https://amis.misa.vn/312885/dang-ky-bhxh-lan-dau-cho-doanh-nghiep-online",
+      "source": "amis",
+      "title": "MISA AMIS: chuẩn bị đăng ký BHXH lần đầu theo hình thức trực tuyến",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "7b1c92c5dbf3d4c640fb05498323aea5c2f8ba8a48e242fe79deb8e8990a21d2"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/18780/mau-cong-van-giai-trinh-thue",
+      "source": "meinvoice",
+      "title": "meInvoice: tham khảo mẫu giải trình khi làm việc với cơ quan thuế",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "755d2ae7575b31df54c83e69028d9fcc5ea5e834eb6939a14905d344814208b9"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/53863/bao-cao-tai-nan-lao-dong",
+      "source": "meinvoice",
+      "title": "meInvoice: chuẩn bị dữ liệu và gửi báo cáo tai nạn lao động",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "4d317b4de3e1a3033a87310df89b8fa067f41160ba2423911f149550cf13dd70"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/53815/nop-bao-cao-y-te-lao-dong",
+      "source": "meinvoice",
+      "title": "meInvoice: các bước chuẩn bị báo cáo y tế lao động",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "0688a6bd9d07b7b68fcc59941ee80da68dfd0fa95961699413e4681d9b23fd40"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/41603/mau-bao-cao-tinh-hinh-su-dung-lao-dong",
+      "source": "meinvoice",
+      "title": "meInvoice: đối chiếu phương thức gửi báo cáo sử dụng lao động",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "0ac0334e478fbb14a4a0fa4e9e0811b5924d7969d98a0c651abf560c822b8f26"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/30725/ma-so-bao-hiem-xa-hoi-la-gi",
+      "source": "meinvoice",
+      "title": "meInvoice: tìm mã số BHXH để đối chiếu hồ sơ người lao động",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "9fec1b88b35600309c82cec47b96a9d1bd0a18ce4c949e774479c20fd6824f51"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/17037/tai-khoan-136",
+      "source": "meinvoice",
+      "title": "meInvoice: nguyên tắc theo dõi phải thu nội bộ bằng tài khoản 136",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "4eb3a8a57053f08f51eab69d196f4b5b4f03db910d8dcb0c6c05834f1defc438"
+    },
+    {
+      "url": "https://www.meinvoice.vn/tin-tuc/17096/tai-khoan-141",
+      "source": "meinvoice",
+      "title": "meInvoice: theo dõi khoản tạm ứng qua tài khoản 141",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "61bad60b78120223be8d3380ce2a5e1597b532a41e93d8e072d66a19ad85e2e7"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/9-8-cac-truong-hop-khac-gay-sai-lech-ve-nghiep-vu-gia-thanh-2",
+      "source": "helpsme",
+      "title": "MISA SME: chênh lệch giá thành không xuất hiện thành cảnh báo tự động",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "FAQ và cách xử lý giá thành theo phân hệ MISA.",
+      "articleId": "9b7468e9-feeb-54f4-ab24-b0ae630f3335",
+      "revisionId": "03119169-b0a4-5d35-ba21-9b5504d5958f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-chung-tu-ban-hang",
+      "source": "helpsme",
+      "title": "MISA SME: quan hệ giữa hóa đơn và chứng từ bán hàng khi sửa dữ liệu",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Thao tác sửa hóa đơn/chứng từ bán hàng liên kết trong MISA.",
+      "articleId": "04038dd0-d69e-5c47-a987-384f0271410c",
+      "revisionId": "c273c189-d10e-5ab1-8da4-10c849ad1a79"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-cua-phan-mem-tai-danh-muc",
+      "source": "helpsme",
+      "title": "MISA SME: cảnh báo tài khoản chi tiết không thuộc tài khoản tổng hợp",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Thao tác thêm tài khoản trong danh mục của MISA.",
+      "articleId": "ada31705-f6d1-598d-8969-d906226b8527",
+      "revisionId": "01f4c65c-3d21-5e9b-bd24-bc5aa3eb28cf"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-ve-to-khai-thue-gtgt-va-bang-ke-hang-hoa-dich-vu-mua-vao-ban-ra",
+      "source": "helpsme",
+      "title": "MISA SME: kiểm tra dấu số liệu GTGT trên bảng kê mua vào",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Cách phần mềm MISA lấy dấu từ các tab chứng từ lên bảng kê.",
+      "articleId": "9f145b27-b20d-599e-93a3-986eafff80bd",
+      "revisionId": "af49eedd-29b6-59ad-a7a9-fba36207b5cd"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cac-canh-bao-chung-cua-phan-mem-tren-cac-phan-he",
+      "source": "helpsme",
+      "title": "MISA SME: cảnh báo tài khoản yêu cầu chi tiết nhưng chứng từ chưa nhập đủ",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Thiết lập mức cảnh báo và chi tiết tài khoản trong MISA.",
+      "articleId": "1b1f405c-8ac9-5f7d-8e4a-e366d3d77861",
+      "revisionId": "d3042ba2-462d-5f4d-891f-43fbba4d3f4a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-ve-hoa-don-tren-phan-mem-misa-sme",
+      "source": "helpsme",
+      "title": "MISA SME: chọn đúng công cụ khi mở XML hóa đơn điện tử",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Phân biệt định dạng XML hóa đơn và khả năng đọc của iTaxViewer.",
+      "editorialSha256": "4d50dbe18ac004aaea37d31715c1fbf63f26d9a4e1a1773bc89f3bb23e808a16"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cau-hoi-thuong-gap-lien-quan-den-may-chu-sql",
+      "source": "helpsme",
+      "title": "MISA SME: giải thích tên instance và các câu hỏi về máy chủ SQL",
+      "decision": "keep",
+      "category": "technical_troubleshooting",
+      "reason": "Kiến thức và chẩn đoán quản lý SQL Server/instance.",
+      "editorialSha256": "508d95f63752be3a92585396b468dcf0c8aea4e215cf6f98808469449dfc7ee7"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-sua-chung-tu-mua-hang-hoa-dich-vu",
+      "source": "helpsme",
+      "title": "MISA SME: các tình huống sửa và xử lý chứng từ mua hàng dịch vụ",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "FAQ sửa/xóa/phân bổ chứng từ mua hàng trên MISA.",
+      "articleId": "ab932faa-365b-5f24-9f71-13457204084b",
+      "revisionId": "39d39cd0-5ef1-57b0-b4fb-60273b5dcf02"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cai-dat-lai-chu-ky-so-usb-token",
+      "source": "helpsme",
+      "title": "MISA SME: cài lại thành phần phần mềm cho USB Token MISA",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn cài thành phần USB Token MISA-CA, không phải bài chẩn đoán lỗi độc lập.",
+      "articleId": "7253e6aa-d2c3-5728-be67-9612e4f0f3df",
+      "revisionId": "40199bba-ea32-5ecb-ad9c-e7a87c1d60fd"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-phan-he-ket-noi-vay-von-hop-dong-ngan-sach",
+      "source": "helpsme",
+      "title": "MISA SME: phạm vi chức năng vay vốn, hợp đồng và dự toán ngân sách",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "57616471-3efc-513a-bf98-b5023cdda7d6",
+      "revisionId": "b277f094-2ffb-5f59-9838-c1a371f958c0"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-phan-he-ban-hang",
+      "source": "helpsme",
+      "title": "MISA SME: phân biệt các bước nghiệp vụ trong phân hệ bán hàng",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "59bbe064-5516-58ab-ac5f-a07084f7810f",
+      "revisionId": "ea1fd6a9-be09-5b11-afad-7b1cf41afc36"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-phan-he-mua-hang",
+      "source": "helpsme",
+      "title": "MISA SME: liên kết đơn mua, hóa đơn và công nợ trong phân hệ mua hàng",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "cc7cb22c-6b67-5dbb-a128-f47b1b63a3d1",
+      "revisionId": "9b9d89ea-cbde-5083-90c7-de432bc6083f"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-tep-va-tro-giup-tai-giao-dien-sau-khi-dang-nhap-vao-phan-mem",
+      "source": "helpsme",
+      "title": "MISA SME: chức năng Tệp và Trợ giúp sau khi đã mở dữ liệu",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "6f3a2c73-e9df-5d62-ac37-c21456b62081",
+      "revisionId": "c0c16730-7ed7-580a-bb07-4b6a2088959a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/giai-thich-y-nghia-va-cac-chuc-nang-co-trong-tep-va-tro-giup-tai-giao-dien-chua-dang-nhap-vao-phan-mem",
+      "source": "helpsme",
+      "title": "MISA SME: nhóm thao tác dữ liệu ở màn hình chưa đăng nhập",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "0b7ba2e7-7ca1-5e83-bf49-ca8396c99b20",
+      "revisionId": "7d94be02-7fa8-519b-a4a2-4d25faa818f6"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-tinh-hinh-ngan-sach-thuc-te-so-voi-du-toan-theo-don-vi",
+      "source": "helpsme",
+      "title": "MISA SME: so sánh ngân sách thực tế và dự toán giữa các đơn vị",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "e53a7485-3819-57ce-a144-4b15baa67669",
+      "revisionId": "0b11a482-d607-5680-afe0-ef4ed9d2bcb3"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-tinh-hinh-ngan-sach-thuc-te-so-voi-du-toan-theo-thoi-gian",
+      "source": "helpsme",
+      "title": "MISA SME: theo dõi ngân sách thực tế với dự toán qua nhiều kỳ",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "8d9d45fe-c4fd-5fff-8691-72de51174131",
+      "revisionId": "48e9e49f-9793-56ca-ab32-88a6e6a8399e"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-hop-dong",
+      "source": "helpsme",
+      "title": "MISA SME: tổng hợp kết quả lãi lỗ theo từng hợp đồng",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "7497b368-012c-5074-8db6-81bdb2a169da",
+      "revisionId": "9c9484b6-14ef-56d2-a9a5-da67705bcde0"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-don-vi",
+      "source": "helpsme",
+      "title": "MISA SME: xem kết quả kinh doanh tách theo đơn vị hoặc chi nhánh",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "13f14048-12b7-5129-9d6e-4043a8684960",
+      "revisionId": "574a9223-8963-5052-897e-7b76d258fe31"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-cong-trinh",
+      "source": "helpsme",
+      "title": "MISA SME: báo cáo lãi lỗ theo công trình và tiêu chí quản trị",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "c1c07a31-d684-54d5-8d01-6d157866ae11",
+      "revisionId": "12c798f8-4080-50e5-892e-4e26e6cb4118"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/lam-the-nao-khi-lay-hoa-don-dau-vao-ve-sme-thi-phan-mem-bao-hoa-don-khong-hop-le",
+      "source": "helpsme",
+      "title": "MISA SME: đọc kết quả kiểm tra hóa đơn đầu vào trước khi kết luận không hợp lệ",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Trạng thái và kết quả của tính năng kiểm tra hóa đơn MISA.",
+      "articleId": "0f29465a-02ba-595d-8743-4c888f5b953b",
+      "revisionId": "025e9acc-6787-52fa-9169-191ce2a19c5a"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-xem-va-an-hien-cot-bao-cao-bao-cao-tong-hop-lai-lo-theo-don-hang",
+      "source": "helpsme",
+      "title": "MISA SME: xem doanh thu và chi phí theo đơn hàng",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "50f3528a-74aa-5c5c-9825-c93a62070249",
+      "revisionId": "0fbd18d3-dadf-5f25-924a-42360ee44231"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/huong-dan-nnt-thuc-hien-nop-to-khai-03-tndn-to-khai-quyet-toan-thue-thu-nhap-doanh-nghiep-tt80-2021-va-bao-cao-tai-chinh-tren-he-thong-thong-tin-giai-quyet-thu-tuc-hanh-chinh",
+      "source": "helpsme",
+      "title": "MISA SME: các kênh gửi báo cáo tài chính và quyết toán TNDN",
+      "decision": "keep",
+      "category": "general_accounting",
+      "reason": "Kiến thức thuế/kế toán, tiền lương, BHXH hoặc hồ sơ cơ quan nhà nước áp dụng chung, không cần thao tác phần mềm MISA.",
+      "editorialSha256": "10001e02cbd28d9514f1d88fd67493b91eed61d233491191849aaf1a38b0b468"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bao-cao-tai-chinh-theo-tt133-mau-so-b01a-dnn",
+      "source": "helpsme",
+      "title": "MISA SME: lấy số liệu mẫu B01a dành cho doanh nghiệp nhỏ và vừa",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "457c7ccc-6a2d-50a3-9654-4360368a8c1b",
+      "revisionId": "0c96d944-8968-59bd-b4cb-8ef51f4efa14"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bang-can-doi-ke-toan-theo-tt200-mau-b01-dn",
+      "source": "helpsme",
+      "title": "MISA SME: cơ sở dữ liệu của bảng cân đối kế toán theo TT200",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "85d9a96a-1bb7-586e-8f4c-e1440671e3ec",
+      "revisionId": "a4633bc3-b0f6-5a9d-9770-2d2221314005"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/nguyen-tac-va-cach-lay-so-lieu-bao-cao-tai-chinh-theo-tt133-mau-so-b01b-dnn",
+      "source": "helpsme",
+      "title": "MISA SME: đọc nguồn số liệu của báo cáo B01b theo TT133",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "e63c5fe1-d000-509f-9134-f583822246ba",
+      "revisionId": "905162bc-d011-5454-ba16-d9b7a2f896aa"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-cot-nam-nay-tren-bao-cao-ket-qua-hoat-dong-kinh-doanh-theo-thong-tu-133",
+      "source": "helpsme",
+      "title": "MISA SME: truy vết cột năm hiện tại của báo cáo kết quả kinh doanh TT133",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "d22a0d2f-18ee-50aa-a134-bd0efbcd79b9",
+      "revisionId": "53f4b903-f0a8-5179-8c14-c465e88cd3c5"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-len-to-khai-quyet-toan-thue-tndn-nam-03-tndn",
+      "source": "helpsme",
+      "title": "MISA SME: hình thành các chỉ tiêu của hồ sơ quyết toán 03/TNDN",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "50d0d012-0642-5f58-96f6-7a667165efb6",
+      "revisionId": "01a235a5-6685-5cfa-8a4b-9dbe0bab1a6b"
+    },
+    {
+      "url": "https://helpsme.misa.vn/2026/kb/cach-lay-so-lieu-cot-nam-nay-tren-bao-cao-ket-qua-hoat-dong-kinh-doanh-theo-thong-tu-200",
+      "source": "helpsme",
+      "title": "MISA SME: đối chiếu cột năm hiện tại trên báo cáo kết quả kinh doanh TT200",
+      "decision": "exclude",
+      "category": "misa_product_workflow_or_feature",
+      "reason": "Hướng dẫn lấy số liệu, xem hoặc tùy chỉnh báo cáo theo ứng dụng MISA.",
+      "articleId": "e9e0d9fb-d5e7-546b-a591-58b86370b327",
+      "revisionId": "75b7c002-2628-5bca-86e1-7411d3b267a6"
+    }
+  ]
+}
