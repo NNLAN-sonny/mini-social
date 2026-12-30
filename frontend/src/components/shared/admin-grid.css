@@ -11,7 +11,6 @@
 .admin-grid .muted { font-size:.87rem; }
 .account-identity .avatar { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--accent); color:var(--foreground); font-weight:700; }
 .grid-status { display:inline-flex; align-items:center; gap:.4rem; font-size:.76rem; font-weight:600; padding:.25rem .55rem; border-radius:6px; background:var(--accent); }
-.grid-status:before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:none; }
 .grid-status[data-tone=good] { background:var(--badge-success-bg); color:var(--badge-success-text); }
 .grid-status[data-tone=warning] { background:var(--badge-warning-bg); color:var(--badge-warning-text); }
 .grid-status[data-tone=disabled] { color:var(--destructive); background:color-mix(in srgb,var(--destructive) 9%,var(--card)); }
