@@ -28,6 +28,12 @@ function accountStatus(account: Account) {
   return stateLabels.active
 }
 
+function AccountAvatar({ account }: { account: Account }) {
+  const words = account.displayName.trim().split(/\s+/)
+  const initials = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0][0]
+  return <span className="avatar" aria-hidden="true">{(initials || account.loginName[0]).toUpperCase()}</span>
+}
+
 function actionTitle(action: Action) {
   switch (action.kind) {
     case 'create': return 'Cấp tài khoản'
@@ -248,11 +254,9 @@ export function AccountsAdmin() {
         : <>
           {grid ? <ul className="admin-grid">{data.items.map(account=>{
             const status=accountStatus(account)
-            const words=account.displayName.trim().split(/\s+/)
-            const initials=(words.length>1 ? [words[0],words[words.length-1]] : words).map(word=>word[0]).join('').toUpperCase()
             return <li key={account.id} className="panel">
               <div className="account-identity">
-                <span className="avatar" aria-hidden="true">{initials || account.loginName[0]}</span>
+                <AccountAvatar account={account} />
                 <div><strong>{account.displayName}</strong><p className="muted">{account.loginName}</p></div>
                 <span className="status-badge">{account.role}</span>
               </div>
@@ -270,8 +274,10 @@ export function AccountsAdmin() {
               </div>
             </li>
           })}</ul> : <ul className="panel admin-list account-list">{data.items.map((account) => <li key={account.id}>
-            <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
-              <p className="muted">{account.role} | {accountStatus(account)}</p></div>
+            <div className="account-identity">
+              <AccountAvatar account={account} />
+              <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
+              <p className="muted">{account.role} | {accountStatus(account)}</p></div></div>
             <div className="actions">
               <Button variant="outline" onClick={() => open({ kind: 'rename', account })}>Sửa tên</Button>
               <Button variant="outline" onClick={() => open({ kind: 'toggle', account })}>{account.isActive ? 'Khóa' : 'Mở khóa'}</Button>
