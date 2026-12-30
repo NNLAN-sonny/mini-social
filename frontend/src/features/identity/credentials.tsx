@@ -68,8 +68,10 @@ export function LoginPage() {
         </div>
       </div>
       {error && <p className="field-error" role="alert">{error}</p>}
-      <div className="actions"><Button type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
-        {demo && <Link className="button button-outline" to="/demo">Danh mục luồng</Link>}</div>
+      <div className="actions">
+        {demo && <Link className="button button-outline" to="/demo">Danh mục luồng</Link>}
+        <Button className="ml-auto" type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
+      </div>
     </form>
   </section>
 }
