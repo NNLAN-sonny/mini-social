@@ -3,7 +3,7 @@ import { Popover } from 'radix-ui'
 import { Pagination } from '@/components/shared/Pagination'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft, Pencil, Plus } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -265,7 +265,7 @@ export function AccountsAdmin() {
 
                   <StatusPill tone={!account.isActive?'disabled':status===stateLabels.active?'good':'warning'}>{status}</StatusPill>
                 </div>
-                <Button variant="outline" onClick={() => open({kind:'rename',account})}>Sửa tên</Button>
+                <Button variant="ghost" title="Sửa tên" aria-label="Sửa tên" onClick={() => open({kind:'rename',account})}><Pencil size={18} /></Button>
                 <CardActions label={'Thao tác khác của '+account.displayName}>
                   <Popover.Close asChild><Button variant="ghost" onClick={()=>open({kind:'toggle',account})}>{account.isActive?'Khóa':'Mở khóa'}</Button></Popover.Close>
                   <Popover.Close asChild><Button variant="ghost" onClick={()=>open({kind:'reset',account})}>Đặt lại mật khẩu</Button></Popover.Close>

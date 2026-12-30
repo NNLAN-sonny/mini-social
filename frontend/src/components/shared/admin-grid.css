@@ -55,6 +55,6 @@
 .admin-grid .card-status { flex-wrap: wrap; margin-right: auto; }
 .admin-grid .actions { justify-content: flex-end; gap: .35rem; }
 .admin-grid .actions .button { white-space: nowrap; }
-.admin-grid .actions .button-ghost { padding-inline: .5rem; }
+.admin-grid .actions .button-ghost { width: 40px; height: 40px; padding: 0; }
 .admin-grid .catalog-item { gap: .2rem; }
 .admin-grid .article-meta { margin-bottom: .5rem; }
