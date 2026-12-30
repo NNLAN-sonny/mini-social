@@ -3,7 +3,7 @@ import { Ellipsis, LayoutGrid, List } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import './admin-grid.css'
 
-export function useGridView(page: 'accounts' | 'articles' | 'catalog') {
+export function useGridView(page: 'accounts' | 'articles' | 'catalog' | 'questions' | 'handbook' | 'incidents') {
   const key = 'vacom.view.' + page
   const [grid, setGrid] = useState(() => {
     try { return localStorage.getItem(key) !== 'list' } catch { return true }

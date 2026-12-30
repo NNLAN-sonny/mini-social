@@ -51,3 +51,7 @@
   .qa-list-toolbar { grid-template-columns:minmax(0,1fr); }
 }
 .qa-list-toolbar > .app-select-trigger { height:100%; }
+
+.qa-list .qa-card { gap: .35rem; padding: .9rem 1rem; }
+.qa-list .qa-card h2 { font-size: 1rem; }
+.qa-list .qa-card p { -webkit-line-clamp: 1; }

@@ -1,3 +1,4 @@
+import { useGridView } from '@/components/shared/AdminGrid'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowUpRight, Paperclip, Plus, Search } from 'lucide-react'
@@ -41,6 +42,7 @@ export function BackToQuestions() {
 }
 
 export function QuestionListPage() {
+  const {grid, toggle} = useGridView('questions')
   const [params,setParams]=useSearchParams()
   const keyword=params.get('keyword')??''
   const status=['answered','unanswered'].includes(params.get('status')??'') ? params.get('status')! : 'all'
@@ -82,10 +84,10 @@ export function QuestionListPage() {
       {data.items.length===0 ? <State title={filtered?'Không tìm thấy câu hỏi phù hợp':'Chưa có câu hỏi nào'}>
         {filtered && <Button variant="outline" onClick={()=>{setText('');setParams({})}}>Xóa bộ lọc</Button>}
       </State> : <div className="stack">
-        <p className="muted" role="status">{data.total} câu hỏi</p>
-        {data.items.map(q=><Link className="panel qa-card" key={q.id} to={{pathname:'/questions/'+q.code,search:params.toString()}}>
+        <div className="public-view-heading"><p className="muted" role="status">{data.total} câu hỏi</p>{toggle}</div>
+        <div className={grid ? "public-grid recent-grid" : "stack compact qa-list"}>{data.items.map(q=><Link className="panel qa-card" key={q.id} to={{pathname:'/questions/'+q.code,search:params.toString()}}>
           <QuestionMeta question={q}/><h2>{q.title}</h2><p>{q.summary}</p><Author question={q}/>
-        </Link>)}
+        </Link>)}</div>
       </div>}
       <Pagination page={page} total={data.total} size={data.pageSize} showSummary label="Phân trang câu hỏi"
         onPage={value=>change('page',String(value))}/>
