@@ -50,10 +50,11 @@ export function LoginPage() {
   }
 
   return <section className="panel auth-panel stack">
-    <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
-    <div className="stack compact"><h1>Đăng nhập</h1>
-      {demo && <p className="muted">Dùng tài khoản đã được cấp hoặc tài khoản ghi trong hướng dẫn demo.</p>}
+    <div className="login-heading">
+      <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
+      <h1>Đăng nhập</h1>
     </div>
+    {demo && <p className="muted">Dùng tài khoản đã được cấp hoặc tài khoản ghi trong hướng dẫn demo.</p>}
     {params.get('expired') === '1' && <p className="notice" role="status">Phiên không còn hiệu lực. Hãy đăng nhập lại để tiếp tục.</p>}
     {next.startsWith('/articles/') && <p className="muted">Sau khi đăng nhập, bạn sẽ trở lại bài {next.match(/^\/articles\/(\d+)/)?.[1]}.</p>}
     <form className="stack compact" onSubmit={(event) => void submit(event)}>
@@ -68,8 +69,10 @@ export function LoginPage() {
         </div>
       </div>
       {error && <p className="field-error" role="alert">{error}</p>}
-      <div className="actions"><Button type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
-        {demo && <Link className="button button-outline" to="/demo">Danh mục luồng</Link>}</div>
+      <div className="actions">
+        {demo && <Link className="button button-outline" to="/demo">Danh mục luồng</Link>}
+        <Button className="ml-auto" type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
+      </div>
     </form>
   </section>
 }
