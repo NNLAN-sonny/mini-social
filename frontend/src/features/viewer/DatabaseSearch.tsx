@@ -1,3 +1,4 @@
+import { useGridView } from '@/components/shared/AdminGrid'
 import { useArticlePage } from '@/features/authoring/article-navigation'
 import { Pagination } from '@/components/shared/Pagination'
 import { ArticleTypeField } from '@/features/authoring/article-types'
@@ -193,7 +194,7 @@ export function DatabaseSearchFilters({
   )
 }
 
-export function DatabaseSearchPanel({count}: {count?: string}) {
+export function DatabaseSearchPanel({count, toggle}: {count?: string; toggle?: ReactNode}) {
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const [current] = useSearchParams()
@@ -229,7 +230,7 @@ export function DatabaseSearchPanel({count}: {count?: string}) {
         {filters.size > 0 && !exact && (
           <Button variant="ghost" type="button" onClick={clearAllFilters}>Xóa lọc</Button>
         )}
-        {count && <p className="muted search-result-count" role="status">{count}</p>}
+        <div className="search-result-count actions">{count && <p className="muted" role="status">{count}</p>}{toggle}</div>
       </DatabaseSearchFilters>
       {exact && <p className="muted search-hint">Tra mã bài chính xác bỏ qua bộ lọc nội dung.</p>}
       {error && (
@@ -255,6 +256,7 @@ export function DatabaseSearch() {
 }
 
 function AllArticlesResults() {
+  const {grid, toggle} = useGridView('search')
   const [page, setPage] = useArticlePage()
   const userId = useIdentity(state => state.remoteUser?.id)
   const articles = useQuery({
@@ -269,10 +271,12 @@ function AllArticlesResults() {
   function changePage(next: number) { setPage(next) }
 
   return <div className="stack" aria-label="Danh sách bài viết">
-    <DatabaseSearchPanel count={result ? result.total + " bài" : undefined} />
+    <DatabaseSearchPanel toggle={toggle} count={result ? result.total + " Kết quả" : undefined} />
     {pending && !result && <SearchCardSkeleton />}
     {error && <State title={error} error><Button onClick={() => void articles.refetch()}>Thử lại</Button></State>}
-    {result?.items.map(card => <SearchCard key={card.code} card={card} />)}
+    {result?.items.length ? <div className={grid ? 'public-grid recent-grid' : 'stack'}>
+      {result.items.map(card => <SearchCard key={card.code} card={card} />)}
+    </div> : null}
     {result && result.items.length === 0 && <State title="Chưa có bài viết đã xuất bản" />}
     {result && <Pagination page={page} total={result.total} size={result.pageSize} onPage={changePage}
       disabled={pending} label="Phân trang bài viết" />}
@@ -280,6 +284,7 @@ function AllArticlesResults() {
 }
 
 function SearchResults({ params }: { params: URLSearchParams }) {
+  const {grid, toggle} = useGridView('search')
   const location = useLocation()
   const navigate = useNavigate()
   const restore = useRef({
@@ -340,8 +345,8 @@ function SearchResults({ params }: { params: URLSearchParams }) {
           <p>Bạn có thể tìm theo triệu chứng, mã lỗi hoặc mã bài dạng #123.</p>
         </State>
       )}
-      <DatabaseSearchPanel count={active ? (result
-        ? (result.totalCandidates ?? otherResults.length) + ' bài phù hợp'
+      <DatabaseSearchPanel toggle={toggle} count={active ? (result
+        ? (result.totalCandidates ?? otherResults.length) + ' Kết quả'
         : 'Đang tra cứu…') : undefined} />
       {pending && !result && <SearchCardSkeleton />}
       {error && (
@@ -368,9 +373,9 @@ function SearchResults({ params }: { params: URLSearchParams }) {
           <SearchCard card={result.directArticle} />
         </section>
       )}
-      {otherResults.map((card) => (
-        <SearchCard key={card.code} card={card} />
-      ))}
+      {otherResults.length > 0 && <div className={grid ? 'public-grid recent-grid' : 'stack'}>
+        {otherResults.map(card => <SearchCard key={card.code} card={card} />)}
+      </div>}
       {result && !result.directArticle && !result.results.length && (
         <State title="Không tìm thấy bài phù hợp">
           <p>
