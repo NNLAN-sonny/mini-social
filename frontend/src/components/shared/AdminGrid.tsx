@@ -1,0 +1,44 @@
+import { useState, type ReactNode } from 'react'
+import { Ellipsis, LayoutGrid, List } from 'lucide-react'
+import { Popover } from 'radix-ui'
+import './admin-grid.css'
+
+export function useGridView(page: 'accounts' | 'articles' | 'catalog') {
+  const key = 'vacom.view.' + page
+  const [grid, setGrid] = useState(() => {
+    try { return localStorage.getItem(key) !== 'list' } catch { return true }
+  })
+  function select(next: boolean) {
+    setGrid(next)
+    try { localStorage.setItem(key, next ? 'grid' : 'list') } catch { /* Session only */ }
+  }
+  const listLabel = page === 'articles' ? 'Dạng bảng' : 'Dạng danh sách'
+  const toggle = <div className="view-switch" role="group" aria-label="Kiểu hiển thị">
+    <button type="button" title="Dạng lưới" aria-label="Dạng lưới" aria-pressed={grid} onClick={()=>select(true)}><LayoutGrid size={17}/></button>
+    <button type="button" title={listLabel} aria-label={listLabel} aria-pressed={!grid} onClick={()=>select(false)}><List size={18}/></button>
+  </div>
+  return { grid, toggle }
+}
+
+export function GridSkeleton() {
+  return <div className="admin-grid" role="status" aria-label="Đang tải">
+    {[1,2,3].map(id=><div key={id} className="panel grid-placeholder" aria-hidden="true"/>)}
+  </div>
+}
+
+export function CardActions({label,children}:{label:string;children:ReactNode}) {
+  return <Popover.Root>
+    <Popover.Trigger className="button button-ghost" aria-label={label} title="Thao tác khác">
+      <Ellipsis size={19}/>
+    </Popover.Trigger>
+    <Popover.Portal>
+      <Popover.Content align="end" sideOffset={4} collisionPadding={10} className="panel grid-popover" aria-label={label}>
+        {children}
+      </Popover.Content>
+    </Popover.Portal>
+  </Popover.Root>
+}
+
+export function StatusPill({tone,children}:{tone:'good'|'warning'|'disabled'|'neutral';children:ReactNode}) {
+  return <span className="grid-status" data-tone={tone}>{children}</span>
+}
