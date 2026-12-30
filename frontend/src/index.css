@@ -762,3 +762,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 @media (max-width: 720px) {
   .public-grid, .public-grid.recent-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.search-result-count { margin-inline-start: auto; white-space: nowrap; }
+.search-filter-chip > span {
+  max-width: 13rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
