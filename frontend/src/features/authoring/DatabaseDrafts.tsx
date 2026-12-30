@@ -138,8 +138,8 @@ export function DatabaseArticleList() {
           <tbody>{result.items.map(article => <tr key={article.code}>
             <td><ArticleCover src={article.coverUrl ?? undefined} /></td>
             <td><span className="eyebrow">#{article.code}</span></td>
-            <td><strong>{article.title || 'Bài chưa có tiêu đề'}</strong><div><ArticleTypeBadge value={article.articleType}/></div></td>
-            <td><p className="status-badge">{statusText[article.state]}</p>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted">Có bản nháp</p>}</td>
+            <td><strong className="article-name" title={article.title}>{article.title || 'Bài chưa có tiêu đề'}</strong><div><ArticleTypeBadge value={article.articleType}/></div></td>
+            <td><p className="status-badge">{statusText[article.state]}</p>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted"><span className="article-draft-note">Có bản nháp</span></p>}</td>
             <td><div className="article-table-actions">
 
               {primaryAction(article)}

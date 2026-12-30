@@ -263,7 +263,7 @@ export function AccountsAdmin() {
               </div>
               <div className="actions"><Button variant="outline" onClick={()=>open({kind:'rename',account})}>Sửa tên</Button></div>
             </li>
-          })}</ul> : <ul className="admin-list">{data.items.map((account) => <li key={account.id}>
+          })}</ul> : <ul className="admin-list account-list">{data.items.map((account) => <li key={account.id}>
             <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
               <p className="muted">{account.role} | {accountStatus(account)}</p></div>
             <div className="actions">

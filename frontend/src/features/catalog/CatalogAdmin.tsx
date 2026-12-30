@@ -183,7 +183,7 @@ export function CatalogAdmin() {
       {message && <p role="status">{message}</p>}
       {tab === 'aliases' ? <>
         {!catalog.aliases.length && <State embedded title="Chưa có cách gọi khác"><p>Thêm cụm từ người xem hay nhập và chọn phạm vi áp dụng.</p></State>}
-        <ul className="admin-list">{catalog.aliases.map((alias) => <li key={alias.id}>
+        <ul className="admin-list catalog-list">{catalog.aliases.map((alias) => <li key={alias.id}>
           <div className="catalog-item">
             <strong>{alias.source} → {alias.target}</strong>
             <p className="muted">{categoryLabel(catalog.products, alias.productId) || 'Toàn kho'} | {alias.active ? 'Đang sử dụng' : 'Đã ngừng sử dụng'}</p>
@@ -197,7 +197,7 @@ export function CatalogAdmin() {
         </li>)}</ul>
       </> : <>
         {!entries.length && <State embedded={!grid} title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
-        <ul className={grid ? (tab==='tags'?'admin-grid grid-tags':'admin-grid') : 'admin-list'}>{entries.map((category) => {
+        <ul className={grid ? (tab==='tags'?'admin-grid grid-tags':'admin-grid') : 'admin-list catalog-list'}>{entries.map((category) => {
           const parent = catalog.products.find((item) => item.id === category.productId)
           return <li className={grid?'panel':undefined} key={category.id}>
             <div className="catalog-item"><strong>{category.name}</strong>
