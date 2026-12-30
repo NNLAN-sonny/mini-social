@@ -7,7 +7,8 @@ import { FreeformArticleEditor } from '@/features/article-lab/StorageArticleLab'
 import { ArticleCover } from '@/components/shared/ArticleCover'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Plus, Search } from 'lucide-react'
+import { Popover } from 'radix-ui'
+import { ArrowLeft, History, Pin, PinOff, Plus, Search } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -30,20 +31,26 @@ function showError(reason: unknown, fallback: string) {
   return fallback
 }
 
-function PinButton({article,onUpdate}:{article:ListItem;onUpdate:()=>void}) {
+function PinButton({article,onUpdate}:{article:ListItem;onUpdate:(success:boolean)=>void}) {
   const key=useRef(crypto.randomUUID())
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   async function toggle() {
     setBusy(true);setError('')
-    try { await toggleArticlePin(article,key.current);onUpdate() }
+    try { await toggleArticlePin(article,key.current);onUpdate(true) }
     catch(reason) {
-      if(reason instanceof DraftApiError && reason.status===409) onUpdate()
+      if(reason instanceof DraftApiError && reason.status===409) {
+        onUpdate(false)
+        setError('Bài viết đã thay đổi. Vui lòng thử lại.')
+      }
       else setError(showError(reason,'Thao tác chưa thành công. Vui lòng thử lại.'))
     } finally {setBusy(false)}
   }
-  return <div><Button variant="outline" disabled={busy} onClick={()=>void toggle()}>{article.pinnedAt?'Bỏ ghim':'Ghim'}</Button>
-    {error && <p role="alert">{error}</p>}</div>
+  return <>
+    <Button variant="ghost" disabled={busy} onClick={()=>void toggle()}>
+      {article.pinnedAt ? <PinOff size={16} /> : <Pin size={16} />}
+      {article.pinnedAt?'Bỏ ghim':'Ghim'}</Button>
+    {error && <p role="alert">{error}</p>}</>
 }
 
 export function DatabaseArticleList() {
@@ -64,6 +71,7 @@ export function DatabaseArticleList() {
   useEffect(()=>{const timer=window.setTimeout(()=>setDebounced(query),160);return()=>clearTimeout(timer)},[query])
   const list=useQuery({queryKey:['admin-articles',userId,debounced.trim(),filter,page,pinFilter,articleType],
     queryFn:({signal})=>listDraftArticles(debounced.trim(),filter,page,signal,pinFilter,articleType)})
+  const [openArticle, setOpenArticle] = useState<ListItem['code']>()
   const result=list.data
   useEffect(()=>{beginUiTiming('admin-list');return()=>cancelUiTiming('admin-list')},[debounced,filter,page,pinFilter,articleType])
   useEffect(()=>{if(result || list.error)finishUiTiming('admin-list')},[result,list.error])
@@ -78,8 +86,18 @@ export function DatabaseArticleList() {
                 : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
   }
   function otherActions(article:ListItem) {
-    return <><Link className="text-link" to={'/admin/articles/'+article.code+'/history'} state={{from,fromList:true}}>Lịch sử</Link>
-                {article.state==='published' && <PinButton key={article.articleVersion} article={article} onUpdate={()=>setRetry(0)}/>}</>
+    return <CardActions label={'Thao tác khác bài '+article.code} showText={!grid}
+      open={openArticle === article.code} onOpenChange={next => setOpenArticle(next ? article.code : undefined)}>
+      {article.state === 'published' && <PinButton key={article.articleVersion} article={article} onUpdate={success => {
+        if (success) setOpenArticle(current => current === article.code ? undefined : current)
+        setRetry(0)
+      }} />}
+      <Popover.Close asChild>
+        <Link className="button button-ghost" to={'/admin/articles/'+article.code+'/history'} state={{from,fromList:true}}>
+          <History size={16} /> Lịch sử
+        </Link>
+      </Popover.Close>
+    </CardActions>
   }
 
   return <ListPage grid={grid} title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
@@ -129,7 +147,7 @@ export function DatabaseArticleList() {
             </div>
             <div className="actions">
               {primaryAction(article)}
-              <CardActions label={'Thao tác khác bài '+article.code}>{otherActions(article)}</CardActions>
+              {otherActions(article)}
             </div>
           </li>)}</ul>
         : <div className="article-table-scroll"><table className="article-admin-table">
@@ -143,9 +161,7 @@ export function DatabaseArticleList() {
             <td><div className="article-table-actions">
 
               {primaryAction(article)}
-              <details className="row-menu"><summary className="button button-outline" aria-label={'Thao tác khác bài '+article.code}>Thao tác khác</summary><div className="row-menu-content">
-                {otherActions(article)}
-              </div></details>
+              {otherActions(article)}
             </div></td>
           </tr>)}</tbody>
         </table></div>}
