@@ -50,11 +50,10 @@ export function LoginPage() {
   }
 
   return <section className="panel auth-panel stack">
-    <div className="login-heading">
-      <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
-      <h1>Đăng nhập</h1>
+    <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
+    <div className="stack compact"><h1>Đăng nhập</h1>
+      {demo && <p className="muted">Dùng tài khoản đã được cấp hoặc tài khoản ghi trong hướng dẫn demo.</p>}
     </div>
-    {demo && <p className="muted">Dùng tài khoản đã được cấp hoặc tài khoản ghi trong hướng dẫn demo.</p>}
     {params.get('expired') === '1' && <p className="notice" role="status">Phiên không còn hiệu lực. Hãy đăng nhập lại để tiếp tục.</p>}
     {next.startsWith('/articles/') && <p className="muted">Sau khi đăng nhập, bạn sẽ trở lại bài {next.match(/^\/articles\/(\d+)/)?.[1]}.</p>}
     <form className="stack compact" onSubmit={(event) => void submit(event)}>

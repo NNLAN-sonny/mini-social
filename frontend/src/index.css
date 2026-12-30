@@ -231,9 +231,6 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .auth-panel { padding: calc(var(--space) * 6); }
 .auth-panel .field { display: grid; gap: var(--space); min-width: 0; }
 .auth-panel img { height: 36px; width: auto; justify-self: start; }
-.login-heading { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--space) * 3); container-type: inline-size; }
-.login-heading h1 { font-size: clamp(18px, 9cqi, 36px); white-space: nowrap; }
-.auth-panel .login-heading img { height: min(36px, 12cqi); }
 .auth-dialog { width: min(460px, 90vw); }
 .catalog-dialog { width: min(500px, 90vw); }
 .catalog-preview { padding: .75rem; border-radius: var(--radius); background: var(--background); }
