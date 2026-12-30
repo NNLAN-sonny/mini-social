@@ -3,7 +3,7 @@ import { CardActions, StatusPill, useGridView } from '@/components/shared/AdminG
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { useDatabaseCatalog, writeCatalog } from './catalog-api'
-import { Plus } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 import { useDemo } from '@/mocks/demo'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
@@ -212,7 +212,9 @@ export function CatalogAdmin() {
                   {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
                 </StatusPill>
               </div>}
-              <Button variant="outline" onClick={() => setEditor({ kind: tab, category })}>Sửa</Button>
+              <Button variant={grid ? 'ghost' : 'outline'} title="Sửa" aria-label="Sửa" onClick={() => setEditor({ kind: tab, category })}>
+                {grid ? <Pencil size={18} /> : 'Sửa'}
+              </Button>
               {grid ? <CardActions label={'Thao tác khác của '+category.name}>
                 <Popover.Close asChild>
                   <Button variant="ghost" onClick={() => askStatus(tab, category.id, category.name, !category.active)}>
