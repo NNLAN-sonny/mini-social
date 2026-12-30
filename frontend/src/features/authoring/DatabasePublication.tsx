@@ -1,3 +1,4 @@
+import { useGridView } from '@/components/shared/AdminGrid'
 import { ArrowLeft, CalendarDays, CircleCheck, UserRound } from 'lucide-react'
 import { articleReturnLink, useAdminArticleList, useArticlePage } from './article-navigation'
 import { Pagination } from '@/components/shared/Pagination'
@@ -149,13 +150,14 @@ function Content({item,historical=false}:{item:Revision;historical?:boolean}) {
   </article>
 }
 
-function PublicCards({items}:{items:Card[]}) {
+function PublicCards({items, grid}:{items:Card[]; grid:boolean}) {
   const {pathname,search}=useLocation()
-  return <ul className="stack public-article-list">{items.map(item =>
+  return <ul className={grid ? "public-article-list public-grid recent-grid" : "stack public-article-list"}>{items.map(item =>
     <li key={item.code}><ArticleNewsCard article={item} state={{from:pathname+search}} /></li>)}</ul>
 }
 
 export function PinnedArticles({home=false}:{home?:boolean}) {
+  const {grid, toggle} = useGridView('incidents')
   const [page,setPage]=useArticlePage()
   const {data,error,reload}=useRead<Page<Card>>('articles?pinnedOnly=true'+(home?'&articleType=issue':'')+'&pageSize='+(home?5:20)+'&page='+(home?1:page))
   if(home && data && !data.items.length) return null
@@ -164,16 +166,17 @@ export function PinnedArticles({home=false}:{home?:boolean}) {
     {data && data.total > 0 && <Link className="text-link pinned-view-all" to="/incidents">Xem tất cả sự cố đang diễn ra →</Link>}
   </div>
   return <div className="stack">
-    <h1 className="page-title">Sự cố đang diễn ra</h1>
+    <div className="public-view-heading"><h1 className="page-title">Sự cố đang diễn ra</h1>{toggle}</div>
     <section className="stack" aria-label="Sự cố đang diễn ra">
     {error ? <State title={error}><Button onClick={reload}>Thử tải lại sự cố</Button></State> : !data ? <State title="Đang tải bài ghim"/> :
-      data.items.length ? <PublicCards items={data.items}/> : <State title="Chưa có bài ghim"/>}
+      data.items.length ? <PublicCards items={data.items} grid={grid}/> : <State title="Chưa có bài ghim"/>}
     {data && <Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang bài ghim" onPage={setPage}/>}
     </section>
   </div>
 }
 
 export function DatabasePublicCatalog() {
+  const {grid, toggle} = useGridView('handbook')
   const [page,setPage]=useArticlePage()
   const {data,error,reload}=useRead<Page<Card>>('articles?page='+page+'&pageSize=6')
   function changePage(nextPage:number) {
@@ -183,8 +186,8 @@ export function DatabasePublicCatalog() {
   return <div className="stack"><h1 className="page-title">Cẩm nang xử lý sự cố</h1>
     <PinnedArticles home/>
     <section id="recent-articles" className="stack" aria-label="Bài viết">
-      <h2>Bài cập nhật gần đây</h2>
-      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} />}
+      <div className="public-view-heading"><h2>Bài cập nhật gần đây</h2>{toggle}</div>
+      {error ? <State title={error}><Button onClick={reload}>Thử tải lại bài viết</Button></State> : !data ? <State title="Đang tải bài viết"/> : !data.items.length ? <State title="Chưa có bài đã xuất bản" /> : <PublicCards items={data.items} grid={grid} />}
       {data&&<Pagination page={page} total={data.total} size={data.pageSize} label="Phân trang cẩm nang" onPage={changePage} />}
     </section>
   </div>

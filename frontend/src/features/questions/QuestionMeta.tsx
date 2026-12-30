@@ -4,7 +4,7 @@ import { SelectField } from '@/components/shared/SelectField'
 import type { Question } from './question-api'
 
 export function QuestionTag() {
-  return <Badge>[Hỏi đáp]</Badge>
+  return <Badge>Hỏi đáp</Badge>
 }
 
 export function QuestionMeta({question:q,showTag=true}:{question:Question;showTag?:boolean}) {

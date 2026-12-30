@@ -3,10 +3,10 @@ import { Ellipsis, LayoutGrid, List } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import './admin-grid.css'
 
-export function useGridView(page: 'accounts' | 'articles' | 'catalog') {
+export function useGridView(page: 'accounts' | 'articles' | 'catalog' | 'questions' | 'handbook' | 'incidents' | 'search') {
   const key = 'vacom.view.' + page
   const [grid, setGrid] = useState(() => {
-    try { return localStorage.getItem(key) !== 'list' } catch { return true }
+    try { return (localStorage.getItem(key) ?? (page === 'search' ? 'list' : 'grid')) === 'grid' } catch { return page !== 'search' }
   })
   function select(next: boolean) {
     setGrid(next)
@@ -26,10 +26,10 @@ export function GridSkeleton() {
   </div>
 }
 
-export function CardActions({label,children}:{label:string;children:ReactNode}) {
-  return <Popover.Root>
-    <Popover.Trigger className="button button-ghost" aria-label={label} title="Thao tác khác">
-      <Ellipsis size={19}/>
+export function CardActions({label,children,showText=false,open,onOpenChange}:{label:string;children:ReactNode;showText?:boolean;open?:boolean;onOpenChange?:(open:boolean)=>void}) {
+  return <Popover.Root open={open} onOpenChange={onOpenChange}>
+    <Popover.Trigger className={showText ? 'button button-outline' : 'button button-ghost'} aria-label={label} title="Thao tác khác">
+      {showText ? 'Thao tác khác' : <Ellipsis size={19}/>}
     </Popover.Trigger>
     <Popover.Portal>
       <Popover.Content align="end" sideOffset={4} collisionPadding={10} className="panel grid-popover" aria-label={label}>

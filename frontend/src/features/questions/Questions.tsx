@@ -1,3 +1,4 @@
+import { useGridView } from '@/components/shared/AdminGrid'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowUpRight, Paperclip, Plus, Search } from 'lucide-react'
@@ -14,10 +15,31 @@ import './questions.css'
 
 const date = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'})
 
-function Author({question:q}:{question:Question}) {
+const fullDate = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'long', timeStyle: 'short' })
+const clock = new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short' })
+
+function preview(summary: string) {
+  const text = summary.trim().replace(/\s+/g, ' ')
+  const truncated = Array.from(summary).length >= 220
+  return truncated && !/(?:…|\.\.\.)$/.test(text) ? text + '…' : text
+}
+
+function cardTime(created: Date) {
+  const today = new Date()
+  const yesterday = new Date(today)
+  yesterday.setDate(today.getDate() - 1)
+  if (created.toDateString() === today.toDateString()) return 'Hôm nay, ' + clock.format(created)
+  if (created.toDateString() === yesterday.toDateString()) return 'Hôm qua, ' + clock.format(created)
+  return date.format(created)
+}
+
+function Author({question:q, card=false}:{question:Question; card?:boolean}) {
+  const created = new Date(q.createdAt)
   return <div className="qa-meta muted">
-    <span>{q.authorDisplayName}</span><span></span>
-    <time dateTime={q.createdAt}>{date.format(new Date(q.createdAt))}</time>
+    <span>{q.authorDisplayName}</span>
+    <time dateTime={q.createdAt} title={card ? fullDate.format(created) : undefined}>
+      {card ? cardTime(created) : date.format(created)}
+    </time>
     {q.attachmentCount>0 && <span className="qa-count"><Paperclip size={14}/>{q.attachmentCount} tệp</span>}
   </div>
 }
@@ -41,6 +63,7 @@ export function BackToQuestions() {
 }
 
 export function QuestionListPage() {
+  const {grid, toggle} = useGridView('questions')
   const [params,setParams]=useSearchParams()
   const keyword=params.get('keyword')??''
   const status=['answered','unanswered'].includes(params.get('status')??'') ? params.get('status')! : 'all'
@@ -81,11 +104,11 @@ export function QuestionListPage() {
     {query.isPending?<Loading/>:query.isError?<Failure error={query.error} retry={()=>void query.refetch()}/>:data && <>
       {data.items.length===0 ? <State title={filtered?'Không tìm thấy câu hỏi phù hợp':'Chưa có câu hỏi nào'}>
         {filtered && <Button variant="outline" onClick={()=>{setText('');setParams({})}}>Xóa bộ lọc</Button>}
-      </State> : <div className="stack">
-        <p className="muted" role="status">{data.total} câu hỏi</p>
-        {data.items.map(q=><Link className="panel qa-card" key={q.id} to={{pathname:'/questions/'+q.code,search:params.toString()}}>
-          <QuestionMeta question={q}/><h2>{q.title}</h2><p>{q.summary}</p><Author question={q}/>
-        </Link>)}
+      </State> : <div className="stack compact">
+        <div className="public-view-heading"><p className="muted" role="status">{data.total} câu hỏi</p>{toggle}</div>
+        <div className={grid ? "public-grid recent-grid" : "stack"}>{data.items.map(q=><Link className="panel qa-card" key={q.id} to={{pathname:'/questions/'+q.code,search:params.toString()}}>
+          <QuestionMeta question={q}/><h2>{q.title}</h2><p>{preview(q.summary)}</p><Author question={q} card/>
+        </Link>)}</div>
       </div>}
       <Pagination page={page} total={data.total} size={data.pageSize} showSummary label="Phân trang câu hỏi"
         onPage={value=>change('page',String(value))}/>

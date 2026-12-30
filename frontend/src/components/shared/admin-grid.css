@@ -18,5 +18,14 @@
 .panel.grid-popover { z-index:55; display:grid; gap:.4rem; padding:.55rem; min-width:165px; max-width:90vw; }
 .grid-popover .button, .grid-popover .text-link { justify-content:flex-start; width:100%; padding:.45rem .65rem; }
 .admin-grid .article-cover { width:100%; height:auto; aspect-ratio:16/9; border-radius:8px; }
-.admin-grid .article-name { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; line-height:1.45; }
+.admin-grid .article-name,
+.article-admin-table .article-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.article-admin-table td:nth-child(3) { width: 100%; }
+.article-admin-table .article-name { contain: inline-size; }
 .grid-placeholder { min-height:12rem; background:linear-gradient(var(--accent) 0 0) 1rem 1rem / 44px 44px no-repeat,linear-gradient(var(--accent) 0 0) 1rem 5rem / 60% 1rem no-repeat,linear-gradient(var(--accent) 0 0) 1rem 7rem / 75% .75rem no-repeat,var(--card); }

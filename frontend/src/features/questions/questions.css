@@ -51,3 +51,10 @@
   .qa-list-toolbar { grid-template-columns:minmax(0,1fr); }
 }
 .qa-list-toolbar > .app-select-trigger { height:100%; }
+
+.qa-card > .qa-meta:last-child {
+  border-top: 1px solid var(--border);
+  padding-top: .65rem;
+  gap: .35rem .75rem;
+}
+.qa-card time { white-space: nowrap; }

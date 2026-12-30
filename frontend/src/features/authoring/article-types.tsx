@@ -33,7 +33,7 @@ export function ArticleTypeField({value,onChange,filter=false,disabled=false,hid
   const options=items.filter(item=>filter||item.active||item.id===value).map(item=>({value:item.id,label:item.name+(!item.active?' (Đã ngừng sử dụng)':'')}))
   if(value&&!options.some(item=>item.value===value))options.push({value,label:loading?'Đang tải…':'Loại bài hiện tại'})
   return <label className="field">{!hideLabel && 'Loại bài viết'}<SelectField aria-label="Loại bài viết" value={value} disabled={disabled||loading||Boolean(error)} onValueChange={onChange}
-      options={[{value:'',label:filter?'Tất cả loại bài':'Chưa phân loại'},...options]} />
+      options={[{value:'',label:filter?(hideLabel?'Loại bài':'Tất cả loại bài'):'Chưa phân loại'},...options]} />
     {error && <span role="alert" className="field-error">{error} <Button type="button" variant="ghost" onClick={reload}>Thử lại</Button></span>}
   </label>
 }

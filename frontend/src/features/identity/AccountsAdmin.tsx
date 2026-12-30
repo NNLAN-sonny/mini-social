@@ -231,7 +231,7 @@ export function AccountsAdmin() {
       <h1>Quản lý tài khoản</h1>
       <div className="actions">{toggle}<Button onClick={() => open({ kind: 'create' })}><Plus size={17} /> Cấp tài khoản</Button></div>
     </header>
-    <section className={grid?'stack':'panel stack compact'} aria-busy={loading}>
+    <section className="stack" aria-busy={loading}>
       <div className="admin-filters account-filters">
         <label>Tìm email hoặc tên<Input maxLength={254} value={query}
           onChange={(event) => { setQuery(event.target.value); setPage(1) }} /></label>
@@ -241,9 +241,9 @@ export function AccountsAdmin() {
       {message && <Modal title="Thông báo tài khoản" onClose={()=>setMessage('')}>
         <p role="status">{message}</p><div className="actions"><Button autoFocus onClick={()=>setMessage('')}>Đóng</Button></div>
       </Modal>}
-      {error ? <State embedded={!grid} title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
-        : loading ? grid ? <GridSkeleton/> : <State embedded title="Đang tải tài khoản" />
-        : !data?.items.length ? <State embedded={!grid} title="Không có tài khoản phù hợp" />
+      {error ? <State title={error}><Button variant="outline" onClick={refresh}>Thử lại</Button></State>
+        : loading ? grid ? <GridSkeleton/> : <State title="Đang tải tài khoản" />
+        : !data?.items.length ? <State title="Không có tài khoản phù hợp" />
         : <>
           {grid ? <ul className="admin-grid">{data.items.map(account=>{
             const status=accountStatus(account)
@@ -263,7 +263,7 @@ export function AccountsAdmin() {
               </div>
               <div className="actions"><Button variant="outline" onClick={()=>open({kind:'rename',account})}>Sửa tên</Button></div>
             </li>
-          })}</ul> : <ul className="admin-list">{data.items.map((account) => <li key={account.id}>
+          })}</ul> : <ul className="panel admin-list account-list">{data.items.map((account) => <li key={account.id}>
             <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
               <p className="muted">{account.role} | {accountStatus(account)}</p></div>
             <div className="actions">
