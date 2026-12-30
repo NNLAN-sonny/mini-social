@@ -22,18 +22,18 @@ export function useArticleTypes(enabled=true) {
     error:query.error?.message??'',reload:()=>void query.refetch()}
 }
 
-export function ArticleTypeBadge({value}:{value?:string|null}) {
+export function ArticleTypeBadge({value, plain=false}:{value?:string|null;plain?:boolean}) {
   const {items}=useArticleTypes(Boolean(value))
   const label=value ? items.find(item=>item.id===value)?.name??'Loại bài viết' : 'Chưa phân loại'
-  return <Badge>{label}</Badge>
+  return plain ? <span className="muted">{label}</span> : <Badge>{label}</Badge>
 }
 
-export function ArticleTypeField({value,onChange,filter=false,disabled=false,hideLabel=false}:{value:string;onChange:(value:string)=>void;filter?:boolean;disabled?:boolean;hideLabel?:boolean}) {
+export function ArticleTypeField({value,onChange,filter=false,disabled=false,hideLabel=false, prefix}:{value:string;onChange:(value:string)=>void;filter?:boolean;disabled?:boolean;hideLabel?:boolean;prefix?:string}) {
   const {items,loading,error,reload}=useArticleTypes()
   const options=items.filter(item=>filter||item.active||item.id===value).map(item=>({value:item.id,label:item.name+(!item.active?' (Đã ngừng sử dụng)':'')}))
   if(value&&!options.some(item=>item.value===value))options.push({value,label:loading?'Đang tải…':'Loại bài hiện tại'})
-  return <label className="field">{!hideLabel && 'Loại bài viết'}<SelectField aria-label="Loại bài viết" value={value} disabled={disabled||loading||Boolean(error)} onValueChange={onChange}
-      options={[{value:'',label:filter?(hideLabel?'Loại bài':'Tất cả loại bài'):'Chưa phân loại'},...options]} />
+  return <label className="field">{!hideLabel && 'Loại bài viết'}<SelectField prefix={prefix} aria-label="Loại bài viết" value={value} disabled={disabled||loading||Boolean(error)} onValueChange={onChange}
+      options={[{value:'',label:filter?(prefix?'Tất cả':hideLabel?'Loại bài':'Tất cả loại bài'):'Chưa phân loại'},...options]} />
     {error && <span role="alert" className="field-error">{error} <Button type="button" variant="ghost" onClick={reload}>Thử lại</Button></span>}
   </label>
 }

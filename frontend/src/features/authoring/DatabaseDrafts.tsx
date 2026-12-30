@@ -8,7 +8,7 @@ import { ArticleCover } from '@/components/shared/ArticleCover'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { Popover } from 'radix-ui'
-import { ArrowLeft, History, Pin, PinOff, Plus, Search } from 'lucide-react'
+import { ArrowLeft, History, Pencil, Pin, PinOff, Plus } from 'lucide-react'
 import { State } from '@/components/shared/State'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -80,9 +80,9 @@ export function DatabaseArticleList() {
   const setRetry=(_value:unknown)=>void list.refetch()
 
   function primaryAction(article:ListItem) {
-    return <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className="button button-outline"
-                aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Chỉnh sửa bài ') + article.code}
-                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Chỉnh sửa'}</Link>
+    return <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className={grid && !article.hasDraft ? "button button-ghost" : "button button-outline"}
+                title={article.hasDraft ? "Mở nháp" : "Chỉnh sửa"} aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Chỉnh sửa bài ') + article.code}
+                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : grid ? <Pencil size={18} /> : 'Chỉnh sửa'}</Link>
                 : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
   }
   function otherActions(article:ListItem) {
@@ -100,26 +100,21 @@ export function DatabaseArticleList() {
     </CardActions>
   }
 
-  return <ListPage title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
-    actions={<div className="actions">{toggle}<Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link></div>}>
+  return <ListPage className="article-management" title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
+    actions={<Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link>}>
       <div className="admin-filters article-list-filters">
         <form role="search" aria-label="Tìm bài viết" onSubmit={event => {
           event.preventDefault()
           setPage(1)
           setRetry(0)
         }}>
-          <label className="article-search-label" htmlFor="article-search">Tìm kiếm</label>
-          <div className="search-form">
-            <Search size={19} aria-hidden="true" />
-            <Input id="article-search" type="search" value={query} maxLength={254} placeholder="Tìm mã hoặc tiêu đề"
+          <Input aria-label="Tìm kiếm" id="article-search" type="search" value={query} maxLength={254} placeholder="Tìm mã hoặc tiêu đề"
               onChange={event => { updateFilters('q',event.target.value) }} />
-            <Button type="submit">Tìm kiếm</Button>
-          </div>
         </form>
-        <ArticleTypeField filter value={articleType} onChange={value=>updateFilters('articleType',value)}/>
-        <label>Trạng thái<SelectField aria-label="Trạng thái" value={filter} onValueChange={value => { updateFilters('state',value) }}
+        <ArticleTypeField filter hideLabel prefix="Loại" value={articleType} onChange={value=>updateFilters('articleType',value)}/>
+        <label><SelectField prefix="Trạng thái" aria-label="Trạng thái" value={filter} onValueChange={value => { updateFilters('state',value) }}
           options={[{ value: '', label: 'Tất cả' }, ...Object.entries(statusText).map(([value,label]) => ({ value, label }))]} /></label>
-        <label>Ghim<SelectField aria-label="Ghim" value={pinFilter} onValueChange={value => {
+        <label><SelectField prefix="Ghim" aria-label="Ghim" value={pinFilter} onValueChange={value => {
           setPage(1)
           setParams(previous => {
             const next = new URLSearchParams(previous)
@@ -128,24 +123,25 @@ export function DatabaseArticleList() {
             return next
           })
         }} options={[{ value: '', label: 'Tất cả' }, { value: 'true', label: 'Đã ghim' }, { value: 'false', label: 'Chưa ghim' }]} /></label>
+        {toggle}
       </div>
       {error ? <State title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
         : !result ? grid ? <GridSkeleton/> : <State title="Đang tải danh sách bài" />
         : !result.items.length ? <State title="Không có bài phù hợp" />
-        : grid ? <ul className="admin-grid">{result.items.map(article=>
+        : grid ? <ul className="admin-grid article-grid">{result.items.map(article=>
           <li className="panel" key={article.code}>
             <ArticleCover src={article.coverUrl ?? undefined}/>
-            <div className="card-row">
-              <ArticleTypeBadge value={article.articleType}/>
-              <span className="eyebrow">#{article.code}</span>
-            </div>
             <strong className="article-name" title={article.title}>{article.title || 'Bài chưa có tiêu đề'}</strong>
-            <div className="news-card-badges">
+            <div className="article-meta">
+              <ArticleTypeBadge plain value={article.articleType}/>
+              <span className="muted">· #{article.code}</span>
+            </div>
+            <div className="actions">
+              <div className="card-status">
               <StatusPill tone={article.state==='published'?'good':article.state==='draft'?'warning':'neutral'}>{statusText[article.state]}</StatusPill>
               {article.pinnedAt && <span className="news-card-badge news-card-badge-pinned">Đang ghim</span>}
               {article.state==='published' && article.hasDraft && <span className="muted">Có bản nháp</span>}
-            </div>
-            <div className="actions">
+              </div>
               {primaryAction(article)}
               {otherActions(article)}
             </div>

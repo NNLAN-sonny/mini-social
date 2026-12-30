@@ -1,4 +1,5 @@
-import { StatusPill, useGridView } from '@/components/shared/AdminGrid'
+import { Popover } from 'radix-ui'
+import { CardActions, StatusPill, useGridView } from '@/components/shared/AdminGrid'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { useDatabaseCatalog, writeCatalog } from './catalog-api'
@@ -168,16 +169,17 @@ export function CatalogAdmin() {
   }
 
   return <div className="stack">
-    <header className="panel admin-heading"><div>
-      <h1>Danh mục</h1><p className="muted">Phân loại bài và giúp người xem tra cứu bằng cụm từ quen dùng.</p>
-    </div>{tab!=='aliases' && view.toggle}</header>
+    <header className="admin-heading management-heading">
+      <h1>Danh mục</h1>
+      <Button onClick={() => setEditor({ kind: tab })}><Plus size={16} /> Thêm {catalogTitles[tab].toLocaleLowerCase('vi')}</Button>
+    </header>
     <section className="stack">
-      <div className="admin-heading">
+      <div className="admin-heading catalog-toolbar">
         <div className="actions" role="group" aria-label="Loại danh mục">
           {Object.entries(catalogTitles).map(([kind, title]) => <Button key={kind} variant="ghost" aria-pressed={tab === kind}
             onClick={() => { setTab(kind as Tab); setMessage('') }}>{title}</Button>)}
         </div>
-        <Button onClick={() => setEditor({ kind: tab })}><Plus size={16} /> Thêm {catalogTitles[tab].toLocaleLowerCase('vi')}</Button>
+        {tab !== 'aliases' && view.toggle}
       </div>
       {message && <p role="status">{message}</p>}
       {tab === 'aliases' ? <>
@@ -200,20 +202,26 @@ export function CatalogAdmin() {
           const parent = catalog.products.find((item) => item.id === category.productId)
           return <li className={grid?'panel':undefined} key={category.id}>
             <div className="catalog-item"><strong>{category.name}</strong>
-              {grid ? <>
-                {parent && <p className="muted">{parent.name}</p>}
-                <div><StatusPill tone={!category.active?'disabled':parent && !parent.active?'warning':'good'}>
-                  {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
-                </StatusPill></div>
-              </> : <p className="muted">{parent && `${parent.name} | `}
+              {grid ? <p className="muted">{parent?.name ?? catalogTitles[tab]}</p> : <p className="muted">{parent && `${parent.name} | `}
                 {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
               </p>}
             </div>
             <div className="actions">
+              {grid && <div className="card-status">
+                <StatusPill tone={!category.active?'disabled':parent && !parent.active?'warning':'good'}>
+                  {!category.active ? 'Đã ngừng sử dụng' : parent && !parent.active ? 'Sản phẩm đã ngừng sử dụng' : 'Đang sử dụng'}
+                </StatusPill>
+              </div>}
               <Button variant="outline" onClick={() => setEditor({ kind: tab, category })}>Sửa</Button>
-              <Button variant="outline" onClick={() => askStatus(tab, category.id, category.name, !category.active)}>
+              {grid ? <CardActions label={'Thao tác khác của '+category.name}>
+                <Popover.Close asChild>
+                  <Button variant="ghost" onClick={() => askStatus(tab, category.id, category.name, !category.active)}>
+                    {category.active ? 'Ngừng sử dụng' : 'Dùng lại'}
+                  </Button>
+                </Popover.Close>
+              </CardActions> : <Button variant="outline" onClick={() => askStatus(tab, category.id, category.name, !category.active)}>
                 {category.active ? 'Ngừng sử dụng' : 'Dùng lại'}
-              </Button>
+              </Button>}
             </div>
           </li>
         })}</ul>}
