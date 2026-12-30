@@ -256,6 +256,7 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
   .account-list .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .account-list .actions > :last-child { grid-column: 1 / -1; }
 }
+:is(.account-list, .catalog-list) > li:first-child { border-top: 0; padding-top: 0; }
 .admin-list li:last-child { padding-bottom: 0; }
 .public-article-list > li { display: block; padding: 0; }
 .public-article-list > li:last-child { padding-bottom: 0; }

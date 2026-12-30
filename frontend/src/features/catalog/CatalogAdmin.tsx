@@ -171,19 +171,18 @@ export function CatalogAdmin() {
     <header className="panel admin-heading"><div>
       <h1>Danh mục</h1><p className="muted">Phân loại bài và giúp người xem tra cứu bằng cụm từ quen dùng.</p>
     </div>{tab!=='aliases' && view.toggle}</header>
-    <section className={grid?'stack':'panel stack compact'}>
-      <div className="actions" role="group" aria-label="Loại danh mục">
-        {Object.entries(catalogTitles).map(([kind, title]) => <Button key={kind} variant="ghost" aria-pressed={tab === kind}
-          onClick={() => { setTab(kind as Tab); setMessage('') }}>{title}</Button>)}
-      </div>
+    <section className="stack">
       <div className="admin-heading">
-        <h2>{catalogTitles[tab]}</h2>
+        <div className="actions" role="group" aria-label="Loại danh mục">
+          {Object.entries(catalogTitles).map(([kind, title]) => <Button key={kind} variant="ghost" aria-pressed={tab === kind}
+            onClick={() => { setTab(kind as Tab); setMessage('') }}>{title}</Button>)}
+        </div>
         <Button onClick={() => setEditor({ kind: tab })}><Plus size={16} /> Thêm {catalogTitles[tab].toLocaleLowerCase('vi')}</Button>
       </div>
       {message && <p role="status">{message}</p>}
       {tab === 'aliases' ? <>
-        {!catalog.aliases.length && <State embedded title="Chưa có cách gọi khác"><p>Thêm cụm từ người xem hay nhập và chọn phạm vi áp dụng.</p></State>}
-        <ul className="admin-list catalog-list">{catalog.aliases.map((alias) => <li key={alias.id}>
+        {!catalog.aliases.length && <State title="Chưa có cách gọi khác"><p>Thêm cụm từ người xem hay nhập và chọn phạm vi áp dụng.</p></State>}
+        {catalog.aliases.length > 0 && <ul className="panel admin-list catalog-list">{catalog.aliases.map((alias) => <li key={alias.id}>
           <div className="catalog-item">
             <strong>{alias.source} → {alias.target}</strong>
             <p className="muted">{categoryLabel(catalog.products, alias.productId) || 'Toàn kho'} | {alias.active ? 'Đang sử dụng' : 'Đã ngừng sử dụng'}</p>
@@ -194,10 +193,10 @@ export function CatalogAdmin() {
               {alias.active ? 'Ngừng sử dụng' : 'Dùng lại'}
             </Button>
           </div>
-        </li>)}</ul>
+        </li>)}</ul>}
       </> : <>
-        {!entries.length && <State embedded={!grid} title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
-        <ul className={grid ? (tab==='tags'?'admin-grid grid-tags':'admin-grid') : 'admin-list catalog-list'}>{entries.map((category) => {
+        {!entries.length && <State title="Danh mục chưa có mục nào"><p>Chọn Thêm để tạo mục đầu tiên.</p></State>}
+        {entries.length > 0 && <ul className={grid ? (tab==='tags'?'admin-grid grid-tags':'admin-grid') : 'panel admin-list catalog-list'}>{entries.map((category) => {
           const parent = catalog.products.find((item) => item.id === category.productId)
           return <li className={grid?'panel':undefined} key={category.id}>
             <div className="catalog-item"><strong>{category.name}</strong>
@@ -217,7 +216,7 @@ export function CatalogAdmin() {
               </Button>
             </div>
           </li>
-        })}</ul>
+        })}</ul>}
       </>}
     </section>
     {editor && <CatalogDialog products={catalog.products} editor={editor} onClose={() => setEditor(undefined)}

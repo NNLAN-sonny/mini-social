@@ -100,7 +100,7 @@ export function DatabaseArticleList() {
     </CardActions>
   }
 
-  return <ListPage grid={grid} title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
+  return <ListPage title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
     actions={<div className="actions">{toggle}<Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link></div>}>
       <div className="admin-filters article-list-filters">
         <form role="search" aria-label="Tìm bài viết" onSubmit={event => {
@@ -129,9 +129,9 @@ export function DatabaseArticleList() {
           })
         }} options={[{ value: '', label: 'Tất cả' }, { value: 'true', label: 'Đã ghim' }, { value: 'false', label: 'Chưa ghim' }]} /></label>
       </div>
-      {error ? <State embedded={!grid} title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
-        : !result ? grid ? <GridSkeleton/> : <State embedded title="Đang tải danh sách bài" />
-        : !result.items.length ? <State embedded={!grid} title="Không có bài phù hợp" />
+      {error ? <State title={error}><Button onClick={() => setRetry(0)}>Thử lại</Button></State>
+        : !result ? grid ? <GridSkeleton/> : <State title="Đang tải danh sách bài" />
+        : !result.items.length ? <State title="Không có bài phù hợp" />
         : grid ? <ul className="admin-grid">{result.items.map(article=>
           <li className="panel" key={article.code}>
             <ArticleCover src={article.coverUrl ?? undefined}/>
@@ -150,7 +150,7 @@ export function DatabaseArticleList() {
               {otherActions(article)}
             </div>
           </li>)}</ul>
-        : <div className="article-table-scroll"><table className="article-admin-table">
+        : <div className="panel article-table-scroll"><table className="article-admin-table">
           <caption className="sr-only">Danh sách quản lý bài viết</caption>
           <thead><tr><th scope="col">Ảnh</th><th scope="col">Mã bài</th><th scope="col">Tiêu đề</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
           <tbody>{result.items.map(article => <tr key={article.code}>
