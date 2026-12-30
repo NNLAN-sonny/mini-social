@@ -5,7 +5,7 @@ export function ListPage({title,actions,label,children,busy,className}:{
   title:string;actions?:ReactNode;label:string;children:ReactNode;busy?:boolean;className?:string
 }) {
   return <div className={cn('stack',className)}>
-    <header className="panel admin-heading">
+    <header className="admin-heading">
       <h1>{title}</h1>
       {actions}
     </header>

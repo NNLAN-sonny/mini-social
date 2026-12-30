@@ -28,6 +28,12 @@ function accountStatus(account: Account) {
   return stateLabels.active
 }
 
+function AccountAvatar({ account }: { account: Account }) {
+  const words = account.displayName.trim().split(/\s+/)
+  const initials = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0][0]
+  return <span className="avatar" aria-hidden="true">{(initials || account.loginName[0]).toUpperCase()}</span>
+}
+
 function actionTitle(action: Action) {
   switch (action.kind) {
     case 'create': return 'Cấp tài khoản'
@@ -227,16 +233,17 @@ export function AccountsAdmin() {
   }
 
   return <div className="stack">
-    <header className="panel admin-heading">
+    <header className="admin-heading management-heading">
       <h1>Quản lý tài khoản</h1>
-      <div className="actions">{toggle}<Button onClick={() => open({ kind: 'create' })}><Plus size={17} /> Cấp tài khoản</Button></div>
+      <Button onClick={() => open({ kind: 'create' })}><Plus size={17} /> Cấp tài khoản</Button>
     </header>
     <section className="stack" aria-busy={loading}>
       <div className="admin-filters account-filters">
-        <label>Tìm email hoặc tên<Input maxLength={254} value={query}
+        <label><Input aria-label="Tìm email hoặc tên" placeholder="Tìm email hoặc tên" maxLength={254} value={query}
           onChange={(event) => { setQuery(event.target.value); setPage(1) }} /></label>
-        <label>Trạng thái<SelectField aria-label="Trạng thái" value={filter} onValueChange={value => { setFilter(value as AccountState); setPage(1) }}
+        <label><SelectField prefix="Trạng thái" aria-label="Trạng thái" value={filter} onValueChange={value => { setFilter(value as AccountState); setPage(1) }}
           options={Object.entries(stateLabels).map(([value, label]) => ({ value, label }))} /></label>
+        {toggle}
       </div>
       {message && <Modal title="Thông báo tài khoản" onClose={()=>setMessage('')}>
         <p role="status">{message}</p><div className="actions"><Button autoFocus onClick={()=>setMessage('')}>Đóng</Button></div>
@@ -247,25 +254,30 @@ export function AccountsAdmin() {
         : <>
           {grid ? <ul className="admin-grid">{data.items.map(account=>{
             const status=accountStatus(account)
-            const words=account.displayName.trim().split(/\s+/)
-            const initials=(words.length>1 ? [words[0],words[words.length-1]] : words).map(word=>word[0]).join('').toUpperCase()
             return <li key={account.id} className="panel">
-              <div className="card-row">
-                <span className="avatar" aria-hidden="true">{initials || account.loginName[0]}</span>
+              <div className="account-identity">
+                <AccountAvatar account={account} />
+                <div><strong>{account.displayName}</strong><p className="muted">{account.loginName}</p></div>
+                <span className="status-badge">{account.role}</span>
+              </div>
+              <div className="actions">
+                <div className="card-status">
+
+                  <StatusPill tone={!account.isActive?'disabled':status===stateLabels.active?'good':'warning'}>{status}</StatusPill>
+                </div>
+                <Button variant="outline" onClick={() => open({kind:'rename',account})}>Sửa tên</Button>
                 <CardActions label={'Thao tác khác của '+account.displayName}>
                   <Popover.Close asChild><Button variant="ghost" onClick={()=>open({kind:'toggle',account})}>{account.isActive?'Khóa':'Mở khóa'}</Button></Popover.Close>
                   <Popover.Close asChild><Button variant="ghost" onClick={()=>open({kind:'reset',account})}>Đặt lại mật khẩu</Button></Popover.Close>
                 </CardActions>
+
               </div>
-              <div><strong>{account.displayName}</strong><p className="muted">{account.loginName}</p></div>
-              <div className="card-row"><span className="status-badge">{account.role}</span>
-                <StatusPill tone={!account.isActive?'disabled':status===stateLabels.active?'good':'warning'}>{status}</StatusPill>
-              </div>
-              <div className="actions"><Button variant="outline" onClick={()=>open({kind:'rename',account})}>Sửa tên</Button></div>
             </li>
           })}</ul> : <ul className="panel admin-list account-list">{data.items.map((account) => <li key={account.id}>
-            <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
-              <p className="muted">{account.role} | {accountStatus(account)}</p></div>
+            <div className="account-identity">
+              <AccountAvatar account={account} />
+              <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
+              <p className="muted">{account.role} | {accountStatus(account)}</p></div></div>
             <div className="actions">
               <Button variant="outline" onClick={() => open({ kind: 'rename', account })}>Sửa tên</Button>
               <Button variant="outline" onClick={() => open({ kind: 'toggle', account })}>{account.isActive ? 'Khóa' : 'Mở khóa'}</Button>
