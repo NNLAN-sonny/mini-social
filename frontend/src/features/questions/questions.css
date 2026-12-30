@@ -52,6 +52,9 @@
 }
 .qa-list-toolbar > .app-select-trigger { height:100%; }
 
-.qa-list .qa-card { gap: .35rem; padding: .9rem 1rem; }
-.qa-list .qa-card h2 { font-size: 1rem; }
-.qa-list .qa-card p { -webkit-line-clamp: 1; }
+.qa-card > .qa-meta:last-child {
+  border-top: 1px solid var(--border);
+  padding-top: .65rem;
+  gap: .35rem .75rem;
+}
+.qa-card time { white-space: nowrap; }
