@@ -11,3 +11,7 @@ export function FormField({id,label,description,children}:{id:string;label:strin
 export function FormMessage({children,error=false}:{children:ReactNode;error?:boolean}) {
   return <p className={error?'field-error':'muted'} role={error?'alert':'status'}>{children}</p>
 }
+
+export function FormFieldGroup({children,columns=1}:{children:ReactNode;columns?:1|2|3}) {
+  return <div className="form-field-group" data-columns={columns}>{children}</div>
+}

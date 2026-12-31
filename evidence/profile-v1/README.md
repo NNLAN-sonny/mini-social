@@ -29,3 +29,10 @@ Trang hồ sơ hiển thị Email và Vai trò bằng `Input disabled` nền xá
 - [Admin 1280 px](profile-disabled-admin-1280.png).
 - [Viewer 1440 px](profile-disabled-viewer-1440.png).
 - [Kết quả kiểm tra trường bị vô hiệu hóa](disabled-fields.json).
+
+
+## Bố cục trường trên desktop
+
+Tên hiển thị, Email và Vai trò nằm cùng một hàng ở 1280/1440 px, tự chuyển một cột khi màn hình hẹp. Đã kiểm tra 6 trường hợp Admin/Viewer tại 1280/1440/640 px; không tràn ngang, Email/Vai trò vẫn disabled. Build đạt.
+
+[Admin 1280 px — ba trường cùng hàng](profile-row-admin-1280.png), [Viewer 1440 px](profile-row-viewer-1440.png).

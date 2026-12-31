@@ -9,7 +9,7 @@ import { useWorkspace } from '@/features/authoring/workspace'
 import { getProfile, saveProfile, ProfileError, type Profile } from './profile-api'
 import { updateProfileName, useIdentity } from './identity'
 import { ListPage } from '@/components/shared/ListPage'
-import { FormField, FormMessage } from '@/components/shared/FormField'
+import { FormField, FormFieldGroup, FormMessage } from '@/components/shared/FormField'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { MessageCircleQuestion, FileText } from 'lucide-react'
 
@@ -100,15 +100,17 @@ function ProfileForm() {
         <Card asChild><form onSubmit={event=>{event.preventDefault();void save()}} noValidate aria-labelledby="profile-details-title">
           <CardHeader><CardTitle id="profile-details-title">Thông tin cá nhân</CardTitle></CardHeader>
           <CardContent>
-            <FormField id="profile-name" label="Tên hiển thị" description="Tên từ 1–100 ký tự.">
-              <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
-            </FormField>
-            <FormField id="profile-email" label="Email">
-              <Input id="profile-email" type="email" value={profile.loginName} disabled/>
-            </FormField>
-            <FormField id="profile-role" label="Vai trò">
-              <Input id="profile-role" value={profile.role==='Admin'?'Quản trị viên':'Người xem'} disabled/>
-            </FormField>
+            <FormFieldGroup columns={3}>
+              <FormField id="profile-name" label="Tên hiển thị" description="Tên từ 1–100 ký tự.">
+                <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
+              </FormField>
+              <FormField id="profile-email" label="Email">
+                <Input id="profile-email" type="email" value={profile.loginName} disabled/>
+              </FormField>
+              <FormField id="profile-role" label="Vai trò">
+                <Input id="profile-role" value={profile.role==='Admin'?'Quản trị viên':'Người xem'} disabled/>
+              </FormField>
+            </FormFieldGroup>
             {error && <>
               <FormMessage error>{error}</FormMessage>
               {conflict?<Button type="button" variant="outline" disabled={busy} onClick={()=>void compare()}>So sánh</Button>
