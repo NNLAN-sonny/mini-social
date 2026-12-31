@@ -7,4 +7,4 @@
   .form-field-group[data-columns] { grid-template-columns: minmax(0, 1fr); }
 }
 .form-field[data-layout="horizontal"] { grid-template-columns: calc(var(--space) * 28) minmax(0, 1fr); align-items: center; }
-.form-field[data-layout="horizontal"] > p { grid-column: 2; }
+.form-field[data-layout="horizontal"] > p { grid-column: 1; font-size: var(--text-small); }

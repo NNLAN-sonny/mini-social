@@ -6,7 +6,7 @@ import { DatabaseSearch } from '@/features/viewer/DatabaseSearch'
 import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicCatalog } from '@/features/authoring/DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { ThemeSwitcher } from '@/theme/ThemeSwitcher'
 import { HeaderSearch } from '@/features/viewer/HeaderSearch'
 import { Button } from '@/components/ui/button'
@@ -106,7 +106,6 @@ export function App() {
       {status === 'ready' && <HeaderSearch />}
       <div className="actions header-actions">
         <ThemeSwitcher />
-        {role === 'Admin' && status === 'ready' && !['/admin','/admin/articles'].includes(pathname) && <Link className="header-create" to="/admin/articles/new"><Plus size={17} aria-hidden="true" /> Tạo bài</Link>}
         {status === 'ready' && <AccountMenu busy={loggingOut} onLogout={() => {
           if (useWorkspace.getState().dirty) logoutDialog.current?.showModal()
           else void signOut()

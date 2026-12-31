@@ -9,9 +9,12 @@ import { useWorkspace } from '@/features/authoring/workspace'
 import { getProfile, saveProfile, ProfileError, type Profile } from './profile-api'
 import { updateProfileName, useIdentity } from './identity'
 import { ListPage } from '@/components/shared/ListPage'
-import { FormField, FormFieldGroup, FormMessage } from '@/components/shared/FormField'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
-import { MessageCircleQuestion, FileText } from 'lucide-react'
+import { FormField, FormMessage } from '@/components/shared/FormField'
+import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card'
+import { AccountIdentity } from '@/components/shared/AccountIdentity'
+import { PasswordForm } from './credentials'
+import './profile.css'
+import { ArrowRight, LockKeyhole } from 'lucide-react'
 
 export function ProfilePage() {
   const account=useIdentity(s=>s.remoteUser?.id)
@@ -24,11 +27,12 @@ function ProfileForm() {
   const [name,setName]=useState('')
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
+  const [passwordOpen,setPasswordOpen]=useState(false)
+  const [passwordBusy,setPasswordBusy]=useState(false)
   const [busy,setBusy]=useState(false)
   const [loading,setLoading]=useState(true)
   const [conflict,setConflict]=useState(false)
   const [latest,setLatest]=useState<Profile>()
-  const [discard,setDiscard]=useState(false)
   const [retry,setRetry]=useState(0)
   const uncertain=useRef(false)
   const alive=useRef(true)
@@ -93,24 +97,20 @@ function ProfileForm() {
     updateProfileName(latest.id,latest.displayName)
     setConflict(false);setLatest(undefined);setError('');uncertain.current=false;input.current?.focus()
   }
-  return <ListPage title="Hồ sơ cá nhân" label="Thông tin hồ sơ" busy={loading}>
+  return <ListPage className="profile-layout" title="Hồ sơ cá nhân" label="Thông tin hồ sơ" busy={loading}>
     {loading ? <State title="Đang tải hồ sơ cá nhân"/>
       : !profile ? <State error title={error}><Button onClick={()=>setRetry(n=>n+1)}>Thử lại</Button></State>
       : <>
-        <Card asChild><form onSubmit={event=>{event.preventDefault();void save()}} noValidate aria-labelledby="profile-details-title">
-          <CardHeader><CardTitle id="profile-details-title">Thông tin cá nhân</CardTitle></CardHeader>
+        <Card asChild><form onSubmit={event=>{event.preventDefault();void save()}} noValidate aria-label="Thông tin cá nhân">
+          <CardHeader className="border-b border-[var(--border)] pb-6">
+            <AccountIdentity name={profile.displayName}>
+              <p className="muted">{profile.loginName} · {profile.role==='Admin'?'Quản trị viên':'Người xem'}</p>
+            </AccountIdentity>
+          </CardHeader>
           <CardContent>
-            <FormFieldGroup>
-              <FormField layout="horizontal" id="profile-role" label="Vai trò">
-                <Input id="profile-role" value={profile.role==='Admin'?'Quản trị viên':'Người xem'} disabled/>
-              </FormField>
-              <FormField layout="horizontal" id="profile-email" label="Email">
-                <Input id="profile-email" type="email" value={profile.loginName} disabled/>
-              </FormField>
-              <FormField layout="horizontal" id="profile-name" label="Tên hiển thị" description="Tối đa 100 ký tự.">
-                <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
-              </FormField>
-            </FormFieldGroup>
+            <FormField id="profile-name" label="Tên hiển thị" description="Tối đa 100 ký tự.">
+              <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
+            </FormField>
             {error && <>
               <FormMessage error>{error}</FormMessage>
               {conflict?<Button type="button" variant="outline" disabled={busy} onClick={()=>void compare()}>So sánh</Button>
@@ -118,30 +118,37 @@ function ProfileForm() {
             </>}
             {notice && <FormMessage>{notice}</FormMessage>}
           </CardContent>
-          <CardFooter>
-            <Button type="button" variant="outline" disabled={!dirty||busy} onClick={()=>setDiscard(true)}>Hủy</Button>
+          <CardFooter className="justify-end" style={{borderTop: 0, paddingTop: 0}}>
+            <Button type="button" variant="outline" disabled={busy} onClick={()=>setPasswordOpen(true)}>Đổi mật khẩu</Button>
             <Button type="submit" disabled={!changed||busy||conflict}>{busy?'Đang lưu…':'Lưu thay đổi'}</Button>
           </CardFooter>
         </form></Card>
-        <Card asChild><nav aria-label="Lối tắt cá nhân">
-          <CardHeader><CardTitle>Truy cập nhanh</CardTitle>
-            <CardDescription>Tìm lại câu hỏi và bài viết của bạn.</CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Button asChild variant="outline"><Link to="/questions?scope=mine"><MessageCircleQuestion size={16} aria-hidden="true"/>Câu hỏi của tôi</Link></Button>
-            {profile.role==='Admin' && <Button asChild variant="outline"><Link to="/admin/articles?scope=mine"><FileText size={16} aria-hidden="true"/>Bài do tôi tạo</Link></Button>}
-          </CardFooter>
-        </nav></Card>
+        <div role="navigation" aria-label="Lối tắt cá nhân" className="profile-shortcuts">
+          <Button asChild variant="outline">
+            <Link to="/questions?scope=mine">
+              Câu hỏi của tôi <ArrowRight size={18} aria-hidden="true"/>
+            </Link>
+          </Button>
+          {profile.role==='Admin' && <Button asChild variant="outline">
+            <Link to="/admin/articles?scope=mine">
+              Bài do tôi tạo <ArrowRight size={18} aria-hidden="true"/>
+            </Link>
+          </Button>}
+        </div>
+        {passwordOpen && <Modal title={<span className="inline-flex items-center gap-2"><LockKeyhole size={18} color="var(--primary)" aria-hidden="true"/>Đổi mật khẩu</span>} closeButton busy={passwordBusy} onClose={()=>setPasswordOpen(false)}>
+          <PasswordForm onBusyChange={setPasswordBusy} onClose={()=>setPasswordOpen(false)}
+            onSuccess={()=>{setPasswordOpen(false);setNotice('Đã đổi mật khẩu.')}}/>
+        </Modal>}
         {conflict && latest && <Modal title="So sánh tên hiển thị" onClose={()=>setLatest(undefined)} busy={busy}>
           <FormField id="profile-entered-name" label="Tên bạn vừa nhập"><Input id="profile-entered-name" readOnly value={name}/></FormField>
           <FormField id="profile-system-name" label="Tên trên hệ thống"><Input id="profile-system-name" readOnly value={latest.displayName}/></FormField>
           <ModalActions><Button variant="outline" onClick={()=>choose(false)}>Dùng bản hệ thống</Button>
             <Button onClick={()=>choose(true)}>Giữ tên vừa nhập</Button></ModalActions>
         </Modal>}
-        {(discard||blocker.state==='blocked') && <Modal title="Bỏ thay đổi hồ sơ?" busy={busy} onClose={()=>{setDiscard(false);if(blocker.state==='blocked')blocker.reset()}}>
+        {(blocker.state==='blocked') && <Modal title="Bỏ thay đổi hồ sơ?" busy={busy} onClose={()=>{if(blocker.state==='blocked')blocker.reset()}}>
           <p>Tên đang sửa chưa được lưu.</p><ModalActions>
-            <Button variant="outline" disabled={busy} onClick={()=>{setDiscard(false);if(blocker.state==='blocked')blocker.reset()}}>Ở lại</Button>
-            <Button disabled={busy} onClick={()=>{setName(profile.displayName);setDiscard(false);setConflict(false);setError('');if(blocker.state==='blocked')blocker.proceed()}}>Bỏ thay đổi</Button>
+            <Button variant="outline" disabled={busy} onClick={()=>{if(blocker.state==='blocked')blocker.reset()}}>Ở lại</Button>
+            <Button disabled={busy} onClick={()=>{setName(profile.displayName);setConflict(false);setError('');if(blocker.state==='blocked')blocker.proceed()}}>Bỏ thay đổi</Button>
           </ModalActions>
         </Modal>}
       </>}

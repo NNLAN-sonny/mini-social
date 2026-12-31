@@ -1,0 +1,36 @@
+.profile-layout .form-field {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.profile-layout .form-field > label {
+  font-weight: 700;
+}
+
+.profile-layout .form-field > .input {
+  grid-column: 1 / -1;
+}
+
+.profile-layout .form-field > p {
+  grid-area: 1 / 2;
+  font-size: 13px;
+}
+
+.profile-shortcuts {
+  width: 100%;
+  max-width: calc(680px + var(--space) * 4);
+  justify-self: start;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 340px));
+  gap: calc(var(--space) * 4);
+}
+
+.profile-shortcuts .button {
+  justify-content: space-between;
+  padding: calc(var(--space) * 4) calc(var(--space) * 5);
+  background: var(--card);
+}
+
+.profile-shortcuts .button:hover {
+  background: var(--accent);
+}

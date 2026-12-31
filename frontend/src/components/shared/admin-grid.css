@@ -59,7 +59,7 @@
 .admin-grid .article-meta { margin-bottom: .5rem; }
 .account-identity { min-width: 0; }
 .account-identity [data-slot="account-name"], .account-identity p { overflow-wrap: anywhere; }
-.account-identity[data-compact] { max-inline-size: calc(var(--space) * 56); }
+.account-identity[data-compact] { max-inline-size: calc(var(--space) * 44); }
 .account-identity[data-compact] .avatar { width: calc(var(--space) * 7); height: calc(var(--space) * 7); }
 .account-identity[data-compact] [data-slot="account-name"] { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grid-popover[data-wide] { width: min(calc(var(--space) * 80), calc(100vw - var(--space) * 8)); }

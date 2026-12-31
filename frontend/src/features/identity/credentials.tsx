@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
+import './password.css'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -84,15 +85,29 @@ export function ChangePasswordPage() {
   const account = useIdentity(sessionAccount)
   const demo = useDemo((state) => state.viewMode === 'demo')
   const temporary = status === 'change-password'
+  if (status === 'signed-out') return <Navigate to={authPath('/login', next, true)} replace />
+  if (demo && status === 'ready') return <Navigate to={next} replace />
+
+  return <section className="panel auth-panel stack">
+    <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
+    <div className="stack compact"><h1>{temporary ? 'Đổi mật khẩu lần đầu' : 'Đổi mật khẩu'}</h1>
+      {temporary && <p className="muted">{account?.email} cần đổi mật khẩu tạm trước khi truy cập cẩm nang.</p>}</div>
+    <PasswordForm temporary={temporary} onSuccess={() => navigate(next, {replace:true})}/>
+  </section>
+}
+
+export function PasswordForm({temporary=false,onSuccess,onClose,onBusyChange}:{
+  temporary?:boolean
+  onSuccess:()=>void
+  onClose?:()=>void
+  onBusyChange?:(busy:boolean)=>void
+}) {
   const [current, setCurrent] = useState('')
   const [nextPassword, setNextPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const lock = useRef(false)
-
-  if (status === 'signed-out') return <Navigate to={authPath('/login', next, true)} replace />
-  if (demo && status === 'ready') return <Navigate to={next} replace />
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -107,31 +122,47 @@ export function ChangePasswordPage() {
     }
     setError('')
     setBusy(true)
+    onBusyChange?.(true)
     lock.current = true
     try {
-      if (await changePassword(current, nextPassword)) navigate(next, { replace: true })
+      if (await changePassword(current, nextPassword)) onSuccess()
       else setError('Không thể đổi mật khẩu. Kiểm tra lại mật khẩu hiện tại.')
     } catch {
       setError('Chưa thể đổi mật khẩu. Vui lòng thử lại.')
     } finally {
       setBusy(false)
+      onBusyChange?.(false)
       lock.current = false
     }
   }
 
-  return <section className="panel auth-panel stack">
-    <img src={import.meta.env.BASE_URL+'logo.png'} alt="VACOM" />
-    <div className="stack compact"><h1>{temporary ? 'Đổi mật khẩu lần đầu' : 'Đổi mật khẩu'}</h1>
-      {temporary && <p className="muted">{account?.email} cần đổi mật khẩu tạm trước khi truy cập cẩm nang.</p>}</div>
-    <form className="stack compact" onSubmit={(event) => void submit(event)}>
-      <label className="field">{temporary ? 'Mật khẩu tạm' : 'Mật khẩu hiện tại'}<Input required type="password" autoComplete="current-password" maxLength={128}
-        value={current} onChange={(event) => setCurrent(event.target.value)} /></label>
-      <label className="field">Mật khẩu mới<Input required type="password" autoComplete="new-password" maxLength={128}
-        value={nextPassword} onChange={(event) => setNextPassword(event.target.value)} /></label>
-      <label className="field">Nhập lại mật khẩu mới<Input required type="password" autoComplete="new-password" maxLength={128}
-        value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label>
+  return <form className="stack compact" onSubmit={(event) => void submit(event)}>
+      <PasswordField label={temporary ? 'Mật khẩu tạm' : 'Mật khẩu hiện tại'}
+        autoComplete="current-password" value={current} onChange={setCurrent}/>
+      <PasswordField label="Mật khẩu mới" value={nextPassword} onChange={setNextPassword}/>
+      <PasswordField label="Xác nhận mật khẩu mới" value={confirmation} onChange={setConfirmation}/>
       {error && <p className="field-error" role="alert">{error}</p>}
-      <div className="actions"><Button type="submit" disabled={busy}>{busy ? 'Đang lưu…' : 'Đổi mật khẩu và tiếp tục'}</Button></div>
+      <div className="actions">
+        {onClose && <Button type="button" variant="outline" disabled={busy} onClick={onClose}>Hủy</Button>}
+        <Button type="submit" disabled={busy}>{busy ? 'Đang lưu…' : temporary ? 'Đổi mật khẩu và tiếp tục' : 'Đổi mật khẩu'}</Button>
+      </div>
     </form>
-  </section>
+}
+
+function PasswordField({label, value, onChange, autoComplete='new-password'}:{
+  label:string; value:string; onChange:(value:string)=>void; autoComplete?:string
+}) {
+  const id = useId()
+  const [visible, setVisible] = useState(false)
+  return <div className="password-row">
+    <label htmlFor={id}>{label}</label>
+    <div className="password-field">
+      <Input id={id} required type={visible ? 'text' : 'password'} autoComplete={autoComplete}
+        maxLength={128} value={value} onChange={event=>onChange(event.target.value)}/>
+      <button type="button" className="password-toggle" aria-label={(visible ? 'Ẩn ' : 'Hiện ') + label.toLowerCase()}
+        aria-pressed={visible} onClick={()=>setVisible(!visible)}>
+        {visible ? <EyeOff size={18}/> : <Eye size={18}/>}
+      </button>
+    </div>
+  </div>
 }
