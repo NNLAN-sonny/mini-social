@@ -24,9 +24,9 @@ foreach ($migration in $migrations) {
     $files += $migration.FullName
   }
 }
-$files += @('article-types.sql','article-type-catalog.sql','questions.sql') | ForEach-Object { Join-Path $backendRoot "supabase/tests/$_" }
+$files += @('article-types.sql','article-type-catalog.sql','questions.sql','profile.sql') | ForEach-Object { Join-Path $backendRoot "supabase/tests/$_" }
 $arguments = @('-h',$HostName,'-p',"$Port",'-U',$UserName,'-d',$databaseName,'-v','ON_ERROR_STOP=1','-q')
 foreach ($file in $files) { $arguments += @('-f',$file) }
 & (Join-Path $PostgresBin 'psql.exe') @arguments
 if ($LASTEXITCODE -ne 0) { throw "SQL checks failed. Inspect disposable database $databaseName" }
-Write-Output "PASS: all migrations, freeform schema checks and article classification / question API checks in disposable database $databaseName"
+Write-Output "PASS: all migrations, freeform schema checks and article classification / question / Profile API checks in disposable database $databaseName"

@@ -3,7 +3,7 @@
 module.exports = async function run(page, origin='http://127.0.0.1:5192') {
   const assert=require('node:assert/strict')
   assert.ok(['localhost','127.0.0.1'].includes(new URL(origin).hostname))
-  const project='https://questions-test.supabase.co'
+  const project=process.env.TEST_SUPABASE_URL||'https://questions-test.supabase.co'
   const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')
   const user={id:'viewer-a',role:'Viewer',displayName:'Nguyễn An',mustChangePassword:false}
   const files=[]
@@ -72,7 +72,7 @@ module.exports = async function run(page, origin='http://127.0.0.1:5192') {
   await button('Đăng câu hỏi').click()
   await page.locator('.qa [role=alert]').waitFor()
   await button('Đăng câu hỏi').click()
-  await page.waitForURL('**/questions/42')
+  await page.waitForURL(/\/questions\/42\?scope=mine$/)
   assert.deepEqual(attempts[0],attempts[1])
   assert.equal(attempts[1].attachmentIds.length,2)
   assert.ok(attempts[1].contentDoc.content.some(n=>n.type==='labImage'))

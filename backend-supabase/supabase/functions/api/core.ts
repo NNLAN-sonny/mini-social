@@ -91,7 +91,7 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
           })
           if (!raw.ok) {
             const error = await raw.json().catch(() => ({})) as { code?: string; message?: string }
-            const status = ({ PT401: 401, PT403: 403, PT404: 404, PT409: 409, PT422: 422 } as Record<string, number>)[error.code ?? ''] ?? 503
+            const status = ({ PT401: 401, PT403: 403, PT404: 404, PT405: 405, PT409: 409, PT422: 422 } as Record<string, number>)[error.code ?? ''] ?? 503
             return Response.json({ status, code: status === 503 ? 'database_unavailable' : error.message }, { status })
           }
           const result = await raw.json() as { status: number; body: unknown }
@@ -113,7 +113,7 @@ export function createHandler(env: Environment, dependencies: Dependencies = {})
       })
       if (!response.ok) {
         const error = await response.json().catch(() => ({})) as { code?: string; message?: string }
-        const statuses: Record<string, number> = { PT401: 401, PT403: 403, PT404: 404, PT409: 409, PT422: 422, PT429: 429, PT501: 501 }
+        const statuses: Record<string, number> = { PT401: 401, PT403: 403, PT404: 404, PT405: 405, PT409: 409, PT422: 422, PT429: 429, PT501: 501 }
         const status = error.code ? statuses[error.code] : undefined
         return problem(status ?? 503, status ? error.message ?? 'request_failed' : 'database_unavailable')
       }

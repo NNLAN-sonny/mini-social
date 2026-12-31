@@ -1,7 +1,7 @@
 // Run via Playwright browser_run_code_unsafe filename. All Supabase traffic is mocked.
-async function run(page) {
+async function run(page,origin='http://localhost:5173') {
   const context=await page.context().browser().newContext({viewport:{width:1440,height:1000}})
-  const tab=await context.newPage(),origin='http://localhost:5173'
+  const tab=await context.newPage()
   const check=(value,message)=>{if(!value)throw Error(message)}
   const admin={id:'session-admin',loginName:'session@local.invalid',displayName:'Admin thử nghiệm',role:'Admin',mustChangePassword:false}
   let currentUser={...admin},meCalls=0,listCalls=0,mode='ok',delay=0
@@ -89,6 +89,7 @@ async function run(page) {
     // A delayed old check cannot repopulate the user after logout.
     delay=1000
     await tab.evaluate(async()=>{const {syncSession}=window.__sessionIdentity;window.__oldSessionCheck=syncSession()})
+    await tab.getByRole('button',{name:'Menu tài khoản',exact:true}).click()
     await tab.getByRole('button',{name:'Đăng xuất',exact:true}).click()
     await tab.getByRole('heading',{name:'Đăng nhập',exact:true}).waitFor()
     await tab.evaluate(async()=>{await window.__oldSessionCheck})
@@ -110,3 +111,5 @@ async function run(page) {
     return {result:'PASS',mocked:true,loginAuthMeCalls:1,concurrentChecksRequests:1,timeoutMs,checks:['login/URL/focus reuse','forced checks','coalescing','offline/cache/retry','timeout/retry','role and password restriction','late logout response','401','reload verification']}
   } finally {await context.close()}
 }
+
+if(typeof module!=='undefined')module.exports=run

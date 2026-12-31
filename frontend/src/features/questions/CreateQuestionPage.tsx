@@ -141,7 +141,7 @@ export function CreateQuestionPage() {
       cleanup(false);
       void client.invalidateQueries({ queryKey: ["questions"] });
       navigate(
-        { pathname: "/questions/" + question.code, search: params.toString() },
+        { pathname: "/questions/" + question.code, search: "scope=mine" },
         { replace: true },
       );
     } catch (e) {

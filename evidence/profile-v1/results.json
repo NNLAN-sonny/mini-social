@@ -1,0 +1,22 @@
+{
+  "database": "mini_social_check_8b2605c8f059427a9479b030306f87ae",
+  "steps": [
+    "Real SQL over Edge: identity, personal scopes, pagination, Viewer/Admin access",
+    "Viewer account menu: keyboard, outside dismissal and role-specific links",
+    "Profile validation, no-change state, trim and synchronized author name",
+    "Profile protects unsaved input on navigation, cancel and password change",
+    "Two tabs conflict: keep typed name requires explicit second save",
+    "Lost save responses: reconcile committed writes and retry uncommitted writes",
+    "Personal questions: more than 20, combined filters, page clamp, clear retains scope",
+    "Question → each published response → question → original page and scroll",
+    "New question opens detail; mine backlink resets filters; cancel retains original list",
+    "1280px layout, long names, profile loading failure and retry",
+    "Published response withdrawn refreshes question status and offers a return link",
+    "Pin confirmation: cancel, stale version and filtering after pin/unpin",
+    "Archived article without draft: correct primary action and hidden public/pin actions",
+    "Admin list: mine, 12/page, same destinations in table/grid, public/draft and history",
+    "Account switch clears personal cached data; forced password and expired session gate profile"
+  ],
+  "requests": 92,
+  "browserErrors": []
+}

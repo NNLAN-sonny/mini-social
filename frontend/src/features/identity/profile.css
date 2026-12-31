@@ -1,0 +1,16 @@
+.account-trigger { max-width: 260px; }
+.account-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-trigger svg { flex-shrink: 0; }
+.account-menu { z-index: 100; width: min(320px, calc(100vw - var(--space) * 8)); padding: calc(var(--space) * 4); overflow-wrap: anywhere; }
+.account-menu a { display: block; padding: calc(var(--space) * 2); border-radius: var(--radius); }
+.account-menu a:hover, .account-menu a:focus-visible { background: var(--accent); }
+.account-menu button { justify-content: flex-start; }
+.profile-page { max-width: 760px; margin-inline: auto; }
+.profile-page .panel { padding: calc(var(--space) * 6); }
+.profile-page input { width: 100%; }
+.profile-page dt { color: var(--muted-foreground); }
+.profile-page dd { margin: var(--space) 0 calc(var(--space) * 4); overflow-wrap: anywhere; }
+.profile-name { overflow-wrap: anywhere; }
+.scope-tabs { display: flex; gap: calc(var(--space) * 2); border-bottom: 1px solid var(--border); margin-bottom: calc(var(--space) * 4); }
+.scope-tabs a { padding: calc(var(--space) * 2.5) calc(var(--space) * 3.5); border-bottom: 2px solid transparent; }
+.scope-tabs a[aria-current=page] { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }

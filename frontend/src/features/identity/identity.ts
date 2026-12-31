@@ -47,7 +47,7 @@ export const useIdentity = create<Identity>()(persist((): Identity => ({
 }))
 
 export function safeReturnTo(path: string | null | undefined) {
-  if (!path || /[\\\u0000-\u001F\u007F]/.test(path) || !/^\/(?:search|incidents|questions(?:\/(?:new|[1-9]\d*))?|admin(?:\/articles(?:\/new|\/\d+(?:\/history(?:\/\d+)?)?)?|\/(?:viewers|users|article-lab)|\/notices|\/catalog)?|articles\/\d+)?(?:\?[^#]*)?(?:#.*)?$/.test(path)) return '/'
+  if (!path || /[\\\u0000-\u001F\u007F]/.test(path) || !/^\/(?:me|search|incidents|questions(?:\/(?:new|[1-9]\d*))?|admin(?:\/articles(?:\/new|\/\d+(?:\/history(?:\/\d+)?)?)?|\/(?:viewers|users|article-lab)|\/notices|\/catalog)?|articles\/\d+)?(?:\?[^#]*)?(?:#.*)?$/.test(path)) return '/'
   return path
 }
 
@@ -285,3 +285,9 @@ export async function changePassword(current: string, nextPassword: string) {
 }
 
 export const demoPause = () => new Promise<void>((resolve) => window.setTimeout(resolve, 340))
+
+// Profile responses may only update the still-active account. Invalidate in-flight identity reads.
+export function updateProfileName(id:string, displayName:string) {
+  const current=useIdentity.getState()
+  if(current.remoteStatus==='ready' && current.remoteUser?.id===id) setRemoteUser({...current.remoteUser,displayName})
+}

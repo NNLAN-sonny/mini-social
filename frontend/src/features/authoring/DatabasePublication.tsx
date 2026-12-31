@@ -41,7 +41,7 @@ function useRead<T>(path:string,archived=false) {
   const userId=useIdentity(state=>state.remoteUser?.id)
   const epoch=useIdentity(state=>state.epoch)
   const query=useQuery({queryKey:['article-read',userId,epoch,path,archived],
-    queryFn:({signal})=>read<T>(apiRequest(path,{signal}),archived),staleTime:30000})
+    queryFn:({signal})=>read<T>(apiRequest(path,{signal}),archived),staleTime:/^articles\/[1-9]\d*$/.test(path)?0:30000})
   const listTiming = path.startsWith('articles?') ? (path.includes('pinnedOnly') ? 'incidents-list' : 'catalog-list') : undefined
   useEffect(()=>{if(listTiming)beginUiTiming(listTiming);return ()=>{if(listTiming)cancelUiTiming(listTiming)}},[path,listTiming])
   useEffect(()=>{if(listTiming && (query.data || query.error))finishUiTiming(listTiming)},[path,listTiming,query.data,query.error])
