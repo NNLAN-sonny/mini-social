@@ -9,7 +9,6 @@ import { useWorkspace } from '@/features/authoring/workspace'
 import { getProfile, saveProfile, ProfileError, type Profile } from './profile-api'
 import { updateProfileName, useIdentity } from './identity'
 import { ListPage } from '@/components/shared/ListPage'
-import { AccountIdentity } from '@/components/shared/AccountIdentity'
 import { FormField, FormMessage } from '@/components/shared/FormField'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { MessageCircleQuestion, FileText } from 'lucide-react'
@@ -99,13 +98,16 @@ function ProfileForm() {
       : !profile ? <State error title={error}><Button onClick={()=>setRetry(n=>n+1)}>Thử lại</Button></State>
       : <>
         <Card asChild><form onSubmit={event=>{event.preventDefault();void save()}} noValidate aria-labelledby="profile-details-title">
-          <CardHeader><CardTitle id="profile-details-title">Thông tin cá nhân</CardTitle>
-            <CardDescription>Email và vai trò chỉ đọc.</CardDescription>
-          </CardHeader>
+          <CardHeader><CardTitle id="profile-details-title">Thông tin cá nhân</CardTitle></CardHeader>
           <CardContent>
-            <AccountIdentity name={profile.displayName} email={profile.loginName} role={profile.role==='Admin'?'Quản trị viên':'Người xem'}/>
             <FormField id="profile-name" label="Tên hiển thị" description="Tên từ 1–100 ký tự.">
               <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
+            </FormField>
+            <FormField id="profile-email" label="Email">
+              <Input id="profile-email" type="email" value={profile.loginName} disabled/>
+            </FormField>
+            <FormField id="profile-role" label="Vai trò">
+              <Input id="profile-role" value={profile.role==='Admin'?'Quản trị viên':'Người xem'} disabled/>
             </FormField>
             {error && <>
               <FormMessage error>{error}</FormMessage>

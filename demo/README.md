@@ -261,6 +261,6 @@ Build, SQL, kiểm thử logic/transport và Chromium đã chạy. Kết quả v
 
 ### Profile — đồng bộ giao diện với trang quản lý
 
-Hồ sơ dùng khung trang chung, tiêu đề/lề/chiều rộng giống Quản lý bài viết. Tên/email/avatar ở hồ sơ, menu và Quản lý tài khoản dùng cùng component. Tất cả/Của tôi dùng tab chung; Tạo câu hỏi đặt cạnh tiêu đề, nút lưới/danh sách đặt cạnh bộ lọc. Không còn stylesheet riêng cho Profile.
+Hồ sơ dùng khung trang chung, tiêu đề/lề/chiều rộng giống Quản lý bài viết. Menu và Quản lý tài khoản dùng cùng component tên/email/avatar. Hồ sơ dùng FormField/Input; Email và Vai trò có nền xám và bị vô hiệu hóa. Tất cả/Của tôi dùng tab chung; Tạo câu hỏi đặt cạnh tiêu đề, nút lưới/danh sách đặt cạnh bộ lọc. Không còn stylesheet riêng cho Profile.
 
 Thử lại các bước Profile ở trên, thêm kiểm tra tên dài và menu bằng bàn phím ở 1280/1440 px. Ảnh hiện tại tại [evidence/profile-v1](../evidence/profile-v1/). Đây là thay đổi frontend, không thêm migration Supabase.
