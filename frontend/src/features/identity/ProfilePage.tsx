@@ -100,15 +100,15 @@ function ProfileForm() {
         <Card asChild><form onSubmit={event=>{event.preventDefault();void save()}} noValidate aria-labelledby="profile-details-title">
           <CardHeader><CardTitle id="profile-details-title">Thông tin cá nhân</CardTitle></CardHeader>
           <CardContent>
-            <FormFieldGroup columns={3}>
-              <FormField id="profile-name" label="Tên hiển thị" description="Tên từ 1–100 ký tự.">
-                <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
+            <FormFieldGroup>
+              <FormField id="profile-role" label="Vai trò">
+                <Input id="profile-role" value={profile.role==='Admin'?'Quản trị viên':'Người xem'} disabled/>
               </FormField>
               <FormField id="profile-email" label="Email">
                 <Input id="profile-email" type="email" value={profile.loginName} disabled/>
               </FormField>
-              <FormField id="profile-role" label="Vai trò">
-                <Input id="profile-role" value={profile.role==='Admin'?'Quản trị viên':'Người xem'} disabled/>
+              <FormField id="profile-name" label="Tên hiển thị" description="Tối đa 100 ký tự.">
+                <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
               </FormField>
             </FormFieldGroup>
             {error && <>

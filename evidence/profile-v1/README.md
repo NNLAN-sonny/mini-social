@@ -31,8 +31,8 @@ Trang hồ sơ hiển thị Email và Vai trò bằng `Input disabled` nền xá
 - [Kết quả kiểm tra trường bị vô hiệu hóa](disabled-fields.json).
 
 
-## Bố cục trường trên desktop
+## Bố cục trường hiện tại
 
-Tên hiển thị, Email và Vai trò nằm cùng một hàng ở 1280/1440 px, tự chuyển một cột khi màn hình hẹp. Đã kiểm tra 6 trường hợp Admin/Viewer tại 1280/1440/640 px; không tràn ngang, Email/Vai trò vẫn disabled. Build đạt.
+Ba hàng theo thứ tự Vai trò → Email → Tên hiển thị. Hai trường đầu disabled nền xám; tên có ghi chú “Tối đa 100 ký tự.” Đã kiểm tra Admin/Viewer tại 1280/1440 px: đúng thứ tự, không tràn ngang, không lỗi JavaScript. Build đạt.
 
-[Admin 1280 px — ba trường cùng hàng](profile-row-admin-1280.png), [Viewer 1440 px](profile-row-viewer-1440.png).
+[Ảnh hiện tại — Admin 1280 px](profile-fields-order.png).
