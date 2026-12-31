@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import './form-field.css'
 
-export function FormField({id,label,description,children}:{id:string;label:string;description?:string;children:ReactNode}) {
-  return <div className="form-field">
+export function FormField({id,label,description,children,layout='vertical'}:{id:string;label:string;description?:string;children:ReactNode;layout?:'vertical'|'horizontal'}) {
+  return <div className="form-field" data-layout={layout}>
     <label htmlFor={id}>{label}</label>
     {children}
     {description && <p className="muted" id={id+'-help'}>{description}</p>}

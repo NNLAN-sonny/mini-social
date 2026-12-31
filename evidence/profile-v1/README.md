@@ -33,6 +33,6 @@ Trang hồ sơ hiển thị Email và Vai trò bằng `Input disabled` nền xá
 
 ## Bố cục trường hiện tại
 
-Ba hàng theo thứ tự Vai trò → Email → Tên hiển thị. Hai trường đầu disabled nền xám; tên có ghi chú “Tối đa 100 ký tự.” Đã kiểm tra Admin/Viewer tại 1280/1440 px: đúng thứ tự, không tràn ngang, không lỗi JavaScript. Build đạt.
+Ba hàng theo thứ tự Vai trò → Email → Tên hiển thị; mỗi hàng đặt nhãn bên trái và field bên phải, cùng đường ngang. Hai trường đầu disabled nền xám; tên có ghi chú “Tối đa 100 ký tự.” Đã kiểm tra Admin/Viewer tại 1280/1440 px: đúng thứ tự, không tràn ngang, không lỗi JavaScript. Build đạt.
 
-[Ảnh hiện tại — Admin 1280 px](profile-fields-order.png).
+[Ảnh hiện tại — nhãn và field cùng hàng, Admin 1280 px](profile-inline-labels.png).

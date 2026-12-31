@@ -101,13 +101,13 @@ function ProfileForm() {
           <CardHeader><CardTitle id="profile-details-title">Thông tin cá nhân</CardTitle></CardHeader>
           <CardContent>
             <FormFieldGroup>
-              <FormField id="profile-role" label="Vai trò">
+              <FormField layout="horizontal" id="profile-role" label="Vai trò">
                 <Input id="profile-role" value={profile.role==='Admin'?'Quản trị viên':'Người xem'} disabled/>
               </FormField>
-              <FormField id="profile-email" label="Email">
+              <FormField layout="horizontal" id="profile-email" label="Email">
                 <Input id="profile-email" type="email" value={profile.loginName} disabled/>
               </FormField>
-              <FormField id="profile-name" label="Tên hiển thị" description="Tối đa 100 ký tự.">
+              <FormField layout="horizontal" id="profile-name" label="Tên hiển thị" description="Tối đa 100 ký tự.">
                 <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
               </FormField>
             </FormFieldGroup>
