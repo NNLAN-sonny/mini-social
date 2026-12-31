@@ -25,6 +25,7 @@ export function articleReturnLink(source?: string) {
     case '/incidents': return { to: from, label: 'Về sự cố đang diễn ra' }
     case '/admin/articles': return { to: from, label: 'Về quản lý bài' }
     case '/': return { to: from, label: 'Về cẩm nang' }
-    default: return { to: '/', label: 'Về cẩm nang' }
+    default: if(/^\/questions\/[1-9]\d*$/.test(from.split(/[?#]/)[0]))return {to:from,label:'Về câu hỏi'}
+      return { to: '/', label: 'Về cẩm nang' }
   }
 }

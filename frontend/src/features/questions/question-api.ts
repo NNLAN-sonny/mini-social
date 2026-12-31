@@ -22,7 +22,7 @@ export class QuestionError extends Error {
 async function read<T>(request:Promise<Response>):Promise<T> {
   const response = await request
   if (response.ok) return response.json()
-  if (response.status===401) void syncSession()
+  if (response.status===401||response.status===403) void syncSession()
   const {code} = await response.json().catch(()=>({}))
   const reasons:Record<string,string> = {
     invalid_attachment_refs:'Tệp đính kèm chưa sẵn sàng hoặc đã được sử dụng.',

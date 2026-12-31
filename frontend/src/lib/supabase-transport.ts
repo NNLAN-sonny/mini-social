@@ -4,6 +4,7 @@ type Session = Token & { expiresAt: number }
 
 // Only application RPC routes. Files and privileged Auth workflows always stay on Edge.
 export function supportsDirectRpc(path: string, method: string) {
+  if(path==='me/profile' && (method==='GET'||method==='PATCH'))return true
   if (method === 'GET' && /^articles\/[1-9][0-9]*\/questions$/.test(path)) return true
   if ((method === 'GET' || method === 'PUT') && /^admin\/articles\/[1-9][0-9]*\/questions$/.test(path)) return true
   if (method === 'GET' && /^questions(?:\/[1-9][0-9]*(?:\/articles)?)?$/.test(path)) return true
@@ -155,7 +156,7 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
     }
     if (!response.ok) {
       const error = value as {code?:string;message?:string} | null
-      const statuses: Record<string,number> = {PT400:400,PT401:401,PT403:403,PT404:404,PT409:409,PT410:410,PT422:422,PT429:429,PT501:501}
+      const statuses: Record<string,number> = {PT400:400,PT401:401,PT403:403,PT404:404,PT405:405,PT409:409,PT410:410,PT422:422,PT429:429,PT501:501}
       const status = statuses[error?.code ?? '']
       if (status) return failure(status, typeof error?.message==='string' && /^[a-z][a-z0-9_]{0,99}$/.test(error.message) ? error.message : 'request_failed')
       if (response.status===401) return failure(401,'session_invalid')
@@ -164,7 +165,7 @@ export function createSupabaseTransport(config: Config, request: typeof fetch = 
       return failure(503,'database_unavailable')
     }
     const result = value as {status?:number;body?:unknown} | null
-    if (!result || ![200,201,204,400,401,403,404,409,410,422,429,501].includes(result.status ?? 0) || !Object.hasOwn(result,'body')) return failure(503,'invalid_upstream_response')
+    if (!result || ![200,201,204,400,401,403,404,405,409,410,422,429,501].includes(result.status ?? 0) || !Object.hasOwn(result,'body')) return failure(503,'invalid_upstream_response')
     return result.status===204 ? new Response(null,{status:204,headers:metadata}) : Response.json(result.body,{status:result.status,headers:metadata})
   }
 

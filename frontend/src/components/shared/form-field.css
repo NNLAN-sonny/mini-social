@@ -1,0 +1,10 @@
+.form-field { display: grid; gap: calc(var(--space) * 2); min-width: 0; overflow-wrap: anywhere; }
+.form-field > .input { width: 100%; }
+.form-field-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--space) * 4); align-items: start; }
+.form-field-group[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-field-group[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .form-field-group[data-columns] { grid-template-columns: minmax(0, 1fr); }
+}
+.form-field[data-layout="horizontal"] { grid-template-columns: calc(var(--space) * 28) minmax(0, 1fr); align-items: center; }
+.form-field[data-layout="horizontal"] > p { grid-column: 1; font-size: var(--text-small); }

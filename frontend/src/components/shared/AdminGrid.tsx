@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { Ellipsis, LayoutGrid, List } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import './admin-grid.css'
@@ -26,13 +27,18 @@ export function GridSkeleton() {
   </div>
 }
 
-export function CardActions({label,children,showText=false,open,onOpenChange}:{label:string;children:ReactNode;showText?:boolean;open?:boolean;onOpenChange?:(open:boolean)=>void}) {
+export function CardActions({label,children,showText=false,open,onOpenChange,trigger,header,wide=false}:{
+  label:string;children:ReactNode;showText?:boolean;open?:boolean;onOpenChange?:(open:boolean)=>void
+  trigger?:ReactElement;header?:ReactNode;wide?:boolean
+}) {
   return <Popover.Root open={open} onOpenChange={onOpenChange}>
-    <Popover.Trigger className={showText ? 'button button-outline' : 'button button-ghost'} aria-label={label} title="Thao tác khác">
-      {showText ? 'Thao tác khác' : <Ellipsis size={19}/>}
-    </Popover.Trigger>
+    {trigger ? <Popover.Trigger asChild>{trigger}</Popover.Trigger>
+      : <Popover.Trigger asChild><Button type="button" variant={showText?'outline':'ghost'} aria-label={label} title="Thao tác khác">
+        {showText ? 'Thao tác khác' : <Ellipsis size={19}/>}
+      </Button></Popover.Trigger>}
     <Popover.Portal>
-      <Popover.Content align="end" sideOffset={4} collisionPadding={10} className="panel grid-popover" aria-label={label}>
+      <Popover.Content align="end" sideOffset={4} collisionPadding={10} className="panel grid-popover" aria-label={label} data-wide={wide || undefined}>
+        {header && <div className="grid-popover-header">{header}</div>}
         {children}
       </Popover.Content>
     </Popover.Portal>

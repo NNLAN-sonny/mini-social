@@ -1,10 +1,12 @@
+import { ProfilePage } from '@/features/identity/ProfilePage'
+import { AccountMenu } from '@/features/identity/AccountMenu'
 import { QuestionListPage, QuestionDetailPage } from '@/features/questions/Questions'
 import { CreateQuestionPage } from '@/features/questions/CreateQuestionPage'
 import { DatabaseSearch } from '@/features/viewer/DatabaseSearch'
 import { PinnedArticles, DatabaseHistory, DatabasePublicArticle, DatabasePublicCatalog } from '@/features/authoring/DatabasePublication'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { ThemeSwitcher } from '@/theme/ThemeSwitcher'
 import { HeaderSearch } from '@/features/viewer/HeaderSearch'
 import { Button } from '@/components/ui/button'
@@ -104,12 +106,11 @@ export function App() {
       {status === 'ready' && <HeaderSearch />}
       <div className="actions header-actions">
         <ThemeSwitcher />
-        {role === 'Admin' && status === 'ready' && <Link className="header-create" to="/admin/articles/new"><Plus size={17} aria-hidden="true" /> Tạo bài</Link>}
-        {status === 'ready' && <Link className="header-link" to={authPath('/change-password', locationPath)}>Đổi mật khẩu</Link>}
-        {(status === 'ready' || status === 'change-password') && <Button variant="outline" disabled={loggingOut} onClick={() => {
+        {status === 'ready' && <AccountMenu busy={loggingOut} onLogout={() => {
           if (useWorkspace.getState().dirty) logoutDialog.current?.showModal()
-          else signOut()
-        }}>Đăng xuất</Button>}
+          else void signOut()
+        }}/>}
+        {status === 'change-password' && <Button variant="outline" disabled={loggingOut} onClick={()=>void signOut()}>Đăng xuất</Button>}
       </div>
     </div><RouteProgress checkingSession={status === 'loading'} /></header>
     {logoutError && <p className="field-error" role="alert">{logoutError}</p>}
@@ -131,6 +132,7 @@ export function App() {
         <Route path="/frontend" element={<Navigate to="/" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route path="/me" element={accessRedirect ?? <ProfilePage />} />
         <Route path="/search" element={accessRedirect ?? <DatabaseSearch />} />
         <Route path="/articles/:code" element={accessRedirect ?? <DatabasePublicArticle />} />
         <Route path="/questions" element={accessRedirect ?? <QuestionListPage />} />

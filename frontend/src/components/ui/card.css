@@ -1,0 +1,2 @@
+[data-slot="card-header"], [data-slot="card-content"] { min-width: 0; overflow-wrap: anywhere; }
+[data-slot="card-footer"] { border-top: 1px solid var(--border); padding-top: calc(var(--space) * 4); }

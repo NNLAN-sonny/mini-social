@@ -33,8 +33,9 @@ async function read<T>(response: Promise<Response>): Promise<T> {
   return (await checked(await response)).json() as Promise<T>
 }
 
-export function listDraftArticles(q: string, state: string, page: number, signal: AbortSignal, pinFilter = '', articleType = '') {
+export function listDraftArticles(q: string, state: string, page: number, signal: AbortSignal, pinFilter = '', articleType = '', scope = 'all') {
   const query = new URLSearchParams({ q, page: String(page), pageSize: '12' })
+  query.set('scope',scope)
   if (articleType) query.set('articleType',articleType)
   if (state) query.set('state',state)
   if (pinFilter === 'true') query.set('pinnedOnly','true')

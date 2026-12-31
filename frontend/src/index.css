@@ -159,7 +159,7 @@ nav a:hover, nav a.active { background: var(--accent); color: var(--primary); }
 .row-menu[open] { z-index: 5; }
 .row-menu-content { min-width: 160px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; display: grid; gap: .65rem; margin-top: .5rem; }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; min-height: 36px; border-radius: calc(var(--radius) * .75); border: 1px solid transparent; padding: .42rem .75rem; font-weight: 650; line-height: 1.35; }
-.button-primary { background: var(--primary); color: var(--primary-foreground); }
+.button-primary { background: var(--action-bg, var(--primary)); color: var(--primary-foreground); }
 .button-primary:hover { background: var(--primary-hover); }
 .button-outline { background: var(--card); border-color: var(--border); }
 .button-outline:hover, .button-ghost:hover { background: var(--accent); }
@@ -362,7 +362,7 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .editor-fields summary, .panel summary { font-weight: 650; cursor: pointer; }
 .editor-meta, .panel details > .detail { margin-top: .8rem; }
 .button:disabled { cursor: default; opacity: .55; }
-.button[aria-pressed="true"] { color: var(--primary); background: var(--accent); }
+.button[aria-pressed="true"], .button[aria-current="page"] { color: var(--primary); background: var(--accent); }
 .upload-row { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; }
 .file-picker { position: relative; cursor: pointer; }
 .file-picker:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; }
@@ -389,7 +389,7 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 dialog { margin: auto; max-width: min(420px, 90vw); color: var(--foreground); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; }
 dialog p { margin: .5rem 0 1rem; }
 dialog .actions { justify-content: flex-end; }
-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+dialog::backdrop { background: var(--dialog-backdrop, rgb(15 23 42 / 45%)); }
 .workflow-dialog { width: min(560px, 90vw); max-width: min(560px, 90vw); max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; }
 /* Metronic Demo 1 light layout patterns, adapted to VACOM's existing components. */
 .header-inner { max-width: none; padding-inline: calc(var(--space) * 8); }
@@ -477,7 +477,7 @@ dialog::backdrop { background: rgb(15 23 42 / 45%); }
 .header-search .search-form:focus-within { outline: none; }
 .header-search .search-suggestions { width: max(100%, 440px); max-width: min(90vw, 540px); }
 .header-actions { justify-content: flex-end; align-items: center; flex-wrap: nowrap; }
-.header-create { display: inline-flex; align-items: center; gap: .3rem; background: var(--primary); color: var(--primary-foreground); border-radius: 8px; padding: .45rem .7rem; font-size: .85rem; font-weight: 650; white-space: nowrap; }
+.header-create { display: inline-flex; align-items: center; gap: .3rem; background: var(--action-bg, var(--primary)); color: var(--primary-foreground); border-radius: 8px; padding: .45rem .7rem; font-size: .85rem; font-weight: 650; white-space: nowrap; }
 .header-create:hover { background: var(--primary-hover); }
 .layout { max-width: none; min-height: calc(100dvh - var(--header-height)); grid-template-columns: var(--sidebar-width) minmax(0, 1fr); gap: 0; padding: 0; }
 .sidebar { position: sticky; top: var(--header-height); max-height: calc(100dvh - var(--header-height)); overflow-y: auto; border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 1.25rem .75rem; }
@@ -532,14 +532,14 @@ dialog::backdrop { background: rgb(15 23 42 / 45%); }
   .pinned-slide:hover .article-cover img { transform: scale(1.06); }
 }
 .pinned-slide .article-cover svg { width: 72px; height: 72px; }
-.pinned-slide-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / 90%), rgb(0 0 0 / 30%) 65%, rgb(0 0 0 / 25%)); }
+.pinned-slide-shade { position: absolute; inset: 0; background: var(--banner-shade, linear-gradient(0deg, rgb(0 0 0 / 90%), rgb(0 0 0 / 30%) 65%, rgb(0 0 0 / 25%))); }
 .pinned-slide-content { position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.55rem; display: grid; justify-items: start; gap: .5rem; max-width: 780px; }
 .pinned-slide-meta { font-size: .78rem; color: rgb(255 255 255 / 80%); }
 .pinned-slide-content strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(1.35rem, 2.2vw, 2rem); line-height: 1.25; }
 .pinned-slide-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .9rem; color: rgb(255 255 255 / 85%); }
 .pinned-slide-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; }
 .pinned-slide-tags span { padding: .2rem .5rem; border-radius: 5px; background: rgb(255 255 255 / 17%); font-size: .75rem; font-weight: 600; }
-.pinned-badge { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .4rem .65rem; border-radius: 6px; background: var(--primary); color: var(--primary-foreground); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.pinned-badge { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .4rem .65rem; border-radius: 6px; background: var(--action-bg, var(--primary)); color: var(--primary-foreground); font-size: .8rem; font-weight: 700; white-space: nowrap; }
 a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-hover); color: var(--primary-foreground); }
 .article-detail-topline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .pinned-carousel-label { position: absolute; top: 1.25rem; left: 1.5rem; pointer-events: none; }
@@ -722,21 +722,21 @@ a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-h
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #111113;
-  --card: #1c1c20;
+  --background: #0f0f11;
+  --card: #18181b;
   --foreground: #f4f4f5;
   --muted-foreground: #a1a1aa;
-  --primary: #93c5fd;
-  --primary-foreground: #18181b;
-  --primary-hover: #bfdbfe;
-  --accent: #29292f;
-  --border: #3f3f46;
+  --primary: #f87171;
+  --primary-foreground: #ffffff;
+  --primary-hover: #b91c1c;
+  --accent: #232327;
+  --border: #2e2e33;
   --destructive: #f87171;
   --notice-bg: #302610;
   --notice-border: #70551c;
   --notice-text: #fcd34d;
-  --header-background: rgb(28 28 32 / 96%);
-  --selection-bg: #192d47;
+  --header-background: var(--card);
+  --selection-bg: rgb(248 113 113 / 12%);
   --border-hover: #71717a;
   --badge-warning-bg: #3b2d10;
   --badge-warning-text: #fde68a;
@@ -747,6 +747,11 @@ a.pinned-badge:hover, a.pinned-badge:focus-visible { background: var(--primary-h
   --lab-text-amber: #fcd34d;
   --lab-text-purple: #d8b4fe;
   --shadow-card: 0 1px 3px rgb(0 0 0 / 18%);
+  --action-bg: #dc2626;
+  --control-surface: var(--accent);
+  --banner-shade: linear-gradient(0deg, rgb(0 0 0 / 94%), rgb(0 0 0 / 74%) 65%, rgb(0 0 0 / 68%));
+  --banner-image-filter: grayscale(65%);
+  --dialog-backdrop: rgb(0 0 0 / 55%);
 }
 .theme-toggle.button { width: 36px; min-height: 36px; padding: 0; flex-shrink: 0; color: var(--muted-foreground); }
 .theme-toggle:hover { color: var(--foreground); }
@@ -801,4 +806,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
   max-width: 13rem;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+:root[data-theme="dark"] :is(.input, select, textarea, .search-form, .header-search .search-form,
+  .app-select-trigger, .app-select-content, .search-suggestions, .grid-popover, dialog,
+  .lab-rich-size-popover, .lab-slash-menu, .search-filter-menu-content, .row-menu-content) {
+  background-color: var(--control-surface);
+}
+:root[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+:root[data-theme="dark"] .pinned-slide .article-cover img {
+  filter: var(--banner-image-filter);
+}
+:root[data-theme="dark"] .news-card-badge-pinned {
+  background: var(--action-bg);
+  color: var(--primary-foreground);
 }

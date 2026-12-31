@@ -1,0 +1,30 @@
+[
+  {
+    "role": "Admin",
+    "width": 1280,
+    "disabledBackground": "rgb(244, 244, 245)",
+    "disabled": true,
+    "skipsKeyboardFocus": true
+  },
+  {
+    "role": "Admin",
+    "width": 1440,
+    "disabledBackground": "rgb(244, 244, 245)",
+    "disabled": true,
+    "skipsKeyboardFocus": true
+  },
+  {
+    "role": "Viewer",
+    "width": 1280,
+    "disabledBackground": "rgb(244, 244, 245)",
+    "disabled": true,
+    "skipsKeyboardFocus": true
+  },
+  {
+    "role": "Viewer",
+    "width": 1440,
+    "disabledBackground": "rgb(244, 244, 245)",
+    "disabled": true,
+    "skipsKeyboardFocus": true
+  }
+]

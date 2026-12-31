@@ -243,3 +243,24 @@ Chi tiết cấu trúc dữ liệu và lưu ý cho hệ thống thật nằm tro
 - Kiểm thử logic: `node --experimental-strip-types --test frontend/src/theme/theme.test.mjs`. Chưa kiểm tra trực quan Chrome do lỗi truy cập Computer Use trong phiên hiện tại.
 
 Thanh tiến trình chuyển trang: mở local, chuyển giữa Cẩm nang, Sự cố và Quản lý bài viết. Thanh 2px ở mép dưới header chạy khi đổi trang, chờ kiểm tra phiên và lần tải đầu của dữ liệu đang hiển thị, rồi ẩn; ảnh bìa và tải nền không giữ thanh. Có hỗ trợ giảm chuyển động theo cài đặt hệ điều hành.
+
+
+## Profile bản đầu — #34–#42
+
+Chạy frontend theo [RUN-LOCAL.md](../RUN-LOCAL.md). Trước khi dùng với backend thật cần áp ba migration `20261231000100_profile.sql`, `20261231000200_my_questions.sql`, `20261231000300_my_articles.sql` theo thứ tự và deploy Edge Function có mapping HTTP 405. Đợt này chỉ triển khai, kiểm thử cục bộ; chưa deploy cloud hoặc GitHub Pages.
+
+1. Đăng nhập Viewer, nhấn tên ở header, chọn **Hồ sơ cá nhân**. Email/vai trò chỉ đọc. Sửa tên rồi lưu; kiểm tra tên trên header và câu hỏi cũ. Tên rỗng hoặc trên 100 ký tự bị từ chối.
+2. Mở hồ sơ trong hai tab. Lưu tab thứ nhất rồi lưu tab thứ hai. Chọn **So sánh**, thử **Dùng bản hệ thống** và **Giữ tên vừa nhập**; lựa chọn thứ hai cần bấm lưu lại. Sửa dở rồi bấm Hủy/chuyển trang/đổi mật khẩu để thử xác nhận bỏ thay đổi.
+3. Chọn **Câu hỏi của tôi**, tìm kiếm/lọc trạng thái, đổi dạng lưới/danh sách và phân trang. Mở câu hỏi → từng bài phản hồi → về câu hỏi → về danh sách; đối chiếu bộ lọc, trang và vị trí. Xóa bộ lọc vẫn giữ phạm vi cá nhân.
+4. Tạo câu hỏi từ danh sách đã lọc. Đăng thành công mở câu mới; lối quay lại về trang đầu Câu hỏi của tôi và bỏ điều kiện cũ. Hủy tạo giữ danh sách ban đầu.
+5. Với Admin, chọn **Bài do tôi tạo**; kiểm tra bộ lọc, Mở nháp/Chỉnh sửa/Mở bài theo trạng thái, Xem bản đã đăng và Lịch sử. Quay lại giữ điều kiện. Ghim/bỏ ghim cần xác nhận ảnh hưởng Sự cố toàn công ty; màn quản lý chỉ có một nút Tạo bài.
+6. Đăng xuất và đổi tài khoản để kiểm tra danh sách riêng. Khi bắt buộc đổi mật khẩu hoặc hết phiên, menu/hồ sơ bị chặn theo luồng đăng nhập hiện có.
+
+Build, SQL, kiểm thử logic/transport và Chromium đã chạy. Kết quả và cách chạy lại tại [TEST-PROFILE.md](../backend-supabase/TEST-PROFILE.md). Đã xem ảnh 1280/1440 px. Chức năng Đã lưu thuộc đợt 2, chưa hiển thị.
+
+
+### Profile — đồng bộ giao diện với trang quản lý
+
+Hồ sơ dùng khung trang chung, tiêu đề/lề/chiều rộng giống Quản lý bài viết. Menu và Quản lý tài khoản dùng cùng component tên/email/avatar. Hồ sơ dùng FormField/Input; Email và Vai trò có nền xám và bị vô hiệu hóa. Tất cả/Của tôi dùng tab chung; Tạo câu hỏi đặt cạnh tiêu đề, nút lưới/danh sách đặt cạnh bộ lọc. Không còn stylesheet riêng cho Profile.
+
+Thử lại các bước Profile ở trên, thêm kiểm tra tên dài và menu bằng bàn phím ở 1280/1440 px. Ảnh hiện tại tại [evidence/profile-v1](../evidence/profile-v1/). Đây là thay đổi frontend, không thêm migration Supabase.

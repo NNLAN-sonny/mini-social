@@ -342,6 +342,7 @@ export function FreeformArticleEditor({initial}:{initial?:EditorArticle}) {
       {error && dirty && !article && <Button variant="outline" disabled={creating} onClick={()=>void ensureAndFlush()}>Thử lại kết nối bản nháp</Button>}
       {article && <p className="status-badge">{article.state==='published'?'Đã xuất bản':article.state==='archived'?'Đã lưu trữ':'Bản nháp'}{article.state==='published'&&article.draft?' · Có bản nháp':''}</p>}
       {article?.state==='published'&&article.draft && <p className="notice">Bạn đang sửa bản nháp; người đọc vẫn xem bản đã xuất bản.</p>}
+      {article?.state==='published' && <Link className="text-link" to={'/articles/'+article.code} state={{from:listPath}}>Xem bản đã đăng</Link>}
     </section>
     {!preview && (article?.currentPublicSummary?.articleType==='issue' ||
       (!article?.currentPublicSummary && (form.meta.articleType==='issue' || article?.draft?.metadata.articleType==='issue'))) &&

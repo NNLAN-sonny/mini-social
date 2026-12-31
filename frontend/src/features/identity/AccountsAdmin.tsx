@@ -1,3 +1,4 @@
+import { AccountIdentity } from '@/components/shared/AccountIdentity'
 import { CardActions, GridSkeleton, StatusPill, useGridView } from '@/components/shared/AdminGrid'
 import { Popover } from 'radix-ui'
 import { Pagination } from '@/components/shared/Pagination'
@@ -26,12 +27,6 @@ function accountStatus(account: Account) {
   if (account.lockoutUntil && Date.parse(account.lockoutUntil) > Date.now()) return stateLabels.temporarily_locked
   if (account.mustChangePassword) return 'Chờ đổi mật khẩu'
   return stateLabels.active
-}
-
-function AccountAvatar({ account }: { account: Account }) {
-  const words = account.displayName.trim().split(/\s+/)
-  const initials = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0][0]
-  return <span className="avatar" aria-hidden="true">{(initials || account.loginName[0]).toUpperCase()}</span>
 }
 
 function actionTitle(action: Action) {
@@ -255,11 +250,7 @@ export function AccountsAdmin() {
           {grid ? <ul className="admin-grid">{data.items.map(account=>{
             const status=accountStatus(account)
             return <li key={account.id} className="panel">
-              <div className="account-identity">
-                <AccountAvatar account={account} />
-                <div><strong>{account.displayName}</strong><p className="muted">{account.loginName}</p></div>
-                <span className="status-badge">{account.role}</span>
-              </div>
+              <AccountIdentity name={account.displayName} email={account.loginName} role={account.role}/>
               <div className="actions">
                 <div className="card-status">
 
@@ -274,10 +265,9 @@ export function AccountsAdmin() {
               </div>
             </li>
           })}</ul> : <ul className="panel admin-list account-list">{data.items.map((account) => <li key={account.id}>
-            <div className="account-identity">
-              <AccountAvatar account={account} />
-              <div><strong>{account.displayName}</strong><p>{account.loginName}</p>
-              <p className="muted">{account.role} | {accountStatus(account)}</p></div></div>
+            <AccountIdentity name={account.displayName} email={account.loginName}>
+              <p className="muted">{account.role} | {accountStatus(account)}</p>
+            </AccountIdentity>
             <div className="actions">
               <Button variant="outline" onClick={() => open({ kind: 'rename', account })}>Sửa tên</Button>
               <Button variant="outline" onClick={() => open({ kind: 'toggle', account })}>{account.isActive ? 'Khóa' : 'Mở khóa'}</Button>
