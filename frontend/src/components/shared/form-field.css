@@ -1,0 +1,2 @@
+.form-field { display: grid; gap: calc(var(--space) * 2); min-width: 0; overflow-wrap: anywhere; }
+.form-field > .input { width: 100%; }

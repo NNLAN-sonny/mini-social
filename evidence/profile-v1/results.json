@@ -1,5 +1,5 @@
 {
-  "database": "mini_social_check_8b2605c8f059427a9479b030306f87ae",
+  "database": "mini_social_check_faaf088bb0c34c378e88c40a66721359",
   "steps": [
     "Real SQL over Edge: identity, personal scopes, pagination, Viewer/Admin access",
     "Viewer account menu: keyboard, outside dismissal and role-specific links",
@@ -14,6 +14,7 @@
     "Published response withdrawn refreshes question status and offers a return link",
     "Pin confirmation: cancel, stale version and filtering after pin/unpin",
     "Archived article without draft: correct primary action and hidden public/pin actions",
+    "Shared account identity remains consistent in administration grid and list",
     "Admin list: mine, 12/page, same destinations in table/grid, public/draft and history",
     "Account switch clears personal cached data; forced password and expired session gate profile"
   ],

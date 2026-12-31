@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 
 /** Native modal: traps focus, makes the page inert and restores the opening control. */
 export function Modal({ title, children, onClose, busy = false }: {
@@ -37,4 +38,8 @@ export function Modal({ title, children, onClose, busy = false }: {
       {children}
     </div>
   </dialog>
+}
+
+export function ModalActions({className,...props}:ComponentProps<'div'>) {
+  return <div className={cn('actions',className)} {...props}/>
 }

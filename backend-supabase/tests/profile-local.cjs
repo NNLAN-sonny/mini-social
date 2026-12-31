@@ -121,6 +121,15 @@ async function main(){
  const open=async(route)=>{await page.goto(origin+'/#'+route);await page.locator('.mode-shell[data-ready=true]').waitFor()}
  const settled=async()=>page.waitForFunction(()=>!document.querySelector('[aria-busy=true]'))
  const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow')
+ const profileLayout=async()=>{
+  const layout=await page.evaluate(()=>{
+   const main=document.querySelector('.layout > main'),heading=main.querySelector('.admin-heading h1'),form=main.querySelector('form[data-slot=card]')
+   const styles=getComputedStyle(main),left=main.getBoundingClientRect().left+parseFloat(styles.paddingLeft)
+   return {left,heading:heading.getBoundingClientRect().left,form:form.getBoundingClientRect().left,width:form.getBoundingClientRect().width,available:main.clientWidth-parseFloat(styles.paddingLeft)-parseFloat(styles.paddingRight)}
+  })
+  assert.ok(Math.abs(layout.heading-layout.left)<2,'Profile heading must align with shared page gutter')
+  assert.ok(Math.abs(layout.form-layout.left)<2 && Math.abs(layout.width-layout.available)<2,'Profile card must use shared full-width page layout')
+ }
  const step=async(name,fn)=>{console.log('RUN',name);await fn();steps.push(name);console.log('PASS',name)}
  try{
   const c=await context();page=await c.newPage();page.setDefaultTimeout(10000)
@@ -145,7 +154,9 @@ async function main(){
    await input.fill('  Nguyễn An  ');await button('Lưu thay đổi').click();await text('Đã cập nhật hồ sơ').waitFor()
    assert.equal(call('GET','me/profile',{},null,'viewer-a').displayName,'Nguyễn An')
    assert.ok((await button('Menu tài khoản').innerText()).includes('Nguyễn An'))
-   await page.screenshot({path:path.join(artifacts,'profile-1440.png'),fullPage:true});await fit()
+   await profileLayout();await page.screenshot({path:path.join(artifacts,'profile-1440.png'),fullPage:true});await fit()
+   await button('Menu tài khoản').click();await page.getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).waitFor()
+   await page.screenshot({path:path.join(artifacts,'account-menu-1440.png'),fullPage:true});await page.keyboard.press('Escape')
   })
   await step('Profile protects unsaved input on navigation, cancel and password change',async()=>{
    await page.getByLabel('Tên hiển thị',{exact:true}).fill('Tên đang nhập')
@@ -162,7 +173,7 @@ async function main(){
    await tab.getByLabel('Tên hiển thị',{exact:true}).fill('Tên tab hai');await tab.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await tab.getByText('Đã cập nhật hồ sơ',{exact:true}).waitFor()
    await button('Lưu thay đổi').click();await text('Hồ sơ đã thay đổi ở nơi khác.').waitFor()
    await button('So sánh').click();await page.getByRole('dialog',{name:'So sánh tên hiển thị'}).waitFor()
-   await text('Tên tab hai').waitFor();await button('Giữ tên vừa nhập').click()
+   assert.equal(await page.getByLabel('Tên trên hệ thống',{exact:true}).inputValue(),'Tên tab hai');await button('Giữ tên vừa nhập').click()
    assert.equal(call('GET','me/profile',{},null,'viewer-a').displayName,'Tên tab hai')
    assert.equal(await page.getByLabel('Tên hiển thị',{exact:true}).inputValue(),'Tên tab một')
    await button('Lưu thay đổi').click();await text('Đã cập nhật hồ sơ').waitFor()
@@ -183,6 +194,9 @@ async function main(){
   })
   await step('Personal questions: more than 20, combined filters, page clamp, clear retains scope',async()=>{
    await page.getByRole('link',{name:'Câu hỏi của tôi',exact:true}).click();await text('25 câu hỏi').waitFor()
+   assert.equal(await page.getByRole('navigation',{name:'Phạm vi câu hỏi'}).getByRole('link',{name:'Câu hỏi của tôi',exact:true}).getAttribute('aria-current'),'page')
+   await page.screenshot({path:path.join(artifacts,'questions-1440.png'),fullPage:true})
+   await page.setViewportSize({width:1280,height:900});await fit();await page.screenshot({path:path.join(artifacts,'questions-1280.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000})
    assert.equal(await page.locator('.qa-card').count(),20)
    await page.getByRole('button',{name:'Dạng danh sách',exact:true}).click();await button('Trang sau').click();await page.waitForURL(/page=2/)
    await page.waitForFunction(()=>document.querySelectorAll('.qa-card').length===5)
@@ -223,7 +237,7 @@ async function main(){
   })
   await step('1280px layout, long names, profile loading failure and retry',async()=>{
    await open('/me');await page.getByLabel('Tên hiển thị',{exact:true}).fill('Tên rất dài '.repeat(8));await button('Lưu thay đổi').click();await text('Đã cập nhật hồ sơ').waitFor()
-   await page.setViewportSize({width:1280,height:900});await fit();await page.screenshot({path:path.join(artifacts,'profile-1280-long-name.png'),fullPage:true})
+   await page.setViewportSize({width:1280,height:900});await fit();await profileLayout();await page.screenshot({path:path.join(artifacts,'profile-1280-long-name.png'),fullPage:true})
    failLoad=true;await page.reload();await text('Chưa thể tải hồ sơ. Hãy thử lại.').waitFor();failLoad=false;await button('Thử lại').click();await page.getByLabel('Tên hiển thị',{exact:true}).waitFor()
    await page.setViewportSize({width:1440,height:1000})
    await open('/admin/articles?scope=mine');await text('Bạn không có quyền truy cập').waitFor()
@@ -265,14 +279,20 @@ async function main(){
    })
    await step('Archived article without draft: correct primary action and hidden public/pin actions',async()=>{
     sql(`UPDATE mini_social.articles SET state='archived',archived_at=now() WHERE article_code=${second};`)
-    await open('/admin/articles?scope=mine&state=archived');await page.getByRole('link',{name:'Mở bài',exact:true}).waitFor()
-    await button('Dạng lưới').click();await page.getByRole('link',{name:'Mở bài',exact:true}).click()
+    await open('/admin/articles?scope=mine&state=archived');await page.getByRole('link',{name:'Mở bài '+second,exact:true}).waitFor()
+    await button('Dạng lưới').click();await page.getByRole('link',{name:'Mở bài '+second,exact:true}).click()
     await page.getByRole('link',{name:'Chọn phiên bản để phục hồi',exact:true}).waitFor()
     await page.getByRole('link',{name:'Về quản lý bài',exact:true}).click();assert.ok(page.url().includes('state=archived'))
     await button('Thao tác khác bài '+second).click()
     assert.equal(await page.getByRole('link',{name:'Xem bản đã đăng',exact:true}).count(),0)
     assert.equal(await button('Ghim vào Sự cố').count(),0);await page.keyboard.press('Escape')
     sql(`UPDATE mini_social.articles SET state='published',archived_at=NULL WHERE article_code=${second};`)
+   })
+   await step('Shared account identity remains consistent in administration grid and list',async()=>{
+    await open('/admin/users');await page.locator('.admin-grid .account-identity').first().waitFor()
+    assert.equal(await page.locator('.admin-grid .account-identity').count(),3)
+    await button('Dạng danh sách').click();await page.locator('.account-list .account-identity').first().waitFor()
+    assert.equal(await page.locator('.account-list .account-identity').count(),3);await fit()
    })
    await ac.close();page=old
   })

@@ -3,12 +3,16 @@ import { Link, useBeforeUnload, useBlocker } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Modal } from '@/components/shared/Modal'
+import { Modal, ModalActions } from '@/components/shared/Modal'
 import { State } from '@/components/shared/State'
 import { useWorkspace } from '@/features/authoring/workspace'
 import { getProfile, saveProfile, ProfileError, type Profile } from './profile-api'
 import { updateProfileName, useIdentity } from './identity'
-import './profile.css'
+import { ListPage } from '@/components/shared/ListPage'
+import { AccountIdentity } from '@/components/shared/AccountIdentity'
+import { FormField, FormMessage } from '@/components/shared/FormField'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
+import { MessageCircleQuestion, FileText } from 'lucide-react'
 
 export function ProfilePage() {
   const account=useIdentity(s=>s.remoteUser?.id)
@@ -90,41 +94,52 @@ function ProfileForm() {
     updateProfileName(latest.id,latest.displayName)
     setConflict(false);setLatest(undefined);setError('');uncertain.current=false;input.current?.focus()
   }
-  if(loading)return <State title="Đang tải hồ sơ cá nhân"/>
-  if(!profile)return <State error title={error}><Button onClick={()=>setRetry(n=>n+1)}>Thử lại</Button></State>
-  return <section className="profile-page stack">
-    <h1 className="page-title">Hồ sơ cá nhân</h1>
-    <form className="panel stack" onSubmit={event=>{event.preventDefault();void save()}} noValidate>
-      <h2 className="profile-name">{profile.displayName}</h2>
-      <dl><dt>Email đăng nhập</dt><dd>{profile.loginName}</dd><dt>Vai trò</dt><dd>{profile.role==='Admin'?'Quản trị viên':'Người xem'}</dd></dl>
-      <label htmlFor="profile-name">Tên hiển thị</label>
-      <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
-      <p id="profile-name-help" className="muted">Tên từ 1–100 ký tự. Email và vai trò chỉ đọc.</p>
-      {error && <div role="alert"><p className="field-error">{error}</p>
-        {conflict?<Button type="button" variant="outline" disabled={busy} onClick={()=>void compare()}>So sánh</Button>
-          :uncertain.current && <Button type="button" variant="outline" disabled={busy} onClick={()=>void save()}>Thử lại</Button>}
-      </div>}
-      {notice && <p role="status">{notice}</p>}
-      <div className="actions">
-        <Button type="button" variant="outline" disabled={!dirty||busy} onClick={()=>setDiscard(true)}>Hủy</Button>
-        <Button type="submit" disabled={!changed||busy||conflict}>{busy?'Đang lưu…':'Lưu thay đổi'}</Button>
-      </div>
-    </form>
-    <nav className="panel stack compact" aria-label="Lối tắt cá nhân">
-      <Link className="text-link" to="/questions?scope=mine">Câu hỏi của tôi</Link>
-      {profile.role==='Admin' && <Link className="text-link" to="/admin/articles?scope=mine">Bài do tôi tạo</Link>}
-    </nav>
-    {conflict && latest && <Modal title="So sánh tên hiển thị" onClose={()=>setLatest(undefined)} busy={busy}>
-      <p className="profile-name">Tên bạn vừa nhập: <strong>{name}</strong></p>
-      <p className="profile-name">Tên trên hệ thống: <strong>{latest.displayName}</strong></p>
-      <div className="actions"><Button variant="outline" onClick={()=>choose(false)}>Dùng bản hệ thống</Button>
-        <Button onClick={()=>choose(true)}>Giữ tên vừa nhập</Button></div>
-    </Modal>}
-    {(discard||blocker.state==='blocked') && <Modal title="Bỏ thay đổi hồ sơ?" busy={busy} onClose={()=>{setDiscard(false);if(blocker.state==='blocked')blocker.reset()}}>
-      <p>Tên đang sửa chưa được lưu.</p><div className="actions">
-        <Button variant="outline" disabled={busy} onClick={()=>{setDiscard(false);if(blocker.state==='blocked')blocker.reset()}}>Ở lại</Button>
-        <Button disabled={busy} onClick={()=>{setName(profile.displayName);setDiscard(false);setConflict(false);setError('');if(blocker.state==='blocked')blocker.proceed()}}>Bỏ thay đổi</Button>
-      </div>
-    </Modal>}
-  </section>
+  return <ListPage title="Hồ sơ cá nhân" label="Thông tin hồ sơ" busy={loading}>
+    {loading ? <State title="Đang tải hồ sơ cá nhân"/>
+      : !profile ? <State error title={error}><Button onClick={()=>setRetry(n=>n+1)}>Thử lại</Button></State>
+      : <>
+        <Card asChild><form onSubmit={event=>{event.preventDefault();void save()}} noValidate aria-labelledby="profile-details-title">
+          <CardHeader><CardTitle id="profile-details-title">Thông tin cá nhân</CardTitle>
+            <CardDescription>Email và vai trò chỉ đọc.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AccountIdentity name={profile.displayName} email={profile.loginName} role={profile.role==='Admin'?'Quản trị viên':'Người xem'}/>
+            <FormField id="profile-name" label="Tên hiển thị" description="Tên từ 1–100 ký tự.">
+              <Input ref={input} id="profile-name" value={name} disabled={busy} aria-invalid={!valid} aria-describedby="profile-name-help" onChange={e=>{setName(e.target.value);setNotice('')}}/>
+            </FormField>
+            {error && <>
+              <FormMessage error>{error}</FormMessage>
+              {conflict?<Button type="button" variant="outline" disabled={busy} onClick={()=>void compare()}>So sánh</Button>
+                :uncertain.current && <Button type="button" variant="outline" disabled={busy} onClick={()=>void save()}>Thử lại</Button>}
+            </>}
+            {notice && <FormMessage>{notice}</FormMessage>}
+          </CardContent>
+          <CardFooter>
+            <Button type="button" variant="outline" disabled={!dirty||busy} onClick={()=>setDiscard(true)}>Hủy</Button>
+            <Button type="submit" disabled={!changed||busy||conflict}>{busy?'Đang lưu…':'Lưu thay đổi'}</Button>
+          </CardFooter>
+        </form></Card>
+        <Card asChild><nav aria-label="Lối tắt cá nhân">
+          <CardHeader><CardTitle>Truy cập nhanh</CardTitle>
+            <CardDescription>Tìm lại câu hỏi và bài viết của bạn.</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button asChild variant="outline"><Link to="/questions?scope=mine"><MessageCircleQuestion size={16} aria-hidden="true"/>Câu hỏi của tôi</Link></Button>
+            {profile.role==='Admin' && <Button asChild variant="outline"><Link to="/admin/articles?scope=mine"><FileText size={16} aria-hidden="true"/>Bài do tôi tạo</Link></Button>}
+          </CardFooter>
+        </nav></Card>
+        {conflict && latest && <Modal title="So sánh tên hiển thị" onClose={()=>setLatest(undefined)} busy={busy}>
+          <FormField id="profile-entered-name" label="Tên bạn vừa nhập"><Input id="profile-entered-name" readOnly value={name}/></FormField>
+          <FormField id="profile-system-name" label="Tên trên hệ thống"><Input id="profile-system-name" readOnly value={latest.displayName}/></FormField>
+          <ModalActions><Button variant="outline" onClick={()=>choose(false)}>Dùng bản hệ thống</Button>
+            <Button onClick={()=>choose(true)}>Giữ tên vừa nhập</Button></ModalActions>
+        </Modal>}
+        {(discard||blocker.state==='blocked') && <Modal title="Bỏ thay đổi hồ sơ?" busy={busy} onClose={()=>{setDiscard(false);if(blocker.state==='blocked')blocker.reset()}}>
+          <p>Tên đang sửa chưa được lưu.</p><ModalActions>
+            <Button variant="outline" disabled={busy} onClick={()=>{setDiscard(false);if(blocker.state==='blocked')blocker.reset()}}>Ở lại</Button>
+            <Button disabled={busy} onClick={()=>{setName(profile.displayName);setDiscard(false);setConflict(false);setError('');if(blocker.state==='blocked')blocker.proceed()}}>Bỏ thay đổi</Button>
+          </ModalActions>
+        </Modal>}
+      </>}
+  </ListPage>
 }

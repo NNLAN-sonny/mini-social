@@ -257,3 +257,10 @@ Chạy frontend theo [RUN-LOCAL.md](../RUN-LOCAL.md). Trước khi dùng với b
 6. Đăng xuất và đổi tài khoản để kiểm tra danh sách riêng. Khi bắt buộc đổi mật khẩu hoặc hết phiên, menu/hồ sơ bị chặn theo luồng đăng nhập hiện có.
 
 Build, SQL, kiểm thử logic/transport và Chromium đã chạy. Kết quả và cách chạy lại tại [TEST-PROFILE.md](../backend-supabase/TEST-PROFILE.md). Đã xem ảnh 1280/1440 px. Chức năng Đã lưu thuộc đợt 2, chưa hiển thị.
+
+
+### Profile — đồng bộ giao diện với trang quản lý
+
+Hồ sơ dùng khung trang chung, tiêu đề/lề/chiều rộng giống Quản lý bài viết. Tên/email/avatar ở hồ sơ, menu và Quản lý tài khoản dùng cùng component. Tất cả/Của tôi dùng tab chung; Tạo câu hỏi đặt cạnh tiêu đề, nút lưới/danh sách đặt cạnh bộ lọc. Không còn stylesheet riêng cho Profile.
+
+Thử lại các bước Profile ở trên, thêm kiểm tra tên dài và menu bằng bàn phím ở 1280/1440 px. Ảnh hiện tại tại [evidence/profile-v1](../evidence/profile-v1/). Đây là thay đổi frontend, không thêm migration Supabase.

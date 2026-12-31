@@ -22,7 +22,7 @@ Branch duy nhất: `feature/profile-v1`, tạo từ `origin/main`. Thứ tự tr
 - Backend: **53/53** kiểm thử đạt, gồm 8 kiểm thử mới cho hợp đồng Profile/scopes qua `rpc`, `rpc-read`, `edge` và mã lỗi gateway.
 - Frontend: **26/26** kiểm thử logic hiện có đạt.
 - `scripts/test-local-sql.ps1`: toàn bộ migration, kiểm tra schema và các suite API cũ/mới đạt; bổ sung `supabase/tests/profile.sql` vào harness.
-- `tests/profile-local.cjs`: **15 nhóm E2E đạt**, chạy Chromium với UI và code transport/gateway thật, yêu cầu RPC được bridge tới **PostgreSQL 18 cục bộ**. Auth/HTTP Supabase dùng fixture; không truy cập cloud thật. Kết quả JSON và ảnh tại [evidence/profile-v1](../evidence/profile-v1/).
+- `tests/profile-local.cjs`: **16 nhóm E2E đạt**, chạy Chromium với UI và code transport/gateway thật, yêu cầu RPC được bridge tới **PostgreSQL 18 cục bộ**. Auth/HTTP Supabase dùng fixture; không truy cập cloud thật. Kết quả JSON và ảnh tại [evidence/profile-v1](../evidence/profile-v1/).
 - `tests/profile-regression.cjs`: fixture Hỏi đáp hiện có đạt (tệp, upload ảnh, retry, bộ lọc, phân trang, chi tiết); fixture xác thực đạt 9 nhóm: dùng lại xác minh đăng nhập/URL/focus, kiểm bắt buộc, gom yêu cầu, offline/cache/retry, timeout/retry, đổi quyền/bắt đổi mật khẩu, phản hồi muộn sau logout, 401 và reload.
 - `git diff --check` đạt trước khi commit.
 
@@ -58,3 +58,15 @@ Static server E2E tự mở và đóng tại `127.0.0.1:5192`. File `.env.local`
 ## Triển khai
 
 Đợt này chưa áp migration lên Supabase thật, chưa deploy Edge Function hoặc GitHub Pages. Hợp đồng và thứ tự migration ở [contracts/profile.md](contracts/profile.md). Đã lưu riêng tư (#43/#44) không thuộc bản đầu và chưa hiển thị trong menu.
+
+
+## Cập nhật giao diện dùng component chung
+
+- Hồ sơ và Hỏi đáp dùng cùng `ListPage`, tiêu đề và lề với các trang quản lý; hồ sơ không còn khung 760 px riêng.
+- Menu tài khoản dùng lại `CardActions`, `Button`, `Badge`; thông tin tài khoản dùng `AccountIdentity` chung với trang Quản lý tài khoản.
+- Phạm vi Tất cả/Của tôi được gom vào `ScopeTabs`, giữ điều kiện URL và phân trang như trước. Hỏi đáp đặt Tạo câu hỏi ở hàng tiêu đề và kiểu hiển thị cạnh bộ lọc.
+- Các primitive `Card`, `FormField`, `FormMessage`, `ModalActions` đóng gói mẫu panel/field/actions hiện có và dùng design token; đã bỏ `profile.css`.
+- Nút hành động bài viết dùng `Button asChild`; nhãn Chỉnh sửa ở dạng lưới không còn bị ép vào nút 40 px dành cho biểu tượng.
+- Build, 53 kiểm thử backend, 26 kiểm thử frontend và SQL hồi quy đạt. Chromium: 16 nhóm, 92 yêu cầu RPC tới PostgreSQL cục bộ, 0 lỗi JavaScript. Đã xem ảnh hồ sơ/menu/Hỏi đáp/quản lý bài tại 1280/1440 px. Hồi quy Hỏi đáp và 9 nhóm xác thực tiếp tục được kiểm tra bằng fixture riêng.
+
+Đợt chỉnh giao diện không phát sinh migration hay thay đổi Edge Function.

@@ -1,3 +1,6 @@
+import { ListPage } from '@/components/shared/ListPage'
+import { ScopeTabs } from '@/components/shared/ScopeTabs'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useListScroll } from '@/components/shared/ListScroll'
 import { useGridView } from '@/components/shared/AdminGrid'
 import { useEffect, useState } from 'react'
@@ -99,32 +102,27 @@ export function QuestionListPage() {
   },[data,page])
 
   const filtered=keyword!==''||status!=='all'||page>1
-  return <div className="qa stack">
-    <h1 className="page-title">Hỏi đáp</h1>
-    <nav className="scope-tabs" aria-label="Phạm vi câu hỏi">
-      {(['all','mine'] as const).map(value=>{const next=new URLSearchParams(params);next.delete('page');if(value==='mine')next.set('scope',value);else next.delete('scope');return <Link key={value} to={'/questions?'+next} aria-current={scope===value?'page':undefined}>{value==='mine'?'Câu hỏi của tôi':'Tất cả'}</Link>})}
-    </nav>
-    <section className="stack" aria-label="Danh sách câu hỏi" aria-busy={query.isPending}>
+  return <ListPage className="qa" title="Hỏi đáp" label="Danh sách câu hỏi" busy={query.isPending}
+    actions={<Button asChild><Link to={{pathname:'/questions/new',search:params.toString()}}><Plus size={17} aria-hidden="true"/>Tạo câu hỏi</Link></Button>}>
+    <ScopeTabs label="Phạm vi câu hỏi" mineLabel="Câu hỏi của tôi"/>
     <div className="search-filter-section qa-filters qa-list-toolbar">
       <label className="search-form"><Search size={18}/><Input type="search" maxLength={300} aria-label="Tìm câu hỏi" placeholder="Tìm trong tiêu đề và nội dung" value={text} onChange={e=>setText(e.target.value)}/></label>
       <QuestionStatusFilter value={status} onValueChange={value=>change('status',value)}/>
-      {(!data || data.items.length>0 || filtered) && <Button asChild><Link to={{pathname:'/questions/new',search:params.toString()}}><Plus size={17}/>Tạo câu hỏi</Link></Button>}
+      {toggle}
     </div>
     {query.isPending?<Loading/>:query.isError?<Failure error={query.error} retry={()=>void query.refetch()}/>:data && <>
       {data.items.length===0 ? <State title={filtered?'Không tìm thấy câu hỏi phù hợp':scope==='mine'?'Bạn chưa tạo câu hỏi nào':'Chưa có câu hỏi nào'}>
-        {!filtered && <Link className="button button-primary" to={{pathname:'/questions/new',search:params.toString()}}>Tạo câu hỏi</Link>}
         {filtered && <Button variant="outline" onClick={()=>{setText('');setParams(scope==='mine'?{scope:'mine'}:{})}}>Xóa bộ lọc</Button>}
       </State> : <div className="stack compact">
-        <div className="public-view-heading"><p className="muted" role="status">{data.total} câu hỏi</p>{toggle}</div>
-        <div className={grid ? "public-grid recent-grid" : "stack"}>{data.items.map(q=><Link className="panel qa-card" key={q.id} to={{pathname:'/questions/'+q.code,search:params.toString()}}>
+        <div className="public-view-heading"><p className="muted" role="status">{data.total} câu hỏi</p></div>
+        <div className={grid ? "public-grid recent-grid" : "stack"}>{data.items.map(q=><Card asChild key={q.id}><Link className="qa-card" to={{pathname:'/questions/'+q.code,search:params.toString()}}>
           <QuestionMeta question={q}/><h2>{q.title}</h2><p>{preview(q.summary)}</p><Author question={q} card/>
-        </Link>)}</div>
+        </Link></Card>)}</div>
       </div>}
       <Pagination page={page} total={data.total} size={data.pageSize} showSummary label="Phân trang câu hỏi"
         onPage={value=>change('page',String(value))}/>
     </>}
-    </section>
-  </div>
+  </ListPage>
 }
 
 export function QuestionDetailPage() {
@@ -134,18 +132,21 @@ export function QuestionDetailPage() {
   const q=query.data
   return <section className="qa stack"><BackToQuestions/>
     {query.isPending?<Loading/>:query.isError?<Failure error={query.error} retry={()=>void query.refetch()}/>:q && <>
-      <article className="panel detail stack">
+      <Card asChild><article className="detail">
         <QuestionMeta question={q}/><h1>{q.title}</h1><Author question={q}/>
         <div className="stack article-lab-preview-panel qa-content">
           <FreeformContent document={q.contentDoc} files={q.attachments.map(f=>({
             name:f.name,src:f.contentUrl,caption:'',kind:f.mime.startsWith('image/')?'image':'file'
           }))}/>
         </div>
-      </article>
-      {q.articles.length>0 && <section className="panel stack compact"><h2>Bài Báo lỗi liên quan</h2>
-        {q.articles.map(a=><Link key={a.code} className="qa-related" to={'/articles/'+a.code} state={{from:location.pathname+location.search}}>{a.title}<ArrowUpRight size={17}/></Link>)}
-      </section>}
-      {q.articles.length===0 && <section className="panel"><h2>Bài Báo lỗi liên quan</h2><p>Chưa có bài phản hồi</p></section>}
+      </article></Card>
+      <Card asChild><section aria-labelledby="question-responses-title">
+        <CardHeader><CardTitle id="question-responses-title">Bài Báo lỗi liên quan</CardTitle></CardHeader>
+        <CardContent>
+          {q.articles.length ? q.articles.map(a=><Link key={a.code} className="qa-related" to={'/articles/'+a.code} state={{from:location.pathname+location.search}}>{a.title}<ArrowUpRight size={17}/></Link>)
+            : <p>Chưa có bài phản hồi</p>}
+        </CardContent>
+      </section></Card>
     </>}
   </section>
 }

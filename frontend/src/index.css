@@ -362,7 +362,7 @@ figcaption { font-size: .85rem; margin-top: .3rem; }
 .editor-fields summary, .panel summary { font-weight: 650; cursor: pointer; }
 .editor-meta, .panel details > .detail { margin-top: .8rem; }
 .button:disabled { cursor: default; opacity: .55; }
-.button[aria-pressed="true"] { color: var(--primary); background: var(--accent); }
+.button[aria-pressed="true"], .button[aria-current="page"] { color: var(--primary); background: var(--accent); }
 .upload-row { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; }
 .file-picker { position: relative; cursor: pointer; }
 .file-picker:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; }

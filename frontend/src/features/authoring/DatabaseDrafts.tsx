@@ -1,5 +1,7 @@
+import { ScopeTabs } from '@/components/shared/ScopeTabs'
+import { Badge } from '@/components/shared/Badge'
 import { useListScroll } from '@/components/shared/ListScroll'
-import { Modal } from '@/components/shared/Modal'
+import { Modal, ModalActions } from '@/components/shared/Modal'
 import { CardActions, GridSkeleton, StatusPill, useGridView } from '@/components/shared/AdminGrid'
 import { Pagination } from '@/components/shared/Pagination'
 import { ListPage } from '@/components/shared/ListPage'
@@ -59,8 +61,8 @@ function PinButton({article,onUpdate}:{article:ListItem;onUpdate:(success:boolea
       <p>Bài #{article.code}: {article.title}</p>
       <p>Thao tác thay đổi mục Sự cố đang diễn ra của toàn công ty.</p>
       {error && <p role="alert">{error}</p>}
-      <div className="actions"><Button variant="outline" disabled={busy} onClick={()=>setConfirm(false)}>Hủy</Button>
-        <Button disabled={busy} onClick={()=>void toggle()}>{busy?'Đang xử lý…':'Xác nhận'}</Button></div>
+      <ModalActions><Button variant="outline" disabled={busy} onClick={()=>setConfirm(false)}>Hủy</Button>
+        <Button disabled={busy} onClick={()=>void toggle()}>{busy?'Đang xử lý…':'Xác nhận'}</Button></ModalActions>
     </Modal>}</>
 }
 
@@ -98,10 +100,9 @@ export function DatabaseArticleList() {
   const setRetry=(_value:unknown)=>void list.refetch()
 
   function primaryAction(article:ListItem) {
-    return <div>{(article.state !== 'archived' || article.hasDraft) ? <Link className={grid && !article.hasDraft ? "button button-ghost" : "button button-outline"}
-                title={article.hasDraft ? "Mở nháp" : "Chỉnh sửa"} aria-label={(article.hasDraft ? 'Mở nháp bài ' : 'Chỉnh sửa bài ') + article.code}
-                to={'/admin/articles/'+article.code} state={{from}}>{article.hasDraft ? 'Mở nháp' : 'Chỉnh sửa'}</Link>
-                : <Link className="button button-outline" to={'/admin/articles/'+article.code} state={{from}}>Mở bài</Link>}</div>
+    const label=article.hasDraft?'Mở nháp':article.state==='archived'?'Mở bài':'Chỉnh sửa'
+    return <Button asChild variant="outline"><Link title={label} aria-label={(label==='Mở bài'?label:label+' bài')+' '+article.code}
+      to={'/admin/articles/'+article.code} state={{from}}>{label}</Link></Button>
   }
   function otherActions(article:ListItem) {
     return <CardActions label={'Thao tác khác bài '+article.code} showText={!grid}
@@ -112,21 +113,19 @@ export function DatabaseArticleList() {
         setRetry(0)
       }} />}
       {article.state==='published' && <Popover.Close asChild>
-        <Link className="button button-ghost" to={'/articles/'+article.code} state={{from}}>Xem bản đã đăng</Link>
+        <Button asChild variant="ghost"><Link to={'/articles/'+article.code} state={{from}}>Xem bản đã đăng</Link></Button>
       </Popover.Close>}
       <Popover.Close asChild>
-        <Link className="button button-ghost" to={'/admin/articles/'+article.code+'/history'} state={{from,fromList:true}}>
-          <History size={16} /> Lịch sử
-        </Link>
+        <Button asChild variant="ghost"><Link to={'/admin/articles/'+article.code+'/history'} state={{from,fromList:true}}>
+          <History size={16} aria-hidden="true"/> Lịch sử
+        </Link></Button>
       </Popover.Close>
     </CardActions>
   }
 
   return <ListPage className="article-management" title="Quản lý bài viết" label="Danh sách bài" busy={!result && !error}
-    actions={<Link className="button button-primary" to="/admin/articles/new" state={{from}}><Plus size={17} /> Tạo bài</Link>}>
-      <nav className="scope-tabs" aria-label="Phạm vi bài viết">
-        {(['all','mine'] as const).map(value=>{const next=new URLSearchParams(params);next.delete('page');if(value==='mine')next.set('scope',value);else next.delete('scope');return <Link key={value} to={'/admin/articles?'+next} aria-current={scope===value?'page':undefined}>{value==='mine'?'Do tôi tạo':'Tất cả'}</Link>})}
-      </nav>
+    actions={<Button asChild><Link to="/admin/articles/new" state={{from}}><Plus size={17} aria-hidden="true"/> Tạo bài</Link></Button>}>
+      <ScopeTabs label="Phạm vi bài viết" mineLabel="Do tôi tạo"/>
       <div className="admin-filters article-list-filters">
         <form role="search" aria-label="Tìm bài viết" onSubmit={event => {
           event.preventDefault()
@@ -181,7 +180,7 @@ export function DatabaseArticleList() {
             <td><ArticleCover src={article.coverUrl ?? undefined} /></td>
             <td><span className="eyebrow">#{article.code}</span></td>
             <td><strong className="article-name" title={article.title}>{article.title || 'Bài chưa có tiêu đề'}</strong><div><ArticleTypeBadge value={article.articleType}/></div></td>
-            <td><p className="status-badge">{statusText[article.state]}</p>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted"><span className="article-draft-note">Có bản nháp</span></p>}</td>
+            <td><Badge>{statusText[article.state]}</Badge>{article.pinnedAt && <p className="muted">Đang ghim</p>}{article.state === 'published' && article.hasDraft && <p className="muted"><span className="article-draft-note">Có bản nháp</span></p>}</td>
             <td><div className="article-table-actions">
 
               {primaryAction(article)}
